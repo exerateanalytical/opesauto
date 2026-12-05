@@ -1,0 +1,68 @@
+name: Import pinned OPES Transport donor
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/import-transport.yml']
+permissions:
+  contents: write
+concurrency:
+  group: opesauto-donor-import
+  cancel-in-progress: false
+jobs:
+  import:
+    if: github.repository == 'exerateanalytical/opesauto' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Import only tracked files from the reviewed public donor commit
+        shell: bash
+        run: |
+          set -euo pipefail
+          if test -f package.json || test -d backend/src; then
+            echo 'Source already present; refusing to overwrite.'
+            exit 1
+          fi
+          donor="$RUNNER_TEMP/opes-transport-donor"
+          mkdir -p "$donor"
+          git -C "$donor" init -q
+          git -C "$donor" fetch --depth=1 https://github.com/exerateanalytical/Opes-Transport.git 86f1e1af98cbb816f36dead29a1ff557b85c9c9c
+          git -C "$donor" checkout --detach FETCH_HEAD
+          test "$(git -C "$donor" rev-parse HEAD)" = 86f1e1af98cbb816f36dead29a1ff557b85c9c9c
+          export DONOR="$donor"
+          python3 - <<'PY'
+          import os, pathlib, subprocess, shutil
+          donor = pathlib.Path(os.environ['DONOR'])
+          target = pathlib.Path.cwd()
+          rows = subprocess.check_output(['git','-C',str(donor),'ls-tree','-rz','HEAD']).split(b'\0')
+          copied, excluded = [], []
+          for row in rows:
+              if not row: continue
+              meta, rawpath = row.split(b'\t', 1)
+              mode, typ, sha = meta.decode().split()
+              path = rawpath.decode()
+              if path == 'README.md' or path.startswith(('public/assets/aistudio/','test-results/')):
+                  excluded.append(path); continue
+              if typ != 'blob' or mode not in ('100644','100755'):
+                  raise RuntimeError('Unsupported tracked entry: '+path)
+              src, dst = donor/path, target/path
+              if dst.exists() or dst.is_symlink():
+                  raise RuntimeError('Would overwrite '+path)
+              dst.parent.mkdir(parents=True, exist_ok=True)
+              shutil.copy2(src, dst)
+              actual = subprocess.check_output(['git','hash-object','--no-filters',str(dst)]).decode().strip()
+              if actual != sha: raise RuntimeError('Hash mismatch '+path)
+              copied.append(path)
+          status = target/'docs/opes-auto/IMPORT_STATUS.md'
+          status.write_text('# Donor import status\n\nPinned source: exerateanalytical/Opes-Transport @ 86f1e1af98cbb816f36dead29a1ff557b85c9c9c.\n\nImported '+str(len(copied))+' tracked files; each blob hash verified against the donor tree. The source is a donor baseline, not yet adapted or runtime tested. Transport-specific functionality remains until explicitly replaced.\n\nExcluded old AI Studio input documents and stale browser artifacts:\n'+''.join('- '+p+'\n' for p in excluded),encoding='utf-8')
+          print('Verified tracked files:',len(copied))
+          PY
+          git config user.name 'opesauto-import[bot]'
+          git config user.email 'opesauto-import[bot]@users.noreply.github.com'
+          git add --all
+          git diff --cached --quiet && exit 0
+          git commit -m "chore: import hash-verified pinned OPES Transport donor"
+          git push origin HEAD:main
