@@ -1,0 +1,65 @@
+name: Verify and assemble OPES AUTO specification
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/assemble-auto-spec.yml']
+permissions:
+  contents: write
+concurrency:
+  group: opesauto-spec-assembly
+  cancel-in-progress: false
+jobs:
+  assemble:
+    if: github.repository == 'exerateanalytical/opesauto' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Validate original content and generate per-module JSON contracts
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json, hashlib, pathlib, shutil
+          root=pathlib.Path('docs/opes-auto/specifications')
+          stage=root/'.json-transfer'
+          parts=sorted(stage.glob('part-*.txt'))
+          assert [p.name for p in parts]==[f'part-{i:02d}.txt' for i in range(17)], 'missing transfer parts'
+          raw=b''.join(p.read_bytes() for p in parts)
+          spec=json.loads(raw)
+          digest=lambda b: hashlib.sha256(b).hexdigest()
+          canonical=json.dumps(spec,sort_keys=True,ensure_ascii=False,separators=(',',':')).encode()
+          assert digest(canonical)=='f9b13c613268e9917fde65648b2cbf73aa255c62fc23b9dd473376585d913ab5','semantic checksum mismatch'
+          expected='8eaeaf3681cbe0e3ff27cf1d498ac324dec7fa3b3be214715160ffc595f3738c'
+          original=root/'OPES_AUTO_SRS_001_v1.2.0.json'
+          original.write_bytes(raw)
+          modules=spec['modules']
+          ec=spec['engineering_contracts']
+          assert len(modules)==31 and [m['id'] for m in modules]==[f'M{i:02d}' for i in range(1,32)]
+          assert [len(ec[x]) for x in ('features','screens','api_operations','feature_tests','cross_module_tests')]==[116,330,721,674,20]
+          def write(path, obj):
+              path.parent.mkdir(parents=True, exist_ok=True)
+              path.write_text(json.dumps(obj,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
+          shared={k:v for k,v in spec.items() if k not in ('modules','engineering_contracts')}
+          shared['module_register']=[{k:m[k] for k in ('id','name','route','feature_contract_ids')} for m in modules]
+          shared['engineering_contract_policy']=ec['contract_policy']
+          shared['cross_module_tests']=ec['cross_module_tests']
+          write(root/'01_shared_master.json',shared)
+          for m in modules:
+              mid=m['id']
+              features=[x for x in ec['features'] if x['module_id']==mid]
+              fids={x['id'] for x in features}
+              write(root/'modules'/f'{mid}.json',{'document':spec['document'],'module':m,'features':features,'screens':[x for x in ec['screens'] if x['module_id']==mid],'api_operations':[x for x in ec['api_operations'] if x['feature_id'] in fids],'feature_tests':[x for x in ec['feature_tests'] if x['feature_id'] in fids]})
+          (root/'00_START_HERE.md').write_text('# OPES AUTO v1.2.0 — Builder specifications\n\nRead ../START_BUILD.md and root AGENTS.md, then 01_shared_master.json. Work module by module using modules/M01.json through modules/M31.json. The consolidated JSON and Markdown are the full requirements authority; release gates and evidence requirements remain mandatory. All acceptance tests listed here are specifications, not executed results.\n',encoding='utf-8')
+          files=sorted(p for p in root.rglob('*') if p.is_file() and stage not in p.parents and p.name!='manifest.json')
+          write(root/'manifest.json',{'version':'1.2.0','original_semantic_sha256':digest(canonical),'original_raw_sha256_expected':expected,'assembled_raw_sha256':digest(raw),'raw_exact_match':digest(raw)==expected,'files':[{'path':str(p.relative_to(root)),'sha256':digest(p.read_bytes()),'bytes':p.stat().st_size} for p in files]})
+          shutil.rmtree(stage)
+          print('Verified 31 modules; 116 operations; 330 screens; 721 API operations; 674 feature tests; 20 cross-module tests. Raw exact match:',digest(raw)==expected)
+          PY
+          git config user.name 'opesauto-import[bot]'
+          git config user.email 'opesauto-import[bot]@users.noreply.github.com'
+          git add docs/opes-auto/specifications
+          git commit -m "docs: assemble checksum-verified complete v1.2.0 JSON and 31 modular specifications"
+          git push origin HEAD:main
