@@ -4,6 +4,8 @@ Standalone, single-company, multi-branch automotive and truck spare-parts ERP.
 
 **Engineering baseline — not production-ready.** The existing source is imported OPES Transport donor code awaiting selective automotive adaptation. The original donor commit is preserved in the import evidence; the original repository has not been modified.
 
+**Build in place:** Extend the existing `src/`, `backend/`, and `mobile/` applications; do not create a replacement ERP. Retain reusable features and connect new automotive modules to the existing core.
+
 ## AI coding-agent entry point
 
 1. Read [AGENTS.md](AGENTS.md) and [START_BUILD.md](docs/opes-auto/START_BUILD.md).

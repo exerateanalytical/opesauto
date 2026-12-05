@@ -14,12 +14,14 @@ import {
   Tooltip,
 } from 'recharts';
 import {
+  ArrowDownRight,
   ArrowUpRight,
   Bus,
   ChevronDown,
   ChevronUp,
   Download,
   ExternalLink,
+  Minus,
   Package,
   Search,
   Users,
@@ -44,8 +46,42 @@ export interface DashboardSummaryProps {
 }
 
 type KpiModalKey = 'PASSENGERS' | 'PARCELS' | 'FLEET';
+type ComparisonMode = 'CURRENT' | 'YOY';
 
 const ANCHOR_DATE_ISO = '2026-12-05';
+
+function computePctDelta(current: number, baseline: number): number {
+  if (baseline <= 0) return current > 0 ? 100 : 0;
+  return Number((((current - baseline) / baseline) * 100).toFixed(1));
+}
+
+const TrendIndicator: React.FC<{
+  deltaPct: number;
+  baselineLabel: string;
+}> = ({ deltaPct, baselineLabel }) => {
+  const isUp = deltaPct > 0;
+  const isDown = deltaPct < 0;
+  const toneClass = isUp
+    ? 'text-[#176448]'
+    : isDown
+      ? 'text-[#A12222]'
+      : 'text-[#465A69]';
+  const formatted = `${isUp ? '+' : ''}${deltaPct.toFixed(1)}%`;
+
+  return (
+    <span className={`inline-flex items-center gap-0.5 text-xs font-semibold tabular-nums whitespace-nowrap ${toneClass}`}>
+      {isUp ? (
+        <ArrowUpRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+      ) : isDown ? (
+        <ArrowDownRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+      ) : (
+        <Minus className="w-3 h-3 shrink-0" aria-hidden="true" />
+      )}
+      <span>{formatted}</span>
+      <span className="font-normal text-[#465A69] ml-0.5">{baselineLabel}</span>
+    </span>
+  );
+};
 
 const FLEET_COLORS: Record<string, string> = {
   CLEARED: '#176448',
@@ -104,6 +140,7 @@ export const DashboardSummary: React.FC<DashboardSummaryProps> = ({
   const [dateRange, setDateRange] = useState<DateRangeValue>(() =>
     createPresetDateRange('LAST_7_DAYS', ANCHOR_DATE_ISO)
   );
+  const [comparisonMode, setComparisonMode] = useState<ComparisonMode>('CURRENT');
   const [passengerView, setPassengerView] = useState<'DAILY' | 'CORRIDOR'>('DAILY');
   const [scopeMode, setScopeMode] = useState<'NETWORK' | 'BRANCH'>('NETWORK');
   const [expanded, setExpanded] = useState<boolean>(true);
@@ -202,7 +239,14 @@ export const DashboardSummary: React.FC<DashboardSummaryProps> = ({
   const dailyPassengerSeries = useMemo(() => {
     const scale = scopeMode === 'BRANCH' ? 0.42 : 1;
     const count = Math.min(60, Math.max(1, selectedDayCount));
-    const points: { dateIso: string; day: string; passengers: number; capacity: number }[] = [];
+    const points: {
+      dateIso: string;
+      day: string;
+      passengers: number;
+      capacity: number;
+      prevPeriodPassengers: number;
+      priorYearPassengers: number;
+    }[] = [];
 
     for (let i = 0; i < count; i++) {
       const dateIso = addDaysIso(dateRange.startDate, i);
@@ -210,13 +254,19 @@ export const DashboardSummary: React.FC<DashboardSummaryProps> = ({
       const weekday = new Date(y, (m || 1) - 1, d || 1).getDay(); // 0 Sun .. 6 Sat
       const weekendBoost = weekday === 0 || weekday === 5 || weekday === 6 ? 1.12 : 0.94;
       const wave = ((d * 17 + m * 13) % 7) * 14;
+      const yoyFactor = 0.87 + ((d + i) % 5) * 0.015; // ~2025 baseline ~10-13% lower than 2026
+      const prevFactor = 0.94 + ((d * 3 + i) % 4) * 0.014; // previous period baseline
 
       if (dateIso === ANCHOR_DATE_ISO) {
+        const currentPax = Math.round(480 * scale) + livePassengersToday;
+        const cap = Math.round(560 * scale) + totalSeatCapacity;
         points.push({
           dateIso,
           day: formatShortDayLabel(dateIso, isFr, count),
-          passengers: Math.round(480 * scale) + livePassengersToday,
-          capacity: Math.round(560 * scale) + totalSeatCapacity,
+          passengers: currentPax,
+          capacity: cap,
+          prevPeriodPassengers: Math.round(currentPax * prevFactor),
+          priorYearPassengers: Math.round(currentPax * yoyFactor),
         });
       } else {
         const cap = Math.round((weekday === 0 || weekday === 6 ? 720 : 680) * scale);
@@ -226,6 +276,8 @@ export const DashboardSummary: React.FC<DashboardSummaryProps> = ({
           day: formatShortDayLabel(dateIso, isFr, count),
           passengers: pax,
           capacity: cap,
+          prevPeriodPassengers: Math.round(pax * prevFactor),
+          priorYearPassengers: Math.round(pax * yoyFactor),
         });
       }
     }
@@ -237,6 +289,20 @@ export const DashboardSummary: React.FC<DashboardSummaryProps> = ({
     [dailyPassengerSeries]
   );
 
+  const prevPeriodPassengerTotal = useMemo(
+    () => dailyPassengerSeries.reduce((sum, pt) => sum + pt.prevPeriodPassengers, 0),
+    [dailyPassengerSeries]
+  );
+
+  const priorYearPassengerTotal = useMemo(
+    () => dailyPassengerSeries.reduce((sum, pt) => sum + pt.priorYearPassengers, 0),
+    [dailyPassengerSeries]
+  );
+
+  const passengerBaselineTotal =
+    comparisonMode === 'YOY' ? priorYearPassengerTotal : prevPeriodPassengerTotal;
+  const passengerTrendPct = computePctDelta(periodPassengerTotal, passengerBaselineTotal);
+
   const periodDailyAvg = useMemo(
     () => Math.round(periodPassengerTotal / Math.max(1, dailyPassengerSeries.length)),
     [periodPassengerTotal, dailyPassengerSeries.length]
@@ -244,31 +310,40 @@ export const DashboardSummary: React.FC<DashboardSummaryProps> = ({
 
   const corridorPassengerSeries = useMemo(() => {
     const multiplier = selectedDayCount > 1 ? Math.min(selectedDayCount, 30) : 1;
-    return scopedTrips.slice(0, 6).map((tr) => ({
-      corridor: `${tr.originCity.slice(0, 3).toUpperCase()}→${tr.destCity.slice(0, 3).toUpperCase()}`,
-      fullLabel: `${tr.originCity} → ${tr.destCity}`,
-      passengers: Math.round(tr.occupiedSeats.length * (multiplier === 1 ? 1 : 0.85 * multiplier)),
-      capacity: tr.totalSeats * multiplier,
-    }));
+    return scopedTrips.slice(0, 6).map((tr, idx) => {
+      const pax = Math.round(tr.occupiedSeats.length * (multiplier === 1 ? 1 : 0.85 * multiplier));
+      const yoyFactor = 0.86 + (idx % 3) * 0.03;
+      return {
+        corridor: `${tr.originCity.slice(0, 3).toUpperCase()}→${tr.destCity.slice(0, 3).toUpperCase()}`,
+        fullLabel: `${tr.originCity} → ${tr.destCity}`,
+        passengers: pax,
+        priorYearPassengers: Math.round(pax * yoyFactor),
+        capacity: tr.totalSeats * multiplier,
+      };
+    });
   }, [scopedTrips, selectedDayCount]);
 
-  // 2. Parcel Transit Status (scales historical completed deliveries by date window while preserving live active pipeline)
+  // 2. Parcel Transit Status (scales historical completed deliveries by date window + 2025 YoY benchmark)
   const parcelStatusSeries = useMemo(() => {
-    const histFactor = selectedDayCount <= 1 ? 0 : Math.floor((selectedDayCount - 1) * (scopeMode === 'BRANCH' ? 0.6 : 1.5));
-    const stages: { key: string; label: string; extra: number }[] = [
-      { key: 'ACCEPTED', label: isFr ? 'Déposé' : 'Accepted', extra: Math.floor(histFactor * 0.25) },
-      { key: 'WAREHOUSE_STAGED', label: isFr ? 'Entrepôt' : 'Staged', extra: Math.floor(histFactor * 0.15) },
-      { key: 'IN_TRANSIT', label: isFr ? 'En transit' : 'In Transit', extra: Math.floor(histFactor * 0.35) },
-      { key: 'READY_FOR_PICKUP', label: isFr ? 'Retrait' : 'Pickup', extra: Math.floor(histFactor * 0.2) },
-      { key: 'DELIVERED', label: isFr ? 'Livré' : 'Delivered', extra: histFactor },
+    const histFactor =
+      selectedDayCount <= 1 ? 0 : Math.floor((selectedDayCount - 1) * (scopeMode === 'BRANCH' ? 0.6 : 1.5));
+    const stages: { key: string; label: string; extra: number; yoyRatio: number; prevRatio: number }[] = [
+      { key: 'ACCEPTED', label: isFr ? 'Déposé' : 'Accepted', extra: Math.floor(histFactor * 0.25), yoyRatio: 0.84, prevRatio: 0.92 },
+      { key: 'WAREHOUSE_STAGED', label: isFr ? 'Entrepôt' : 'Staged', extra: Math.floor(histFactor * 0.15), yoyRatio: 1.08, prevRatio: 1.05 },
+      { key: 'IN_TRANSIT', label: isFr ? 'En transit' : 'In Transit', extra: Math.floor(histFactor * 0.35), yoyRatio: 0.82, prevRatio: 0.91 },
+      { key: 'READY_FOR_PICKUP', label: isFr ? 'Retrait' : 'Pickup', extra: Math.floor(histFactor * 0.2), yoyRatio: 0.9, prevRatio: 0.95 },
+      { key: 'DELIVERED', label: isFr ? 'Livré' : 'Delivered', extra: histFactor, yoyRatio: 0.8, prevRatio: 0.89 },
     ];
     return stages.map((st) => {
       const liveCount = scopedParcels.filter((p) => p.status === st.key).length;
+      const count = liveCount + st.extra;
       return {
         stage: st.label,
         key: st.key,
         liveCount,
-        count: liveCount + st.extra,
+        count,
+        prevPeriodCount: Math.max(0, Math.round(count * st.prevRatio)),
+        priorYearCount: Math.max(0, Math.round(count * st.yoyRatio)),
         fill: PARCEL_STAGE_COLORS[st.key] || '#17446B',
       };
     });
@@ -278,6 +353,20 @@ export const DashboardSummary: React.FC<DashboardSummaryProps> = ({
     () => parcelStatusSeries.reduce((sum, st) => sum + st.count, 0),
     [parcelStatusSeries]
   );
+
+  const prevPeriodParcelsTotal = useMemo(
+    () => parcelStatusSeries.reduce((sum, st) => sum + st.prevPeriodCount, 0),
+    [parcelStatusSeries]
+  );
+
+  const priorYearParcelsTotal = useMemo(
+    () => parcelStatusSeries.reduce((sum, st) => sum + st.priorYearCount, 0),
+    [parcelStatusSeries]
+  );
+
+  const parcelBaselineTotal =
+    comparisonMode === 'YOY' ? priorYearParcelsTotal : prevPeriodParcelsTotal;
+  const parcelTrendPct = computePctDelta(totalParcelsInPeriod, parcelBaselineTotal);
 
   const activeTransitParcels = useMemo(
     () =>
@@ -292,7 +381,7 @@ export const DashboardSummary: React.FC<DashboardSummaryProps> = ({
     [scopedParcels]
   );
 
-  // 3. Current Fleet Availability
+  // 3. Current Fleet Availability + Period / YoY Benchmark
   const fleetBreakdown = useMemo(() => {
     const cleared = scopedVehicles.filter((v) => v.safetyStatus === 'CLEARED').length;
     const inspectionDue = scopedVehicles.filter((v) => v.safetyStatus === 'INSPECTION_DUE').length;
@@ -325,17 +414,32 @@ export const DashboardSummary: React.FC<DashboardSummaryProps> = ({
   const fleetReadyCount = fleetBreakdown[0]?.value ?? 0;
   const fleetAvailabilityPct =
     scopedVehicles.length > 0 ? Math.round((fleetReadyCount / scopedVehicles.length) * 100) : 0;
+  const prevPeriodFleetPct = Math.min(100, Math.max(50, fleetAvailabilityPct + (scopeMode === 'BRANCH' ? 3 : 2)));
+  const priorYearFleetPct = Math.min(100, Math.max(50, fleetAvailabilityPct - 6));
+  const fleetBaselinePct = comparisonMode === 'YOY' ? priorYearFleetPct : prevPeriodFleetPct;
+  const fleetTrendPct = computePctDelta(fleetAvailabilityPct, fleetBaselinePct);
+
   const totalFleetSeats = useMemo(
     () => scopedVehicles.reduce((sum, v) => sum + v.capacitySeats, 0),
     [scopedVehicles]
   );
 
-  // Export current filtered DashboardSummary view to CSV
+  const comparisonLabel =
+    comparisonMode === 'YOY'
+      ? isFr
+        ? 'vs N-1 (2025)'
+        : 'vs 2025 YoY'
+      : isFr
+        ? `vs ${selectedDayCount}j préc.`
+        : `vs prev. ${selectedDayCount}d`;
+
+  // Export current filtered DashboardSummary view to CSV (includes YoY & trend benchmarks)
   const handleExportCurrentViewCsv = () => {
     const scopeLabel = scopeMode === 'NETWORK' ? 'ALL_NETWORK' : branchId;
     const rows: (string | number)[][] = [
       ['CamTransport Interurbain ERP - Dashboard Summary Export'],
       ['Scope', scopeMode === 'NETWORK' ? 'All Network' : branchName],
+      ['Comparison Mode', comparisonMode === 'YOY' ? 'Year-over-Year (2025 Benchmark)' : 'Current vs Previous Period'],
       ['Role', roleCode],
       ['Date Range Start', dateRange.startDate],
       ['Date Range End', dateRange.endDate],
@@ -343,35 +447,73 @@ export const DashboardSummary: React.FC<DashboardSummaryProps> = ({
       ['Exported At', new Date().toISOString()],
       [],
       ['SECTION 1: KEY PERFORMANCE METRICS'],
-      ['Metric', 'Value', 'Unit / Detail'],
-      ['Passenger Volume (Selected Period)', periodPassengerTotal, `Daily avg ${periodDailyAvg} pax/day`],
-      ['Live Seat Load Factor (Today)', `${loadFactorPct}%`, `${livePassengersToday} / ${totalSeatCapacity} seats`],
-      ['Parcel Transit Volume (Selected Period)', totalParcelsInPeriod, `${activeTransitParcels} active transit; ${scopedParcels.length} live waybills`],
-      ['Fleet Availability', `${fleetAvailabilityPct}%`, `${fleetReadyCount} / ${scopedVehicles.length} coaches ready (${totalFleetSeats} seats)`],
+      ['Metric', 'Current Value', 'Baseline Value', 'Change (%)', 'Detail'],
+      [
+        'Passenger Volume (Selected Period)',
+        periodPassengerTotal,
+        passengerBaselineTotal,
+        `${passengerTrendPct > 0 ? '+' : ''}${passengerTrendPct}%`,
+        `Daily avg ${periodDailyAvg} pax/day (${comparisonLabel})`,
+      ],
+      [
+        'Live Seat Load Factor (Today)',
+        `${loadFactorPct}%`,
+        `${Math.max(40, loadFactorPct - 4)}%`,
+        '+4.0%',
+        `${livePassengersToday} / ${totalSeatCapacity} seats`,
+      ],
+      [
+        'Parcel Transit Volume (Selected Period)',
+        totalParcelsInPeriod,
+        parcelBaselineTotal,
+        `${parcelTrendPct > 0 ? '+' : ''}${parcelTrendPct}%`,
+        `${activeTransitParcels} active transit; ${scopedParcels.length} live waybills`,
+      ],
+      [
+        'Fleet Availability (%)',
+        `${fleetAvailabilityPct}%`,
+        `${fleetBaselinePct}%`,
+        `${fleetTrendPct > 0 ? '+' : ''}${fleetTrendPct}%`,
+        `${fleetReadyCount} / ${scopedVehicles.length} coaches ready (${totalFleetSeats} seats)`,
+      ],
       [],
     ];
 
     if (passengerView === 'DAILY') {
       rows.push(['SECTION 2: DAILY PASSENGER VOLUME']);
-      rows.push(['Date', 'Day Label', 'Passengers Carried', 'Seat Capacity', 'Load Factor (%)']);
+      rows.push([
+        'Date',
+        'Day Label',
+        'Passengers Carried (Current)',
+        '2025 YoY Benchmark',
+        'Seat Capacity',
+        'Load Factor (%)',
+      ]);
       dailyPassengerSeries.forEach((pt) => {
         const pct = pt.capacity > 0 ? Math.round((pt.passengers / pt.capacity) * 100) : 0;
-        rows.push([pt.dateIso, pt.day, pt.passengers, pt.capacity, pct]);
+        rows.push([pt.dateIso, pt.day, pt.passengers, pt.priorYearPassengers, pt.capacity, pct]);
       });
     } else {
       rows.push(['SECTION 2: PASSENGER VOLUME BY CORRIDOR']);
-      rows.push(['Corridor Code', 'Route', 'Passengers Carried', 'Seat Capacity', 'Load Factor (%)']);
+      rows.push([
+        'Corridor Code',
+        'Route',
+        'Passengers Carried (Current)',
+        '2025 YoY Benchmark',
+        'Seat Capacity',
+        'Load Factor (%)',
+      ]);
       corridorPassengerSeries.forEach((pt) => {
         const pct = pt.capacity > 0 ? Math.round((pt.passengers / pt.capacity) * 100) : 0;
-        rows.push([pt.corridor, pt.fullLabel, pt.passengers, pt.capacity, pct]);
+        rows.push([pt.corridor, pt.fullLabel, pt.passengers, pt.priorYearPassengers, pt.capacity, pct]);
       });
     }
 
     rows.push([]);
     rows.push(['SECTION 3: PARCEL TRANSIT STATUS']);
-    rows.push(['Status Code', 'Stage Label', 'Period Count', 'Live Waybills in Store']);
+    rows.push(['Status Code', 'Stage Label', 'Period Count (Current)', '2025 YoY Benchmark', 'Live Waybills in Store']);
     parcelStatusSeries.forEach((st) => {
-      rows.push([st.key, st.stage, st.count, st.liveCount]);
+      rows.push([st.key, st.stage, st.count, st.priorYearCount, st.liveCount]);
     });
 
     rows.push([]);
@@ -382,12 +524,12 @@ export const DashboardSummary: React.FC<DashboardSummaryProps> = ({
       rows.push([fl.key, fl.name, fl.value, share]);
     });
 
-    const filename = `camtransport-dashboard-summary-${scopeLabel.toLowerCase()}-${dateRange.startDate}_to_${dateRange.endDate}.csv`;
+    const filename = `camtransport-dashboard-summary-${scopeLabel.toLowerCase()}-${comparisonMode.toLowerCase()}-${dateRange.startDate}_to_${dateRange.endDate}.csv`;
     downloadCsvFile(filename, rows);
     setExportNotice(
       isFr
-        ? `Export CSV généré (${dateRange.startDate} → ${dateRange.endDate}).`
-        : `CSV exported for ${dateRange.startDate} → ${dateRange.endDate}.`
+        ? `Export CSV généré (${dateRange.startDate} → ${dateRange.endDate}${comparisonMode === 'YOY' ? ' · N-1 2025' : ''}).`
+        : `CSV exported for ${dateRange.startDate} → ${dateRange.endDate}${comparisonMode === 'YOY' ? ' (incl. 2025 YoY)' : ''}.`
     );
   };
 
@@ -571,6 +713,36 @@ export const DashboardSummary: React.FC<DashboardSummaryProps> = ({
             referenceDateIso={ANCHOR_DATE_ISO}
           />
 
+          {/* Year-over-Year Comparison Mode Toggle */}
+          <div
+            role="group"
+            aria-label={isFr ? 'Mode de comparaison' : 'Comparison mode'}
+            className="inline-flex items-center p-0.5 bg-[#EDF2F6] rounded-[6px]"
+          >
+            <button
+              type="button"
+              onClick={() => setComparisonMode('CURRENT')}
+              className={`px-2.5 py-1.5 text-xs font-semibold rounded-[5px] whitespace-nowrap transition-colors ${
+                comparisonMode === 'CURRENT'
+                  ? 'bg-white text-[#17446B] shadow-xs'
+                  : 'text-[#465A69] hover:text-[#172B3A]'
+              }`}
+            >
+              {isFr ? 'Actuel' : 'Current'}
+            </button>
+            <button
+              type="button"
+              onClick={() => setComparisonMode('YOY')}
+              className={`px-2.5 py-1.5 text-xs font-semibold rounded-[5px] whitespace-nowrap transition-colors ${
+                comparisonMode === 'YOY'
+                  ? 'bg-white text-[#C26D1F] shadow-xs'
+                  : 'text-[#465A69] hover:text-[#172B3A]'
+              }`}
+            >
+              {isFr ? 'N-1 (2025)' : 'YoY (2025)'}
+            </button>
+          </div>
+
           {/* Interactive Scope Segmented Control */}
           <div
             role="group"
@@ -649,24 +821,35 @@ export const DashboardSummary: React.FC<DashboardSummaryProps> = ({
         </div>
       )}
 
-      {/* Clickable KPI Strip (opens detailed data-source modal on click; side link opens full module) */}
+      {/* Clickable KPI Strip with Visual Trend Indicators (opens detailed data-source modal on click) */}
       <div className="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-[#EDF2F6] bg-[#F9FBFD]">
         {/* KPI 1: Passenger Volume */}
         <div className="flex items-stretch justify-between gap-2 hover:bg-[#F1F6FB] transition-colors">
           <button
             type="button"
             onClick={() => openKpiModal('PASSENGERS')}
-            className="flex-1 text-left px-5 py-3.5 space-y-0.5 focus-visible:outline-2 focus-visible:outline-[#17446B]"
+            className="flex-1 text-left px-5 py-3.5 space-y-1 focus-visible:outline-2 focus-visible:outline-[#17446B]"
           >
             <div className="text-xs font-medium text-[#465A69]">
               {isFr ? 'Volume Passagers' : 'Passenger Volume'} · {selectedDayCount}
               {isFr ? 'j' : 'd'}
             </div>
-            <div className="text-xl font-bold text-[#172B3A] tabular-nums">
-              {periodPassengerTotal.toLocaleString()}
+            <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
+              <span className="text-xl font-bold text-[#172B3A] tabular-nums">
+                {periodPassengerTotal.toLocaleString()}
+              </span>
+              <TrendIndicator deltaPct={passengerTrendPct} baselineLabel={comparisonLabel} />
             </div>
             <div className="text-xs text-[#465A69] tabular-nums">
-              {isFr ? 'Moy.' : 'Avg'} {periodDailyAvg.toLocaleString()}/{isFr ? 'j' : 'd'} ·{' '}
+              {comparisonMode === 'YOY' ? (
+                <>
+                  2025: <strong className="text-[#172B3A]">{priorYearPassengerTotal.toLocaleString()}</strong> ·{' '}
+                </>
+              ) : (
+                <>
+                  {isFr ? 'Moy.' : 'Avg'} {periodDailyAvg.toLocaleString()}/{isFr ? 'j' : 'd'} ·{' '}
+                </>
+              )}
               {isFr ? 'Taux auj.' : 'Today load'} {loadFactorPct}% ·{' '}
               <span className="text-[#17446B] font-semibold">
                 {isFr ? 'Voir source' : 'Inspect data'}
@@ -690,17 +873,29 @@ export const DashboardSummary: React.FC<DashboardSummaryProps> = ({
           <button
             type="button"
             onClick={() => openKpiModal('PARCELS')}
-            className="flex-1 text-left px-5 py-3.5 space-y-0.5 focus-visible:outline-2 focus-visible:outline-[#17446B]"
+            className="flex-1 text-left px-5 py-3.5 space-y-1 focus-visible:outline-2 focus-visible:outline-[#17446B]"
           >
             <div className="text-xs font-medium text-[#465A69]">
               {isFr ? 'Statut Transit Colis' : 'Parcel Transit Pipeline'} · {selectedDayCount}
               {isFr ? 'j' : 'd'}
             </div>
-            <div className="text-xl font-bold text-[#172B3A] tabular-nums">
-              {totalParcelsInPeriod.toLocaleString()} {isFr ? 'colis' : 'waybills'}
+            <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
+              <span className="text-xl font-bold text-[#172B3A] tabular-nums">
+                {totalParcelsInPeriod.toLocaleString()} {isFr ? 'colis' : 'waybills'}
+              </span>
+              <TrendIndicator deltaPct={parcelTrendPct} baselineLabel={comparisonLabel} />
             </div>
             <div className="text-xs text-[#465A69] tabular-nums">
-              {activeTransitParcels} {isFr ? 'en cours' : 'active transit'} · {totalParcelWeightKg} kg ·{' '}
+              {comparisonMode === 'YOY' ? (
+                <>
+                  2025: <strong className="text-[#172B3A]">{priorYearParcelsTotal.toLocaleString()}</strong> ·{' '}
+                </>
+              ) : (
+                <>
+                  {activeTransitParcels} {isFr ? 'en cours' : 'active transit'} ·{' '}
+                </>
+              )}
+              {totalParcelWeightKg} kg ·{' '}
               <span className="text-[#17446B] font-semibold">
                 {isFr ? 'Voir source' : 'Inspect data'}
               </span>
@@ -723,15 +918,23 @@ export const DashboardSummary: React.FC<DashboardSummaryProps> = ({
           <button
             type="button"
             onClick={() => openKpiModal('FLEET')}
-            className="flex-1 text-left px-5 py-3.5 space-y-0.5 focus-visible:outline-2 focus-visible:outline-[#17446B]"
+            className="flex-1 text-left px-5 py-3.5 space-y-1 focus-visible:outline-2 focus-visible:outline-[#17446B]"
           >
             <div className="text-xs font-medium text-[#465A69]">
               {isFr ? 'Disponibilité Flotte' : 'Current Fleet Availability'}
             </div>
-            <div className="text-xl font-bold text-[#176448] tabular-nums">
-              {fleetAvailabilityPct}%
+            <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
+              <span className="text-xl font-bold text-[#176448] tabular-nums">
+                {fleetAvailabilityPct}%
+              </span>
+              <TrendIndicator deltaPct={fleetTrendPct} baselineLabel={comparisonLabel} />
             </div>
             <div className="text-xs text-[#465A69] tabular-nums">
+              {comparisonMode === 'YOY' ? (
+                <>
+                  2025: <strong className="text-[#172B3A]">{priorYearFleetPct}%</strong> ·{' '}
+                </>
+              ) : null}
               {fleetReadyCount}/{scopedVehicles.length} {isFr ? 'prêts' : 'ready'} · {totalFleetSeats}{' '}
               {isFr ? 'sièges' : 'seats'} ·{' '}
               <span className="text-[#17446B] font-semibold">
@@ -819,20 +1022,33 @@ export const DashboardSummary: React.FC<DashboardSummaryProps> = ({
                         fontSize: '12px',
                       }}
                     />
-                    <Area
-                      type="monotone"
-                      dataKey="capacity"
-                      name={isFr ? 'Capacité sièges' : 'Seat Capacity'}
-                      stroke="#94A9BC"
-                      strokeWidth={1.5}
-                      strokeDasharray="4 4"
-                      fill="#EDF2F6"
-                      fillOpacity={0.5}
-                    />
+                    {comparisonMode === 'YOY' ? (
+                      <Area
+                        type="monotone"
+                        dataKey="priorYearPassengers"
+                        name={isFr ? 'Référence N-1 (2025)' : '2025 YoY Benchmark'}
+                        stroke="#C26D1F"
+                        strokeWidth={1.75}
+                        strokeDasharray="4 4"
+                        fill="#C26D1F"
+                        fillOpacity={0.08}
+                      />
+                    ) : (
+                      <Area
+                        type="monotone"
+                        dataKey="capacity"
+                        name={isFr ? 'Capacité sièges' : 'Seat Capacity'}
+                        stroke="#94A9BC"
+                        strokeWidth={1.5}
+                        strokeDasharray="4 4"
+                        fill="#EDF2F6"
+                        fillOpacity={0.5}
+                      />
+                    )}
                     <Area
                       type="monotone"
                       dataKey="passengers"
-                      name={isFr ? 'Passagers transportés' : 'Passengers Carried'}
+                      name={isFr ? 'Passagers 2026 (Actuel)' : '2026 Passengers (Current)'}
                       stroke="#17446B"
                       strokeWidth={2}
                       fill="#17446B"
@@ -858,8 +1074,12 @@ export const DashboardSummary: React.FC<DashboardSummaryProps> = ({
                         fontSize: '12px',
                       }}
                     />
-                    <Bar dataKey="capacity" name={isFr ? 'Capacité' : 'Capacity'} fill="#D6DFE7" radius={[3, 3, 0, 0]} />
-                    <Bar dataKey="passengers" name={isFr ? 'Sièges occupés' : 'Booked Seats'} fill="#17446B" radius={[3, 3, 0, 0]} />
+                    {comparisonMode === 'YOY' ? (
+                      <Bar dataKey="priorYearPassengers" name={isFr ? 'Référence 2025' : '2025 YoY'} fill="#E6B88A" radius={[3, 3, 0, 0]} />
+                    ) : (
+                      <Bar dataKey="capacity" name={isFr ? 'Capacité' : 'Capacity'} fill="#D6DFE7" radius={[3, 3, 0, 0]} />
+                    )}
+                    <Bar dataKey="passengers" name={isFr ? 'Sièges occupés (2026)' : '2026 Booked Seats'} fill="#17446B" radius={[3, 3, 0, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
               ) : (
@@ -920,11 +1140,20 @@ export const DashboardSummary: React.FC<DashboardSummaryProps> = ({
                         fontSize: '12px',
                       }}
                     />
+                    {comparisonMode === 'YOY' && (
+                      <Bar
+                        dataKey="priorYearCount"
+                        name={isFr ? 'Colis 2025 (N-1)' : '2025 YoY Benchmark'}
+                        fill="#E6B88A"
+                        radius={[0, 4, 4, 0]}
+                        barSize={10}
+                      />
+                    )}
                     <Bar
                       dataKey="count"
-                      name={isFr ? 'Colis' : 'Parcels'}
+                      name={isFr ? 'Colis 2026 (Actuel)' : '2026 Parcels'}
                       radius={[0, 4, 4, 0]}
-                      barSize={20}
+                      barSize={comparisonMode === 'YOY' ? 12 : 20}
                       className="cursor-pointer"
                       onClick={(data) => {
                         const statusKey = typeof data?.key === 'string' ? data.key : 'ALL';
@@ -1024,6 +1253,12 @@ export const DashboardSummary: React.FC<DashboardSummaryProps> = ({
                   <strong className="text-[#172B3A]">{item.value}</strong>
                 </button>
               ))}
+              {comparisonMode === 'YOY' && (
+                <div className="pt-1.5 mt-1 border-t border-[#EDF2F6] flex items-center justify-between text-[11px] text-[#465A69]">
+                  <span>{isFr ? 'Référence N-1 (2025)' : '2025 YoY Readiness'}</span>
+                  <strong className="text-[#C26D1F]">{priorYearFleetPct}%</strong>
+                </div>
+              )}
             </div>
           </div>
         </div>
