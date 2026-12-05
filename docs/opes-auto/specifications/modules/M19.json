@@ -1,0 +1,3350 @@
+{
+  "document": {
+    "id": "OPES-AUTO-SRS-001",
+    "version": "1.2.0",
+    "date": "2026-12-05",
+    "status": "Expanded engineering and UI/UX master specification; proposed baseline, not implemented or certified; supersedes v1.1.0",
+    "product": "OPES AUTO",
+    "subtitle": "Multi-branch Automotive Spare Parts ERP, HR, Payroll & SYSCOHADA Accounting",
+    "owner": "Opesware Technologies",
+    "normative_language": "MUST denotes an engineering requirement; SHOULD denotes a recommended default. Every production gate must have evidence.",
+    "parent_version": "1.1.0"
+  },
+  "module": {
+    "id": "M19",
+    "name": "Replenishment & Stock Planning",
+    "route": "/inventory/replenishment",
+    "roles": [
+      "Stock Manager",
+      "Buyer",
+      "Owner"
+    ],
+    "features": [
+      "Location min/max",
+      "safety stock",
+      "lead time",
+      "ABC/XYZ",
+      "historical demand",
+      "dead-stock detection",
+      "suggested transfers before purchasing",
+      "supplier order suggestions",
+      "demand exceptions"
+    ],
+    "workflow": "Review suggestion → compare available network stock → create transfer or requisition → approval; no automatic release",
+    "reports": [
+      "Reorder list",
+      "stock coverage",
+      "stockout rate",
+      "turnover",
+      "dead stock",
+      "forecast error"
+    ],
+    "collaborates_with": [
+      "M05",
+      "M06",
+      "M09",
+      "M12"
+    ],
+    "feature_contract_ids": [
+      "M19-F01",
+      "M19-F02",
+      "M19-F03"
+    ],
+    "screen_contract_ids": [
+      "M19-F01-L",
+      "M19-F01-D",
+      "M19-F01-A",
+      "M19-F02-L",
+      "M19-F02-D",
+      "M19-F02-A",
+      "M19-F03-L",
+      "M19-F03-D"
+    ],
+    "feature_traceability": [
+      {
+        "baseline_feature": "Location min/max",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M19-F01",
+          "M19-F02",
+          "M19-F03"
+        ]
+      },
+      {
+        "baseline_feature": "safety stock",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M19-F01",
+          "M19-F02",
+          "M19-F03"
+        ]
+      },
+      {
+        "baseline_feature": "lead time",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M19-F01",
+          "M19-F02",
+          "M19-F03"
+        ]
+      },
+      {
+        "baseline_feature": "ABC/XYZ",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M19-F01",
+          "M19-F02",
+          "M19-F03"
+        ]
+      },
+      {
+        "baseline_feature": "historical demand",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M19-F01",
+          "M19-F02",
+          "M19-F03"
+        ]
+      },
+      {
+        "baseline_feature": "dead-stock detection",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M19-F01",
+          "M19-F02",
+          "M19-F03"
+        ]
+      },
+      {
+        "baseline_feature": "suggested transfers before purchasing",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M19-F01",
+          "M19-F02",
+          "M19-F03"
+        ]
+      },
+      {
+        "baseline_feature": "supplier order suggestions",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M19-F01",
+          "M19-F02",
+          "M19-F03"
+        ]
+      },
+      {
+        "baseline_feature": "demand exceptions",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M19-F01",
+          "M19-F02",
+          "M19-F03"
+        ]
+      }
+    ]
+  },
+  "features": [
+    {
+      "id": "M19-F01",
+      "module_id": "M19",
+      "resource": "reorder-policies",
+      "name": "Min-max safety stock and sourcing policy",
+      "primary_actors": [
+        "Stock Manager",
+        "Buyer"
+      ],
+      "reviewers": [
+        "Owner",
+        "Stock Manager"
+      ],
+      "purpose": "Min-max safety stock and sourcing policy",
+      "web_route": "/inventory/reorder-policies",
+      "api_base": "/api/v1/inventory/reorder-policies",
+      "fields": [
+        {
+          "name": "partId",
+          "label": "Part id",
+          "required": true,
+          "type_ref": "ref",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "widget": "reference-picker"
+        },
+        {
+          "name": "locationId",
+          "label": "Location id",
+          "required": true,
+          "type_ref": "ref",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "widget": "reference-picker"
+        },
+        {
+          "name": "minQty",
+          "label": "Min qty",
+          "required": true,
+          "type_ref": "qty0",
+          "schema": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,6})?$",
+            "semantic": "nonnegative"
+          },
+          "widget": "decimal"
+        },
+        {
+          "name": "maxQty",
+          "label": "Max qty",
+          "required": true,
+          "type_ref": "qty",
+          "schema": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,6})?$",
+            "semantic": "strictly positive"
+          },
+          "widget": "decimal"
+        },
+        {
+          "name": "safetyStock",
+          "label": "Safety stock",
+          "required": true,
+          "type_ref": "qty0",
+          "schema": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,6})?$",
+            "semantic": "nonnegative"
+          },
+          "widget": "decimal"
+        },
+        {
+          "name": "leadDays",
+          "label": "Lead days",
+          "required": true,
+          "type_ref": "int",
+          "schema": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "widget": "integer"
+        },
+        {
+          "name": "preferredSupplierId",
+          "label": "Preferred supplier id",
+          "required": false,
+          "type_ref": "ref",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "widget": "reference-picker"
+        },
+        {
+          "name": "reorderMultiple",
+          "label": "Reorder multiple",
+          "required": false,
+          "type_ref": "qty",
+          "schema": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,6})?$",
+            "semantic": "strictly positive"
+          },
+          "widget": "decimal"
+        }
+      ],
+      "states": [
+        "DRAFT",
+        "REVIEW",
+        "ACTIVE"
+      ],
+      "actions": [
+        {
+          "action": "create",
+          "label": "Create",
+          "allowed_from": [
+            "NEW"
+          ],
+          "next_state": "DRAFT",
+          "actors": [
+            "Stock Manager",
+            "Buyer"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Set stock planning parameters",
+          "input_fields": [
+            {
+              "name": "partId",
+              "label": "Part id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "locationId",
+              "label": "Location id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "minQty",
+              "label": "Min qty",
+              "required": true,
+              "type_ref": "qty0",
+              "schema": {
+                "type": "string",
+                "pattern": "^\\d+(\\.\\d{1,6})?$",
+                "semantic": "nonnegative"
+              },
+              "widget": "decimal"
+            },
+            {
+              "name": "maxQty",
+              "label": "Max qty",
+              "required": true,
+              "type_ref": "qty",
+              "schema": {
+                "type": "string",
+                "pattern": "^\\d+(\\.\\d{1,6})?$",
+                "semantic": "strictly positive"
+              },
+              "widget": "decimal"
+            },
+            {
+              "name": "safetyStock",
+              "label": "Safety stock",
+              "required": true,
+              "type_ref": "qty0",
+              "schema": {
+                "type": "string",
+                "pattern": "^\\d+(\\.\\d{1,6})?$",
+                "semantic": "nonnegative"
+              },
+              "widget": "decimal"
+            },
+            {
+              "name": "leadDays",
+              "label": "Lead days",
+              "required": true,
+              "type_ref": "int",
+              "schema": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "widget": "integer"
+            },
+            {
+              "name": "preferredSupplierId",
+              "label": "Preferred supplier id",
+              "required": false,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "reorderMultiple",
+              "label": "Reorder multiple",
+              "required": false,
+              "type_ref": "qty",
+              "schema": {
+                "type": "string",
+                "pattern": "^\\d+(\\.\\d{1,6})?$",
+                "semantic": "strictly positive"
+              },
+              "widget": "decimal"
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "min <= max; positive reorder multiple; no automatic transfer or PO; version and source"
+          ]
+        },
+        {
+          "action": "edit-draft",
+          "label": "Save draft",
+          "allowed_from": [
+            "DRAFT"
+          ],
+          "next_state": "DRAFT",
+          "actors": [
+            "Stock Manager",
+            "Buyer"
+          ],
+          "executor": "authenticated human",
+          "effect": "Update only draft fields with optimistic version; record change history; no posting.",
+          "input_fields": [
+            {
+              "name": "partId",
+              "label": "Part id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "locationId",
+              "label": "Location id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "minQty",
+              "label": "Min qty",
+              "required": true,
+              "type_ref": "qty0",
+              "schema": {
+                "type": "string",
+                "pattern": "^\\d+(\\.\\d{1,6})?$",
+                "semantic": "nonnegative"
+              },
+              "widget": "decimal"
+            },
+            {
+              "name": "maxQty",
+              "label": "Max qty",
+              "required": true,
+              "type_ref": "qty",
+              "schema": {
+                "type": "string",
+                "pattern": "^\\d+(\\.\\d{1,6})?$",
+                "semantic": "strictly positive"
+              },
+              "widget": "decimal"
+            },
+            {
+              "name": "safetyStock",
+              "label": "Safety stock",
+              "required": true,
+              "type_ref": "qty0",
+              "schema": {
+                "type": "string",
+                "pattern": "^\\d+(\\.\\d{1,6})?$",
+                "semantic": "nonnegative"
+              },
+              "widget": "decimal"
+            },
+            {
+              "name": "leadDays",
+              "label": "Lead days",
+              "required": true,
+              "type_ref": "int",
+              "schema": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "widget": "integer"
+            },
+            {
+              "name": "preferredSupplierId",
+              "label": "Preferred supplier id",
+              "required": false,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "reorderMultiple",
+              "label": "Reorder multiple",
+              "required": false,
+              "type_ref": "qty",
+              "schema": {
+                "type": "string",
+                "pattern": "^\\d+(\\.\\d{1,6})?$",
+                "semantic": "strictly positive"
+              },
+              "widget": "decimal"
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key, payload hash and expected version",
+          "guards": [
+            "min <= max; positive reorder multiple; no automatic transfer or PO; version and source"
+          ]
+        },
+        {
+          "action": "submit",
+          "label": "Submit",
+          "allowed_from": [
+            "DRAFT"
+          ],
+          "next_state": "REVIEW",
+          "actors": [
+            "Stock Manager",
+            "Buyer"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Check demand and lead time",
+          "input_fields": [
+            {
+              "name": "notes",
+              "label": "Notes",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "min <= max; positive reorder multiple; no automatic transfer or PO; version and source"
+          ]
+        },
+        {
+          "action": "approve",
+          "label": "Approve",
+          "allowed_from": [
+            "REVIEW"
+          ],
+          "next_state": "ACTIVE",
+          "actors": [
+            "Owner",
+            "Stock Manager"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Activate effective parameters",
+          "input_fields": [
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "evidence",
+              "label": "Evidence",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "independent_review": true,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "min <= max; positive reorder multiple; no automatic transfer or PO; version and source"
+          ]
+        }
+      ],
+      "business_guards": [
+        "min <= max",
+        "positive reorder multiple",
+        "no automatic transfer or PO",
+        "version and source"
+      ],
+      "screen_ids": [
+        "M19-F01-L",
+        "M19-F01-D",
+        "M19-F01-A"
+      ],
+      "mobile": {
+        "mode": "read",
+        "route": "/(app)/inventory/reorder-policies",
+        "detail_route": "/(app)/inventory/reorder-policies/[id]",
+        "behavior": "Online scoped inquiry; heavy management edits on web; operational approvals online where authorized."
+      },
+      "data_contract": {
+        "ownership": "M19",
+        "storage": "Versioned domain aggregate or source-linked command record; persist only owning domain data; reuse baseline entity tables and migrations where already defined",
+        "common_columns": [
+          "id UUID",
+          "version BIGINT",
+          "business_id UUID",
+          "branch_id UUID where scoped",
+          "location_id UUID where scoped",
+          "created_by UUID",
+          "created_at TIMESTAMPTZ",
+          "updated_at TIMESTAMPTZ",
+          "state",
+          "correlation_id UUID"
+        ],
+        "fields": [
+          {
+            "name": "partId",
+            "label": "Part id",
+            "required": true,
+            "type_ref": "ref",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "widget": "reference-picker"
+          },
+          {
+            "name": "locationId",
+            "label": "Location id",
+            "required": true,
+            "type_ref": "ref",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "widget": "reference-picker"
+          },
+          {
+            "name": "minQty",
+            "label": "Min qty",
+            "required": true,
+            "type_ref": "qty0",
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d+(\\.\\d{1,6})?$",
+              "semantic": "nonnegative"
+            },
+            "widget": "decimal"
+          },
+          {
+            "name": "maxQty",
+            "label": "Max qty",
+            "required": true,
+            "type_ref": "qty",
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d+(\\.\\d{1,6})?$",
+              "semantic": "strictly positive"
+            },
+            "widget": "decimal"
+          },
+          {
+            "name": "safetyStock",
+            "label": "Safety stock",
+            "required": true,
+            "type_ref": "qty0",
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d+(\\.\\d{1,6})?$",
+              "semantic": "nonnegative"
+            },
+            "widget": "decimal"
+          },
+          {
+            "name": "leadDays",
+            "label": "Lead days",
+            "required": true,
+            "type_ref": "int",
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "widget": "integer"
+          },
+          {
+            "name": "preferredSupplierId",
+            "label": "Preferred supplier id",
+            "required": false,
+            "type_ref": "ref",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "widget": "reference-picker"
+          },
+          {
+            "name": "reorderMultiple",
+            "label": "Reorder multiple",
+            "required": false,
+            "type_ref": "qty",
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d+(\\.\\d{1,6})?$",
+              "semantic": "strictly positive"
+            },
+            "widget": "decimal"
+          }
+        ],
+        "constraints": [
+          "FKs for referenced domain IDs; validate same legal entity and authorized location",
+          "NOT NULL required fields (draft exceptions only as explicitly permitted)",
+          "UNIQUE business key per applicable domain; idempotency record unique on actor/device + key",
+          "Separate child line table for lines, indexed FK, exact decimal numeric; no arbitrary floating point",
+          "Posted facts append-only; projection rebuilt from source; versioned master data effective-dated",
+          "min <= max; positive reorder multiple; no automatic transfer or PO; version and source"
+        ]
+      },
+      "reports_and_links": [
+        "Reorder list",
+        "stock coverage",
+        "stockout rate",
+        "turnover",
+        "dead stock",
+        "forecast error"
+      ],
+      "dependencies": [
+        "M05",
+        "M06",
+        "M09",
+        "M12"
+      ],
+      "baseline_features_retained": [
+        "Location min/max",
+        "safety stock",
+        "lead time",
+        "ABC/XYZ",
+        "historical demand",
+        "dead-stock detection",
+        "suggested transfers before purchasing",
+        "supplier order suggestions",
+        "demand exceptions"
+      ]
+    },
+    {
+      "id": "M19-F02",
+      "module_id": "M19",
+      "resource": "replenishment-plans",
+      "name": "Demand planning and suggested replenishment",
+      "primary_actors": [
+        "Stock Manager",
+        "Buyer"
+      ],
+      "reviewers": [
+        "Stock Manager",
+        "Owner"
+      ],
+      "purpose": "Demand planning and suggested replenishment",
+      "web_route": "/inventory/replenishment-plans",
+      "api_base": "/api/v1/inventory/replenishment-plans",
+      "fields": [
+        {
+          "name": "branchId",
+          "label": "Branch id",
+          "required": false,
+          "type_ref": "ref",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "widget": "reference-picker"
+        },
+        {
+          "name": "locationId",
+          "label": "Location id",
+          "required": true,
+          "type_ref": "ref",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "widget": "reference-picker"
+        },
+        {
+          "name": "horizonDays",
+          "label": "Horizon days",
+          "required": true,
+          "type_ref": "int",
+          "schema": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "widget": "integer"
+        },
+        {
+          "name": "fromDate",
+          "label": "From date",
+          "required": true,
+          "type_ref": "date",
+          "schema": {
+            "type": "string",
+            "format": "date"
+          },
+          "widget": "date"
+        },
+        {
+          "name": "method",
+          "label": "Method",
+          "required": true,
+          "type_ref": "enum(MIN_MAX/HISTORICAL_DEMAND)",
+          "schema": {
+            "type": "string",
+            "enum": [
+              "MIN_MAX",
+              "HISTORICAL_DEMAND"
+            ]
+          },
+          "widget": "select"
+        },
+        {
+          "name": "notes",
+          "label": "Notes",
+          "required": false,
+          "type_ref": "s",
+          "schema": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "widget": "text"
+        }
+      ],
+      "states": [
+        "DRAFT",
+        "CALCULATED",
+        "REVIEW",
+        "APPROVED"
+      ],
+      "actions": [
+        {
+          "action": "create",
+          "label": "Create",
+          "allowed_from": [
+            "NEW"
+          ],
+          "next_state": "DRAFT",
+          "actors": [
+            "Stock Manager",
+            "Buyer"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Select planning horizon",
+          "input_fields": [
+            {
+              "name": "branchId",
+              "label": "Branch id",
+              "required": false,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "locationId",
+              "label": "Location id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "horizonDays",
+              "label": "Horizon days",
+              "required": true,
+              "type_ref": "int",
+              "schema": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "widget": "integer"
+            },
+            {
+              "name": "fromDate",
+              "label": "From date",
+              "required": true,
+              "type_ref": "date",
+              "schema": {
+                "type": "string",
+                "format": "date"
+              },
+              "widget": "date"
+            },
+            {
+              "name": "method",
+              "label": "Method",
+              "required": true,
+              "type_ref": "enum(MIN_MAX/HISTORICAL_DEMAND)",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "MIN_MAX",
+                  "HISTORICAL_DEMAND"
+                ]
+              },
+              "widget": "select"
+            },
+            {
+              "name": "notes",
+              "label": "Notes",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "Suggestions cannot post stock or bypass approvals; exclude stale availability; demand net of returns and exceptional events; prevent duplicate proposals"
+          ]
+        },
+        {
+          "action": "edit-draft",
+          "label": "Save draft",
+          "allowed_from": [
+            "DRAFT"
+          ],
+          "next_state": "DRAFT",
+          "actors": [
+            "Stock Manager",
+            "Buyer"
+          ],
+          "executor": "authenticated human",
+          "effect": "Update only draft fields with optimistic version; record change history; no posting.",
+          "input_fields": [
+            {
+              "name": "branchId",
+              "label": "Branch id",
+              "required": false,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "locationId",
+              "label": "Location id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "horizonDays",
+              "label": "Horizon days",
+              "required": true,
+              "type_ref": "int",
+              "schema": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "widget": "integer"
+            },
+            {
+              "name": "fromDate",
+              "label": "From date",
+              "required": true,
+              "type_ref": "date",
+              "schema": {
+                "type": "string",
+                "format": "date"
+              },
+              "widget": "date"
+            },
+            {
+              "name": "method",
+              "label": "Method",
+              "required": true,
+              "type_ref": "enum(MIN_MAX/HISTORICAL_DEMAND)",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "MIN_MAX",
+                  "HISTORICAL_DEMAND"
+                ]
+              },
+              "widget": "select"
+            },
+            {
+              "name": "notes",
+              "label": "Notes",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key, payload hash and expected version",
+          "guards": [
+            "Suggestions cannot post stock or bypass approvals; exclude stale availability; demand net of returns and exceptional events; prevent duplicate proposals"
+          ]
+        },
+        {
+          "action": "calculate",
+          "label": "Calculate",
+          "allowed_from": [
+            "DRAFT"
+          ],
+          "next_state": "CALCULATED",
+          "actors": [
+            "Stock Manager",
+            "Buyer"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Use available stock open commitments demand and lead time",
+          "input_fields": [
+            {
+              "name": "notes",
+              "label": "Notes",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "Suggestions cannot post stock or bypass approvals; exclude stale availability; demand net of returns and exceptional events; prevent duplicate proposals"
+          ]
+        },
+        {
+          "action": "submit",
+          "label": "Submit",
+          "allowed_from": [
+            "CALCULATED"
+          ],
+          "next_state": "REVIEW",
+          "actors": [
+            "Stock Manager",
+            "Buyer"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Review transfer-first suggestions and exceptions",
+          "input_fields": [
+            {
+              "name": "notes",
+              "label": "Notes",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "Suggestions cannot post stock or bypass approvals; exclude stale availability; demand net of returns and exceptional events; prevent duplicate proposals"
+          ]
+        },
+        {
+          "action": "approve",
+          "label": "Approve",
+          "allowed_from": [
+            "REVIEW"
+          ],
+          "next_state": "APPROVED",
+          "actors": [
+            "Stock Manager",
+            "Owner"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Generate linked M06 or M09 drafts only",
+          "input_fields": [
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "evidence",
+              "label": "Evidence",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "independent_review": true,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "Suggestions cannot post stock or bypass approvals; exclude stale availability; demand net of returns and exceptional events; prevent duplicate proposals"
+          ]
+        }
+      ],
+      "business_guards": [
+        "Suggestions cannot post stock or bypass approvals",
+        "exclude stale availability",
+        "demand net of returns and exceptional events",
+        "prevent duplicate proposals"
+      ],
+      "screen_ids": [
+        "M19-F02-L",
+        "M19-F02-D",
+        "M19-F02-A"
+      ],
+      "mobile": {
+        "mode": "read",
+        "route": "/(app)/inventory/replenishment-plans",
+        "detail_route": "/(app)/inventory/replenishment-plans/[id]",
+        "behavior": "Online scoped inquiry; heavy management edits on web; operational approvals online where authorized."
+      },
+      "data_contract": {
+        "ownership": "M19",
+        "storage": "Versioned domain aggregate or source-linked command record; persist only owning domain data; reuse baseline entity tables and migrations where already defined",
+        "common_columns": [
+          "id UUID",
+          "version BIGINT",
+          "business_id UUID",
+          "branch_id UUID where scoped",
+          "location_id UUID where scoped",
+          "created_by UUID",
+          "created_at TIMESTAMPTZ",
+          "updated_at TIMESTAMPTZ",
+          "state",
+          "correlation_id UUID"
+        ],
+        "fields": [
+          {
+            "name": "branchId",
+            "label": "Branch id",
+            "required": false,
+            "type_ref": "ref",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "widget": "reference-picker"
+          },
+          {
+            "name": "locationId",
+            "label": "Location id",
+            "required": true,
+            "type_ref": "ref",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "widget": "reference-picker"
+          },
+          {
+            "name": "horizonDays",
+            "label": "Horizon days",
+            "required": true,
+            "type_ref": "int",
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "widget": "integer"
+          },
+          {
+            "name": "fromDate",
+            "label": "From date",
+            "required": true,
+            "type_ref": "date",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "widget": "date"
+          },
+          {
+            "name": "method",
+            "label": "Method",
+            "required": true,
+            "type_ref": "enum(MIN_MAX/HISTORICAL_DEMAND)",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "MIN_MAX",
+                "HISTORICAL_DEMAND"
+              ]
+            },
+            "widget": "select"
+          },
+          {
+            "name": "notes",
+            "label": "Notes",
+            "required": false,
+            "type_ref": "s",
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            },
+            "widget": "text"
+          }
+        ],
+        "constraints": [
+          "FKs for referenced domain IDs; validate same legal entity and authorized location",
+          "NOT NULL required fields (draft exceptions only as explicitly permitted)",
+          "UNIQUE business key per applicable domain; idempotency record unique on actor/device + key",
+          "Separate child line table for lines, indexed FK, exact decimal numeric; no arbitrary floating point",
+          "Posted facts append-only; projection rebuilt from source; versioned master data effective-dated",
+          "Suggestions cannot post stock or bypass approvals; exclude stale availability; demand net of returns and exceptional events; prevent duplicate proposals"
+        ]
+      },
+      "reports_and_links": [
+        "Reorder list",
+        "stock coverage",
+        "stockout rate",
+        "turnover",
+        "dead stock",
+        "forecast error"
+      ],
+      "dependencies": [
+        "M05",
+        "M06",
+        "M09",
+        "M12"
+      ],
+      "baseline_features_retained": [
+        "Location min/max",
+        "safety stock",
+        "lead time",
+        "ABC/XYZ",
+        "historical demand",
+        "dead-stock detection",
+        "suggested transfers before purchasing",
+        "supplier order suggestions",
+        "demand exceptions"
+      ]
+    },
+    {
+      "id": "M19-F03",
+      "module_id": "M19",
+      "resource": "inventory-analysis",
+      "name": "ABC XYZ slow and dead-stock analysis",
+      "primary_actors": [
+        "Stock Manager",
+        "Buyer",
+        "Owner",
+        "Accountant"
+      ],
+      "reviewers": [],
+      "purpose": "ABC XYZ slow and dead-stock analysis",
+      "web_route": "/inventory/inventory-analysis",
+      "api_base": "/api/v1/inventory/inventory-analysis",
+      "fields": [
+        {
+          "name": "branchId",
+          "label": "Branch id",
+          "required": false,
+          "type_ref": "ref",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "widget": "reference-picker"
+        },
+        {
+          "name": "locationId",
+          "label": "Location id",
+          "required": false,
+          "type_ref": "ref",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "widget": "reference-picker"
+        },
+        {
+          "name": "fromDate",
+          "label": "From date",
+          "required": true,
+          "type_ref": "date",
+          "schema": {
+            "type": "string",
+            "format": "date"
+          },
+          "widget": "date"
+        },
+        {
+          "name": "toDate",
+          "label": "To date",
+          "required": true,
+          "type_ref": "date",
+          "schema": {
+            "type": "string",
+            "format": "date"
+          },
+          "widget": "date"
+        },
+        {
+          "name": "analysisType",
+          "label": "Analysis type",
+          "required": true,
+          "type_ref": "enum(ABC/XYZ/SLOW/DEAD/STOCKOUT)",
+          "schema": {
+            "type": "string",
+            "enum": [
+              "ABC",
+              "XYZ",
+              "SLOW",
+              "DEAD",
+              "STOCKOUT"
+            ]
+          },
+          "widget": "select"
+        }
+      ],
+      "states": [
+        "VIEW"
+      ],
+      "actions": [
+        {
+          "action": "query",
+          "label": "Query",
+          "allowed_from": [
+            "ANY_AUTHORIZED"
+          ],
+          "next_state": "VIEW",
+          "actors": [
+            "Stock Manager",
+            "Buyer",
+            "Owner",
+            "Accountant"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Calculate documented demand value variability and aging metrics",
+          "input_fields": [
+            {
+              "name": "branchId",
+              "label": "Branch id",
+              "required": false,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "locationId",
+              "label": "Location id",
+              "required": false,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "fromDate",
+              "label": "From date",
+              "required": true,
+              "type_ref": "date",
+              "schema": {
+                "type": "string",
+                "format": "date"
+              },
+              "widget": "date"
+            },
+            {
+              "name": "toDate",
+              "label": "To date",
+              "required": true,
+              "type_ref": "date",
+              "schema": {
+                "type": "string",
+                "format": "date"
+              },
+              "widget": "date"
+            },
+            {
+              "name": "analysisType",
+              "label": "Analysis type",
+              "required": true,
+              "type_ref": "enum(ABC/XYZ/SLOW/DEAD/STOCKOUT)",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "ABC",
+                  "XYZ",
+                  "SLOW",
+                  "DEAD",
+                  "STOCKOUT"
+                ]
+              },
+              "widget": "select"
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "Read only; stable cursor and as-of watermark",
+          "guards": [
+            "Expose calculation and date range; no automated write-off; cost visible only with permission; null demand distinct from zero"
+          ]
+        }
+      ],
+      "business_guards": [
+        "Expose calculation and date range",
+        "no automated write-off",
+        "cost visible only with permission",
+        "null demand distinct from zero"
+      ],
+      "screen_ids": [
+        "M19-F03-L",
+        "M19-F03-D"
+      ],
+      "mobile": {
+        "mode": "read",
+        "route": "/(app)/inventory/inventory-analysis",
+        "detail_route": "/(app)/inventory/inventory-analysis/[id]",
+        "behavior": "Online scoped inquiry; heavy management edits on web; operational approvals online where authorized."
+      },
+      "data_contract": {
+        "ownership": "M19",
+        "storage": "Read projection from owning domain; no independent balance or transaction table",
+        "common_columns": [
+          "id UUID",
+          "version BIGINT",
+          "business_id UUID",
+          "branch_id UUID where scoped",
+          "location_id UUID where scoped",
+          "created_by UUID",
+          "created_at TIMESTAMPTZ",
+          "updated_at TIMESTAMPTZ",
+          "state",
+          "correlation_id UUID"
+        ],
+        "fields": [
+          {
+            "name": "branchId",
+            "label": "Branch id",
+            "required": false,
+            "type_ref": "ref",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "widget": "reference-picker"
+          },
+          {
+            "name": "locationId",
+            "label": "Location id",
+            "required": false,
+            "type_ref": "ref",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "widget": "reference-picker"
+          },
+          {
+            "name": "fromDate",
+            "label": "From date",
+            "required": true,
+            "type_ref": "date",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "widget": "date"
+          },
+          {
+            "name": "toDate",
+            "label": "To date",
+            "required": true,
+            "type_ref": "date",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "widget": "date"
+          },
+          {
+            "name": "analysisType",
+            "label": "Analysis type",
+            "required": true,
+            "type_ref": "enum(ABC/XYZ/SLOW/DEAD/STOCKOUT)",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "ABC",
+                "XYZ",
+                "SLOW",
+                "DEAD",
+                "STOCKOUT"
+              ]
+            },
+            "widget": "select"
+          }
+        ],
+        "constraints": [
+          "FKs for referenced domain IDs; validate same legal entity and authorized location",
+          "NOT NULL required fields (draft exceptions only as explicitly permitted)",
+          "UNIQUE business key per applicable domain; idempotency record unique on actor/device + key",
+          "Separate child line table for lines, indexed FK, exact decimal numeric; no arbitrary floating point",
+          "Posted facts append-only; projection rebuilt from source; versioned master data effective-dated",
+          "Expose calculation and date range; no automated write-off; cost visible only with permission; null demand distinct from zero"
+        ]
+      },
+      "reports_and_links": [
+        "Reorder list",
+        "stock coverage",
+        "stockout rate",
+        "turnover",
+        "dead stock",
+        "forecast error"
+      ],
+      "dependencies": [
+        "M05",
+        "M06",
+        "M09",
+        "M12"
+      ],
+      "baseline_features_retained": [
+        "Location min/max",
+        "safety stock",
+        "lead time",
+        "ABC/XYZ",
+        "historical demand",
+        "dead-stock detection",
+        "suggested transfers before purchasing",
+        "supplier order suggestions",
+        "demand exceptions"
+      ]
+    }
+  ],
+  "screens": [
+    {
+      "module_id": "M19",
+      "feature_id": "M19-F01",
+      "title": "Min-max safety stock and sourcing policy",
+      "icon": "ChartNoAxesCombined",
+      "roles": [
+        "Stock Manager",
+        "Buyer",
+        "Owner"
+      ],
+      "scope": "company/branch/location/self plus field ACL and server permittedActions",
+      "state_contract": "UX-STATE-01",
+      "accessibility": "UX-A11Y-01",
+      "mobile_mode": "read",
+      "id": "M19-F01-L",
+      "type": "list_or_inquiry",
+      "route": "/inventory/reorder-policies",
+      "layout": "UX-LIST-01",
+      "columns": [
+        {
+          "field": "partId",
+          "label": "Part id",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "locationId",
+          "label": "Location id",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "minQty",
+          "label": "Min qty",
+          "align": "right",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "maxQty",
+          "label": "Max qty",
+          "align": "right",
+          "sortable": true,
+          "mobile_priority": false,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "status",
+          "label": "Status",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        }
+      ],
+      "filters": [
+        {
+          "field": "locationId",
+          "control": "typed picker from domain schema",
+          "server_side": true
+        },
+        {
+          "field": "status",
+          "control": "typed picker from domain schema",
+          "server_side": true
+        }
+      ],
+      "primary_action": "create",
+      "row_action": "Open detail if allowed",
+      "empty_copy": "No records match your filters. Clear filters or start an authorized action.",
+      "default_page_size": 25,
+      "sort": "stable domain timestamp desc then ID; master data label asc then ID"
+    },
+    {
+      "module_id": "M19",
+      "feature_id": "M19-F01",
+      "title": "Min-max safety stock and sourcing policy",
+      "icon": "ChartNoAxesCombined",
+      "roles": [
+        "Stock Manager",
+        "Buyer",
+        "Owner"
+      ],
+      "scope": "company/branch/location/self plus field ACL and server permittedActions",
+      "state_contract": "UX-STATE-01",
+      "accessibility": "UX-A11Y-01",
+      "mobile_mode": "read",
+      "id": "M19-F01-D",
+      "type": "detail",
+      "route": "/inventory/reorder-policies/:id",
+      "layout": "UX-DETAIL-01",
+      "header_fields": [
+        "partId",
+        "locationId",
+        "minQty",
+        "status"
+      ],
+      "tabs": [
+        {
+          "label": "Overview",
+          "fields": [
+            "partId",
+            "locationId",
+            "minQty",
+            "maxQty",
+            "safetyStock",
+            "leadDays",
+            "preferredSupplierId",
+            "reorderMultiple",
+            "partId",
+            "locationId",
+            "minQty",
+            "maxQty",
+            "status"
+          ]
+        },
+        {
+          "label": "History",
+          "content": "Scoped audit and state timeline; before/after redacted"
+        },
+        {
+          "label": "Related records",
+          "content": "Authorized linked source documents, approvals, postings and exceptions"
+        }
+      ],
+      "actions": [
+        "edit-draft",
+        "submit",
+        "approve"
+      ],
+      "read_only": false
+    },
+    {
+      "module_id": "M19",
+      "feature_id": "M19-F01",
+      "title": "Min-max safety stock and sourcing policy",
+      "icon": "ChartNoAxesCombined",
+      "roles": [
+        "Stock Manager",
+        "Buyer",
+        "Owner"
+      ],
+      "scope": "company/branch/location/self plus field ACL and server permittedActions",
+      "state_contract": "UX-STATE-01",
+      "accessibility": "UX-A11Y-01",
+      "mobile_mode": "read",
+      "id": "M19-F01-A",
+      "type": "action_form",
+      "route": "/inventory/reorder-policies/:id/actions/:action",
+      "create_route": "/inventory/reorder-policies/new",
+      "layout": "UX-FORM-01",
+      "forms": [
+        {
+          "action": "create",
+          "fields": [
+            {
+              "name": "partId",
+              "label": "Part id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "locationId",
+              "label": "Location id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "minQty",
+              "label": "Min qty",
+              "required": true,
+              "type_ref": "qty0",
+              "schema": {
+                "type": "string",
+                "pattern": "^\\d+(\\.\\d{1,6})?$",
+                "semantic": "nonnegative"
+              },
+              "widget": "decimal"
+            },
+            {
+              "name": "maxQty",
+              "label": "Max qty",
+              "required": true,
+              "type_ref": "qty",
+              "schema": {
+                "type": "string",
+                "pattern": "^\\d+(\\.\\d{1,6})?$",
+                "semantic": "strictly positive"
+              },
+              "widget": "decimal"
+            },
+            {
+              "name": "safetyStock",
+              "label": "Safety stock",
+              "required": true,
+              "type_ref": "qty0",
+              "schema": {
+                "type": "string",
+                "pattern": "^\\d+(\\.\\d{1,6})?$",
+                "semantic": "nonnegative"
+              },
+              "widget": "decimal"
+            },
+            {
+              "name": "leadDays",
+              "label": "Lead days",
+              "required": true,
+              "type_ref": "int",
+              "schema": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "widget": "integer"
+            },
+            {
+              "name": "preferredSupplierId",
+              "label": "Preferred supplier id",
+              "required": false,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "reorderMultiple",
+              "label": "Reorder multiple",
+              "required": false,
+              "type_ref": "qty",
+              "schema": {
+                "type": "string",
+                "pattern": "^\\d+(\\.\\d{1,6})?$",
+                "semantic": "strictly positive"
+              },
+              "widget": "decimal"
+            }
+          ],
+          "confirmation": "inline preview and validation"
+        },
+        {
+          "action": "edit-draft",
+          "fields": [
+            {
+              "name": "partId",
+              "label": "Part id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "locationId",
+              "label": "Location id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "minQty",
+              "label": "Min qty",
+              "required": true,
+              "type_ref": "qty0",
+              "schema": {
+                "type": "string",
+                "pattern": "^\\d+(\\.\\d{1,6})?$",
+                "semantic": "nonnegative"
+              },
+              "widget": "decimal"
+            },
+            {
+              "name": "maxQty",
+              "label": "Max qty",
+              "required": true,
+              "type_ref": "qty",
+              "schema": {
+                "type": "string",
+                "pattern": "^\\d+(\\.\\d{1,6})?$",
+                "semantic": "strictly positive"
+              },
+              "widget": "decimal"
+            },
+            {
+              "name": "safetyStock",
+              "label": "Safety stock",
+              "required": true,
+              "type_ref": "qty0",
+              "schema": {
+                "type": "string",
+                "pattern": "^\\d+(\\.\\d{1,6})?$",
+                "semantic": "nonnegative"
+              },
+              "widget": "decimal"
+            },
+            {
+              "name": "leadDays",
+              "label": "Lead days",
+              "required": true,
+              "type_ref": "int",
+              "schema": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "widget": "integer"
+            },
+            {
+              "name": "preferredSupplierId",
+              "label": "Preferred supplier id",
+              "required": false,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "reorderMultiple",
+              "label": "Reorder multiple",
+              "required": false,
+              "type_ref": "qty",
+              "schema": {
+                "type": "string",
+                "pattern": "^\\d+(\\.\\d{1,6})?$",
+                "semantic": "strictly positive"
+              },
+              "widget": "decimal"
+            }
+          ],
+          "confirmation": "inline preview and validation"
+        },
+        {
+          "action": "submit",
+          "fields": [
+            {
+              "name": "notes",
+              "label": "Notes",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "confirmation": "inline preview and validation"
+        },
+        {
+          "action": "approve",
+          "fields": [
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "evidence",
+              "label": "Evidence",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "confirmation": "UX-CONFIRM-01"
+        }
+      ],
+      "footer": [
+        "Cancel",
+        "Save draft where allowed",
+        "Submit named action"
+      ],
+      "no_optimistic_success": true
+    },
+    {
+      "module_id": "M19",
+      "feature_id": "M19-F02",
+      "title": "Demand planning and suggested replenishment",
+      "icon": "ChartNoAxesCombined",
+      "roles": [
+        "Stock Manager",
+        "Buyer",
+        "Owner"
+      ],
+      "scope": "company/branch/location/self plus field ACL and server permittedActions",
+      "state_contract": "UX-STATE-01",
+      "accessibility": "UX-A11Y-01",
+      "mobile_mode": "read",
+      "id": "M19-F02-L",
+      "type": "list_or_inquiry",
+      "route": "/inventory/replenishment-plans",
+      "layout": "UX-LIST-01",
+      "columns": [
+        {
+          "field": "locationId",
+          "label": "Location id",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "horizonDays",
+          "label": "Horizon days",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "suggestedCount",
+          "label": "Suggested count",
+          "align": "right",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "status",
+          "label": "Status",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        }
+      ],
+      "filters": [
+        {
+          "field": "locationId",
+          "control": "typed picker from domain schema",
+          "server_side": true
+        },
+        {
+          "field": "status",
+          "control": "typed picker from domain schema",
+          "server_side": true
+        }
+      ],
+      "primary_action": "create",
+      "row_action": "Open detail if allowed",
+      "empty_copy": "No records match your filters. Clear filters or start an authorized action.",
+      "default_page_size": 25,
+      "sort": "stable domain timestamp desc then ID; master data label asc then ID"
+    },
+    {
+      "module_id": "M19",
+      "feature_id": "M19-F02",
+      "title": "Demand planning and suggested replenishment",
+      "icon": "ChartNoAxesCombined",
+      "roles": [
+        "Stock Manager",
+        "Buyer",
+        "Owner"
+      ],
+      "scope": "company/branch/location/self plus field ACL and server permittedActions",
+      "state_contract": "UX-STATE-01",
+      "accessibility": "UX-A11Y-01",
+      "mobile_mode": "read",
+      "id": "M19-F02-D",
+      "type": "detail",
+      "route": "/inventory/replenishment-plans/:id",
+      "layout": "UX-DETAIL-01",
+      "header_fields": [
+        "locationId",
+        "horizonDays",
+        "suggestedCount",
+        "status"
+      ],
+      "tabs": [
+        {
+          "label": "Overview",
+          "fields": [
+            "branchId",
+            "locationId",
+            "horizonDays",
+            "fromDate",
+            "method",
+            "notes",
+            "locationId",
+            "horizonDays",
+            "suggestedCount",
+            "status"
+          ]
+        },
+        {
+          "label": "History",
+          "content": "Scoped audit and state timeline; before/after redacted"
+        },
+        {
+          "label": "Related records",
+          "content": "Authorized linked source documents, approvals, postings and exceptions"
+        }
+      ],
+      "actions": [
+        "edit-draft",
+        "calculate",
+        "submit",
+        "approve"
+      ],
+      "read_only": false
+    },
+    {
+      "module_id": "M19",
+      "feature_id": "M19-F02",
+      "title": "Demand planning and suggested replenishment",
+      "icon": "ChartNoAxesCombined",
+      "roles": [
+        "Stock Manager",
+        "Buyer",
+        "Owner"
+      ],
+      "scope": "company/branch/location/self plus field ACL and server permittedActions",
+      "state_contract": "UX-STATE-01",
+      "accessibility": "UX-A11Y-01",
+      "mobile_mode": "read",
+      "id": "M19-F02-A",
+      "type": "action_form",
+      "route": "/inventory/replenishment-plans/:id/actions/:action",
+      "create_route": "/inventory/replenishment-plans/new",
+      "layout": "UX-FORM-01",
+      "forms": [
+        {
+          "action": "create",
+          "fields": [
+            {
+              "name": "branchId",
+              "label": "Branch id",
+              "required": false,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "locationId",
+              "label": "Location id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "horizonDays",
+              "label": "Horizon days",
+              "required": true,
+              "type_ref": "int",
+              "schema": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "widget": "integer"
+            },
+            {
+              "name": "fromDate",
+              "label": "From date",
+              "required": true,
+              "type_ref": "date",
+              "schema": {
+                "type": "string",
+                "format": "date"
+              },
+              "widget": "date"
+            },
+            {
+              "name": "method",
+              "label": "Method",
+              "required": true,
+              "type_ref": "enum(MIN_MAX/HISTORICAL_DEMAND)",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "MIN_MAX",
+                  "HISTORICAL_DEMAND"
+                ]
+              },
+              "widget": "select"
+            },
+            {
+              "name": "notes",
+              "label": "Notes",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "confirmation": "inline preview and validation"
+        },
+        {
+          "action": "edit-draft",
+          "fields": [
+            {
+              "name": "branchId",
+              "label": "Branch id",
+              "required": false,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "locationId",
+              "label": "Location id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "horizonDays",
+              "label": "Horizon days",
+              "required": true,
+              "type_ref": "int",
+              "schema": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "widget": "integer"
+            },
+            {
+              "name": "fromDate",
+              "label": "From date",
+              "required": true,
+              "type_ref": "date",
+              "schema": {
+                "type": "string",
+                "format": "date"
+              },
+              "widget": "date"
+            },
+            {
+              "name": "method",
+              "label": "Method",
+              "required": true,
+              "type_ref": "enum(MIN_MAX/HISTORICAL_DEMAND)",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "MIN_MAX",
+                  "HISTORICAL_DEMAND"
+                ]
+              },
+              "widget": "select"
+            },
+            {
+              "name": "notes",
+              "label": "Notes",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "confirmation": "inline preview and validation"
+        },
+        {
+          "action": "calculate",
+          "fields": [
+            {
+              "name": "notes",
+              "label": "Notes",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "confirmation": "inline preview and validation"
+        },
+        {
+          "action": "submit",
+          "fields": [
+            {
+              "name": "notes",
+              "label": "Notes",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "confirmation": "inline preview and validation"
+        },
+        {
+          "action": "approve",
+          "fields": [
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "evidence",
+              "label": "Evidence",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "confirmation": "UX-CONFIRM-01"
+        }
+      ],
+      "footer": [
+        "Cancel",
+        "Save draft where allowed",
+        "Submit named action"
+      ],
+      "no_optimistic_success": true
+    },
+    {
+      "module_id": "M19",
+      "feature_id": "M19-F03",
+      "title": "ABC XYZ slow and dead-stock analysis",
+      "icon": "ChartNoAxesCombined",
+      "roles": [
+        "Stock Manager",
+        "Buyer",
+        "Owner",
+        "Accountant"
+      ],
+      "scope": "company/branch/location/self plus field ACL and server permittedActions",
+      "state_contract": "UX-STATE-01",
+      "accessibility": "UX-A11Y-01",
+      "mobile_mode": "read",
+      "id": "M19-F03-L",
+      "type": "list_or_inquiry",
+      "route": "/inventory/inventory-analysis",
+      "layout": "UX-LIST-01",
+      "columns": [
+        {
+          "field": "partId",
+          "label": "Part id",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "locationId",
+          "label": "Location id",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "demand",
+          "label": "Demand",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "stockAge",
+          "label": "Stock age",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": false,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "classification",
+          "label": "Classification",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": false,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        }
+      ],
+      "filters": [
+        {
+          "field": "branchId",
+          "control": "typed picker from domain schema",
+          "server_side": true
+        },
+        {
+          "field": "locationId",
+          "control": "typed picker from domain schema",
+          "server_side": true
+        },
+        {
+          "field": "analysisType",
+          "control": "typed picker from domain schema",
+          "server_side": true
+        }
+      ],
+      "primary_action": null,
+      "row_action": "Open detail if allowed",
+      "empty_copy": "No records match your filters. Clear filters or start an authorized action.",
+      "default_page_size": 25,
+      "sort": "stable domain timestamp desc then ID; master data label asc then ID"
+    },
+    {
+      "module_id": "M19",
+      "feature_id": "M19-F03",
+      "title": "ABC XYZ slow and dead-stock analysis",
+      "icon": "ChartNoAxesCombined",
+      "roles": [
+        "Stock Manager",
+        "Buyer",
+        "Owner",
+        "Accountant"
+      ],
+      "scope": "company/branch/location/self plus field ACL and server permittedActions",
+      "state_contract": "UX-STATE-01",
+      "accessibility": "UX-A11Y-01",
+      "mobile_mode": "read",
+      "id": "M19-F03-D",
+      "type": "detail",
+      "route": "/inventory/inventory-analysis/:id",
+      "layout": "UX-DETAIL-01",
+      "header_fields": [
+        "partId",
+        "locationId",
+        "demand"
+      ],
+      "tabs": [
+        {
+          "label": "Overview",
+          "fields": [
+            "branchId",
+            "locationId",
+            "fromDate",
+            "toDate",
+            "analysisType",
+            "partId",
+            "locationId",
+            "demand",
+            "stockAge",
+            "classification"
+          ]
+        },
+        {
+          "label": "History",
+          "content": "Scoped audit and state timeline; before/after redacted"
+        },
+        {
+          "label": "Related records",
+          "content": "Authorized linked source documents, approvals, postings and exceptions"
+        }
+      ],
+      "actions": [],
+      "read_only": true
+    }
+  ],
+  "api_operations": [
+    {
+      "feature_id": "M19-F01",
+      "method": "GET",
+      "path": "/api/v1/inventory/reorder-policies",
+      "permission": "reorder-policies:read",
+      "roles": [
+        "Stock Manager",
+        "Buyer",
+        "Owner"
+      ],
+      "query": [
+        "locationId",
+        "status",
+        "q",
+        "cursor",
+        "limit",
+        "sort",
+        "asOf"
+      ],
+      "response": "Page<ScopedSummary>; items, nextCursor, asOf, scope, freshness, allowedActions",
+      "errors": [
+        401,
+        403,
+        422,
+        429,
+        503
+      ]
+    },
+    {
+      "feature_id": "M19-F01",
+      "method": "GET",
+      "path": "/api/v1/inventory/reorder-policies/{id}",
+      "permission": "reorder-policies:read",
+      "roles": [
+        "Stock Manager",
+        "Buyer",
+        "Owner"
+      ],
+      "response": "ScopedDetail; id, version, state, authorized fields, links, allowedActions, freshness",
+      "errors": [
+        401,
+        403,
+        404,
+        429,
+        503
+      ]
+    },
+    {
+      "feature_id": "M19-F01",
+      "method": "POST",
+      "path": "/api/v1/inventory/reorder-policies",
+      "action": "create",
+      "permission": "reorder-policies:create",
+      "roles": [
+        "Stock Manager",
+        "Buyer"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "partId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "locationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "minQty": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,6})?$",
+            "semantic": "nonnegative"
+          },
+          "maxQty": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,6})?$",
+            "semantic": "strictly positive"
+          },
+          "safetyStock": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,6})?$",
+            "semantic": "nonnegative"
+          },
+          "leadDays": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "preferredSupplierId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "reorderMultiple": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,6})?$",
+            "semantic": "strictly positive"
+          }
+        },
+        "required": [
+          "partId",
+          "locationId",
+          "minQty",
+          "maxQty",
+          "safetyStock",
+          "leadDays"
+        ],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "NEW"
+        ],
+        "to": "DRAFT"
+      },
+      "preconditions": [
+        "min <= max; positive reorder multiple; no automatic transfer or PO; version and source"
+      ],
+      "independent_review": false
+    },
+    {
+      "feature_id": "M19-F01",
+      "method": "POST",
+      "path": "/api/v1/inventory/reorder-policies/{id}/actions/edit-draft",
+      "action": "edit-draft",
+      "permission": "reorder-policies:edit-draft",
+      "roles": [
+        "Stock Manager",
+        "Buyer"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "partId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "locationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "minQty": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,6})?$",
+            "semantic": "nonnegative"
+          },
+          "maxQty": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,6})?$",
+            "semantic": "strictly positive"
+          },
+          "safetyStock": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,6})?$",
+            "semantic": "nonnegative"
+          },
+          "leadDays": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "preferredSupplierId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "reorderMultiple": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,6})?$",
+            "semantic": "strictly positive"
+          }
+        },
+        "required": [
+          "partId",
+          "locationId",
+          "minQty",
+          "maxQty",
+          "safetyStock",
+          "leadDays"
+        ],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "DRAFT"
+        ],
+        "to": "DRAFT"
+      },
+      "preconditions": [
+        "min <= max; positive reorder multiple; no automatic transfer or PO; version and source"
+      ],
+      "independent_review": false
+    },
+    {
+      "feature_id": "M19-F01",
+      "method": "POST",
+      "path": "/api/v1/inventory/reorder-policies/{id}/actions/submit",
+      "action": "submit",
+      "permission": "reorder-policies:submit",
+      "roles": [
+        "Stock Manager",
+        "Buyer"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "notes": {
+            "type": "string",
+            "maxLength": 255
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "DRAFT"
+        ],
+        "to": "REVIEW"
+      },
+      "preconditions": [
+        "min <= max; positive reorder multiple; no automatic transfer or PO; version and source"
+      ],
+      "independent_review": false
+    },
+    {
+      "feature_id": "M19-F01",
+      "method": "POST",
+      "path": "/api/v1/inventory/reorder-policies/{id}/actions/approve",
+      "action": "approve",
+      "permission": "reorder-policies:approve",
+      "roles": [
+        "Owner",
+        "Stock Manager"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "evidence": {
+            "type": "string",
+            "format": "uuid",
+            "semantic": "server-issued scanned attachment ID"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "REVIEW"
+        ],
+        "to": "ACTIVE"
+      },
+      "preconditions": [
+        "min <= max; positive reorder multiple; no automatic transfer or PO; version and source"
+      ],
+      "independent_review": true
+    },
+    {
+      "feature_id": "M19-F02",
+      "method": "GET",
+      "path": "/api/v1/inventory/replenishment-plans",
+      "permission": "replenishment-plans:read",
+      "roles": [
+        "Stock Manager",
+        "Buyer",
+        "Owner"
+      ],
+      "query": [
+        "locationId",
+        "status",
+        "q",
+        "cursor",
+        "limit",
+        "sort",
+        "asOf"
+      ],
+      "response": "Page<ScopedSummary>; items, nextCursor, asOf, scope, freshness, allowedActions",
+      "errors": [
+        401,
+        403,
+        422,
+        429,
+        503
+      ]
+    },
+    {
+      "feature_id": "M19-F02",
+      "method": "GET",
+      "path": "/api/v1/inventory/replenishment-plans/{id}",
+      "permission": "replenishment-plans:read",
+      "roles": [
+        "Stock Manager",
+        "Buyer",
+        "Owner"
+      ],
+      "response": "ScopedDetail; id, version, state, authorized fields, links, allowedActions, freshness",
+      "errors": [
+        401,
+        403,
+        404,
+        429,
+        503
+      ]
+    },
+    {
+      "feature_id": "M19-F02",
+      "method": "POST",
+      "path": "/api/v1/inventory/replenishment-plans",
+      "action": "create",
+      "permission": "replenishment-plans:create",
+      "roles": [
+        "Stock Manager",
+        "Buyer"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "branchId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "locationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "horizonDays": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "fromDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "method": {
+            "type": "string",
+            "enum": [
+              "MIN_MAX",
+              "HISTORICAL_DEMAND"
+            ]
+          },
+          "notes": {
+            "type": "string",
+            "maxLength": 255
+          }
+        },
+        "required": [
+          "locationId",
+          "horizonDays",
+          "fromDate",
+          "method"
+        ],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "NEW"
+        ],
+        "to": "DRAFT"
+      },
+      "preconditions": [
+        "Suggestions cannot post stock or bypass approvals; exclude stale availability; demand net of returns and exceptional events; prevent duplicate proposals"
+      ],
+      "independent_review": false
+    },
+    {
+      "feature_id": "M19-F02",
+      "method": "POST",
+      "path": "/api/v1/inventory/replenishment-plans/{id}/actions/edit-draft",
+      "action": "edit-draft",
+      "permission": "replenishment-plans:edit-draft",
+      "roles": [
+        "Stock Manager",
+        "Buyer"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "branchId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "locationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "horizonDays": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "fromDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "method": {
+            "type": "string",
+            "enum": [
+              "MIN_MAX",
+              "HISTORICAL_DEMAND"
+            ]
+          },
+          "notes": {
+            "type": "string",
+            "maxLength": 255
+          }
+        },
+        "required": [
+          "locationId",
+          "horizonDays",
+          "fromDate",
+          "method"
+        ],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "DRAFT"
+        ],
+        "to": "DRAFT"
+      },
+      "preconditions": [
+        "Suggestions cannot post stock or bypass approvals; exclude stale availability; demand net of returns and exceptional events; prevent duplicate proposals"
+      ],
+      "independent_review": false
+    },
+    {
+      "feature_id": "M19-F02",
+      "method": "POST",
+      "path": "/api/v1/inventory/replenishment-plans/{id}/actions/calculate",
+      "action": "calculate",
+      "permission": "replenishment-plans:calculate",
+      "roles": [
+        "Stock Manager",
+        "Buyer"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "notes": {
+            "type": "string",
+            "maxLength": 255
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "DRAFT"
+        ],
+        "to": "CALCULATED"
+      },
+      "preconditions": [
+        "Suggestions cannot post stock or bypass approvals; exclude stale availability; demand net of returns and exceptional events; prevent duplicate proposals"
+      ],
+      "independent_review": false
+    },
+    {
+      "feature_id": "M19-F02",
+      "method": "POST",
+      "path": "/api/v1/inventory/replenishment-plans/{id}/actions/submit",
+      "action": "submit",
+      "permission": "replenishment-plans:submit",
+      "roles": [
+        "Stock Manager",
+        "Buyer"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "notes": {
+            "type": "string",
+            "maxLength": 255
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "CALCULATED"
+        ],
+        "to": "REVIEW"
+      },
+      "preconditions": [
+        "Suggestions cannot post stock or bypass approvals; exclude stale availability; demand net of returns and exceptional events; prevent duplicate proposals"
+      ],
+      "independent_review": false
+    },
+    {
+      "feature_id": "M19-F02",
+      "method": "POST",
+      "path": "/api/v1/inventory/replenishment-plans/{id}/actions/approve",
+      "action": "approve",
+      "permission": "replenishment-plans:approve",
+      "roles": [
+        "Stock Manager",
+        "Owner"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "evidence": {
+            "type": "string",
+            "format": "uuid",
+            "semantic": "server-issued scanned attachment ID"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "REVIEW"
+        ],
+        "to": "APPROVED"
+      },
+      "preconditions": [
+        "Suggestions cannot post stock or bypass approvals; exclude stale availability; demand net of returns and exceptional events; prevent duplicate proposals"
+      ],
+      "independent_review": true
+    },
+    {
+      "feature_id": "M19-F03",
+      "method": "GET",
+      "path": "/api/v1/inventory/inventory-analysis",
+      "permission": "inventory-analysis:read",
+      "roles": [
+        "Stock Manager",
+        "Buyer",
+        "Owner",
+        "Accountant"
+      ],
+      "query": [
+        "branchId",
+        "locationId",
+        "analysisType",
+        "q",
+        "cursor",
+        "limit",
+        "sort",
+        "asOf"
+      ],
+      "response": "Page<ScopedSummary>; items, nextCursor, asOf, scope, freshness, allowedActions",
+      "errors": [
+        401,
+        403,
+        422,
+        429,
+        503
+      ]
+    },
+    {
+      "feature_id": "M19-F03",
+      "method": "GET",
+      "path": "/api/v1/inventory/inventory-analysis/{id}",
+      "permission": "inventory-analysis:read",
+      "roles": [
+        "Stock Manager",
+        "Buyer",
+        "Owner",
+        "Accountant"
+      ],
+      "response": "ScopedDetail; id, version, state, authorized fields, links, allowedActions, freshness",
+      "errors": [
+        401,
+        403,
+        404,
+        429,
+        503
+      ]
+    }
+  ],
+  "feature_tests": [
+    {
+      "id": "M19-F01-T01",
+      "feature_id": "M19-F01",
+      "type": "happy_path",
+      "given": "Authorized Stock Manager with in-scope data and valid inputs, required reviewer independent",
+      "when": "Execute declared workflow through allowed transitions or query with scope and cutoff",
+      "then": "Activate effective parameters; read detail and audit agree, no unrelated state changes.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M19-F01-T02",
+      "feature_id": "M19-F01",
+      "type": "negative_authorization",
+      "given": "Authenticated user without action permission or with another branch/self ID",
+      "when": "Call direct API, guessed detail URL and export, bypassing UI",
+      "then": "403 or concealed 404, no mutation, no restricted field leakage; security event recorded without sensitive data.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M19-F01-T03",
+      "feature_id": "M19-F01",
+      "type": "validation_and_integrity",
+      "given": "Invalid field, invalid state, stale version or violation of domain guard",
+      "when": "Attempt action or inquiry through server contract",
+      "then": "min <= max; positive reorder multiple; no automatic transfer or PO; version and source; reject unsafe request with field/problem details and no partial posting.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M19-F01-T04",
+      "feature_id": "M19-F01",
+      "type": "client_contract",
+      "given": "Desktop 1440, tablet 768, web 320, native Android/iOS representative device; English and French",
+      "when": "Open list/detail and permitted action; simulate slow network, error and offline",
+      "then": "Correct columns, responsive form, visible freshness, accessible labels, no overflow, no false confirmation, no prohibited action.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M19-F01-T05",
+      "feature_id": "M19-F01",
+      "type": "transaction_and_replay",
+      "given": "Two concurrent commands target same version; same command ID repeated after timeout",
+      "when": "Execute concurrently, then retry identical and altered payloads",
+      "then": "At most one committed effect, same result on exact retry, 409 on altered reuse or stale version; audit and financial/inventory effects reconcile.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M19-F01-T-APPROVE",
+      "feature_id": "M19-F01",
+      "type": "maker_checker",
+      "given": "Maker also has reviewer role",
+      "when": "Maker attempts approve directly",
+      "then": "Denied where independent approval required; no approval/posting change; different authorized reviewer required.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M19-F02-T01",
+      "feature_id": "M19-F02",
+      "type": "happy_path",
+      "given": "Authorized Stock Manager with in-scope data and valid inputs, required reviewer independent",
+      "when": "Execute declared workflow through allowed transitions or query with scope and cutoff",
+      "then": "Generate linked M06 or M09 drafts only; read detail and audit agree, no unrelated state changes.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M19-F02-T02",
+      "feature_id": "M19-F02",
+      "type": "negative_authorization",
+      "given": "Authenticated user without action permission or with another branch/self ID",
+      "when": "Call direct API, guessed detail URL and export, bypassing UI",
+      "then": "403 or concealed 404, no mutation, no restricted field leakage; security event recorded without sensitive data.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M19-F02-T03",
+      "feature_id": "M19-F02",
+      "type": "validation_and_integrity",
+      "given": "Invalid field, invalid state, stale version or violation of domain guard",
+      "when": "Attempt action or inquiry through server contract",
+      "then": "Suggestions cannot post stock or bypass approvals; exclude stale availability; demand net of returns and exceptional events; prevent duplicate proposals; reject unsafe request with field/problem details and no partial posting.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M19-F02-T04",
+      "feature_id": "M19-F02",
+      "type": "client_contract",
+      "given": "Desktop 1440, tablet 768, web 320, native Android/iOS representative device; English and French",
+      "when": "Open list/detail and permitted action; simulate slow network, error and offline",
+      "then": "Correct columns, responsive form, visible freshness, accessible labels, no overflow, no false confirmation, no prohibited action.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M19-F02-T05",
+      "feature_id": "M19-F02",
+      "type": "transaction_and_replay",
+      "given": "Two concurrent commands target same version; same command ID repeated after timeout",
+      "when": "Execute concurrently, then retry identical and altered payloads",
+      "then": "At most one committed effect, same result on exact retry, 409 on altered reuse or stale version; audit and financial/inventory effects reconcile.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M19-F02-T-APPROVE",
+      "feature_id": "M19-F02",
+      "type": "maker_checker",
+      "given": "Maker also has reviewer role",
+      "when": "Maker attempts approve directly",
+      "then": "Denied where independent approval required; no approval/posting change; different authorized reviewer required.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M19-F03-T01",
+      "feature_id": "M19-F03",
+      "type": "happy_path",
+      "given": "Authorized Stock Manager with in-scope data and valid inputs, required reviewer independent",
+      "when": "Execute declared workflow through allowed transitions or query with scope and cutoff",
+      "then": "Calculate documented demand value variability and aging metrics; read detail and audit agree, no unrelated state changes.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M19-F03-T02",
+      "feature_id": "M19-F03",
+      "type": "negative_authorization",
+      "given": "Authenticated user without action permission or with another branch/self ID",
+      "when": "Call direct API, guessed detail URL and export, bypassing UI",
+      "then": "403 or concealed 404, no mutation, no restricted field leakage; security event recorded without sensitive data.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M19-F03-T03",
+      "feature_id": "M19-F03",
+      "type": "validation_and_integrity",
+      "given": "Invalid field, invalid state, stale version or violation of domain guard",
+      "when": "Attempt action or inquiry through server contract",
+      "then": "Expose calculation and date range; no automated write-off; cost visible only with permission; null demand distinct from zero; reject unsafe request with field/problem details and no partial posting.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M19-F03-T04",
+      "feature_id": "M19-F03",
+      "type": "client_contract",
+      "given": "Desktop 1440, tablet 768, web 320, native Android/iOS representative device; English and French",
+      "when": "Open list/detail and permitted action; simulate slow network, error and offline",
+      "then": "Correct columns, responsive form, visible freshness, accessible labels, no overflow, no false confirmation, no prohibited action.",
+      "status": "NOT_RUN"
+    }
+  ]
+}

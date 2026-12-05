@@ -1,0 +1,5280 @@
+{
+  "document": {
+    "id": "OPES-AUTO-SRS-001",
+    "version": "1.2.0",
+    "date": "2026-12-05",
+    "status": "Expanded engineering and UI/UX master specification; proposed baseline, not implemented or certified; supersedes v1.1.0",
+    "product": "OPES AUTO",
+    "subtitle": "Multi-branch Automotive Spare Parts ERP, HR, Payroll & SYSCOHADA Accounting",
+    "owner": "Opesware Technologies",
+    "normative_language": "MUST denotes an engineering requirement; SHOULD denotes a recommended default. Every production gate must have evidence.",
+    "parent_version": "1.1.0"
+  },
+  "module": {
+    "id": "M30",
+    "name": "Budgeting, Cost Centres & Management Accounting",
+    "route": "/finance/budgets",
+    "roles": [
+      "Owner",
+      "Finance",
+      "Accountant",
+      "Branch Manager"
+    ],
+    "features": [
+      "Branch/department/cost/profit centre hierarchy, fiscal year budgets by account/month, versions and approval, commitments, forecast, actual versus budget",
+      "Configurable soft/hard budget checks for procurement and expenditure; approved override reason; no double counting commitments after invoice",
+      "Cost allocation driver rules with balanced allocation journals, branch P&L, sales margin, payroll and operating expense attribution, allocation history",
+      "Consolidated internal report with no duplicate branch clearing, direct/allocated cost drill-down and elimination/reconciliation"
+    ],
+    "workflow": "Prepare branch budget → consolidate review → authorize version → reserve commitments → convert to actuals → compare and explain variance → approve amendments.",
+    "reports": [
+      "Budget versus actual",
+      "Branch profit and contribution",
+      "Cost centre expenses",
+      "Commitments and forecasts",
+      "Allocation reconciliation"
+    ],
+    "collaborates_with": [
+      "M01",
+      "M09",
+      "M17",
+      "M27",
+      "M29"
+    ],
+    "feature_contract_ids": [
+      "M30-F01",
+      "M30-F02",
+      "M30-F03",
+      "M30-F04"
+    ],
+    "screen_contract_ids": [
+      "M30-F01-L",
+      "M30-F01-D",
+      "M30-F01-A",
+      "M30-F02-L",
+      "M30-F02-D",
+      "M30-F02-A",
+      "M30-F03-L",
+      "M30-F03-D",
+      "M30-F03-A",
+      "M30-F04-L",
+      "M30-F04-D"
+    ],
+    "feature_traceability": [
+      {
+        "baseline_feature": "Branch/department/cost/profit centre hierarchy, fiscal year budgets by account/month, versions and approval, commitments, forecast, actual versus budget",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M30-F01",
+          "M30-F02",
+          "M30-F03",
+          "M30-F04"
+        ]
+      },
+      {
+        "baseline_feature": "Configurable soft/hard budget checks for procurement and expenditure; approved override reason; no double counting commitments after invoice",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M30-F01",
+          "M30-F02",
+          "M30-F03",
+          "M30-F04"
+        ]
+      },
+      {
+        "baseline_feature": "Cost allocation driver rules with balanced allocation journals, branch P&L, sales margin, payroll and operating expense attribution, allocation history",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M30-F01",
+          "M30-F02",
+          "M30-F03",
+          "M30-F04"
+        ]
+      },
+      {
+        "baseline_feature": "Consolidated internal report with no duplicate branch clearing, direct/allocated cost drill-down and elimination/reconciliation",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M30-F01",
+          "M30-F02",
+          "M30-F03",
+          "M30-F04"
+        ]
+      }
+    ]
+  },
+  "features": [
+    {
+      "id": "M30-F01",
+      "module_id": "M30",
+      "resource": "cost-centres",
+      "name": "Cost profit centre hierarchy and dimensions",
+      "primary_actors": [
+        "Accountant",
+        "Finance"
+      ],
+      "reviewers": [
+        "Owner"
+      ],
+      "purpose": "Cost profit centre hierarchy and dimensions",
+      "web_route": "/budget/cost-centres",
+      "api_base": "/api/v1/budget/cost-centres",
+      "fields": [
+        {
+          "name": "code",
+          "label": "Code",
+          "required": true,
+          "type_ref": "s",
+          "schema": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "widget": "text"
+        },
+        {
+          "name": "name",
+          "label": "Name",
+          "required": true,
+          "type_ref": "s",
+          "schema": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "widget": "text"
+        },
+        {
+          "name": "kind",
+          "label": "Kind",
+          "required": true,
+          "type_ref": "enum(COST/PROFIT)",
+          "schema": {
+            "type": "string",
+            "enum": [
+              "COST",
+              "PROFIT"
+            ]
+          },
+          "widget": "select"
+        },
+        {
+          "name": "parentId",
+          "label": "Parent id",
+          "required": false,
+          "type_ref": "ref",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "widget": "reference-picker"
+        },
+        {
+          "name": "branchId",
+          "label": "Branch id",
+          "required": false,
+          "type_ref": "ref",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "widget": "reference-picker"
+        },
+        {
+          "name": "effectiveDate",
+          "label": "Effective date",
+          "required": true,
+          "type_ref": "date",
+          "schema": {
+            "type": "string",
+            "format": "date"
+          },
+          "widget": "date"
+        }
+      ],
+      "states": [
+        "DRAFT",
+        "REVIEW",
+        "ACTIVE",
+        "RETIRED"
+      ],
+      "actions": [
+        {
+          "action": "create",
+          "label": "Create",
+          "allowed_from": [
+            "NEW"
+          ],
+          "next_state": "DRAFT",
+          "actors": [
+            "Accountant",
+            "Finance"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Define dimension",
+          "input_fields": [
+            {
+              "name": "code",
+              "label": "Code",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "name",
+              "label": "Name",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "kind",
+              "label": "Kind",
+              "required": true,
+              "type_ref": "enum(COST/PROFIT)",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "COST",
+                  "PROFIT"
+                ]
+              },
+              "widget": "select"
+            },
+            {
+              "name": "parentId",
+              "label": "Parent id",
+              "required": false,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "branchId",
+              "label": "Branch id",
+              "required": false,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "effectiveDate",
+              "label": "Effective date",
+              "required": true,
+              "type_ref": "date",
+              "schema": {
+                "type": "string",
+                "format": "date"
+              },
+              "widget": "date"
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "No hierarchy cycles; historical journal dimensions immutable; branch and GL mapping consistent"
+          ]
+        },
+        {
+          "action": "edit-draft",
+          "label": "Save draft",
+          "allowed_from": [
+            "DRAFT"
+          ],
+          "next_state": "DRAFT",
+          "actors": [
+            "Accountant",
+            "Finance"
+          ],
+          "executor": "authenticated human",
+          "effect": "Update only draft fields with optimistic version; record change history; no posting.",
+          "input_fields": [
+            {
+              "name": "code",
+              "label": "Code",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "name",
+              "label": "Name",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "kind",
+              "label": "Kind",
+              "required": true,
+              "type_ref": "enum(COST/PROFIT)",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "COST",
+                  "PROFIT"
+                ]
+              },
+              "widget": "select"
+            },
+            {
+              "name": "parentId",
+              "label": "Parent id",
+              "required": false,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "branchId",
+              "label": "Branch id",
+              "required": false,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "effectiveDate",
+              "label": "Effective date",
+              "required": true,
+              "type_ref": "date",
+              "schema": {
+                "type": "string",
+                "format": "date"
+              },
+              "widget": "date"
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key, payload hash and expected version",
+          "guards": [
+            "No hierarchy cycles; historical journal dimensions immutable; branch and GL mapping consistent"
+          ]
+        },
+        {
+          "action": "submit",
+          "label": "Submit",
+          "allowed_from": [
+            "DRAFT"
+          ],
+          "next_state": "REVIEW",
+          "actors": [
+            "Accountant",
+            "Finance"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Validate hierarchy and ownership",
+          "input_fields": [
+            {
+              "name": "notes",
+              "label": "Notes",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "No hierarchy cycles; historical journal dimensions immutable; branch and GL mapping consistent"
+          ]
+        },
+        {
+          "action": "approve",
+          "label": "Approve",
+          "allowed_from": [
+            "REVIEW"
+          ],
+          "next_state": "ACTIVE",
+          "actors": [
+            "Owner"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Activate effective centre",
+          "input_fields": [
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "evidence",
+              "label": "Evidence",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "independent_review": true,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "No hierarchy cycles; historical journal dimensions immutable; branch and GL mapping consistent"
+          ]
+        },
+        {
+          "action": "retire",
+          "label": "Retire",
+          "allowed_from": [
+            "ACTIVE"
+          ],
+          "next_state": "RETIRED",
+          "actors": [
+            "Accountant",
+            "Finance"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Stop new use",
+          "input_fields": [
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "evidence",
+              "label": "Evidence",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "No hierarchy cycles; historical journal dimensions immutable; branch and GL mapping consistent"
+          ]
+        }
+      ],
+      "business_guards": [
+        "No hierarchy cycles",
+        "historical journal dimensions immutable",
+        "branch and GL mapping consistent"
+      ],
+      "screen_ids": [
+        "M30-F01-L",
+        "M30-F01-D",
+        "M30-F01-A"
+      ],
+      "mobile": {
+        "mode": "read",
+        "route": "/(app)/budget/cost-centres",
+        "detail_route": "/(app)/budget/cost-centres/[id]",
+        "behavior": "Online scoped inquiry; heavy management edits on web; operational approvals online where authorized."
+      },
+      "data_contract": {
+        "ownership": "M30",
+        "storage": "Versioned domain aggregate or source-linked command record; persist only owning domain data; reuse baseline entity tables and migrations where already defined",
+        "common_columns": [
+          "id UUID",
+          "version BIGINT",
+          "business_id UUID",
+          "branch_id UUID where scoped",
+          "location_id UUID where scoped",
+          "created_by UUID",
+          "created_at TIMESTAMPTZ",
+          "updated_at TIMESTAMPTZ",
+          "state",
+          "correlation_id UUID"
+        ],
+        "fields": [
+          {
+            "name": "code",
+            "label": "Code",
+            "required": true,
+            "type_ref": "s",
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            },
+            "widget": "text"
+          },
+          {
+            "name": "name",
+            "label": "Name",
+            "required": true,
+            "type_ref": "s",
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            },
+            "widget": "text"
+          },
+          {
+            "name": "kind",
+            "label": "Kind",
+            "required": true,
+            "type_ref": "enum(COST/PROFIT)",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "COST",
+                "PROFIT"
+              ]
+            },
+            "widget": "select"
+          },
+          {
+            "name": "parentId",
+            "label": "Parent id",
+            "required": false,
+            "type_ref": "ref",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "widget": "reference-picker"
+          },
+          {
+            "name": "branchId",
+            "label": "Branch id",
+            "required": false,
+            "type_ref": "ref",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "widget": "reference-picker"
+          },
+          {
+            "name": "effectiveDate",
+            "label": "Effective date",
+            "required": true,
+            "type_ref": "date",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "widget": "date"
+          }
+        ],
+        "constraints": [
+          "FKs for referenced domain IDs; validate same legal entity and authorized location",
+          "NOT NULL required fields (draft exceptions only as explicitly permitted)",
+          "UNIQUE business key per applicable domain; idempotency record unique on actor/device + key",
+          "Separate child line table for lines, indexed FK, exact decimal numeric; no arbitrary floating point",
+          "Posted facts append-only; projection rebuilt from source; versioned master data effective-dated",
+          "No hierarchy cycles; historical journal dimensions immutable; branch and GL mapping consistent"
+        ]
+      },
+      "reports_and_links": [
+        "Budget versus actual",
+        "Branch profit and contribution",
+        "Cost centre expenses",
+        "Commitments and forecasts",
+        "Allocation reconciliation"
+      ],
+      "dependencies": [
+        "M01",
+        "M09",
+        "M17",
+        "M27",
+        "M29"
+      ],
+      "baseline_features_retained": [
+        "Branch/department/cost/profit centre hierarchy, fiscal year budgets by account/month, versions and approval, commitments, forecast, actual versus budget",
+        "Configurable soft/hard budget checks for procurement and expenditure; approved override reason; no double counting commitments after invoice",
+        "Cost allocation driver rules with balanced allocation journals, branch P&L, sales margin, payroll and operating expense attribution, allocation history",
+        "Consolidated internal report with no duplicate branch clearing, direct/allocated cost drill-down and elimination/reconciliation"
+      ]
+    },
+    {
+      "id": "M30-F02",
+      "module_id": "M30",
+      "resource": "budgets",
+      "name": "Annual budgets forecasts and commitment control",
+      "primary_actors": [
+        "Branch Manager",
+        "Finance",
+        "Accountant"
+      ],
+      "reviewers": [
+        "Owner",
+        "Finance"
+      ],
+      "purpose": "Annual budgets forecasts and commitment control",
+      "web_route": "/budget/budgets",
+      "api_base": "/api/v1/budget/budgets",
+      "fields": [
+        {
+          "name": "fiscalYear",
+          "label": "Fiscal year",
+          "required": true,
+          "type_ref": "int",
+          "schema": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "widget": "integer"
+        },
+        {
+          "name": "branchId",
+          "label": "Branch id",
+          "required": true,
+          "type_ref": "ref",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "widget": "reference-picker"
+        },
+        {
+          "name": "costCentreId",
+          "label": "Cost centre id",
+          "required": true,
+          "type_ref": "ref",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "widget": "reference-picker"
+        },
+        {
+          "name": "versionName",
+          "label": "Version name",
+          "required": true,
+          "type_ref": "s",
+          "schema": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "widget": "text"
+        },
+        {
+          "name": "lines",
+          "label": "Lines",
+          "required": true,
+          "type_ref": "lines(accountId:ref!,month:int!,amount:money!)",
+          "schema": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "properties": {
+                "accountId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "month": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "amount": {
+                  "type": "string",
+                  "pattern": "^\\d+(\\.\\d{1,6})?$",
+                  "semantic": "nonnegative input, XAF posted values integer; FX/calculation precision retained"
+                }
+              },
+              "required": [
+                "accountId",
+                "month",
+                "amount"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "widget": "line-editor",
+          "line_fields": [
+            {
+              "name": "accountId",
+              "label": "Account id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "month",
+              "label": "Month",
+              "required": true,
+              "type_ref": "int",
+              "schema": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "widget": "integer"
+            },
+            {
+              "name": "amount",
+              "label": "Amount",
+              "required": true,
+              "type_ref": "money",
+              "schema": {
+                "type": "string",
+                "pattern": "^\\d+(\\.\\d{1,6})?$",
+                "semantic": "nonnegative input, XAF posted values integer; FX/calculation precision retained"
+              },
+              "widget": "money"
+            }
+          ]
+        },
+        {
+          "name": "controlMode",
+          "label": "Control mode",
+          "required": true,
+          "type_ref": "enum(SOFT/HARD)",
+          "schema": {
+            "type": "string",
+            "enum": [
+              "SOFT",
+              "HARD"
+            ]
+          },
+          "widget": "select"
+        }
+      ],
+      "states": [
+        "DRAFT",
+        "REVIEW",
+        "ACTIVE"
+      ],
+      "actions": [
+        {
+          "action": "create",
+          "label": "Create",
+          "allowed_from": [
+            "NEW"
+          ],
+          "next_state": "DRAFT",
+          "actors": [
+            "Branch Manager",
+            "Finance",
+            "Accountant"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Prepare budget by month account and centre",
+          "input_fields": [
+            {
+              "name": "fiscalYear",
+              "label": "Fiscal year",
+              "required": true,
+              "type_ref": "int",
+              "schema": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "widget": "integer"
+            },
+            {
+              "name": "branchId",
+              "label": "Branch id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "costCentreId",
+              "label": "Cost centre id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "versionName",
+              "label": "Version name",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "lines",
+              "label": "Lines",
+              "required": true,
+              "type_ref": "lines(accountId:ref!,month:int!,amount:money!)",
+              "schema": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "accountId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "month": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "amount": {
+                      "type": "string",
+                      "pattern": "^\\d+(\\.\\d{1,6})?$",
+                      "semantic": "nonnegative input, XAF posted values integer; FX/calculation precision retained"
+                    }
+                  },
+                  "required": [
+                    "accountId",
+                    "month",
+                    "amount"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "widget": "line-editor",
+              "line_fields": [
+                {
+                  "name": "accountId",
+                  "label": "Account id",
+                  "required": true,
+                  "type_ref": "ref",
+                  "schema": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "widget": "reference-picker"
+                },
+                {
+                  "name": "month",
+                  "label": "Month",
+                  "required": true,
+                  "type_ref": "int",
+                  "schema": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "widget": "integer"
+                },
+                {
+                  "name": "amount",
+                  "label": "Amount",
+                  "required": true,
+                  "type_ref": "money",
+                  "schema": {
+                    "type": "string",
+                    "pattern": "^\\d+(\\.\\d{1,6})?$",
+                    "semantic": "nonnegative input, XAF posted values integer; FX/calculation precision retained"
+                  },
+                  "widget": "money"
+                }
+              ]
+            },
+            {
+              "name": "controlMode",
+              "label": "Control mode",
+              "required": true,
+              "type_ref": "enum(SOFT/HARD)",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "SOFT",
+                  "HARD"
+                ]
+              },
+              "widget": "select"
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "Hard limit locked during commitment; override independent approval and reason; commitments converted to actual without double count; approved version immutable"
+          ]
+        },
+        {
+          "action": "edit-draft",
+          "label": "Save draft",
+          "allowed_from": [
+            "DRAFT"
+          ],
+          "next_state": "DRAFT",
+          "actors": [
+            "Branch Manager",
+            "Finance",
+            "Accountant"
+          ],
+          "executor": "authenticated human",
+          "effect": "Update only draft fields with optimistic version; record change history; no posting.",
+          "input_fields": [
+            {
+              "name": "fiscalYear",
+              "label": "Fiscal year",
+              "required": true,
+              "type_ref": "int",
+              "schema": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "widget": "integer"
+            },
+            {
+              "name": "branchId",
+              "label": "Branch id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "costCentreId",
+              "label": "Cost centre id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "versionName",
+              "label": "Version name",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "lines",
+              "label": "Lines",
+              "required": true,
+              "type_ref": "lines(accountId:ref!,month:int!,amount:money!)",
+              "schema": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "accountId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "month": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "amount": {
+                      "type": "string",
+                      "pattern": "^\\d+(\\.\\d{1,6})?$",
+                      "semantic": "nonnegative input, XAF posted values integer; FX/calculation precision retained"
+                    }
+                  },
+                  "required": [
+                    "accountId",
+                    "month",
+                    "amount"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "widget": "line-editor",
+              "line_fields": [
+                {
+                  "name": "accountId",
+                  "label": "Account id",
+                  "required": true,
+                  "type_ref": "ref",
+                  "schema": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "widget": "reference-picker"
+                },
+                {
+                  "name": "month",
+                  "label": "Month",
+                  "required": true,
+                  "type_ref": "int",
+                  "schema": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "widget": "integer"
+                },
+                {
+                  "name": "amount",
+                  "label": "Amount",
+                  "required": true,
+                  "type_ref": "money",
+                  "schema": {
+                    "type": "string",
+                    "pattern": "^\\d+(\\.\\d{1,6})?$",
+                    "semantic": "nonnegative input, XAF posted values integer; FX/calculation precision retained"
+                  },
+                  "widget": "money"
+                }
+              ]
+            },
+            {
+              "name": "controlMode",
+              "label": "Control mode",
+              "required": true,
+              "type_ref": "enum(SOFT/HARD)",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "SOFT",
+                  "HARD"
+                ]
+              },
+              "widget": "select"
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key, payload hash and expected version",
+          "guards": [
+            "Hard limit locked during commitment; override independent approval and reason; commitments converted to actual without double count; approved version immutable"
+          ]
+        },
+        {
+          "action": "submit",
+          "label": "Submit",
+          "allowed_from": [
+            "DRAFT"
+          ],
+          "next_state": "REVIEW",
+          "actors": [
+            "Branch Manager",
+            "Finance",
+            "Accountant"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Check totals and constraints",
+          "input_fields": [
+            {
+              "name": "notes",
+              "label": "Notes",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "Hard limit locked during commitment; override independent approval and reason; commitments converted to actual without double count; approved version immutable"
+          ]
+        },
+        {
+          "action": "approve",
+          "label": "Approve",
+          "allowed_from": [
+            "REVIEW"
+          ],
+          "next_state": "ACTIVE",
+          "actors": [
+            "Owner",
+            "Finance"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Publish version and commitment limits",
+          "input_fields": [
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "evidence",
+              "label": "Evidence",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "independent_review": true,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "Hard limit locked during commitment; override independent approval and reason; commitments converted to actual without double count; approved version immutable"
+          ]
+        },
+        {
+          "action": "revise",
+          "label": "Revise",
+          "allowed_from": [
+            "ACTIVE"
+          ],
+          "next_state": "DRAFT",
+          "actors": [
+            "Branch Manager",
+            "Finance",
+            "Accountant"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Create new version without changing original",
+          "input_fields": [
+            {
+              "name": "notes",
+              "label": "Notes",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "Hard limit locked during commitment; override independent approval and reason; commitments converted to actual without double count; approved version immutable"
+          ]
+        }
+      ],
+      "business_guards": [
+        "Hard limit locked during commitment",
+        "override independent approval and reason",
+        "commitments converted to actual without double count",
+        "approved version immutable"
+      ],
+      "screen_ids": [
+        "M30-F02-L",
+        "M30-F02-D",
+        "M30-F02-A"
+      ],
+      "mobile": {
+        "mode": "read",
+        "route": "/(app)/budget/budgets",
+        "detail_route": "/(app)/budget/budgets/[id]",
+        "behavior": "Online scoped inquiry; heavy management edits on web; operational approvals online where authorized."
+      },
+      "data_contract": {
+        "ownership": "M30",
+        "storage": "Versioned domain aggregate or source-linked command record; persist only owning domain data; reuse baseline entity tables and migrations where already defined",
+        "common_columns": [
+          "id UUID",
+          "version BIGINT",
+          "business_id UUID",
+          "branch_id UUID where scoped",
+          "location_id UUID where scoped",
+          "created_by UUID",
+          "created_at TIMESTAMPTZ",
+          "updated_at TIMESTAMPTZ",
+          "state",
+          "correlation_id UUID"
+        ],
+        "fields": [
+          {
+            "name": "fiscalYear",
+            "label": "Fiscal year",
+            "required": true,
+            "type_ref": "int",
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "widget": "integer"
+          },
+          {
+            "name": "branchId",
+            "label": "Branch id",
+            "required": true,
+            "type_ref": "ref",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "widget": "reference-picker"
+          },
+          {
+            "name": "costCentreId",
+            "label": "Cost centre id",
+            "required": true,
+            "type_ref": "ref",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "widget": "reference-picker"
+          },
+          {
+            "name": "versionName",
+            "label": "Version name",
+            "required": true,
+            "type_ref": "s",
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            },
+            "widget": "text"
+          },
+          {
+            "name": "lines",
+            "label": "Lines",
+            "required": true,
+            "type_ref": "lines(accountId:ref!,month:int!,amount:money!)",
+            "schema": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "properties": {
+                  "accountId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "month": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "amount": {
+                    "type": "string",
+                    "pattern": "^\\d+(\\.\\d{1,6})?$",
+                    "semantic": "nonnegative input, XAF posted values integer; FX/calculation precision retained"
+                  }
+                },
+                "required": [
+                  "accountId",
+                  "month",
+                  "amount"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "widget": "line-editor",
+            "line_fields": [
+              {
+                "name": "accountId",
+                "label": "Account id",
+                "required": true,
+                "type_ref": "ref",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "widget": "reference-picker"
+              },
+              {
+                "name": "month",
+                "label": "Month",
+                "required": true,
+                "type_ref": "int",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "widget": "integer"
+              },
+              {
+                "name": "amount",
+                "label": "Amount",
+                "required": true,
+                "type_ref": "money",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^\\d+(\\.\\d{1,6})?$",
+                  "semantic": "nonnegative input, XAF posted values integer; FX/calculation precision retained"
+                },
+                "widget": "money"
+              }
+            ]
+          },
+          {
+            "name": "controlMode",
+            "label": "Control mode",
+            "required": true,
+            "type_ref": "enum(SOFT/HARD)",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "SOFT",
+                "HARD"
+              ]
+            },
+            "widget": "select"
+          }
+        ],
+        "constraints": [
+          "FKs for referenced domain IDs; validate same legal entity and authorized location",
+          "NOT NULL required fields (draft exceptions only as explicitly permitted)",
+          "UNIQUE business key per applicable domain; idempotency record unique on actor/device + key",
+          "Separate child line table for lines, indexed FK, exact decimal numeric; no arbitrary floating point",
+          "Posted facts append-only; projection rebuilt from source; versioned master data effective-dated",
+          "Hard limit locked during commitment; override independent approval and reason; commitments converted to actual without double count; approved version immutable"
+        ]
+      },
+      "reports_and_links": [
+        "Budget versus actual",
+        "Branch profit and contribution",
+        "Cost centre expenses",
+        "Commitments and forecasts",
+        "Allocation reconciliation"
+      ],
+      "dependencies": [
+        "M01",
+        "M09",
+        "M17",
+        "M27",
+        "M29"
+      ],
+      "baseline_features_retained": [
+        "Branch/department/cost/profit centre hierarchy, fiscal year budgets by account/month, versions and approval, commitments, forecast, actual versus budget",
+        "Configurable soft/hard budget checks for procurement and expenditure; approved override reason; no double counting commitments after invoice",
+        "Cost allocation driver rules with balanced allocation journals, branch P&L, sales margin, payroll and operating expense attribution, allocation history",
+        "Consolidated internal report with no duplicate branch clearing, direct/allocated cost drill-down and elimination/reconciliation"
+      ]
+    },
+    {
+      "id": "M30-F03",
+      "module_id": "M30",
+      "resource": "cost-allocations",
+      "name": "Shared-cost allocation and branch profitability",
+      "primary_actors": [
+        "Accountant",
+        "Finance"
+      ],
+      "reviewers": [
+        "Owner",
+        "Accountant"
+      ],
+      "purpose": "Shared-cost allocation and branch profitability",
+      "web_route": "/budget/cost-allocations",
+      "api_base": "/api/v1/budget/cost-allocations",
+      "fields": [
+        {
+          "name": "periodId",
+          "label": "Period id",
+          "required": true,
+          "type_ref": "ref",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "widget": "reference-picker"
+        },
+        {
+          "name": "sourceCostCentreId",
+          "label": "Source cost centre id",
+          "required": true,
+          "type_ref": "ref",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "widget": "reference-picker"
+        },
+        {
+          "name": "accountId",
+          "label": "Account id",
+          "required": true,
+          "type_ref": "ref",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "widget": "reference-picker"
+        },
+        {
+          "name": "driverType",
+          "label": "Driver type",
+          "required": true,
+          "type_ref": "enum(HEADCOUNT/SALES/AREA/FIXED)",
+          "schema": {
+            "type": "string",
+            "enum": [
+              "HEADCOUNT",
+              "SALES",
+              "AREA",
+              "FIXED"
+            ]
+          },
+          "widget": "select"
+        },
+        {
+          "name": "driverValues",
+          "label": "Driver values",
+          "required": true,
+          "type_ref": "lines(costCentreId:ref!,weight:decimal!)",
+          "schema": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "properties": {
+                "costCentreId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "weight": {
+                  "type": "string",
+                  "pattern": "^-?\\d+(\\.\\d{1,6})?$"
+                }
+              },
+              "required": [
+                "costCentreId",
+                "weight"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "widget": "line-editor",
+          "line_fields": [
+            {
+              "name": "costCentreId",
+              "label": "Cost centre id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "weight",
+              "label": "Weight",
+              "required": true,
+              "type_ref": "decimal",
+              "schema": {
+                "type": "string",
+                "pattern": "^-?\\d+(\\.\\d{1,6})?$"
+              },
+              "widget": "decimal"
+            }
+          ]
+        },
+        {
+          "name": "evidence",
+          "label": "Evidence",
+          "required": false,
+          "type_ref": "attachment",
+          "schema": {
+            "type": "string",
+            "format": "uuid",
+            "semantic": "server-issued scanned attachment ID"
+          },
+          "widget": "secure-file-upload",
+          "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+        }
+      ],
+      "states": [
+        "DRAFT",
+        "CALCULATED",
+        "REVIEW",
+        "POSTED"
+      ],
+      "actions": [
+        {
+          "action": "create",
+          "label": "Create",
+          "allowed_from": [
+            "NEW"
+          ],
+          "next_state": "DRAFT",
+          "actors": [
+            "Accountant",
+            "Finance"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Select posted shared costs and driver",
+          "input_fields": [
+            {
+              "name": "periodId",
+              "label": "Period id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "sourceCostCentreId",
+              "label": "Source cost centre id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "accountId",
+              "label": "Account id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "driverType",
+              "label": "Driver type",
+              "required": true,
+              "type_ref": "enum(HEADCOUNT/SALES/AREA/FIXED)",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "HEADCOUNT",
+                  "SALES",
+                  "AREA",
+                  "FIXED"
+                ]
+              },
+              "widget": "select"
+            },
+            {
+              "name": "driverValues",
+              "label": "Driver values",
+              "required": true,
+              "type_ref": "lines(costCentreId:ref!,weight:decimal!)",
+              "schema": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "costCentreId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "weight": {
+                      "type": "string",
+                      "pattern": "^-?\\d+(\\.\\d{1,6})?$"
+                    }
+                  },
+                  "required": [
+                    "costCentreId",
+                    "weight"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "widget": "line-editor",
+              "line_fields": [
+                {
+                  "name": "costCentreId",
+                  "label": "Cost centre id",
+                  "required": true,
+                  "type_ref": "ref",
+                  "schema": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "widget": "reference-picker"
+                },
+                {
+                  "name": "weight",
+                  "label": "Weight",
+                  "required": true,
+                  "type_ref": "decimal",
+                  "schema": {
+                    "type": "string",
+                    "pattern": "^-?\\d+(\\.\\d{1,6})?$"
+                  },
+                  "widget": "decimal"
+                }
+              ]
+            },
+            {
+              "name": "evidence",
+              "label": "Evidence",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "Allocation net zero entity-wide; driver version immutable; no repeated source allocation; no closed period; original cost drill-through"
+          ]
+        },
+        {
+          "action": "edit-draft",
+          "label": "Save draft",
+          "allowed_from": [
+            "DRAFT"
+          ],
+          "next_state": "DRAFT",
+          "actors": [
+            "Accountant",
+            "Finance"
+          ],
+          "executor": "authenticated human",
+          "effect": "Update only draft fields with optimistic version; record change history; no posting.",
+          "input_fields": [
+            {
+              "name": "periodId",
+              "label": "Period id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "sourceCostCentreId",
+              "label": "Source cost centre id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "accountId",
+              "label": "Account id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "driverType",
+              "label": "Driver type",
+              "required": true,
+              "type_ref": "enum(HEADCOUNT/SALES/AREA/FIXED)",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "HEADCOUNT",
+                  "SALES",
+                  "AREA",
+                  "FIXED"
+                ]
+              },
+              "widget": "select"
+            },
+            {
+              "name": "driverValues",
+              "label": "Driver values",
+              "required": true,
+              "type_ref": "lines(costCentreId:ref!,weight:decimal!)",
+              "schema": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "costCentreId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "weight": {
+                      "type": "string",
+                      "pattern": "^-?\\d+(\\.\\d{1,6})?$"
+                    }
+                  },
+                  "required": [
+                    "costCentreId",
+                    "weight"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "widget": "line-editor",
+              "line_fields": [
+                {
+                  "name": "costCentreId",
+                  "label": "Cost centre id",
+                  "required": true,
+                  "type_ref": "ref",
+                  "schema": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "widget": "reference-picker"
+                },
+                {
+                  "name": "weight",
+                  "label": "Weight",
+                  "required": true,
+                  "type_ref": "decimal",
+                  "schema": {
+                    "type": "string",
+                    "pattern": "^-?\\d+(\\.\\d{1,6})?$"
+                  },
+                  "widget": "decimal"
+                }
+              ]
+            },
+            {
+              "name": "evidence",
+              "label": "Evidence",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key, payload hash and expected version",
+          "guards": [
+            "Allocation net zero entity-wide; driver version immutable; no repeated source allocation; no closed period; original cost drill-through"
+          ]
+        },
+        {
+          "action": "calculate",
+          "label": "Calculate",
+          "allowed_from": [
+            "DRAFT"
+          ],
+          "next_state": "CALCULATED",
+          "actors": [
+            "Accountant",
+            "Finance"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Compute allocation and rounding residual",
+          "input_fields": [
+            {
+              "name": "notes",
+              "label": "Notes",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "Allocation net zero entity-wide; driver version immutable; no repeated source allocation; no closed period; original cost drill-through"
+          ]
+        },
+        {
+          "action": "submit",
+          "label": "Submit",
+          "allowed_from": [
+            "CALCULATED"
+          ],
+          "next_state": "REVIEW",
+          "actors": [
+            "Accountant",
+            "Finance"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Compare direct and allocated expense",
+          "input_fields": [
+            {
+              "name": "notes",
+              "label": "Notes",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "Allocation net zero entity-wide; driver version immutable; no repeated source allocation; no closed period; original cost drill-through"
+          ]
+        },
+        {
+          "action": "approve",
+          "label": "Approve",
+          "allowed_from": [
+            "REVIEW"
+          ],
+          "next_state": "POSTED",
+          "actors": [
+            "Owner",
+            "Accountant"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Post balanced allocation with trace",
+          "input_fields": [
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "evidence",
+              "label": "Evidence",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "independent_review": true,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "Allocation net zero entity-wide; driver version immutable; no repeated source allocation; no closed period; original cost drill-through"
+          ]
+        }
+      ],
+      "business_guards": [
+        "Allocation net zero entity-wide",
+        "driver version immutable",
+        "no repeated source allocation",
+        "no closed period",
+        "original cost drill-through"
+      ],
+      "screen_ids": [
+        "M30-F03-L",
+        "M30-F03-D",
+        "M30-F03-A"
+      ],
+      "mobile": {
+        "mode": "read",
+        "route": "/(app)/budget/cost-allocations",
+        "detail_route": "/(app)/budget/cost-allocations/[id]",
+        "behavior": "Online scoped inquiry; heavy management edits on web; operational approvals online where authorized."
+      },
+      "data_contract": {
+        "ownership": "M30",
+        "storage": "Versioned domain aggregate or source-linked command record; persist only owning domain data; reuse baseline entity tables and migrations where already defined",
+        "common_columns": [
+          "id UUID",
+          "version BIGINT",
+          "business_id UUID",
+          "branch_id UUID where scoped",
+          "location_id UUID where scoped",
+          "created_by UUID",
+          "created_at TIMESTAMPTZ",
+          "updated_at TIMESTAMPTZ",
+          "state",
+          "correlation_id UUID"
+        ],
+        "fields": [
+          {
+            "name": "periodId",
+            "label": "Period id",
+            "required": true,
+            "type_ref": "ref",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "widget": "reference-picker"
+          },
+          {
+            "name": "sourceCostCentreId",
+            "label": "Source cost centre id",
+            "required": true,
+            "type_ref": "ref",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "widget": "reference-picker"
+          },
+          {
+            "name": "accountId",
+            "label": "Account id",
+            "required": true,
+            "type_ref": "ref",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "widget": "reference-picker"
+          },
+          {
+            "name": "driverType",
+            "label": "Driver type",
+            "required": true,
+            "type_ref": "enum(HEADCOUNT/SALES/AREA/FIXED)",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "HEADCOUNT",
+                "SALES",
+                "AREA",
+                "FIXED"
+              ]
+            },
+            "widget": "select"
+          },
+          {
+            "name": "driverValues",
+            "label": "Driver values",
+            "required": true,
+            "type_ref": "lines(costCentreId:ref!,weight:decimal!)",
+            "schema": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "properties": {
+                  "costCentreId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "weight": {
+                    "type": "string",
+                    "pattern": "^-?\\d+(\\.\\d{1,6})?$"
+                  }
+                },
+                "required": [
+                  "costCentreId",
+                  "weight"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "widget": "line-editor",
+            "line_fields": [
+              {
+                "name": "costCentreId",
+                "label": "Cost centre id",
+                "required": true,
+                "type_ref": "ref",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "widget": "reference-picker"
+              },
+              {
+                "name": "weight",
+                "label": "Weight",
+                "required": true,
+                "type_ref": "decimal",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^-?\\d+(\\.\\d{1,6})?$"
+                },
+                "widget": "decimal"
+              }
+            ]
+          },
+          {
+            "name": "evidence",
+            "label": "Evidence",
+            "required": false,
+            "type_ref": "attachment",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "semantic": "server-issued scanned attachment ID"
+            },
+            "widget": "secure-file-upload",
+            "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+          }
+        ],
+        "constraints": [
+          "FKs for referenced domain IDs; validate same legal entity and authorized location",
+          "NOT NULL required fields (draft exceptions only as explicitly permitted)",
+          "UNIQUE business key per applicable domain; idempotency record unique on actor/device + key",
+          "Separate child line table for lines, indexed FK, exact decimal numeric; no arbitrary floating point",
+          "Posted facts append-only; projection rebuilt from source; versioned master data effective-dated",
+          "Allocation net zero entity-wide; driver version immutable; no repeated source allocation; no closed period; original cost drill-through"
+        ]
+      },
+      "reports_and_links": [
+        "Budget versus actual",
+        "Branch profit and contribution",
+        "Cost centre expenses",
+        "Commitments and forecasts",
+        "Allocation reconciliation"
+      ],
+      "dependencies": [
+        "M01",
+        "M09",
+        "M17",
+        "M27",
+        "M29"
+      ],
+      "baseline_features_retained": [
+        "Branch/department/cost/profit centre hierarchy, fiscal year budgets by account/month, versions and approval, commitments, forecast, actual versus budget",
+        "Configurable soft/hard budget checks for procurement and expenditure; approved override reason; no double counting commitments after invoice",
+        "Cost allocation driver rules with balanced allocation journals, branch P&L, sales margin, payroll and operating expense attribution, allocation history",
+        "Consolidated internal report with no duplicate branch clearing, direct/allocated cost drill-down and elimination/reconciliation"
+      ]
+    },
+    {
+      "id": "M30-F04",
+      "module_id": "M30",
+      "resource": "budget-reports",
+      "name": "Actual versus budget and branch internal reporting",
+      "primary_actors": [
+        "Owner",
+        "Branch Manager",
+        "Finance",
+        "Accountant"
+      ],
+      "reviewers": [],
+      "purpose": "Actual versus budget and branch internal reporting",
+      "web_route": "/budget/budget-reports",
+      "api_base": "/api/v1/budget/budget-reports",
+      "fields": [
+        {
+          "name": "periodId",
+          "label": "Period id",
+          "required": true,
+          "type_ref": "ref",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "widget": "reference-picker"
+        },
+        {
+          "name": "branchId",
+          "label": "Branch id",
+          "required": false,
+          "type_ref": "ref",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "widget": "reference-picker"
+        },
+        {
+          "name": "costCentreId",
+          "label": "Cost centre id",
+          "required": false,
+          "type_ref": "ref",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "widget": "reference-picker"
+        },
+        {
+          "name": "budgetVersionId",
+          "label": "Budget version id",
+          "required": false,
+          "type_ref": "ref",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "widget": "reference-picker"
+        }
+      ],
+      "states": [
+        "VIEW"
+      ],
+      "actions": [
+        {
+          "action": "query",
+          "label": "Query",
+          "allowed_from": [
+            "ANY_AUTHORIZED"
+          ],
+          "next_state": "VIEW",
+          "actors": [
+            "Owner",
+            "Branch Manager",
+            "Finance",
+            "Accountant"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Show actual commitments variance and branch contribution",
+          "input_fields": [
+            {
+              "name": "periodId",
+              "label": "Period id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "branchId",
+              "label": "Branch id",
+              "required": false,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "costCentreId",
+              "label": "Cost centre id",
+              "required": false,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "budgetVersionId",
+              "label": "Budget version id",
+              "required": false,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "Read only; stable cursor and as-of watermark",
+          "guards": [
+            "Exclude internal clearing from entity totals; direct and allocated costs separated; branch manager salary detail redacted; drill through posted sources"
+          ]
+        }
+      ],
+      "business_guards": [
+        "Exclude internal clearing from entity totals",
+        "direct and allocated costs separated",
+        "branch manager salary detail redacted",
+        "drill through posted sources"
+      ],
+      "screen_ids": [
+        "M30-F04-L",
+        "M30-F04-D"
+      ],
+      "mobile": {
+        "mode": "read",
+        "route": "/(app)/budget/budget-reports",
+        "detail_route": "/(app)/budget/budget-reports/[id]",
+        "behavior": "Online scoped inquiry; heavy management edits on web; operational approvals online where authorized."
+      },
+      "data_contract": {
+        "ownership": "M30",
+        "storage": "Read projection from owning domain; no independent balance or transaction table",
+        "common_columns": [
+          "id UUID",
+          "version BIGINT",
+          "business_id UUID",
+          "branch_id UUID where scoped",
+          "location_id UUID where scoped",
+          "created_by UUID",
+          "created_at TIMESTAMPTZ",
+          "updated_at TIMESTAMPTZ",
+          "state",
+          "correlation_id UUID"
+        ],
+        "fields": [
+          {
+            "name": "periodId",
+            "label": "Period id",
+            "required": true,
+            "type_ref": "ref",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "widget": "reference-picker"
+          },
+          {
+            "name": "branchId",
+            "label": "Branch id",
+            "required": false,
+            "type_ref": "ref",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "widget": "reference-picker"
+          },
+          {
+            "name": "costCentreId",
+            "label": "Cost centre id",
+            "required": false,
+            "type_ref": "ref",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "widget": "reference-picker"
+          },
+          {
+            "name": "budgetVersionId",
+            "label": "Budget version id",
+            "required": false,
+            "type_ref": "ref",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "widget": "reference-picker"
+          }
+        ],
+        "constraints": [
+          "FKs for referenced domain IDs; validate same legal entity and authorized location",
+          "NOT NULL required fields (draft exceptions only as explicitly permitted)",
+          "UNIQUE business key per applicable domain; idempotency record unique on actor/device + key",
+          "Separate child line table for lines, indexed FK, exact decimal numeric; no arbitrary floating point",
+          "Posted facts append-only; projection rebuilt from source; versioned master data effective-dated",
+          "Exclude internal clearing from entity totals; direct and allocated costs separated; branch manager salary detail redacted; drill through posted sources"
+        ]
+      },
+      "reports_and_links": [
+        "Budget versus actual",
+        "Branch profit and contribution",
+        "Cost centre expenses",
+        "Commitments and forecasts",
+        "Allocation reconciliation"
+      ],
+      "dependencies": [
+        "M01",
+        "M09",
+        "M17",
+        "M27",
+        "M29"
+      ],
+      "baseline_features_retained": [
+        "Branch/department/cost/profit centre hierarchy, fiscal year budgets by account/month, versions and approval, commitments, forecast, actual versus budget",
+        "Configurable soft/hard budget checks for procurement and expenditure; approved override reason; no double counting commitments after invoice",
+        "Cost allocation driver rules with balanced allocation journals, branch P&L, sales margin, payroll and operating expense attribution, allocation history",
+        "Consolidated internal report with no duplicate branch clearing, direct/allocated cost drill-down and elimination/reconciliation"
+      ]
+    }
+  ],
+  "screens": [
+    {
+      "module_id": "M30",
+      "feature_id": "M30-F01",
+      "title": "Cost profit centre hierarchy and dimensions",
+      "icon": "ChartPie",
+      "roles": [
+        "Accountant",
+        "Finance",
+        "Owner"
+      ],
+      "scope": "company/branch/location/self plus field ACL and server permittedActions",
+      "state_contract": "UX-STATE-01",
+      "accessibility": "UX-A11Y-01",
+      "mobile_mode": "read",
+      "id": "M30-F01-L",
+      "type": "list_or_inquiry",
+      "route": "/budget/cost-centres",
+      "layout": "UX-LIST-01",
+      "columns": [
+        {
+          "field": "code",
+          "label": "Code",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "name",
+          "label": "Name",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "kind",
+          "label": "Kind",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "branchId",
+          "label": "Branch id",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": false,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "status",
+          "label": "Status",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        }
+      ],
+      "filters": [
+        {
+          "field": "branchId",
+          "control": "typed picker from domain schema",
+          "server_side": true
+        },
+        {
+          "field": "kind",
+          "control": "typed picker from domain schema",
+          "server_side": true
+        },
+        {
+          "field": "status",
+          "control": "typed picker from domain schema",
+          "server_side": true
+        }
+      ],
+      "primary_action": "create",
+      "row_action": "Open detail if allowed",
+      "empty_copy": "No records match your filters. Clear filters or start an authorized action.",
+      "default_page_size": 25,
+      "sort": "stable domain timestamp desc then ID; master data label asc then ID"
+    },
+    {
+      "module_id": "M30",
+      "feature_id": "M30-F01",
+      "title": "Cost profit centre hierarchy and dimensions",
+      "icon": "ChartPie",
+      "roles": [
+        "Accountant",
+        "Finance",
+        "Owner"
+      ],
+      "scope": "company/branch/location/self plus field ACL and server permittedActions",
+      "state_contract": "UX-STATE-01",
+      "accessibility": "UX-A11Y-01",
+      "mobile_mode": "read",
+      "id": "M30-F01-D",
+      "type": "detail",
+      "route": "/budget/cost-centres/:id",
+      "layout": "UX-DETAIL-01",
+      "header_fields": [
+        "code",
+        "name",
+        "kind",
+        "status"
+      ],
+      "tabs": [
+        {
+          "label": "Overview",
+          "fields": [
+            "code",
+            "name",
+            "kind",
+            "parentId",
+            "branchId",
+            "effectiveDate",
+            "code",
+            "name",
+            "kind",
+            "branchId",
+            "status"
+          ]
+        },
+        {
+          "label": "History",
+          "content": "Scoped audit and state timeline; before/after redacted"
+        },
+        {
+          "label": "Related records",
+          "content": "Authorized linked source documents, approvals, postings and exceptions"
+        }
+      ],
+      "actions": [
+        "edit-draft",
+        "submit",
+        "approve",
+        "retire"
+      ],
+      "read_only": false
+    },
+    {
+      "module_id": "M30",
+      "feature_id": "M30-F01",
+      "title": "Cost profit centre hierarchy and dimensions",
+      "icon": "ChartPie",
+      "roles": [
+        "Accountant",
+        "Finance",
+        "Owner"
+      ],
+      "scope": "company/branch/location/self plus field ACL and server permittedActions",
+      "state_contract": "UX-STATE-01",
+      "accessibility": "UX-A11Y-01",
+      "mobile_mode": "read",
+      "id": "M30-F01-A",
+      "type": "action_form",
+      "route": "/budget/cost-centres/:id/actions/:action",
+      "create_route": "/budget/cost-centres/new",
+      "layout": "UX-FORM-01",
+      "forms": [
+        {
+          "action": "create",
+          "fields": [
+            {
+              "name": "code",
+              "label": "Code",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "name",
+              "label": "Name",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "kind",
+              "label": "Kind",
+              "required": true,
+              "type_ref": "enum(COST/PROFIT)",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "COST",
+                  "PROFIT"
+                ]
+              },
+              "widget": "select"
+            },
+            {
+              "name": "parentId",
+              "label": "Parent id",
+              "required": false,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "branchId",
+              "label": "Branch id",
+              "required": false,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "effectiveDate",
+              "label": "Effective date",
+              "required": true,
+              "type_ref": "date",
+              "schema": {
+                "type": "string",
+                "format": "date"
+              },
+              "widget": "date"
+            }
+          ],
+          "confirmation": "inline preview and validation"
+        },
+        {
+          "action": "edit-draft",
+          "fields": [
+            {
+              "name": "code",
+              "label": "Code",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "name",
+              "label": "Name",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "kind",
+              "label": "Kind",
+              "required": true,
+              "type_ref": "enum(COST/PROFIT)",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "COST",
+                  "PROFIT"
+                ]
+              },
+              "widget": "select"
+            },
+            {
+              "name": "parentId",
+              "label": "Parent id",
+              "required": false,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "branchId",
+              "label": "Branch id",
+              "required": false,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "effectiveDate",
+              "label": "Effective date",
+              "required": true,
+              "type_ref": "date",
+              "schema": {
+                "type": "string",
+                "format": "date"
+              },
+              "widget": "date"
+            }
+          ],
+          "confirmation": "inline preview and validation"
+        },
+        {
+          "action": "submit",
+          "fields": [
+            {
+              "name": "notes",
+              "label": "Notes",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "confirmation": "inline preview and validation"
+        },
+        {
+          "action": "approve",
+          "fields": [
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "evidence",
+              "label": "Evidence",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "confirmation": "UX-CONFIRM-01"
+        },
+        {
+          "action": "retire",
+          "fields": [
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "evidence",
+              "label": "Evidence",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "confirmation": "UX-CONFIRM-01"
+        }
+      ],
+      "footer": [
+        "Cancel",
+        "Save draft where allowed",
+        "Submit named action"
+      ],
+      "no_optimistic_success": true
+    },
+    {
+      "module_id": "M30",
+      "feature_id": "M30-F02",
+      "title": "Annual budgets forecasts and commitment control",
+      "icon": "ChartPie",
+      "roles": [
+        "Branch Manager",
+        "Finance",
+        "Accountant",
+        "Owner"
+      ],
+      "scope": "company/branch/location/self plus field ACL and server permittedActions",
+      "state_contract": "UX-STATE-01",
+      "accessibility": "UX-A11Y-01",
+      "mobile_mode": "read",
+      "id": "M30-F02-L",
+      "type": "list_or_inquiry",
+      "route": "/budget/budgets",
+      "layout": "UX-LIST-01",
+      "columns": [
+        {
+          "field": "fiscalYear",
+          "label": "Fiscal year",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "branchId",
+          "label": "Branch id",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "versionName",
+          "label": "Version name",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "total",
+          "label": "Total",
+          "align": "right",
+          "sortable": true,
+          "mobile_priority": false,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "status",
+          "label": "Status",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        }
+      ],
+      "filters": [
+        {
+          "field": "fiscalYear",
+          "control": "typed picker from domain schema",
+          "server_side": true
+        },
+        {
+          "field": "branchId",
+          "control": "typed picker from domain schema",
+          "server_side": true
+        },
+        {
+          "field": "status",
+          "control": "typed picker from domain schema",
+          "server_side": true
+        }
+      ],
+      "primary_action": "create",
+      "row_action": "Open detail if allowed",
+      "empty_copy": "No records match your filters. Clear filters or start an authorized action.",
+      "default_page_size": 25,
+      "sort": "stable domain timestamp desc then ID; master data label asc then ID"
+    },
+    {
+      "module_id": "M30",
+      "feature_id": "M30-F02",
+      "title": "Annual budgets forecasts and commitment control",
+      "icon": "ChartPie",
+      "roles": [
+        "Branch Manager",
+        "Finance",
+        "Accountant",
+        "Owner"
+      ],
+      "scope": "company/branch/location/self plus field ACL and server permittedActions",
+      "state_contract": "UX-STATE-01",
+      "accessibility": "UX-A11Y-01",
+      "mobile_mode": "read",
+      "id": "M30-F02-D",
+      "type": "detail",
+      "route": "/budget/budgets/:id",
+      "layout": "UX-DETAIL-01",
+      "header_fields": [
+        "fiscalYear",
+        "branchId",
+        "versionName",
+        "status"
+      ],
+      "tabs": [
+        {
+          "label": "Overview",
+          "fields": [
+            "fiscalYear",
+            "branchId",
+            "costCentreId",
+            "versionName",
+            "lines",
+            "controlMode",
+            "fiscalYear",
+            "branchId",
+            "versionName",
+            "total",
+            "status"
+          ]
+        },
+        {
+          "label": "History",
+          "content": "Scoped audit and state timeline; before/after redacted"
+        },
+        {
+          "label": "Related records",
+          "content": "Authorized linked source documents, approvals, postings and exceptions"
+        }
+      ],
+      "actions": [
+        "edit-draft",
+        "submit",
+        "approve",
+        "revise"
+      ],
+      "read_only": false
+    },
+    {
+      "module_id": "M30",
+      "feature_id": "M30-F02",
+      "title": "Annual budgets forecasts and commitment control",
+      "icon": "ChartPie",
+      "roles": [
+        "Branch Manager",
+        "Finance",
+        "Accountant",
+        "Owner"
+      ],
+      "scope": "company/branch/location/self plus field ACL and server permittedActions",
+      "state_contract": "UX-STATE-01",
+      "accessibility": "UX-A11Y-01",
+      "mobile_mode": "read",
+      "id": "M30-F02-A",
+      "type": "action_form",
+      "route": "/budget/budgets/:id/actions/:action",
+      "create_route": "/budget/budgets/new",
+      "layout": "UX-FORM-01",
+      "forms": [
+        {
+          "action": "create",
+          "fields": [
+            {
+              "name": "fiscalYear",
+              "label": "Fiscal year",
+              "required": true,
+              "type_ref": "int",
+              "schema": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "widget": "integer"
+            },
+            {
+              "name": "branchId",
+              "label": "Branch id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "costCentreId",
+              "label": "Cost centre id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "versionName",
+              "label": "Version name",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "lines",
+              "label": "Lines",
+              "required": true,
+              "type_ref": "lines(accountId:ref!,month:int!,amount:money!)",
+              "schema": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "accountId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "month": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "amount": {
+                      "type": "string",
+                      "pattern": "^\\d+(\\.\\d{1,6})?$",
+                      "semantic": "nonnegative input, XAF posted values integer; FX/calculation precision retained"
+                    }
+                  },
+                  "required": [
+                    "accountId",
+                    "month",
+                    "amount"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "widget": "line-editor",
+              "line_fields": [
+                {
+                  "name": "accountId",
+                  "label": "Account id",
+                  "required": true,
+                  "type_ref": "ref",
+                  "schema": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "widget": "reference-picker"
+                },
+                {
+                  "name": "month",
+                  "label": "Month",
+                  "required": true,
+                  "type_ref": "int",
+                  "schema": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "widget": "integer"
+                },
+                {
+                  "name": "amount",
+                  "label": "Amount",
+                  "required": true,
+                  "type_ref": "money",
+                  "schema": {
+                    "type": "string",
+                    "pattern": "^\\d+(\\.\\d{1,6})?$",
+                    "semantic": "nonnegative input, XAF posted values integer; FX/calculation precision retained"
+                  },
+                  "widget": "money"
+                }
+              ]
+            },
+            {
+              "name": "controlMode",
+              "label": "Control mode",
+              "required": true,
+              "type_ref": "enum(SOFT/HARD)",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "SOFT",
+                  "HARD"
+                ]
+              },
+              "widget": "select"
+            }
+          ],
+          "confirmation": "inline preview and validation"
+        },
+        {
+          "action": "edit-draft",
+          "fields": [
+            {
+              "name": "fiscalYear",
+              "label": "Fiscal year",
+              "required": true,
+              "type_ref": "int",
+              "schema": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "widget": "integer"
+            },
+            {
+              "name": "branchId",
+              "label": "Branch id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "costCentreId",
+              "label": "Cost centre id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "versionName",
+              "label": "Version name",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "lines",
+              "label": "Lines",
+              "required": true,
+              "type_ref": "lines(accountId:ref!,month:int!,amount:money!)",
+              "schema": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "accountId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "month": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "amount": {
+                      "type": "string",
+                      "pattern": "^\\d+(\\.\\d{1,6})?$",
+                      "semantic": "nonnegative input, XAF posted values integer; FX/calculation precision retained"
+                    }
+                  },
+                  "required": [
+                    "accountId",
+                    "month",
+                    "amount"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "widget": "line-editor",
+              "line_fields": [
+                {
+                  "name": "accountId",
+                  "label": "Account id",
+                  "required": true,
+                  "type_ref": "ref",
+                  "schema": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "widget": "reference-picker"
+                },
+                {
+                  "name": "month",
+                  "label": "Month",
+                  "required": true,
+                  "type_ref": "int",
+                  "schema": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "widget": "integer"
+                },
+                {
+                  "name": "amount",
+                  "label": "Amount",
+                  "required": true,
+                  "type_ref": "money",
+                  "schema": {
+                    "type": "string",
+                    "pattern": "^\\d+(\\.\\d{1,6})?$",
+                    "semantic": "nonnegative input, XAF posted values integer; FX/calculation precision retained"
+                  },
+                  "widget": "money"
+                }
+              ]
+            },
+            {
+              "name": "controlMode",
+              "label": "Control mode",
+              "required": true,
+              "type_ref": "enum(SOFT/HARD)",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "SOFT",
+                  "HARD"
+                ]
+              },
+              "widget": "select"
+            }
+          ],
+          "confirmation": "inline preview and validation"
+        },
+        {
+          "action": "submit",
+          "fields": [
+            {
+              "name": "notes",
+              "label": "Notes",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "confirmation": "inline preview and validation"
+        },
+        {
+          "action": "approve",
+          "fields": [
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "evidence",
+              "label": "Evidence",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "confirmation": "UX-CONFIRM-01"
+        },
+        {
+          "action": "revise",
+          "fields": [
+            {
+              "name": "notes",
+              "label": "Notes",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "confirmation": "inline preview and validation"
+        }
+      ],
+      "footer": [
+        "Cancel",
+        "Save draft where allowed",
+        "Submit named action"
+      ],
+      "no_optimistic_success": true
+    },
+    {
+      "module_id": "M30",
+      "feature_id": "M30-F03",
+      "title": "Shared-cost allocation and branch profitability",
+      "icon": "ChartPie",
+      "roles": [
+        "Accountant",
+        "Finance",
+        "Owner"
+      ],
+      "scope": "company/branch/location/self plus field ACL and server permittedActions",
+      "state_contract": "UX-STATE-01",
+      "accessibility": "UX-A11Y-01",
+      "mobile_mode": "read",
+      "id": "M30-F03-L",
+      "type": "list_or_inquiry",
+      "route": "/budget/cost-allocations",
+      "layout": "UX-LIST-01",
+      "columns": [
+        {
+          "field": "periodId",
+          "label": "Period id",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "sourceCostCentreId",
+          "label": "Source cost centre id",
+          "align": "right",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "driverType",
+          "label": "Driver type",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "total",
+          "label": "Total",
+          "align": "right",
+          "sortable": true,
+          "mobile_priority": false,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "status",
+          "label": "Status",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        }
+      ],
+      "filters": [
+        {
+          "field": "periodId",
+          "control": "typed picker from domain schema",
+          "server_side": true
+        },
+        {
+          "field": "status",
+          "control": "typed picker from domain schema",
+          "server_side": true
+        }
+      ],
+      "primary_action": "create",
+      "row_action": "Open detail if allowed",
+      "empty_copy": "No records match your filters. Clear filters or start an authorized action.",
+      "default_page_size": 25,
+      "sort": "stable domain timestamp desc then ID; master data label asc then ID"
+    },
+    {
+      "module_id": "M30",
+      "feature_id": "M30-F03",
+      "title": "Shared-cost allocation and branch profitability",
+      "icon": "ChartPie",
+      "roles": [
+        "Accountant",
+        "Finance",
+        "Owner"
+      ],
+      "scope": "company/branch/location/self plus field ACL and server permittedActions",
+      "state_contract": "UX-STATE-01",
+      "accessibility": "UX-A11Y-01",
+      "mobile_mode": "read",
+      "id": "M30-F03-D",
+      "type": "detail",
+      "route": "/budget/cost-allocations/:id",
+      "layout": "UX-DETAIL-01",
+      "header_fields": [
+        "periodId",
+        "sourceCostCentreId",
+        "driverType",
+        "status"
+      ],
+      "tabs": [
+        {
+          "label": "Overview",
+          "fields": [
+            "periodId",
+            "sourceCostCentreId",
+            "accountId",
+            "driverType",
+            "driverValues",
+            "evidence",
+            "periodId",
+            "sourceCostCentreId",
+            "driverType",
+            "total",
+            "status"
+          ]
+        },
+        {
+          "label": "History",
+          "content": "Scoped audit and state timeline; before/after redacted"
+        },
+        {
+          "label": "Related records",
+          "content": "Authorized linked source documents, approvals, postings and exceptions"
+        }
+      ],
+      "actions": [
+        "edit-draft",
+        "calculate",
+        "submit",
+        "approve"
+      ],
+      "read_only": false
+    },
+    {
+      "module_id": "M30",
+      "feature_id": "M30-F03",
+      "title": "Shared-cost allocation and branch profitability",
+      "icon": "ChartPie",
+      "roles": [
+        "Accountant",
+        "Finance",
+        "Owner"
+      ],
+      "scope": "company/branch/location/self plus field ACL and server permittedActions",
+      "state_contract": "UX-STATE-01",
+      "accessibility": "UX-A11Y-01",
+      "mobile_mode": "read",
+      "id": "M30-F03-A",
+      "type": "action_form",
+      "route": "/budget/cost-allocations/:id/actions/:action",
+      "create_route": "/budget/cost-allocations/new",
+      "layout": "UX-FORM-01",
+      "forms": [
+        {
+          "action": "create",
+          "fields": [
+            {
+              "name": "periodId",
+              "label": "Period id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "sourceCostCentreId",
+              "label": "Source cost centre id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "accountId",
+              "label": "Account id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "driverType",
+              "label": "Driver type",
+              "required": true,
+              "type_ref": "enum(HEADCOUNT/SALES/AREA/FIXED)",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "HEADCOUNT",
+                  "SALES",
+                  "AREA",
+                  "FIXED"
+                ]
+              },
+              "widget": "select"
+            },
+            {
+              "name": "driverValues",
+              "label": "Driver values",
+              "required": true,
+              "type_ref": "lines(costCentreId:ref!,weight:decimal!)",
+              "schema": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "costCentreId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "weight": {
+                      "type": "string",
+                      "pattern": "^-?\\d+(\\.\\d{1,6})?$"
+                    }
+                  },
+                  "required": [
+                    "costCentreId",
+                    "weight"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "widget": "line-editor",
+              "line_fields": [
+                {
+                  "name": "costCentreId",
+                  "label": "Cost centre id",
+                  "required": true,
+                  "type_ref": "ref",
+                  "schema": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "widget": "reference-picker"
+                },
+                {
+                  "name": "weight",
+                  "label": "Weight",
+                  "required": true,
+                  "type_ref": "decimal",
+                  "schema": {
+                    "type": "string",
+                    "pattern": "^-?\\d+(\\.\\d{1,6})?$"
+                  },
+                  "widget": "decimal"
+                }
+              ]
+            },
+            {
+              "name": "evidence",
+              "label": "Evidence",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "confirmation": "inline preview and validation"
+        },
+        {
+          "action": "edit-draft",
+          "fields": [
+            {
+              "name": "periodId",
+              "label": "Period id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "sourceCostCentreId",
+              "label": "Source cost centre id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "accountId",
+              "label": "Account id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "driverType",
+              "label": "Driver type",
+              "required": true,
+              "type_ref": "enum(HEADCOUNT/SALES/AREA/FIXED)",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "HEADCOUNT",
+                  "SALES",
+                  "AREA",
+                  "FIXED"
+                ]
+              },
+              "widget": "select"
+            },
+            {
+              "name": "driverValues",
+              "label": "Driver values",
+              "required": true,
+              "type_ref": "lines(costCentreId:ref!,weight:decimal!)",
+              "schema": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "costCentreId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "weight": {
+                      "type": "string",
+                      "pattern": "^-?\\d+(\\.\\d{1,6})?$"
+                    }
+                  },
+                  "required": [
+                    "costCentreId",
+                    "weight"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "widget": "line-editor",
+              "line_fields": [
+                {
+                  "name": "costCentreId",
+                  "label": "Cost centre id",
+                  "required": true,
+                  "type_ref": "ref",
+                  "schema": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "widget": "reference-picker"
+                },
+                {
+                  "name": "weight",
+                  "label": "Weight",
+                  "required": true,
+                  "type_ref": "decimal",
+                  "schema": {
+                    "type": "string",
+                    "pattern": "^-?\\d+(\\.\\d{1,6})?$"
+                  },
+                  "widget": "decimal"
+                }
+              ]
+            },
+            {
+              "name": "evidence",
+              "label": "Evidence",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "confirmation": "inline preview and validation"
+        },
+        {
+          "action": "calculate",
+          "fields": [
+            {
+              "name": "notes",
+              "label": "Notes",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "confirmation": "inline preview and validation"
+        },
+        {
+          "action": "submit",
+          "fields": [
+            {
+              "name": "notes",
+              "label": "Notes",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "confirmation": "inline preview and validation"
+        },
+        {
+          "action": "approve",
+          "fields": [
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "evidence",
+              "label": "Evidence",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "confirmation": "UX-CONFIRM-01"
+        }
+      ],
+      "footer": [
+        "Cancel",
+        "Save draft where allowed",
+        "Submit named action"
+      ],
+      "no_optimistic_success": true
+    },
+    {
+      "module_id": "M30",
+      "feature_id": "M30-F04",
+      "title": "Actual versus budget and branch internal reporting",
+      "icon": "ChartPie",
+      "roles": [
+        "Owner",
+        "Branch Manager",
+        "Finance",
+        "Accountant"
+      ],
+      "scope": "company/branch/location/self plus field ACL and server permittedActions",
+      "state_contract": "UX-STATE-01",
+      "accessibility": "UX-A11Y-01",
+      "mobile_mode": "read",
+      "id": "M30-F04-L",
+      "type": "list_or_inquiry",
+      "route": "/budget/budget-reports",
+      "layout": "UX-LIST-01",
+      "columns": [
+        {
+          "field": "accountCode",
+          "label": "Account code",
+          "align": "right",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "budget",
+          "label": "Budget",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "actual",
+          "label": "Actual",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "commitment",
+          "label": "Commitment",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": false,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "variance",
+          "label": "Variance",
+          "align": "right",
+          "sortable": true,
+          "mobile_priority": false,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        }
+      ],
+      "filters": [
+        {
+          "field": "periodId",
+          "control": "typed picker from domain schema",
+          "server_side": true
+        },
+        {
+          "field": "branchId",
+          "control": "typed picker from domain schema",
+          "server_side": true
+        },
+        {
+          "field": "costCentreId",
+          "control": "typed picker from domain schema",
+          "server_side": true
+        }
+      ],
+      "primary_action": null,
+      "row_action": "Open detail if allowed",
+      "empty_copy": "No records match your filters. Clear filters or start an authorized action.",
+      "default_page_size": 25,
+      "sort": "stable domain timestamp desc then ID; master data label asc then ID"
+    },
+    {
+      "module_id": "M30",
+      "feature_id": "M30-F04",
+      "title": "Actual versus budget and branch internal reporting",
+      "icon": "ChartPie",
+      "roles": [
+        "Owner",
+        "Branch Manager",
+        "Finance",
+        "Accountant"
+      ],
+      "scope": "company/branch/location/self plus field ACL and server permittedActions",
+      "state_contract": "UX-STATE-01",
+      "accessibility": "UX-A11Y-01",
+      "mobile_mode": "read",
+      "id": "M30-F04-D",
+      "type": "detail",
+      "route": "/budget/budget-reports/:id",
+      "layout": "UX-DETAIL-01",
+      "header_fields": [
+        "accountCode",
+        "budget",
+        "actual"
+      ],
+      "tabs": [
+        {
+          "label": "Overview",
+          "fields": [
+            "periodId",
+            "branchId",
+            "costCentreId",
+            "budgetVersionId",
+            "accountCode",
+            "budget",
+            "actual",
+            "commitment",
+            "variance"
+          ]
+        },
+        {
+          "label": "History",
+          "content": "Scoped audit and state timeline; before/after redacted"
+        },
+        {
+          "label": "Related records",
+          "content": "Authorized linked source documents, approvals, postings and exceptions"
+        }
+      ],
+      "actions": [],
+      "read_only": true
+    }
+  ],
+  "api_operations": [
+    {
+      "feature_id": "M30-F01",
+      "method": "GET",
+      "path": "/api/v1/budget/cost-centres",
+      "permission": "cost-centres:read",
+      "roles": [
+        "Accountant",
+        "Finance",
+        "Owner"
+      ],
+      "query": [
+        "branchId",
+        "kind",
+        "status",
+        "q",
+        "cursor",
+        "limit",
+        "sort",
+        "asOf"
+      ],
+      "response": "Page<ScopedSummary>; items, nextCursor, asOf, scope, freshness, allowedActions",
+      "errors": [
+        401,
+        403,
+        422,
+        429,
+        503
+      ]
+    },
+    {
+      "feature_id": "M30-F01",
+      "method": "GET",
+      "path": "/api/v1/budget/cost-centres/{id}",
+      "permission": "cost-centres:read",
+      "roles": [
+        "Accountant",
+        "Finance",
+        "Owner"
+      ],
+      "response": "ScopedDetail; id, version, state, authorized fields, links, allowedActions, freshness",
+      "errors": [
+        401,
+        403,
+        404,
+        429,
+        503
+      ]
+    },
+    {
+      "feature_id": "M30-F01",
+      "method": "POST",
+      "path": "/api/v1/budget/cost-centres",
+      "action": "create",
+      "permission": "cost-centres:create",
+      "roles": [
+        "Accountant",
+        "Finance"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "COST",
+              "PROFIT"
+            ]
+          },
+          "parentId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "branchId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "effectiveDate": {
+            "type": "string",
+            "format": "date"
+          }
+        },
+        "required": [
+          "code",
+          "name",
+          "kind",
+          "effectiveDate"
+        ],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "NEW"
+        ],
+        "to": "DRAFT"
+      },
+      "preconditions": [
+        "No hierarchy cycles; historical journal dimensions immutable; branch and GL mapping consistent"
+      ],
+      "independent_review": false
+    },
+    {
+      "feature_id": "M30-F01",
+      "method": "POST",
+      "path": "/api/v1/budget/cost-centres/{id}/actions/edit-draft",
+      "action": "edit-draft",
+      "permission": "cost-centres:edit-draft",
+      "roles": [
+        "Accountant",
+        "Finance"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "COST",
+              "PROFIT"
+            ]
+          },
+          "parentId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "branchId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "effectiveDate": {
+            "type": "string",
+            "format": "date"
+          }
+        },
+        "required": [
+          "code",
+          "name",
+          "kind",
+          "effectiveDate"
+        ],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "DRAFT"
+        ],
+        "to": "DRAFT"
+      },
+      "preconditions": [
+        "No hierarchy cycles; historical journal dimensions immutable; branch and GL mapping consistent"
+      ],
+      "independent_review": false
+    },
+    {
+      "feature_id": "M30-F01",
+      "method": "POST",
+      "path": "/api/v1/budget/cost-centres/{id}/actions/submit",
+      "action": "submit",
+      "permission": "cost-centres:submit",
+      "roles": [
+        "Accountant",
+        "Finance"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "notes": {
+            "type": "string",
+            "maxLength": 255
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "DRAFT"
+        ],
+        "to": "REVIEW"
+      },
+      "preconditions": [
+        "No hierarchy cycles; historical journal dimensions immutable; branch and GL mapping consistent"
+      ],
+      "independent_review": false
+    },
+    {
+      "feature_id": "M30-F01",
+      "method": "POST",
+      "path": "/api/v1/budget/cost-centres/{id}/actions/approve",
+      "action": "approve",
+      "permission": "cost-centres:approve",
+      "roles": [
+        "Owner"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "evidence": {
+            "type": "string",
+            "format": "uuid",
+            "semantic": "server-issued scanned attachment ID"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "REVIEW"
+        ],
+        "to": "ACTIVE"
+      },
+      "preconditions": [
+        "No hierarchy cycles; historical journal dimensions immutable; branch and GL mapping consistent"
+      ],
+      "independent_review": true
+    },
+    {
+      "feature_id": "M30-F01",
+      "method": "POST",
+      "path": "/api/v1/budget/cost-centres/{id}/actions/retire",
+      "action": "retire",
+      "permission": "cost-centres:retire",
+      "roles": [
+        "Accountant",
+        "Finance"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "evidence": {
+            "type": "string",
+            "format": "uuid",
+            "semantic": "server-issued scanned attachment ID"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "ACTIVE"
+        ],
+        "to": "RETIRED"
+      },
+      "preconditions": [
+        "No hierarchy cycles; historical journal dimensions immutable; branch and GL mapping consistent"
+      ],
+      "independent_review": false
+    },
+    {
+      "feature_id": "M30-F02",
+      "method": "GET",
+      "path": "/api/v1/budget/budgets",
+      "permission": "budgets:read",
+      "roles": [
+        "Branch Manager",
+        "Finance",
+        "Accountant",
+        "Owner"
+      ],
+      "query": [
+        "fiscalYear",
+        "branchId",
+        "status",
+        "q",
+        "cursor",
+        "limit",
+        "sort",
+        "asOf"
+      ],
+      "response": "Page<ScopedSummary>; items, nextCursor, asOf, scope, freshness, allowedActions",
+      "errors": [
+        401,
+        403,
+        422,
+        429,
+        503
+      ]
+    },
+    {
+      "feature_id": "M30-F02",
+      "method": "GET",
+      "path": "/api/v1/budget/budgets/{id}",
+      "permission": "budgets:read",
+      "roles": [
+        "Branch Manager",
+        "Finance",
+        "Accountant",
+        "Owner"
+      ],
+      "response": "ScopedDetail; id, version, state, authorized fields, links, allowedActions, freshness",
+      "errors": [
+        401,
+        403,
+        404,
+        429,
+        503
+      ]
+    },
+    {
+      "feature_id": "M30-F02",
+      "method": "POST",
+      "path": "/api/v1/budget/budgets",
+      "action": "create",
+      "permission": "budgets:create",
+      "roles": [
+        "Branch Manager",
+        "Finance",
+        "Accountant"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "fiscalYear": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "branchId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "costCentreId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "versionName": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "lines": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "properties": {
+                "accountId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "month": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "amount": {
+                  "type": "string",
+                  "pattern": "^\\d+(\\.\\d{1,6})?$",
+                  "semantic": "nonnegative input, XAF posted values integer; FX/calculation precision retained"
+                }
+              },
+              "required": [
+                "accountId",
+                "month",
+                "amount"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "controlMode": {
+            "type": "string",
+            "enum": [
+              "SOFT",
+              "HARD"
+            ]
+          }
+        },
+        "required": [
+          "fiscalYear",
+          "branchId",
+          "costCentreId",
+          "versionName",
+          "lines",
+          "controlMode"
+        ],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "NEW"
+        ],
+        "to": "DRAFT"
+      },
+      "preconditions": [
+        "Hard limit locked during commitment; override independent approval and reason; commitments converted to actual without double count; approved version immutable"
+      ],
+      "independent_review": false
+    },
+    {
+      "feature_id": "M30-F02",
+      "method": "POST",
+      "path": "/api/v1/budget/budgets/{id}/actions/edit-draft",
+      "action": "edit-draft",
+      "permission": "budgets:edit-draft",
+      "roles": [
+        "Branch Manager",
+        "Finance",
+        "Accountant"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "fiscalYear": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "branchId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "costCentreId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "versionName": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "lines": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "properties": {
+                "accountId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "month": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "amount": {
+                  "type": "string",
+                  "pattern": "^\\d+(\\.\\d{1,6})?$",
+                  "semantic": "nonnegative input, XAF posted values integer; FX/calculation precision retained"
+                }
+              },
+              "required": [
+                "accountId",
+                "month",
+                "amount"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "controlMode": {
+            "type": "string",
+            "enum": [
+              "SOFT",
+              "HARD"
+            ]
+          }
+        },
+        "required": [
+          "fiscalYear",
+          "branchId",
+          "costCentreId",
+          "versionName",
+          "lines",
+          "controlMode"
+        ],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "DRAFT"
+        ],
+        "to": "DRAFT"
+      },
+      "preconditions": [
+        "Hard limit locked during commitment; override independent approval and reason; commitments converted to actual without double count; approved version immutable"
+      ],
+      "independent_review": false
+    },
+    {
+      "feature_id": "M30-F02",
+      "method": "POST",
+      "path": "/api/v1/budget/budgets/{id}/actions/submit",
+      "action": "submit",
+      "permission": "budgets:submit",
+      "roles": [
+        "Branch Manager",
+        "Finance",
+        "Accountant"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "notes": {
+            "type": "string",
+            "maxLength": 255
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "DRAFT"
+        ],
+        "to": "REVIEW"
+      },
+      "preconditions": [
+        "Hard limit locked during commitment; override independent approval and reason; commitments converted to actual without double count; approved version immutable"
+      ],
+      "independent_review": false
+    },
+    {
+      "feature_id": "M30-F02",
+      "method": "POST",
+      "path": "/api/v1/budget/budgets/{id}/actions/approve",
+      "action": "approve",
+      "permission": "budgets:approve",
+      "roles": [
+        "Owner",
+        "Finance"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "evidence": {
+            "type": "string",
+            "format": "uuid",
+            "semantic": "server-issued scanned attachment ID"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "REVIEW"
+        ],
+        "to": "ACTIVE"
+      },
+      "preconditions": [
+        "Hard limit locked during commitment; override independent approval and reason; commitments converted to actual without double count; approved version immutable"
+      ],
+      "independent_review": true
+    },
+    {
+      "feature_id": "M30-F02",
+      "method": "POST",
+      "path": "/api/v1/budget/budgets/{id}/actions/revise",
+      "action": "revise",
+      "permission": "budgets:revise",
+      "roles": [
+        "Branch Manager",
+        "Finance",
+        "Accountant"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "notes": {
+            "type": "string",
+            "maxLength": 255
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "ACTIVE"
+        ],
+        "to": "DRAFT"
+      },
+      "preconditions": [
+        "Hard limit locked during commitment; override independent approval and reason; commitments converted to actual without double count; approved version immutable"
+      ],
+      "independent_review": false
+    },
+    {
+      "feature_id": "M30-F03",
+      "method": "GET",
+      "path": "/api/v1/budget/cost-allocations",
+      "permission": "cost-allocations:read",
+      "roles": [
+        "Accountant",
+        "Finance",
+        "Owner"
+      ],
+      "query": [
+        "periodId",
+        "status",
+        "q",
+        "cursor",
+        "limit",
+        "sort",
+        "asOf"
+      ],
+      "response": "Page<ScopedSummary>; items, nextCursor, asOf, scope, freshness, allowedActions",
+      "errors": [
+        401,
+        403,
+        422,
+        429,
+        503
+      ]
+    },
+    {
+      "feature_id": "M30-F03",
+      "method": "GET",
+      "path": "/api/v1/budget/cost-allocations/{id}",
+      "permission": "cost-allocations:read",
+      "roles": [
+        "Accountant",
+        "Finance",
+        "Owner"
+      ],
+      "response": "ScopedDetail; id, version, state, authorized fields, links, allowedActions, freshness",
+      "errors": [
+        401,
+        403,
+        404,
+        429,
+        503
+      ]
+    },
+    {
+      "feature_id": "M30-F03",
+      "method": "POST",
+      "path": "/api/v1/budget/cost-allocations",
+      "action": "create",
+      "permission": "cost-allocations:create",
+      "roles": [
+        "Accountant",
+        "Finance"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "periodId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "sourceCostCentreId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "accountId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "driverType": {
+            "type": "string",
+            "enum": [
+              "HEADCOUNT",
+              "SALES",
+              "AREA",
+              "FIXED"
+            ]
+          },
+          "driverValues": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "properties": {
+                "costCentreId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "weight": {
+                  "type": "string",
+                  "pattern": "^-?\\d+(\\.\\d{1,6})?$"
+                }
+              },
+              "required": [
+                "costCentreId",
+                "weight"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "evidence": {
+            "type": "string",
+            "format": "uuid",
+            "semantic": "server-issued scanned attachment ID"
+          }
+        },
+        "required": [
+          "periodId",
+          "sourceCostCentreId",
+          "accountId",
+          "driverType",
+          "driverValues"
+        ],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "NEW"
+        ],
+        "to": "DRAFT"
+      },
+      "preconditions": [
+        "Allocation net zero entity-wide; driver version immutable; no repeated source allocation; no closed period; original cost drill-through"
+      ],
+      "independent_review": false
+    },
+    {
+      "feature_id": "M30-F03",
+      "method": "POST",
+      "path": "/api/v1/budget/cost-allocations/{id}/actions/edit-draft",
+      "action": "edit-draft",
+      "permission": "cost-allocations:edit-draft",
+      "roles": [
+        "Accountant",
+        "Finance"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "periodId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "sourceCostCentreId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "accountId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "driverType": {
+            "type": "string",
+            "enum": [
+              "HEADCOUNT",
+              "SALES",
+              "AREA",
+              "FIXED"
+            ]
+          },
+          "driverValues": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "properties": {
+                "costCentreId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "weight": {
+                  "type": "string",
+                  "pattern": "^-?\\d+(\\.\\d{1,6})?$"
+                }
+              },
+              "required": [
+                "costCentreId",
+                "weight"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "evidence": {
+            "type": "string",
+            "format": "uuid",
+            "semantic": "server-issued scanned attachment ID"
+          }
+        },
+        "required": [
+          "periodId",
+          "sourceCostCentreId",
+          "accountId",
+          "driverType",
+          "driverValues"
+        ],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "DRAFT"
+        ],
+        "to": "DRAFT"
+      },
+      "preconditions": [
+        "Allocation net zero entity-wide; driver version immutable; no repeated source allocation; no closed period; original cost drill-through"
+      ],
+      "independent_review": false
+    },
+    {
+      "feature_id": "M30-F03",
+      "method": "POST",
+      "path": "/api/v1/budget/cost-allocations/{id}/actions/calculate",
+      "action": "calculate",
+      "permission": "cost-allocations:calculate",
+      "roles": [
+        "Accountant",
+        "Finance"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "notes": {
+            "type": "string",
+            "maxLength": 255
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "DRAFT"
+        ],
+        "to": "CALCULATED"
+      },
+      "preconditions": [
+        "Allocation net zero entity-wide; driver version immutable; no repeated source allocation; no closed period; original cost drill-through"
+      ],
+      "independent_review": false
+    },
+    {
+      "feature_id": "M30-F03",
+      "method": "POST",
+      "path": "/api/v1/budget/cost-allocations/{id}/actions/submit",
+      "action": "submit",
+      "permission": "cost-allocations:submit",
+      "roles": [
+        "Accountant",
+        "Finance"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "notes": {
+            "type": "string",
+            "maxLength": 255
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "CALCULATED"
+        ],
+        "to": "REVIEW"
+      },
+      "preconditions": [
+        "Allocation net zero entity-wide; driver version immutable; no repeated source allocation; no closed period; original cost drill-through"
+      ],
+      "independent_review": false
+    },
+    {
+      "feature_id": "M30-F03",
+      "method": "POST",
+      "path": "/api/v1/budget/cost-allocations/{id}/actions/approve",
+      "action": "approve",
+      "permission": "cost-allocations:approve",
+      "roles": [
+        "Owner",
+        "Accountant"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "evidence": {
+            "type": "string",
+            "format": "uuid",
+            "semantic": "server-issued scanned attachment ID"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "REVIEW"
+        ],
+        "to": "POSTED"
+      },
+      "preconditions": [
+        "Allocation net zero entity-wide; driver version immutable; no repeated source allocation; no closed period; original cost drill-through"
+      ],
+      "independent_review": true
+    },
+    {
+      "feature_id": "M30-F04",
+      "method": "GET",
+      "path": "/api/v1/budget/budget-reports",
+      "permission": "budget-reports:read",
+      "roles": [
+        "Owner",
+        "Branch Manager",
+        "Finance",
+        "Accountant"
+      ],
+      "query": [
+        "periodId",
+        "branchId",
+        "costCentreId",
+        "q",
+        "cursor",
+        "limit",
+        "sort",
+        "asOf"
+      ],
+      "response": "Page<ScopedSummary>; items, nextCursor, asOf, scope, freshness, allowedActions",
+      "errors": [
+        401,
+        403,
+        422,
+        429,
+        503
+      ]
+    },
+    {
+      "feature_id": "M30-F04",
+      "method": "GET",
+      "path": "/api/v1/budget/budget-reports/{id}",
+      "permission": "budget-reports:read",
+      "roles": [
+        "Owner",
+        "Branch Manager",
+        "Finance",
+        "Accountant"
+      ],
+      "response": "ScopedDetail; id, version, state, authorized fields, links, allowedActions, freshness",
+      "errors": [
+        401,
+        403,
+        404,
+        429,
+        503
+      ]
+    }
+  ],
+  "feature_tests": [
+    {
+      "id": "M30-F01-T01",
+      "feature_id": "M30-F01",
+      "type": "happy_path",
+      "given": "Authorized Accountant with in-scope data and valid inputs, required reviewer independent",
+      "when": "Execute declared workflow through allowed transitions or query with scope and cutoff",
+      "then": "Stop new use; read detail and audit agree, no unrelated state changes.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M30-F01-T02",
+      "feature_id": "M30-F01",
+      "type": "negative_authorization",
+      "given": "Authenticated user without action permission or with another branch/self ID",
+      "when": "Call direct API, guessed detail URL and export, bypassing UI",
+      "then": "403 or concealed 404, no mutation, no restricted field leakage; security event recorded without sensitive data.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M30-F01-T03",
+      "feature_id": "M30-F01",
+      "type": "validation_and_integrity",
+      "given": "Invalid field, invalid state, stale version or violation of domain guard",
+      "when": "Attempt action or inquiry through server contract",
+      "then": "No hierarchy cycles; historical journal dimensions immutable; branch and GL mapping consistent; reject unsafe request with field/problem details and no partial posting.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M30-F01-T04",
+      "feature_id": "M30-F01",
+      "type": "client_contract",
+      "given": "Desktop 1440, tablet 768, web 320, native Android/iOS representative device; English and French",
+      "when": "Open list/detail and permitted action; simulate slow network, error and offline",
+      "then": "Correct columns, responsive form, visible freshness, accessible labels, no overflow, no false confirmation, no prohibited action.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M30-F01-T05",
+      "feature_id": "M30-F01",
+      "type": "transaction_and_replay",
+      "given": "Two concurrent commands target same version; same command ID repeated after timeout",
+      "when": "Execute concurrently, then retry identical and altered payloads",
+      "then": "At most one committed effect, same result on exact retry, 409 on altered reuse or stale version; audit and financial/inventory effects reconcile.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M30-F01-T-APPROVE",
+      "feature_id": "M30-F01",
+      "type": "maker_checker",
+      "given": "Maker also has reviewer role",
+      "when": "Maker attempts approve directly",
+      "then": "Denied where independent approval required; no approval/posting change; different authorized reviewer required.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M30-F02-T01",
+      "feature_id": "M30-F02",
+      "type": "happy_path",
+      "given": "Authorized Branch Manager with in-scope data and valid inputs, required reviewer independent",
+      "when": "Execute declared workflow through allowed transitions or query with scope and cutoff",
+      "then": "Create new version without changing original; read detail and audit agree, no unrelated state changes.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M30-F02-T02",
+      "feature_id": "M30-F02",
+      "type": "negative_authorization",
+      "given": "Authenticated user without action permission or with another branch/self ID",
+      "when": "Call direct API, guessed detail URL and export, bypassing UI",
+      "then": "403 or concealed 404, no mutation, no restricted field leakage; security event recorded without sensitive data.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M30-F02-T03",
+      "feature_id": "M30-F02",
+      "type": "validation_and_integrity",
+      "given": "Invalid field, invalid state, stale version or violation of domain guard",
+      "when": "Attempt action or inquiry through server contract",
+      "then": "Hard limit locked during commitment; override independent approval and reason; commitments converted to actual without double count; approved version immutable; reject unsafe request with field/problem details and no partial posting.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M30-F02-T04",
+      "feature_id": "M30-F02",
+      "type": "client_contract",
+      "given": "Desktop 1440, tablet 768, web 320, native Android/iOS representative device; English and French",
+      "when": "Open list/detail and permitted action; simulate slow network, error and offline",
+      "then": "Correct columns, responsive form, visible freshness, accessible labels, no overflow, no false confirmation, no prohibited action.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M30-F02-T05",
+      "feature_id": "M30-F02",
+      "type": "transaction_and_replay",
+      "given": "Two concurrent commands target same version; same command ID repeated after timeout",
+      "when": "Execute concurrently, then retry identical and altered payloads",
+      "then": "At most one committed effect, same result on exact retry, 409 on altered reuse or stale version; audit and financial/inventory effects reconcile.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M30-F02-T-APPROVE",
+      "feature_id": "M30-F02",
+      "type": "maker_checker",
+      "given": "Maker also has reviewer role",
+      "when": "Maker attempts approve directly",
+      "then": "Denied where independent approval required; no approval/posting change; different authorized reviewer required.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M30-F03-T01",
+      "feature_id": "M30-F03",
+      "type": "happy_path",
+      "given": "Authorized Accountant with in-scope data and valid inputs, required reviewer independent",
+      "when": "Execute declared workflow through allowed transitions or query with scope and cutoff",
+      "then": "Post balanced allocation with trace; read detail and audit agree, no unrelated state changes.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M30-F03-T02",
+      "feature_id": "M30-F03",
+      "type": "negative_authorization",
+      "given": "Authenticated user without action permission or with another branch/self ID",
+      "when": "Call direct API, guessed detail URL and export, bypassing UI",
+      "then": "403 or concealed 404, no mutation, no restricted field leakage; security event recorded without sensitive data.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M30-F03-T03",
+      "feature_id": "M30-F03",
+      "type": "validation_and_integrity",
+      "given": "Invalid field, invalid state, stale version or violation of domain guard",
+      "when": "Attempt action or inquiry through server contract",
+      "then": "Allocation net zero entity-wide; driver version immutable; no repeated source allocation; no closed period; original cost drill-through; reject unsafe request with field/problem details and no partial posting.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M30-F03-T04",
+      "feature_id": "M30-F03",
+      "type": "client_contract",
+      "given": "Desktop 1440, tablet 768, web 320, native Android/iOS representative device; English and French",
+      "when": "Open list/detail and permitted action; simulate slow network, error and offline",
+      "then": "Correct columns, responsive form, visible freshness, accessible labels, no overflow, no false confirmation, no prohibited action.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M30-F03-T05",
+      "feature_id": "M30-F03",
+      "type": "transaction_and_replay",
+      "given": "Two concurrent commands target same version; same command ID repeated after timeout",
+      "when": "Execute concurrently, then retry identical and altered payloads",
+      "then": "At most one committed effect, same result on exact retry, 409 on altered reuse or stale version; audit and financial/inventory effects reconcile.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M30-F03-T-APPROVE",
+      "feature_id": "M30-F03",
+      "type": "maker_checker",
+      "given": "Maker also has reviewer role",
+      "when": "Maker attempts approve directly",
+      "then": "Denied where independent approval required; no approval/posting change; different authorized reviewer required.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M30-F04-T01",
+      "feature_id": "M30-F04",
+      "type": "happy_path",
+      "given": "Authorized Owner with in-scope data and valid inputs, required reviewer independent",
+      "when": "Execute declared workflow through allowed transitions or query with scope and cutoff",
+      "then": "Show actual commitments variance and branch contribution; read detail and audit agree, no unrelated state changes.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M30-F04-T02",
+      "feature_id": "M30-F04",
+      "type": "negative_authorization",
+      "given": "Authenticated user without action permission or with another branch/self ID",
+      "when": "Call direct API, guessed detail URL and export, bypassing UI",
+      "then": "403 or concealed 404, no mutation, no restricted field leakage; security event recorded without sensitive data.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M30-F04-T03",
+      "feature_id": "M30-F04",
+      "type": "validation_and_integrity",
+      "given": "Invalid field, invalid state, stale version or violation of domain guard",
+      "when": "Attempt action or inquiry through server contract",
+      "then": "Exclude internal clearing from entity totals; direct and allocated costs separated; branch manager salary detail redacted; drill through posted sources; reject unsafe request with field/problem details and no partial posting.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M30-F04-T04",
+      "feature_id": "M30-F04",
+      "type": "client_contract",
+      "given": "Desktop 1440, tablet 768, web 320, native Android/iOS representative device; English and French",
+      "when": "Open list/detail and permitted action; simulate slow network, error and offline",
+      "then": "Correct columns, responsive form, visible freshness, accessible labels, no overflow, no false confirmation, no prohibited action.",
+      "status": "NOT_RUN"
+    }
+  ]
+}

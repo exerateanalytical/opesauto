@@ -1,0 +1,4504 @@
+{
+  "document": {
+    "id": "OPES-AUTO-SRS-001",
+    "version": "1.2.0",
+    "date": "2026-12-05",
+    "status": "Expanded engineering and UI/UX master specification; proposed baseline, not implemented or certified; supersedes v1.1.0",
+    "product": "OPES AUTO",
+    "subtitle": "Multi-branch Automotive Spare Parts ERP, HR, Payroll & SYSCOHADA Accounting",
+    "owner": "Opesware Technologies",
+    "normative_language": "MUST denotes an engineering requirement; SHOULD denotes a recommended default. Every production gate must have evidence.",
+    "parent_version": "1.1.0"
+  },
+  "module": {
+    "id": "M04",
+    "name": "Vehicle Fitment & Cross Reference",
+    "route": "/parts/compatibility",
+    "roles": [
+      "Catalog Clerk",
+      "Salesperson",
+      "Stock Manager"
+    ],
+    "features": [
+      "Truck make/model/series/year range",
+      "engine code",
+      "axle/chassis range",
+      "gearbox",
+      "VIN lookup only where licensed",
+      "market qualifiers",
+      "compatibility evidence and review",
+      "directional replacement relation",
+      "alternative/OEM search",
+      "unknown/unverified indicators"
+    ],
+    "workflow": "Enter part/VIN attributes → retrieve exact references and candidates → validate qualifiers → record selected part and evidence; ambiguous matches require review",
+    "reports": [
+      "Fitment coverage",
+      "unverified links",
+      "replacement chains",
+      "supplier evidence"
+    ],
+    "collaborates_with": [
+      "M03"
+    ],
+    "feature_contract_ids": [
+      "M04-F01",
+      "M04-F02",
+      "M04-F03"
+    ],
+    "screen_contract_ids": [
+      "M04-F01-L",
+      "M04-F01-D",
+      "M04-F01-A",
+      "M04-F02-L",
+      "M04-F02-D",
+      "M04-F02-A",
+      "M04-F03-L",
+      "M04-F03-D",
+      "M04-F03-A"
+    ],
+    "feature_traceability": [
+      {
+        "baseline_feature": "Truck make/model/series/year range",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M04-F01",
+          "M04-F02",
+          "M04-F03"
+        ]
+      },
+      {
+        "baseline_feature": "engine code",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M04-F01",
+          "M04-F02",
+          "M04-F03"
+        ]
+      },
+      {
+        "baseline_feature": "axle/chassis range",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M04-F01",
+          "M04-F02",
+          "M04-F03"
+        ]
+      },
+      {
+        "baseline_feature": "gearbox",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M04-F01",
+          "M04-F02",
+          "M04-F03"
+        ]
+      },
+      {
+        "baseline_feature": "VIN lookup only where licensed",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M04-F01",
+          "M04-F02",
+          "M04-F03"
+        ]
+      },
+      {
+        "baseline_feature": "market qualifiers",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M04-F01",
+          "M04-F02",
+          "M04-F03"
+        ]
+      },
+      {
+        "baseline_feature": "compatibility evidence and review",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M04-F01",
+          "M04-F02",
+          "M04-F03"
+        ]
+      },
+      {
+        "baseline_feature": "directional replacement relation",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M04-F01",
+          "M04-F02",
+          "M04-F03"
+        ]
+      },
+      {
+        "baseline_feature": "alternative/OEM search",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M04-F01",
+          "M04-F02",
+          "M04-F03"
+        ]
+      },
+      {
+        "baseline_feature": "unknown/unverified indicators",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M04-F01",
+          "M04-F02",
+          "M04-F03"
+        ]
+      }
+    ]
+  },
+  "features": [
+    {
+      "id": "M04-F01",
+      "module_id": "M04",
+      "resource": "vehicles",
+      "name": "Truck vehicle master",
+      "primary_actors": [
+        "Catalog Clerk"
+      ],
+      "reviewers": [
+        "Stock Manager"
+      ],
+      "purpose": "Truck vehicle master",
+      "web_route": "/catalog/vehicles",
+      "api_base": "/api/v1/catalog/vehicles",
+      "fields": [
+        {
+          "name": "make",
+          "label": "Make",
+          "required": true,
+          "type_ref": "s",
+          "schema": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "widget": "text"
+        },
+        {
+          "name": "model",
+          "label": "Model",
+          "required": true,
+          "type_ref": "s",
+          "schema": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "widget": "text"
+        },
+        {
+          "name": "series",
+          "label": "Series",
+          "required": false,
+          "type_ref": "s",
+          "schema": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "widget": "text"
+        },
+        {
+          "name": "yearFrom",
+          "label": "Year from",
+          "required": false,
+          "type_ref": "int",
+          "schema": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "widget": "integer"
+        },
+        {
+          "name": "yearTo",
+          "label": "Year to",
+          "required": false,
+          "type_ref": "int",
+          "schema": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "widget": "integer"
+        },
+        {
+          "name": "engineCode",
+          "label": "Engine code",
+          "required": false,
+          "type_ref": "s",
+          "schema": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "widget": "text"
+        },
+        {
+          "name": "axle",
+          "label": "Axle",
+          "required": false,
+          "type_ref": "s",
+          "schema": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "widget": "text"
+        },
+        {
+          "name": "chassisRange",
+          "label": "Chassis range",
+          "required": false,
+          "type_ref": "s",
+          "schema": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "widget": "text"
+        },
+        {
+          "name": "gearbox",
+          "label": "Gearbox",
+          "required": false,
+          "type_ref": "s",
+          "schema": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "widget": "text"
+        },
+        {
+          "name": "market",
+          "label": "Market",
+          "required": false,
+          "type_ref": "s",
+          "schema": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "widget": "text"
+        }
+      ],
+      "states": [
+        "DRAFT",
+        "REVIEW",
+        "ACTIVE",
+        "RETIRED"
+      ],
+      "actions": [
+        {
+          "action": "create",
+          "label": "Create",
+          "allowed_from": [
+            "NEW"
+          ],
+          "next_state": "DRAFT",
+          "actors": [
+            "Catalog Clerk"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Define vehicle variant",
+          "input_fields": [
+            {
+              "name": "make",
+              "label": "Make",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "model",
+              "label": "Model",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "series",
+              "label": "Series",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "yearFrom",
+              "label": "Year from",
+              "required": false,
+              "type_ref": "int",
+              "schema": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "widget": "integer"
+            },
+            {
+              "name": "yearTo",
+              "label": "Year to",
+              "required": false,
+              "type_ref": "int",
+              "schema": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "widget": "integer"
+            },
+            {
+              "name": "engineCode",
+              "label": "Engine code",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "axle",
+              "label": "Axle",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "chassisRange",
+              "label": "Chassis range",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "gearbox",
+              "label": "Gearbox",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "market",
+              "label": "Market",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "Year range ordered; no VIN decoding claim without licensed source"
+          ]
+        },
+        {
+          "action": "edit-draft",
+          "label": "Save draft",
+          "allowed_from": [
+            "DRAFT"
+          ],
+          "next_state": "DRAFT",
+          "actors": [
+            "Catalog Clerk"
+          ],
+          "executor": "authenticated human",
+          "effect": "Update only draft fields with optimistic version; record change history; no posting.",
+          "input_fields": [
+            {
+              "name": "make",
+              "label": "Make",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "model",
+              "label": "Model",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "series",
+              "label": "Series",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "yearFrom",
+              "label": "Year from",
+              "required": false,
+              "type_ref": "int",
+              "schema": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "widget": "integer"
+            },
+            {
+              "name": "yearTo",
+              "label": "Year to",
+              "required": false,
+              "type_ref": "int",
+              "schema": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "widget": "integer"
+            },
+            {
+              "name": "engineCode",
+              "label": "Engine code",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "axle",
+              "label": "Axle",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "chassisRange",
+              "label": "Chassis range",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "gearbox",
+              "label": "Gearbox",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "market",
+              "label": "Market",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key, payload hash and expected version",
+          "guards": [
+            "Year range ordered; no VIN decoding claim without licensed source"
+          ]
+        },
+        {
+          "action": "submit",
+          "label": "Submit",
+          "allowed_from": [
+            "DRAFT"
+          ],
+          "next_state": "REVIEW",
+          "actors": [
+            "Catalog Clerk"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Validate identity and year range",
+          "input_fields": [
+            {
+              "name": "notes",
+              "label": "Notes",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "Year range ordered; no VIN decoding claim without licensed source"
+          ]
+        },
+        {
+          "action": "approve",
+          "label": "Approve",
+          "allowed_from": [
+            "REVIEW"
+          ],
+          "next_state": "ACTIVE",
+          "actors": [
+            "Stock Manager"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Publish variant",
+          "input_fields": [
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "evidence",
+              "label": "Evidence",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "independent_review": true,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "Year range ordered; no VIN decoding claim without licensed source"
+          ]
+        },
+        {
+          "action": "retire",
+          "label": "Retire",
+          "allowed_from": [
+            "ACTIVE"
+          ],
+          "next_state": "RETIRED",
+          "actors": [
+            "Catalog Clerk"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Stop new fitment links",
+          "input_fields": [
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "evidence",
+              "label": "Evidence",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "Year range ordered; no VIN decoding claim without licensed source"
+          ]
+        }
+      ],
+      "business_guards": [
+        "Year range ordered",
+        "no VIN decoding claim without licensed source"
+      ],
+      "screen_ids": [
+        "M04-F01-L",
+        "M04-F01-D",
+        "M04-F01-A"
+      ],
+      "mobile": {
+        "mode": "read",
+        "route": "/(app)/catalog/vehicles",
+        "detail_route": "/(app)/catalog/vehicles/[id]",
+        "behavior": "Online scoped inquiry; heavy management edits on web; operational approvals online where authorized."
+      },
+      "data_contract": {
+        "ownership": "M04",
+        "storage": "Versioned domain aggregate or source-linked command record; persist only owning domain data; reuse baseline entity tables and migrations where already defined",
+        "common_columns": [
+          "id UUID",
+          "version BIGINT",
+          "business_id UUID",
+          "branch_id UUID where scoped",
+          "location_id UUID where scoped",
+          "created_by UUID",
+          "created_at TIMESTAMPTZ",
+          "updated_at TIMESTAMPTZ",
+          "state",
+          "correlation_id UUID"
+        ],
+        "fields": [
+          {
+            "name": "make",
+            "label": "Make",
+            "required": true,
+            "type_ref": "s",
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            },
+            "widget": "text"
+          },
+          {
+            "name": "model",
+            "label": "Model",
+            "required": true,
+            "type_ref": "s",
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            },
+            "widget": "text"
+          },
+          {
+            "name": "series",
+            "label": "Series",
+            "required": false,
+            "type_ref": "s",
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            },
+            "widget": "text"
+          },
+          {
+            "name": "yearFrom",
+            "label": "Year from",
+            "required": false,
+            "type_ref": "int",
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "widget": "integer"
+          },
+          {
+            "name": "yearTo",
+            "label": "Year to",
+            "required": false,
+            "type_ref": "int",
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "widget": "integer"
+          },
+          {
+            "name": "engineCode",
+            "label": "Engine code",
+            "required": false,
+            "type_ref": "s",
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            },
+            "widget": "text"
+          },
+          {
+            "name": "axle",
+            "label": "Axle",
+            "required": false,
+            "type_ref": "s",
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            },
+            "widget": "text"
+          },
+          {
+            "name": "chassisRange",
+            "label": "Chassis range",
+            "required": false,
+            "type_ref": "s",
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            },
+            "widget": "text"
+          },
+          {
+            "name": "gearbox",
+            "label": "Gearbox",
+            "required": false,
+            "type_ref": "s",
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            },
+            "widget": "text"
+          },
+          {
+            "name": "market",
+            "label": "Market",
+            "required": false,
+            "type_ref": "s",
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            },
+            "widget": "text"
+          }
+        ],
+        "constraints": [
+          "FKs for referenced domain IDs; validate same legal entity and authorized location",
+          "NOT NULL required fields (draft exceptions only as explicitly permitted)",
+          "UNIQUE business key per applicable domain; idempotency record unique on actor/device + key",
+          "Separate child line table for lines, indexed FK, exact decimal numeric; no arbitrary floating point",
+          "Posted facts append-only; projection rebuilt from source; versioned master data effective-dated",
+          "Year range ordered; no VIN decoding claim without licensed source"
+        ]
+      },
+      "reports_and_links": [
+        "Fitment coverage",
+        "unverified links",
+        "replacement chains",
+        "supplier evidence"
+      ],
+      "dependencies": [
+        "M03"
+      ],
+      "baseline_features_retained": [
+        "Truck make/model/series/year range",
+        "engine code",
+        "axle/chassis range",
+        "gearbox",
+        "VIN lookup only where licensed",
+        "market qualifiers",
+        "compatibility evidence and review",
+        "directional replacement relation",
+        "alternative/OEM search",
+        "unknown/unverified indicators"
+      ]
+    },
+    {
+      "id": "M04-F02",
+      "module_id": "M04",
+      "resource": "fitments",
+      "name": "Compatibility evidence and review",
+      "primary_actors": [
+        "Catalog Clerk"
+      ],
+      "reviewers": [
+        "Stock Manager"
+      ],
+      "purpose": "Compatibility evidence and review",
+      "web_route": "/catalog/fitments",
+      "api_base": "/api/v1/catalog/fitments",
+      "fields": [
+        {
+          "name": "partId",
+          "label": "Part id",
+          "required": true,
+          "type_ref": "ref",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "widget": "reference-picker"
+        },
+        {
+          "name": "vehicleId",
+          "label": "Vehicle id",
+          "required": true,
+          "type_ref": "ref",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "widget": "reference-picker"
+        },
+        {
+          "name": "qualifiers",
+          "label": "Qualifiers",
+          "required": false,
+          "type_ref": "json",
+          "schema": {
+            "type": "object",
+            "semantic": "versioned typed domain object; never arbitrary executable code"
+          },
+          "widget": "structured-editor",
+          "implementation_gate": "Define and validate closed typed sub-schema (properties, required fields and additionalProperties=false) in domain code/OpenAPI before enabling; no generic JSON text editor in production."
+        },
+        {
+          "name": "source",
+          "label": "Source",
+          "required": true,
+          "type_ref": "s",
+          "schema": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "widget": "text"
+        },
+        {
+          "name": "evidence",
+          "label": "Evidence",
+          "required": false,
+          "type_ref": "attachment",
+          "schema": {
+            "type": "string",
+            "format": "uuid",
+            "semantic": "server-issued scanned attachment ID"
+          },
+          "widget": "secure-file-upload",
+          "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+        },
+        {
+          "name": "verifiedOn",
+          "label": "Verified on",
+          "required": false,
+          "type_ref": "date",
+          "schema": {
+            "type": "string",
+            "format": "date"
+          },
+          "widget": "date"
+        }
+      ],
+      "states": [
+        "DRAFT",
+        "REVIEW",
+        "ACTIVE",
+        "DISPUTED",
+        "RETIRED"
+      ],
+      "actions": [
+        {
+          "action": "create",
+          "label": "Create",
+          "allowed_from": [
+            "NEW"
+          ],
+          "next_state": "DRAFT",
+          "actors": [
+            "Catalog Clerk"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Record fitment evidence",
+          "input_fields": [
+            {
+              "name": "partId",
+              "label": "Part id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "vehicleId",
+              "label": "Vehicle id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "qualifiers",
+              "label": "Qualifiers",
+              "required": false,
+              "type_ref": "json",
+              "schema": {
+                "type": "object",
+                "semantic": "versioned typed domain object; never arbitrary executable code"
+              },
+              "widget": "structured-editor",
+              "implementation_gate": "Define and validate closed typed sub-schema (properties, required fields and additionalProperties=false) in domain code/OpenAPI before enabling; no generic JSON text editor in production."
+            },
+            {
+              "name": "source",
+              "label": "Source",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "evidence",
+              "label": "Evidence",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            },
+            {
+              "name": "verifiedOn",
+              "label": "Verified on",
+              "required": false,
+              "type_ref": "date",
+              "schema": {
+                "type": "string",
+                "format": "date"
+              },
+              "widget": "date"
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "Unverified or disputed links visibly flagged; VIN optional and restricted; no automatic guaranteed fitment"
+          ]
+        },
+        {
+          "action": "edit-draft",
+          "label": "Save draft",
+          "allowed_from": [
+            "DRAFT"
+          ],
+          "next_state": "DRAFT",
+          "actors": [
+            "Catalog Clerk"
+          ],
+          "executor": "authenticated human",
+          "effect": "Update only draft fields with optimistic version; record change history; no posting.",
+          "input_fields": [
+            {
+              "name": "partId",
+              "label": "Part id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "vehicleId",
+              "label": "Vehicle id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "qualifiers",
+              "label": "Qualifiers",
+              "required": false,
+              "type_ref": "json",
+              "schema": {
+                "type": "object",
+                "semantic": "versioned typed domain object; never arbitrary executable code"
+              },
+              "widget": "structured-editor",
+              "implementation_gate": "Define and validate closed typed sub-schema (properties, required fields and additionalProperties=false) in domain code/OpenAPI before enabling; no generic JSON text editor in production."
+            },
+            {
+              "name": "source",
+              "label": "Source",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "evidence",
+              "label": "Evidence",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            },
+            {
+              "name": "verifiedOn",
+              "label": "Verified on",
+              "required": false,
+              "type_ref": "date",
+              "schema": {
+                "type": "string",
+                "format": "date"
+              },
+              "widget": "date"
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key, payload hash and expected version",
+          "guards": [
+            "Unverified or disputed links visibly flagged; VIN optional and restricted; no automatic guaranteed fitment"
+          ]
+        },
+        {
+          "action": "submit",
+          "label": "Submit",
+          "allowed_from": [
+            "DRAFT"
+          ],
+          "next_state": "REVIEW",
+          "actors": [
+            "Catalog Clerk"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Compare manufacturer restrictions",
+          "input_fields": [
+            {
+              "name": "notes",
+              "label": "Notes",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "Unverified or disputed links visibly flagged; VIN optional and restricted; no automatic guaranteed fitment"
+          ]
+        },
+        {
+          "action": "approve",
+          "label": "Approve",
+          "allowed_from": [
+            "REVIEW"
+          ],
+          "next_state": "ACTIVE",
+          "actors": [
+            "Stock Manager"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Publish reviewed compatibility",
+          "input_fields": [
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "evidence",
+              "label": "Evidence",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "independent_review": true,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "Unverified or disputed links visibly flagged; VIN optional and restricted; no automatic guaranteed fitment"
+          ]
+        },
+        {
+          "action": "dispute",
+          "label": "Dispute",
+          "allowed_from": [
+            "ACTIVE"
+          ],
+          "next_state": "DISPUTED",
+          "actors": [
+            "Catalog Clerk"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Hide confident fitment until review",
+          "input_fields": [
+            {
+              "name": "notes",
+              "label": "Notes",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "Unverified or disputed links visibly flagged; VIN optional and restricted; no automatic guaranteed fitment"
+          ]
+        },
+        {
+          "action": "retire",
+          "label": "Retire",
+          "allowed_from": [
+            "ACTIVE",
+            "DISPUTED"
+          ],
+          "next_state": "RETIRED",
+          "actors": [
+            "Catalog Clerk"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "End validity",
+          "input_fields": [
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "evidence",
+              "label": "Evidence",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "Unverified or disputed links visibly flagged; VIN optional and restricted; no automatic guaranteed fitment"
+          ]
+        }
+      ],
+      "business_guards": [
+        "Unverified or disputed links visibly flagged",
+        "VIN optional and restricted",
+        "no automatic guaranteed fitment"
+      ],
+      "screen_ids": [
+        "M04-F02-L",
+        "M04-F02-D",
+        "M04-F02-A"
+      ],
+      "mobile": {
+        "mode": "read",
+        "route": "/(app)/catalog/fitments",
+        "detail_route": "/(app)/catalog/fitments/[id]",
+        "behavior": "Online scoped inquiry; heavy management edits on web; operational approvals online where authorized."
+      },
+      "data_contract": {
+        "ownership": "M04",
+        "storage": "Versioned domain aggregate or source-linked command record; persist only owning domain data; reuse baseline entity tables and migrations where already defined",
+        "common_columns": [
+          "id UUID",
+          "version BIGINT",
+          "business_id UUID",
+          "branch_id UUID where scoped",
+          "location_id UUID where scoped",
+          "created_by UUID",
+          "created_at TIMESTAMPTZ",
+          "updated_at TIMESTAMPTZ",
+          "state",
+          "correlation_id UUID"
+        ],
+        "fields": [
+          {
+            "name": "partId",
+            "label": "Part id",
+            "required": true,
+            "type_ref": "ref",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "widget": "reference-picker"
+          },
+          {
+            "name": "vehicleId",
+            "label": "Vehicle id",
+            "required": true,
+            "type_ref": "ref",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "widget": "reference-picker"
+          },
+          {
+            "name": "qualifiers",
+            "label": "Qualifiers",
+            "required": false,
+            "type_ref": "json",
+            "schema": {
+              "type": "object",
+              "semantic": "versioned typed domain object; never arbitrary executable code"
+            },
+            "widget": "structured-editor",
+            "implementation_gate": "Define and validate closed typed sub-schema (properties, required fields and additionalProperties=false) in domain code/OpenAPI before enabling; no generic JSON text editor in production."
+          },
+          {
+            "name": "source",
+            "label": "Source",
+            "required": true,
+            "type_ref": "s",
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            },
+            "widget": "text"
+          },
+          {
+            "name": "evidence",
+            "label": "Evidence",
+            "required": false,
+            "type_ref": "attachment",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "semantic": "server-issued scanned attachment ID"
+            },
+            "widget": "secure-file-upload",
+            "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+          },
+          {
+            "name": "verifiedOn",
+            "label": "Verified on",
+            "required": false,
+            "type_ref": "date",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "widget": "date"
+          }
+        ],
+        "constraints": [
+          "FKs for referenced domain IDs; validate same legal entity and authorized location",
+          "NOT NULL required fields (draft exceptions only as explicitly permitted)",
+          "UNIQUE business key per applicable domain; idempotency record unique on actor/device + key",
+          "Separate child line table for lines, indexed FK, exact decimal numeric; no arbitrary floating point",
+          "Posted facts append-only; projection rebuilt from source; versioned master data effective-dated",
+          "Unverified or disputed links visibly flagged; VIN optional and restricted; no automatic guaranteed fitment"
+        ]
+      },
+      "reports_and_links": [
+        "Fitment coverage",
+        "unverified links",
+        "replacement chains",
+        "supplier evidence"
+      ],
+      "dependencies": [
+        "M03"
+      ],
+      "baseline_features_retained": [
+        "Truck make/model/series/year range",
+        "engine code",
+        "axle/chassis range",
+        "gearbox",
+        "VIN lookup only where licensed",
+        "market qualifiers",
+        "compatibility evidence and review",
+        "directional replacement relation",
+        "alternative/OEM search",
+        "unknown/unverified indicators"
+      ]
+    },
+    {
+      "id": "M04-F03",
+      "module_id": "M04",
+      "resource": "substitutions",
+      "name": "Alternative and supersession graph",
+      "primary_actors": [
+        "Catalog Clerk"
+      ],
+      "reviewers": [
+        "Stock Manager"
+      ],
+      "purpose": "Alternative and supersession graph",
+      "web_route": "/catalog/substitutions",
+      "api_base": "/api/v1/catalog/substitutions",
+      "fields": [
+        {
+          "name": "fromPartId",
+          "label": "From part id",
+          "required": true,
+          "type_ref": "ref",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "widget": "reference-picker"
+        },
+        {
+          "name": "toPartId",
+          "label": "To part id",
+          "required": true,
+          "type_ref": "ref",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "widget": "reference-picker"
+        },
+        {
+          "name": "relation",
+          "label": "Relation",
+          "required": true,
+          "type_ref": "enum(ALTERNATIVE/SUPERSEDES)",
+          "schema": {
+            "type": "string",
+            "enum": [
+              "ALTERNATIVE",
+              "SUPERSEDES"
+            ]
+          },
+          "widget": "select"
+        },
+        {
+          "name": "direction",
+          "label": "Direction",
+          "required": true,
+          "type_ref": "enum(ONE_WAY/BOTH)",
+          "schema": {
+            "type": "string",
+            "enum": [
+              "ONE_WAY",
+              "BOTH"
+            ]
+          },
+          "widget": "select"
+        },
+        {
+          "name": "qualifiers",
+          "label": "Qualifiers",
+          "required": false,
+          "type_ref": "json",
+          "schema": {
+            "type": "object",
+            "semantic": "versioned typed domain object; never arbitrary executable code"
+          },
+          "widget": "structured-editor",
+          "implementation_gate": "Define and validate closed typed sub-schema (properties, required fields and additionalProperties=false) in domain code/OpenAPI before enabling; no generic JSON text editor in production."
+        },
+        {
+          "name": "source",
+          "label": "Source",
+          "required": true,
+          "type_ref": "s",
+          "schema": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "widget": "text"
+        }
+      ],
+      "states": [
+        "DRAFT",
+        "REVIEW",
+        "ACTIVE",
+        "RETIRED"
+      ],
+      "actions": [
+        {
+          "action": "create",
+          "label": "Create",
+          "allowed_from": [
+            "NEW"
+          ],
+          "next_state": "DRAFT",
+          "actors": [
+            "Catalog Clerk"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Propose replacement relation",
+          "input_fields": [
+            {
+              "name": "fromPartId",
+              "label": "From part id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "toPartId",
+              "label": "To part id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "relation",
+              "label": "Relation",
+              "required": true,
+              "type_ref": "enum(ALTERNATIVE/SUPERSEDES)",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "ALTERNATIVE",
+                  "SUPERSEDES"
+                ]
+              },
+              "widget": "select"
+            },
+            {
+              "name": "direction",
+              "label": "Direction",
+              "required": true,
+              "type_ref": "enum(ONE_WAY/BOTH)",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "ONE_WAY",
+                  "BOTH"
+                ]
+              },
+              "widget": "select"
+            },
+            {
+              "name": "qualifiers",
+              "label": "Qualifiers",
+              "required": false,
+              "type_ref": "json",
+              "schema": {
+                "type": "object",
+                "semantic": "versioned typed domain object; never arbitrary executable code"
+              },
+              "widget": "structured-editor",
+              "implementation_gate": "Define and validate closed typed sub-schema (properties, required fields and additionalProperties=false) in domain code/OpenAPI before enabling; no generic JSON text editor in production."
+            },
+            {
+              "name": "source",
+              "label": "Source",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "No self edges; supersession cycles rejected; no implicit transitive interchangeability; user confirms fitment"
+          ]
+        },
+        {
+          "action": "edit-draft",
+          "label": "Save draft",
+          "allowed_from": [
+            "DRAFT"
+          ],
+          "next_state": "DRAFT",
+          "actors": [
+            "Catalog Clerk"
+          ],
+          "executor": "authenticated human",
+          "effect": "Update only draft fields with optimistic version; record change history; no posting.",
+          "input_fields": [
+            {
+              "name": "fromPartId",
+              "label": "From part id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "toPartId",
+              "label": "To part id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "relation",
+              "label": "Relation",
+              "required": true,
+              "type_ref": "enum(ALTERNATIVE/SUPERSEDES)",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "ALTERNATIVE",
+                  "SUPERSEDES"
+                ]
+              },
+              "widget": "select"
+            },
+            {
+              "name": "direction",
+              "label": "Direction",
+              "required": true,
+              "type_ref": "enum(ONE_WAY/BOTH)",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "ONE_WAY",
+                  "BOTH"
+                ]
+              },
+              "widget": "select"
+            },
+            {
+              "name": "qualifiers",
+              "label": "Qualifiers",
+              "required": false,
+              "type_ref": "json",
+              "schema": {
+                "type": "object",
+                "semantic": "versioned typed domain object; never arbitrary executable code"
+              },
+              "widget": "structured-editor",
+              "implementation_gate": "Define and validate closed typed sub-schema (properties, required fields and additionalProperties=false) in domain code/OpenAPI before enabling; no generic JSON text editor in production."
+            },
+            {
+              "name": "source",
+              "label": "Source",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key, payload hash and expected version",
+          "guards": [
+            "No self edges; supersession cycles rejected; no implicit transitive interchangeability; user confirms fitment"
+          ]
+        },
+        {
+          "action": "submit",
+          "label": "Submit",
+          "allowed_from": [
+            "DRAFT"
+          ],
+          "next_state": "REVIEW",
+          "actors": [
+            "Catalog Clerk"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Check evidence and direction",
+          "input_fields": [
+            {
+              "name": "notes",
+              "label": "Notes",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "No self edges; supersession cycles rejected; no implicit transitive interchangeability; user confirms fitment"
+          ]
+        },
+        {
+          "action": "approve",
+          "label": "Approve",
+          "allowed_from": [
+            "REVIEW"
+          ],
+          "next_state": "ACTIVE",
+          "actors": [
+            "Stock Manager"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Index explicit alternative",
+          "input_fields": [
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "evidence",
+              "label": "Evidence",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "independent_review": true,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "No self edges; supersession cycles rejected; no implicit transitive interchangeability; user confirms fitment"
+          ]
+        },
+        {
+          "action": "retire",
+          "label": "Retire",
+          "allowed_from": [
+            "ACTIVE"
+          ],
+          "next_state": "RETIRED",
+          "actors": [
+            "Catalog Clerk"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Remove from new suggestions",
+          "input_fields": [
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "evidence",
+              "label": "Evidence",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "No self edges; supersession cycles rejected; no implicit transitive interchangeability; user confirms fitment"
+          ]
+        }
+      ],
+      "business_guards": [
+        "No self edges",
+        "supersession cycles rejected",
+        "no implicit transitive interchangeability",
+        "user confirms fitment"
+      ],
+      "screen_ids": [
+        "M04-F03-L",
+        "M04-F03-D",
+        "M04-F03-A"
+      ],
+      "mobile": {
+        "mode": "read",
+        "route": "/(app)/catalog/substitutions",
+        "detail_route": "/(app)/catalog/substitutions/[id]",
+        "behavior": "Online scoped inquiry; heavy management edits on web; operational approvals online where authorized."
+      },
+      "data_contract": {
+        "ownership": "M04",
+        "storage": "Versioned domain aggregate or source-linked command record; persist only owning domain data; reuse baseline entity tables and migrations where already defined",
+        "common_columns": [
+          "id UUID",
+          "version BIGINT",
+          "business_id UUID",
+          "branch_id UUID where scoped",
+          "location_id UUID where scoped",
+          "created_by UUID",
+          "created_at TIMESTAMPTZ",
+          "updated_at TIMESTAMPTZ",
+          "state",
+          "correlation_id UUID"
+        ],
+        "fields": [
+          {
+            "name": "fromPartId",
+            "label": "From part id",
+            "required": true,
+            "type_ref": "ref",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "widget": "reference-picker"
+          },
+          {
+            "name": "toPartId",
+            "label": "To part id",
+            "required": true,
+            "type_ref": "ref",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "widget": "reference-picker"
+          },
+          {
+            "name": "relation",
+            "label": "Relation",
+            "required": true,
+            "type_ref": "enum(ALTERNATIVE/SUPERSEDES)",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "ALTERNATIVE",
+                "SUPERSEDES"
+              ]
+            },
+            "widget": "select"
+          },
+          {
+            "name": "direction",
+            "label": "Direction",
+            "required": true,
+            "type_ref": "enum(ONE_WAY/BOTH)",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "ONE_WAY",
+                "BOTH"
+              ]
+            },
+            "widget": "select"
+          },
+          {
+            "name": "qualifiers",
+            "label": "Qualifiers",
+            "required": false,
+            "type_ref": "json",
+            "schema": {
+              "type": "object",
+              "semantic": "versioned typed domain object; never arbitrary executable code"
+            },
+            "widget": "structured-editor",
+            "implementation_gate": "Define and validate closed typed sub-schema (properties, required fields and additionalProperties=false) in domain code/OpenAPI before enabling; no generic JSON text editor in production."
+          },
+          {
+            "name": "source",
+            "label": "Source",
+            "required": true,
+            "type_ref": "s",
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            },
+            "widget": "text"
+          }
+        ],
+        "constraints": [
+          "FKs for referenced domain IDs; validate same legal entity and authorized location",
+          "NOT NULL required fields (draft exceptions only as explicitly permitted)",
+          "UNIQUE business key per applicable domain; idempotency record unique on actor/device + key",
+          "Separate child line table for lines, indexed FK, exact decimal numeric; no arbitrary floating point",
+          "Posted facts append-only; projection rebuilt from source; versioned master data effective-dated",
+          "No self edges; supersession cycles rejected; no implicit transitive interchangeability; user confirms fitment"
+        ]
+      },
+      "reports_and_links": [
+        "Fitment coverage",
+        "unverified links",
+        "replacement chains",
+        "supplier evidence"
+      ],
+      "dependencies": [
+        "M03"
+      ],
+      "baseline_features_retained": [
+        "Truck make/model/series/year range",
+        "engine code",
+        "axle/chassis range",
+        "gearbox",
+        "VIN lookup only where licensed",
+        "market qualifiers",
+        "compatibility evidence and review",
+        "directional replacement relation",
+        "alternative/OEM search",
+        "unknown/unverified indicators"
+      ]
+    }
+  ],
+  "screens": [
+    {
+      "module_id": "M04",
+      "feature_id": "M04-F01",
+      "title": "Truck vehicle master",
+      "icon": "Truck",
+      "roles": [
+        "Catalog Clerk",
+        "Stock Manager"
+      ],
+      "scope": "company/branch/location/self plus field ACL and server permittedActions",
+      "state_contract": "UX-STATE-01",
+      "accessibility": "UX-A11Y-01",
+      "mobile_mode": "read",
+      "id": "M04-F01-L",
+      "type": "list_or_inquiry",
+      "route": "/catalog/vehicles",
+      "layout": "UX-LIST-01",
+      "columns": [
+        {
+          "field": "make",
+          "label": "Make",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "model",
+          "label": "Model",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "series",
+          "label": "Series",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "engineCode",
+          "label": "Engine code",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": false,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "status",
+          "label": "Status",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        }
+      ],
+      "filters": [
+        {
+          "field": "make",
+          "control": "typed picker from domain schema",
+          "server_side": true
+        },
+        {
+          "field": "model",
+          "control": "typed picker from domain schema",
+          "server_side": true
+        },
+        {
+          "field": "status",
+          "control": "typed picker from domain schema",
+          "server_side": true
+        }
+      ],
+      "primary_action": "create",
+      "row_action": "Open detail if allowed",
+      "empty_copy": "No records match your filters. Clear filters or start an authorized action.",
+      "default_page_size": 25,
+      "sort": "stable domain timestamp desc then ID; master data label asc then ID"
+    },
+    {
+      "module_id": "M04",
+      "feature_id": "M04-F01",
+      "title": "Truck vehicle master",
+      "icon": "Truck",
+      "roles": [
+        "Catalog Clerk",
+        "Stock Manager"
+      ],
+      "scope": "company/branch/location/self plus field ACL and server permittedActions",
+      "state_contract": "UX-STATE-01",
+      "accessibility": "UX-A11Y-01",
+      "mobile_mode": "read",
+      "id": "M04-F01-D",
+      "type": "detail",
+      "route": "/catalog/vehicles/:id",
+      "layout": "UX-DETAIL-01",
+      "header_fields": [
+        "make",
+        "model",
+        "series",
+        "status"
+      ],
+      "tabs": [
+        {
+          "label": "Overview",
+          "fields": [
+            "make",
+            "model",
+            "series",
+            "yearFrom",
+            "yearTo",
+            "engineCode",
+            "axle",
+            "chassisRange",
+            "gearbox",
+            "market",
+            "make",
+            "model",
+            "series",
+            "engineCode",
+            "status"
+          ]
+        },
+        {
+          "label": "History",
+          "content": "Scoped audit and state timeline; before/after redacted"
+        },
+        {
+          "label": "Related records",
+          "content": "Authorized linked source documents, approvals, postings and exceptions"
+        }
+      ],
+      "actions": [
+        "edit-draft",
+        "submit",
+        "approve",
+        "retire"
+      ],
+      "read_only": false
+    },
+    {
+      "module_id": "M04",
+      "feature_id": "M04-F01",
+      "title": "Truck vehicle master",
+      "icon": "Truck",
+      "roles": [
+        "Catalog Clerk",
+        "Stock Manager"
+      ],
+      "scope": "company/branch/location/self plus field ACL and server permittedActions",
+      "state_contract": "UX-STATE-01",
+      "accessibility": "UX-A11Y-01",
+      "mobile_mode": "read",
+      "id": "M04-F01-A",
+      "type": "action_form",
+      "route": "/catalog/vehicles/:id/actions/:action",
+      "create_route": "/catalog/vehicles/new",
+      "layout": "UX-FORM-01",
+      "forms": [
+        {
+          "action": "create",
+          "fields": [
+            {
+              "name": "make",
+              "label": "Make",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "model",
+              "label": "Model",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "series",
+              "label": "Series",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "yearFrom",
+              "label": "Year from",
+              "required": false,
+              "type_ref": "int",
+              "schema": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "widget": "integer"
+            },
+            {
+              "name": "yearTo",
+              "label": "Year to",
+              "required": false,
+              "type_ref": "int",
+              "schema": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "widget": "integer"
+            },
+            {
+              "name": "engineCode",
+              "label": "Engine code",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "axle",
+              "label": "Axle",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "chassisRange",
+              "label": "Chassis range",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "gearbox",
+              "label": "Gearbox",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "market",
+              "label": "Market",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "confirmation": "inline preview and validation"
+        },
+        {
+          "action": "edit-draft",
+          "fields": [
+            {
+              "name": "make",
+              "label": "Make",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "model",
+              "label": "Model",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "series",
+              "label": "Series",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "yearFrom",
+              "label": "Year from",
+              "required": false,
+              "type_ref": "int",
+              "schema": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "widget": "integer"
+            },
+            {
+              "name": "yearTo",
+              "label": "Year to",
+              "required": false,
+              "type_ref": "int",
+              "schema": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "widget": "integer"
+            },
+            {
+              "name": "engineCode",
+              "label": "Engine code",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "axle",
+              "label": "Axle",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "chassisRange",
+              "label": "Chassis range",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "gearbox",
+              "label": "Gearbox",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "market",
+              "label": "Market",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "confirmation": "inline preview and validation"
+        },
+        {
+          "action": "submit",
+          "fields": [
+            {
+              "name": "notes",
+              "label": "Notes",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "confirmation": "inline preview and validation"
+        },
+        {
+          "action": "approve",
+          "fields": [
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "evidence",
+              "label": "Evidence",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "confirmation": "UX-CONFIRM-01"
+        },
+        {
+          "action": "retire",
+          "fields": [
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "evidence",
+              "label": "Evidence",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "confirmation": "UX-CONFIRM-01"
+        }
+      ],
+      "footer": [
+        "Cancel",
+        "Save draft where allowed",
+        "Submit named action"
+      ],
+      "no_optimistic_success": true
+    },
+    {
+      "module_id": "M04",
+      "feature_id": "M04-F02",
+      "title": "Compatibility evidence and review",
+      "icon": "Truck",
+      "roles": [
+        "Catalog Clerk",
+        "Stock Manager"
+      ],
+      "scope": "company/branch/location/self plus field ACL and server permittedActions",
+      "state_contract": "UX-STATE-01",
+      "accessibility": "UX-A11Y-01",
+      "mobile_mode": "read",
+      "id": "M04-F02-L",
+      "type": "list_or_inquiry",
+      "route": "/catalog/fitments",
+      "layout": "UX-LIST-01",
+      "columns": [
+        {
+          "field": "partId",
+          "label": "Part id",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "vehicleId",
+          "label": "Vehicle id",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "source",
+          "label": "Source",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "status",
+          "label": "Status",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        }
+      ],
+      "filters": [
+        {
+          "field": "vehicleId",
+          "control": "typed picker from domain schema",
+          "server_side": true
+        },
+        {
+          "field": "status",
+          "control": "typed picker from domain schema",
+          "server_side": true
+        }
+      ],
+      "primary_action": "create",
+      "row_action": "Open detail if allowed",
+      "empty_copy": "No records match your filters. Clear filters or start an authorized action.",
+      "default_page_size": 25,
+      "sort": "stable domain timestamp desc then ID; master data label asc then ID"
+    },
+    {
+      "module_id": "M04",
+      "feature_id": "M04-F02",
+      "title": "Compatibility evidence and review",
+      "icon": "Truck",
+      "roles": [
+        "Catalog Clerk",
+        "Stock Manager"
+      ],
+      "scope": "company/branch/location/self plus field ACL and server permittedActions",
+      "state_contract": "UX-STATE-01",
+      "accessibility": "UX-A11Y-01",
+      "mobile_mode": "read",
+      "id": "M04-F02-D",
+      "type": "detail",
+      "route": "/catalog/fitments/:id",
+      "layout": "UX-DETAIL-01",
+      "header_fields": [
+        "partId",
+        "vehicleId",
+        "source",
+        "status"
+      ],
+      "tabs": [
+        {
+          "label": "Overview",
+          "fields": [
+            "partId",
+            "vehicleId",
+            "qualifiers",
+            "source",
+            "evidence",
+            "verifiedOn",
+            "partId",
+            "vehicleId",
+            "source",
+            "status"
+          ]
+        },
+        {
+          "label": "History",
+          "content": "Scoped audit and state timeline; before/after redacted"
+        },
+        {
+          "label": "Related records",
+          "content": "Authorized linked source documents, approvals, postings and exceptions"
+        }
+      ],
+      "actions": [
+        "edit-draft",
+        "submit",
+        "approve",
+        "dispute",
+        "retire"
+      ],
+      "read_only": false
+    },
+    {
+      "module_id": "M04",
+      "feature_id": "M04-F02",
+      "title": "Compatibility evidence and review",
+      "icon": "Truck",
+      "roles": [
+        "Catalog Clerk",
+        "Stock Manager"
+      ],
+      "scope": "company/branch/location/self plus field ACL and server permittedActions",
+      "state_contract": "UX-STATE-01",
+      "accessibility": "UX-A11Y-01",
+      "mobile_mode": "read",
+      "id": "M04-F02-A",
+      "type": "action_form",
+      "route": "/catalog/fitments/:id/actions/:action",
+      "create_route": "/catalog/fitments/new",
+      "layout": "UX-FORM-01",
+      "forms": [
+        {
+          "action": "create",
+          "fields": [
+            {
+              "name": "partId",
+              "label": "Part id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "vehicleId",
+              "label": "Vehicle id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "qualifiers",
+              "label": "Qualifiers",
+              "required": false,
+              "type_ref": "json",
+              "schema": {
+                "type": "object",
+                "semantic": "versioned typed domain object; never arbitrary executable code"
+              },
+              "widget": "structured-editor",
+              "implementation_gate": "Define and validate closed typed sub-schema (properties, required fields and additionalProperties=false) in domain code/OpenAPI before enabling; no generic JSON text editor in production."
+            },
+            {
+              "name": "source",
+              "label": "Source",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "evidence",
+              "label": "Evidence",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            },
+            {
+              "name": "verifiedOn",
+              "label": "Verified on",
+              "required": false,
+              "type_ref": "date",
+              "schema": {
+                "type": "string",
+                "format": "date"
+              },
+              "widget": "date"
+            }
+          ],
+          "confirmation": "inline preview and validation"
+        },
+        {
+          "action": "edit-draft",
+          "fields": [
+            {
+              "name": "partId",
+              "label": "Part id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "vehicleId",
+              "label": "Vehicle id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "qualifiers",
+              "label": "Qualifiers",
+              "required": false,
+              "type_ref": "json",
+              "schema": {
+                "type": "object",
+                "semantic": "versioned typed domain object; never arbitrary executable code"
+              },
+              "widget": "structured-editor",
+              "implementation_gate": "Define and validate closed typed sub-schema (properties, required fields and additionalProperties=false) in domain code/OpenAPI before enabling; no generic JSON text editor in production."
+            },
+            {
+              "name": "source",
+              "label": "Source",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "evidence",
+              "label": "Evidence",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            },
+            {
+              "name": "verifiedOn",
+              "label": "Verified on",
+              "required": false,
+              "type_ref": "date",
+              "schema": {
+                "type": "string",
+                "format": "date"
+              },
+              "widget": "date"
+            }
+          ],
+          "confirmation": "inline preview and validation"
+        },
+        {
+          "action": "submit",
+          "fields": [
+            {
+              "name": "notes",
+              "label": "Notes",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "confirmation": "inline preview and validation"
+        },
+        {
+          "action": "approve",
+          "fields": [
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "evidence",
+              "label": "Evidence",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "confirmation": "UX-CONFIRM-01"
+        },
+        {
+          "action": "dispute",
+          "fields": [
+            {
+              "name": "notes",
+              "label": "Notes",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "confirmation": "inline preview and validation"
+        },
+        {
+          "action": "retire",
+          "fields": [
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "evidence",
+              "label": "Evidence",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "confirmation": "UX-CONFIRM-01"
+        }
+      ],
+      "footer": [
+        "Cancel",
+        "Save draft where allowed",
+        "Submit named action"
+      ],
+      "no_optimistic_success": true
+    },
+    {
+      "module_id": "M04",
+      "feature_id": "M04-F03",
+      "title": "Alternative and supersession graph",
+      "icon": "Truck",
+      "roles": [
+        "Catalog Clerk",
+        "Stock Manager"
+      ],
+      "scope": "company/branch/location/self plus field ACL and server permittedActions",
+      "state_contract": "UX-STATE-01",
+      "accessibility": "UX-A11Y-01",
+      "mobile_mode": "read",
+      "id": "M04-F03-L",
+      "type": "list_or_inquiry",
+      "route": "/catalog/substitutions",
+      "layout": "UX-LIST-01",
+      "columns": [
+        {
+          "field": "fromPartId",
+          "label": "From part id",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "toPartId",
+          "label": "To part id",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "relation",
+          "label": "Relation",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "status",
+          "label": "Status",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        }
+      ],
+      "filters": [
+        {
+          "field": "relation",
+          "control": "typed picker from domain schema",
+          "server_side": true
+        },
+        {
+          "field": "status",
+          "control": "typed picker from domain schema",
+          "server_side": true
+        }
+      ],
+      "primary_action": "create",
+      "row_action": "Open detail if allowed",
+      "empty_copy": "No records match your filters. Clear filters or start an authorized action.",
+      "default_page_size": 25,
+      "sort": "stable domain timestamp desc then ID; master data label asc then ID"
+    },
+    {
+      "module_id": "M04",
+      "feature_id": "M04-F03",
+      "title": "Alternative and supersession graph",
+      "icon": "Truck",
+      "roles": [
+        "Catalog Clerk",
+        "Stock Manager"
+      ],
+      "scope": "company/branch/location/self plus field ACL and server permittedActions",
+      "state_contract": "UX-STATE-01",
+      "accessibility": "UX-A11Y-01",
+      "mobile_mode": "read",
+      "id": "M04-F03-D",
+      "type": "detail",
+      "route": "/catalog/substitutions/:id",
+      "layout": "UX-DETAIL-01",
+      "header_fields": [
+        "fromPartId",
+        "toPartId",
+        "relation",
+        "status"
+      ],
+      "tabs": [
+        {
+          "label": "Overview",
+          "fields": [
+            "fromPartId",
+            "toPartId",
+            "relation",
+            "direction",
+            "qualifiers",
+            "source",
+            "fromPartId",
+            "toPartId",
+            "relation",
+            "status"
+          ]
+        },
+        {
+          "label": "History",
+          "content": "Scoped audit and state timeline; before/after redacted"
+        },
+        {
+          "label": "Related records",
+          "content": "Authorized linked source documents, approvals, postings and exceptions"
+        }
+      ],
+      "actions": [
+        "edit-draft",
+        "submit",
+        "approve",
+        "retire"
+      ],
+      "read_only": false
+    },
+    {
+      "module_id": "M04",
+      "feature_id": "M04-F03",
+      "title": "Alternative and supersession graph",
+      "icon": "Truck",
+      "roles": [
+        "Catalog Clerk",
+        "Stock Manager"
+      ],
+      "scope": "company/branch/location/self plus field ACL and server permittedActions",
+      "state_contract": "UX-STATE-01",
+      "accessibility": "UX-A11Y-01",
+      "mobile_mode": "read",
+      "id": "M04-F03-A",
+      "type": "action_form",
+      "route": "/catalog/substitutions/:id/actions/:action",
+      "create_route": "/catalog/substitutions/new",
+      "layout": "UX-FORM-01",
+      "forms": [
+        {
+          "action": "create",
+          "fields": [
+            {
+              "name": "fromPartId",
+              "label": "From part id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "toPartId",
+              "label": "To part id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "relation",
+              "label": "Relation",
+              "required": true,
+              "type_ref": "enum(ALTERNATIVE/SUPERSEDES)",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "ALTERNATIVE",
+                  "SUPERSEDES"
+                ]
+              },
+              "widget": "select"
+            },
+            {
+              "name": "direction",
+              "label": "Direction",
+              "required": true,
+              "type_ref": "enum(ONE_WAY/BOTH)",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "ONE_WAY",
+                  "BOTH"
+                ]
+              },
+              "widget": "select"
+            },
+            {
+              "name": "qualifiers",
+              "label": "Qualifiers",
+              "required": false,
+              "type_ref": "json",
+              "schema": {
+                "type": "object",
+                "semantic": "versioned typed domain object; never arbitrary executable code"
+              },
+              "widget": "structured-editor",
+              "implementation_gate": "Define and validate closed typed sub-schema (properties, required fields and additionalProperties=false) in domain code/OpenAPI before enabling; no generic JSON text editor in production."
+            },
+            {
+              "name": "source",
+              "label": "Source",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "confirmation": "inline preview and validation"
+        },
+        {
+          "action": "edit-draft",
+          "fields": [
+            {
+              "name": "fromPartId",
+              "label": "From part id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "toPartId",
+              "label": "To part id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "relation",
+              "label": "Relation",
+              "required": true,
+              "type_ref": "enum(ALTERNATIVE/SUPERSEDES)",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "ALTERNATIVE",
+                  "SUPERSEDES"
+                ]
+              },
+              "widget": "select"
+            },
+            {
+              "name": "direction",
+              "label": "Direction",
+              "required": true,
+              "type_ref": "enum(ONE_WAY/BOTH)",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "ONE_WAY",
+                  "BOTH"
+                ]
+              },
+              "widget": "select"
+            },
+            {
+              "name": "qualifiers",
+              "label": "Qualifiers",
+              "required": false,
+              "type_ref": "json",
+              "schema": {
+                "type": "object",
+                "semantic": "versioned typed domain object; never arbitrary executable code"
+              },
+              "widget": "structured-editor",
+              "implementation_gate": "Define and validate closed typed sub-schema (properties, required fields and additionalProperties=false) in domain code/OpenAPI before enabling; no generic JSON text editor in production."
+            },
+            {
+              "name": "source",
+              "label": "Source",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "confirmation": "inline preview and validation"
+        },
+        {
+          "action": "submit",
+          "fields": [
+            {
+              "name": "notes",
+              "label": "Notes",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "confirmation": "inline preview and validation"
+        },
+        {
+          "action": "approve",
+          "fields": [
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "evidence",
+              "label": "Evidence",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "confirmation": "UX-CONFIRM-01"
+        },
+        {
+          "action": "retire",
+          "fields": [
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "evidence",
+              "label": "Evidence",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "confirmation": "UX-CONFIRM-01"
+        }
+      ],
+      "footer": [
+        "Cancel",
+        "Save draft where allowed",
+        "Submit named action"
+      ],
+      "no_optimistic_success": true
+    }
+  ],
+  "api_operations": [
+    {
+      "feature_id": "M04-F01",
+      "method": "GET",
+      "path": "/api/v1/catalog/vehicles",
+      "permission": "vehicles:read",
+      "roles": [
+        "Catalog Clerk",
+        "Stock Manager"
+      ],
+      "query": [
+        "make",
+        "model",
+        "status",
+        "q",
+        "cursor",
+        "limit",
+        "sort",
+        "asOf"
+      ],
+      "response": "Page<ScopedSummary>; items, nextCursor, asOf, scope, freshness, allowedActions",
+      "errors": [
+        401,
+        403,
+        422,
+        429,
+        503
+      ]
+    },
+    {
+      "feature_id": "M04-F01",
+      "method": "GET",
+      "path": "/api/v1/catalog/vehicles/{id}",
+      "permission": "vehicles:read",
+      "roles": [
+        "Catalog Clerk",
+        "Stock Manager"
+      ],
+      "response": "ScopedDetail; id, version, state, authorized fields, links, allowedActions, freshness",
+      "errors": [
+        401,
+        403,
+        404,
+        429,
+        503
+      ]
+    },
+    {
+      "feature_id": "M04-F01",
+      "method": "POST",
+      "path": "/api/v1/catalog/vehicles",
+      "action": "create",
+      "permission": "vehicles:create",
+      "roles": [
+        "Catalog Clerk"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "make": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "model": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "series": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "yearFrom": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "yearTo": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "engineCode": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "axle": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "chassisRange": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "gearbox": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "market": {
+            "type": "string",
+            "maxLength": 255
+          }
+        },
+        "required": [
+          "make",
+          "model"
+        ],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "NEW"
+        ],
+        "to": "DRAFT"
+      },
+      "preconditions": [
+        "Year range ordered; no VIN decoding claim without licensed source"
+      ],
+      "independent_review": false
+    },
+    {
+      "feature_id": "M04-F01",
+      "method": "POST",
+      "path": "/api/v1/catalog/vehicles/{id}/actions/edit-draft",
+      "action": "edit-draft",
+      "permission": "vehicles:edit-draft",
+      "roles": [
+        "Catalog Clerk"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "make": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "model": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "series": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "yearFrom": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "yearTo": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "engineCode": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "axle": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "chassisRange": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "gearbox": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "market": {
+            "type": "string",
+            "maxLength": 255
+          }
+        },
+        "required": [
+          "make",
+          "model"
+        ],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "DRAFT"
+        ],
+        "to": "DRAFT"
+      },
+      "preconditions": [
+        "Year range ordered; no VIN decoding claim without licensed source"
+      ],
+      "independent_review": false
+    },
+    {
+      "feature_id": "M04-F01",
+      "method": "POST",
+      "path": "/api/v1/catalog/vehicles/{id}/actions/submit",
+      "action": "submit",
+      "permission": "vehicles:submit",
+      "roles": [
+        "Catalog Clerk"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "notes": {
+            "type": "string",
+            "maxLength": 255
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "DRAFT"
+        ],
+        "to": "REVIEW"
+      },
+      "preconditions": [
+        "Year range ordered; no VIN decoding claim without licensed source"
+      ],
+      "independent_review": false
+    },
+    {
+      "feature_id": "M04-F01",
+      "method": "POST",
+      "path": "/api/v1/catalog/vehicles/{id}/actions/approve",
+      "action": "approve",
+      "permission": "vehicles:approve",
+      "roles": [
+        "Stock Manager"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "evidence": {
+            "type": "string",
+            "format": "uuid",
+            "semantic": "server-issued scanned attachment ID"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "REVIEW"
+        ],
+        "to": "ACTIVE"
+      },
+      "preconditions": [
+        "Year range ordered; no VIN decoding claim without licensed source"
+      ],
+      "independent_review": true
+    },
+    {
+      "feature_id": "M04-F01",
+      "method": "POST",
+      "path": "/api/v1/catalog/vehicles/{id}/actions/retire",
+      "action": "retire",
+      "permission": "vehicles:retire",
+      "roles": [
+        "Catalog Clerk"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "evidence": {
+            "type": "string",
+            "format": "uuid",
+            "semantic": "server-issued scanned attachment ID"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "ACTIVE"
+        ],
+        "to": "RETIRED"
+      },
+      "preconditions": [
+        "Year range ordered; no VIN decoding claim without licensed source"
+      ],
+      "independent_review": false
+    },
+    {
+      "feature_id": "M04-F02",
+      "method": "GET",
+      "path": "/api/v1/catalog/fitments",
+      "permission": "fitments:read",
+      "roles": [
+        "Catalog Clerk",
+        "Stock Manager"
+      ],
+      "query": [
+        "vehicleId",
+        "status",
+        "q",
+        "cursor",
+        "limit",
+        "sort",
+        "asOf"
+      ],
+      "response": "Page<ScopedSummary>; items, nextCursor, asOf, scope, freshness, allowedActions",
+      "errors": [
+        401,
+        403,
+        422,
+        429,
+        503
+      ]
+    },
+    {
+      "feature_id": "M04-F02",
+      "method": "GET",
+      "path": "/api/v1/catalog/fitments/{id}",
+      "permission": "fitments:read",
+      "roles": [
+        "Catalog Clerk",
+        "Stock Manager"
+      ],
+      "response": "ScopedDetail; id, version, state, authorized fields, links, allowedActions, freshness",
+      "errors": [
+        401,
+        403,
+        404,
+        429,
+        503
+      ]
+    },
+    {
+      "feature_id": "M04-F02",
+      "method": "POST",
+      "path": "/api/v1/catalog/fitments",
+      "action": "create",
+      "permission": "fitments:create",
+      "roles": [
+        "Catalog Clerk"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "partId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "vehicleId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "qualifiers": {
+            "type": "object",
+            "semantic": "versioned typed domain object; never arbitrary executable code"
+          },
+          "source": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "evidence": {
+            "type": "string",
+            "format": "uuid",
+            "semantic": "server-issued scanned attachment ID"
+          },
+          "verifiedOn": {
+            "type": "string",
+            "format": "date"
+          }
+        },
+        "required": [
+          "partId",
+          "vehicleId",
+          "source"
+        ],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "NEW"
+        ],
+        "to": "DRAFT"
+      },
+      "preconditions": [
+        "Unverified or disputed links visibly flagged; VIN optional and restricted; no automatic guaranteed fitment"
+      ],
+      "independent_review": false
+    },
+    {
+      "feature_id": "M04-F02",
+      "method": "POST",
+      "path": "/api/v1/catalog/fitments/{id}/actions/edit-draft",
+      "action": "edit-draft",
+      "permission": "fitments:edit-draft",
+      "roles": [
+        "Catalog Clerk"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "partId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "vehicleId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "qualifiers": {
+            "type": "object",
+            "semantic": "versioned typed domain object; never arbitrary executable code"
+          },
+          "source": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "evidence": {
+            "type": "string",
+            "format": "uuid",
+            "semantic": "server-issued scanned attachment ID"
+          },
+          "verifiedOn": {
+            "type": "string",
+            "format": "date"
+          }
+        },
+        "required": [
+          "partId",
+          "vehicleId",
+          "source"
+        ],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "DRAFT"
+        ],
+        "to": "DRAFT"
+      },
+      "preconditions": [
+        "Unverified or disputed links visibly flagged; VIN optional and restricted; no automatic guaranteed fitment"
+      ],
+      "independent_review": false
+    },
+    {
+      "feature_id": "M04-F02",
+      "method": "POST",
+      "path": "/api/v1/catalog/fitments/{id}/actions/submit",
+      "action": "submit",
+      "permission": "fitments:submit",
+      "roles": [
+        "Catalog Clerk"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "notes": {
+            "type": "string",
+            "maxLength": 255
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "DRAFT"
+        ],
+        "to": "REVIEW"
+      },
+      "preconditions": [
+        "Unverified or disputed links visibly flagged; VIN optional and restricted; no automatic guaranteed fitment"
+      ],
+      "independent_review": false
+    },
+    {
+      "feature_id": "M04-F02",
+      "method": "POST",
+      "path": "/api/v1/catalog/fitments/{id}/actions/approve",
+      "action": "approve",
+      "permission": "fitments:approve",
+      "roles": [
+        "Stock Manager"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "evidence": {
+            "type": "string",
+            "format": "uuid",
+            "semantic": "server-issued scanned attachment ID"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "REVIEW"
+        ],
+        "to": "ACTIVE"
+      },
+      "preconditions": [
+        "Unverified or disputed links visibly flagged; VIN optional and restricted; no automatic guaranteed fitment"
+      ],
+      "independent_review": true
+    },
+    {
+      "feature_id": "M04-F02",
+      "method": "POST",
+      "path": "/api/v1/catalog/fitments/{id}/actions/dispute",
+      "action": "dispute",
+      "permission": "fitments:dispute",
+      "roles": [
+        "Catalog Clerk"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "notes": {
+            "type": "string",
+            "maxLength": 255
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "ACTIVE"
+        ],
+        "to": "DISPUTED"
+      },
+      "preconditions": [
+        "Unverified or disputed links visibly flagged; VIN optional and restricted; no automatic guaranteed fitment"
+      ],
+      "independent_review": false
+    },
+    {
+      "feature_id": "M04-F02",
+      "method": "POST",
+      "path": "/api/v1/catalog/fitments/{id}/actions/retire",
+      "action": "retire",
+      "permission": "fitments:retire",
+      "roles": [
+        "Catalog Clerk"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "evidence": {
+            "type": "string",
+            "format": "uuid",
+            "semantic": "server-issued scanned attachment ID"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "ACTIVE",
+          "DISPUTED"
+        ],
+        "to": "RETIRED"
+      },
+      "preconditions": [
+        "Unverified or disputed links visibly flagged; VIN optional and restricted; no automatic guaranteed fitment"
+      ],
+      "independent_review": false
+    },
+    {
+      "feature_id": "M04-F03",
+      "method": "GET",
+      "path": "/api/v1/catalog/substitutions",
+      "permission": "substitutions:read",
+      "roles": [
+        "Catalog Clerk",
+        "Stock Manager"
+      ],
+      "query": [
+        "relation",
+        "status",
+        "q",
+        "cursor",
+        "limit",
+        "sort",
+        "asOf"
+      ],
+      "response": "Page<ScopedSummary>; items, nextCursor, asOf, scope, freshness, allowedActions",
+      "errors": [
+        401,
+        403,
+        422,
+        429,
+        503
+      ]
+    },
+    {
+      "feature_id": "M04-F03",
+      "method": "GET",
+      "path": "/api/v1/catalog/substitutions/{id}",
+      "permission": "substitutions:read",
+      "roles": [
+        "Catalog Clerk",
+        "Stock Manager"
+      ],
+      "response": "ScopedDetail; id, version, state, authorized fields, links, allowedActions, freshness",
+      "errors": [
+        401,
+        403,
+        404,
+        429,
+        503
+      ]
+    },
+    {
+      "feature_id": "M04-F03",
+      "method": "POST",
+      "path": "/api/v1/catalog/substitutions",
+      "action": "create",
+      "permission": "substitutions:create",
+      "roles": [
+        "Catalog Clerk"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "fromPartId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "toPartId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "relation": {
+            "type": "string",
+            "enum": [
+              "ALTERNATIVE",
+              "SUPERSEDES"
+            ]
+          },
+          "direction": {
+            "type": "string",
+            "enum": [
+              "ONE_WAY",
+              "BOTH"
+            ]
+          },
+          "qualifiers": {
+            "type": "object",
+            "semantic": "versioned typed domain object; never arbitrary executable code"
+          },
+          "source": {
+            "type": "string",
+            "maxLength": 255
+          }
+        },
+        "required": [
+          "fromPartId",
+          "toPartId",
+          "relation",
+          "direction",
+          "source"
+        ],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "NEW"
+        ],
+        "to": "DRAFT"
+      },
+      "preconditions": [
+        "No self edges; supersession cycles rejected; no implicit transitive interchangeability; user confirms fitment"
+      ],
+      "independent_review": false
+    },
+    {
+      "feature_id": "M04-F03",
+      "method": "POST",
+      "path": "/api/v1/catalog/substitutions/{id}/actions/edit-draft",
+      "action": "edit-draft",
+      "permission": "substitutions:edit-draft",
+      "roles": [
+        "Catalog Clerk"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "fromPartId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "toPartId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "relation": {
+            "type": "string",
+            "enum": [
+              "ALTERNATIVE",
+              "SUPERSEDES"
+            ]
+          },
+          "direction": {
+            "type": "string",
+            "enum": [
+              "ONE_WAY",
+              "BOTH"
+            ]
+          },
+          "qualifiers": {
+            "type": "object",
+            "semantic": "versioned typed domain object; never arbitrary executable code"
+          },
+          "source": {
+            "type": "string",
+            "maxLength": 255
+          }
+        },
+        "required": [
+          "fromPartId",
+          "toPartId",
+          "relation",
+          "direction",
+          "source"
+        ],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "DRAFT"
+        ],
+        "to": "DRAFT"
+      },
+      "preconditions": [
+        "No self edges; supersession cycles rejected; no implicit transitive interchangeability; user confirms fitment"
+      ],
+      "independent_review": false
+    },
+    {
+      "feature_id": "M04-F03",
+      "method": "POST",
+      "path": "/api/v1/catalog/substitutions/{id}/actions/submit",
+      "action": "submit",
+      "permission": "substitutions:submit",
+      "roles": [
+        "Catalog Clerk"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "notes": {
+            "type": "string",
+            "maxLength": 255
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "DRAFT"
+        ],
+        "to": "REVIEW"
+      },
+      "preconditions": [
+        "No self edges; supersession cycles rejected; no implicit transitive interchangeability; user confirms fitment"
+      ],
+      "independent_review": false
+    },
+    {
+      "feature_id": "M04-F03",
+      "method": "POST",
+      "path": "/api/v1/catalog/substitutions/{id}/actions/approve",
+      "action": "approve",
+      "permission": "substitutions:approve",
+      "roles": [
+        "Stock Manager"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "evidence": {
+            "type": "string",
+            "format": "uuid",
+            "semantic": "server-issued scanned attachment ID"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "REVIEW"
+        ],
+        "to": "ACTIVE"
+      },
+      "preconditions": [
+        "No self edges; supersession cycles rejected; no implicit transitive interchangeability; user confirms fitment"
+      ],
+      "independent_review": true
+    },
+    {
+      "feature_id": "M04-F03",
+      "method": "POST",
+      "path": "/api/v1/catalog/substitutions/{id}/actions/retire",
+      "action": "retire",
+      "permission": "substitutions:retire",
+      "roles": [
+        "Catalog Clerk"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "evidence": {
+            "type": "string",
+            "format": "uuid",
+            "semantic": "server-issued scanned attachment ID"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "ACTIVE"
+        ],
+        "to": "RETIRED"
+      },
+      "preconditions": [
+        "No self edges; supersession cycles rejected; no implicit transitive interchangeability; user confirms fitment"
+      ],
+      "independent_review": false
+    }
+  ],
+  "feature_tests": [
+    {
+      "id": "M04-F01-T01",
+      "feature_id": "M04-F01",
+      "type": "happy_path",
+      "given": "Authorized Catalog Clerk with in-scope data and valid inputs, required reviewer independent",
+      "when": "Execute declared workflow through allowed transitions or query with scope and cutoff",
+      "then": "Stop new fitment links; read detail and audit agree, no unrelated state changes.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M04-F01-T02",
+      "feature_id": "M04-F01",
+      "type": "negative_authorization",
+      "given": "Authenticated user without action permission or with another branch/self ID",
+      "when": "Call direct API, guessed detail URL and export, bypassing UI",
+      "then": "403 or concealed 404, no mutation, no restricted field leakage; security event recorded without sensitive data.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M04-F01-T03",
+      "feature_id": "M04-F01",
+      "type": "validation_and_integrity",
+      "given": "Invalid field, invalid state, stale version or violation of domain guard",
+      "when": "Attempt action or inquiry through server contract",
+      "then": "Year range ordered; no VIN decoding claim without licensed source; reject unsafe request with field/problem details and no partial posting.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M04-F01-T04",
+      "feature_id": "M04-F01",
+      "type": "client_contract",
+      "given": "Desktop 1440, tablet 768, web 320, native Android/iOS representative device; English and French",
+      "when": "Open list/detail and permitted action; simulate slow network, error and offline",
+      "then": "Correct columns, responsive form, visible freshness, accessible labels, no overflow, no false confirmation, no prohibited action.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M04-F01-T05",
+      "feature_id": "M04-F01",
+      "type": "transaction_and_replay",
+      "given": "Two concurrent commands target same version; same command ID repeated after timeout",
+      "when": "Execute concurrently, then retry identical and altered payloads",
+      "then": "At most one committed effect, same result on exact retry, 409 on altered reuse or stale version; audit and financial/inventory effects reconcile.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M04-F01-T-APPROVE",
+      "feature_id": "M04-F01",
+      "type": "maker_checker",
+      "given": "Maker also has reviewer role",
+      "when": "Maker attempts approve directly",
+      "then": "Denied where independent approval required; no approval/posting change; different authorized reviewer required.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M04-F02-T01",
+      "feature_id": "M04-F02",
+      "type": "happy_path",
+      "given": "Authorized Catalog Clerk with in-scope data and valid inputs, required reviewer independent",
+      "when": "Execute declared workflow through allowed transitions or query with scope and cutoff",
+      "then": "End validity; read detail and audit agree, no unrelated state changes.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M04-F02-T02",
+      "feature_id": "M04-F02",
+      "type": "negative_authorization",
+      "given": "Authenticated user without action permission or with another branch/self ID",
+      "when": "Call direct API, guessed detail URL and export, bypassing UI",
+      "then": "403 or concealed 404, no mutation, no restricted field leakage; security event recorded without sensitive data.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M04-F02-T03",
+      "feature_id": "M04-F02",
+      "type": "validation_and_integrity",
+      "given": "Invalid field, invalid state, stale version or violation of domain guard",
+      "when": "Attempt action or inquiry through server contract",
+      "then": "Unverified or disputed links visibly flagged; VIN optional and restricted; no automatic guaranteed fitment; reject unsafe request with field/problem details and no partial posting.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M04-F02-T04",
+      "feature_id": "M04-F02",
+      "type": "client_contract",
+      "given": "Desktop 1440, tablet 768, web 320, native Android/iOS representative device; English and French",
+      "when": "Open list/detail and permitted action; simulate slow network, error and offline",
+      "then": "Correct columns, responsive form, visible freshness, accessible labels, no overflow, no false confirmation, no prohibited action.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M04-F02-T05",
+      "feature_id": "M04-F02",
+      "type": "transaction_and_replay",
+      "given": "Two concurrent commands target same version; same command ID repeated after timeout",
+      "when": "Execute concurrently, then retry identical and altered payloads",
+      "then": "At most one committed effect, same result on exact retry, 409 on altered reuse or stale version; audit and financial/inventory effects reconcile.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M04-F02-T-APPROVE",
+      "feature_id": "M04-F02",
+      "type": "maker_checker",
+      "given": "Maker also has reviewer role",
+      "when": "Maker attempts approve directly",
+      "then": "Denied where independent approval required; no approval/posting change; different authorized reviewer required.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M04-F03-T01",
+      "feature_id": "M04-F03",
+      "type": "happy_path",
+      "given": "Authorized Catalog Clerk with in-scope data and valid inputs, required reviewer independent",
+      "when": "Execute declared workflow through allowed transitions or query with scope and cutoff",
+      "then": "Remove from new suggestions; read detail and audit agree, no unrelated state changes.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M04-F03-T02",
+      "feature_id": "M04-F03",
+      "type": "negative_authorization",
+      "given": "Authenticated user without action permission or with another branch/self ID",
+      "when": "Call direct API, guessed detail URL and export, bypassing UI",
+      "then": "403 or concealed 404, no mutation, no restricted field leakage; security event recorded without sensitive data.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M04-F03-T03",
+      "feature_id": "M04-F03",
+      "type": "validation_and_integrity",
+      "given": "Invalid field, invalid state, stale version or violation of domain guard",
+      "when": "Attempt action or inquiry through server contract",
+      "then": "No self edges; supersession cycles rejected; no implicit transitive interchangeability; user confirms fitment; reject unsafe request with field/problem details and no partial posting.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M04-F03-T04",
+      "feature_id": "M04-F03",
+      "type": "client_contract",
+      "given": "Desktop 1440, tablet 768, web 320, native Android/iOS representative device; English and French",
+      "when": "Open list/detail and permitted action; simulate slow network, error and offline",
+      "then": "Correct columns, responsive form, visible freshness, accessible labels, no overflow, no false confirmation, no prohibited action.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M04-F03-T05",
+      "feature_id": "M04-F03",
+      "type": "transaction_and_replay",
+      "given": "Two concurrent commands target same version; same command ID repeated after timeout",
+      "when": "Execute concurrently, then retry identical and altered payloads",
+      "then": "At most one committed effect, same result on exact retry, 409 on altered reuse or stale version; audit and financial/inventory effects reconcile.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M04-F03-T-APPROVE",
+      "feature_id": "M04-F03",
+      "type": "maker_checker",
+      "given": "Maker also has reviewer role",
+      "when": "Maker attempts approve directly",
+      "then": "Denied where independent approval required; no approval/posting change; different authorized reviewer required.",
+      "status": "NOT_RUN"
+    }
+  ]
+}

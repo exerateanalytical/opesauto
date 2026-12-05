@@ -1,0 +1,4908 @@
+{
+  "document": {
+    "id": "OPES-AUTO-SRS-001",
+    "version": "1.2.0",
+    "date": "2026-12-05",
+    "status": "Expanded engineering and UI/UX master specification; proposed baseline, not implemented or certified; supersedes v1.1.0",
+    "product": "OPES AUTO",
+    "subtitle": "Multi-branch Automotive Spare Parts ERP, HR, Payroll & SYSCOHADA Accounting",
+    "owner": "Opesware Technologies",
+    "normative_language": "MUST denotes an engineering requirement; SHOULD denotes a recommended default. Every production gate must have evidence.",
+    "parent_version": "1.1.0"
+  },
+  "module": {
+    "id": "M08",
+    "name": "Stocktake, Adjustments & Loss Control",
+    "route": "/inventory/counts",
+    "roles": [
+      "Stock Manager",
+      "Warehouse Clerk",
+      "Auditor",
+      "Owner"
+    ],
+    "features": [
+      "Blind cycle counts",
+      "count scope/freeze",
+      "counted qty",
+      "second recount",
+      "variance review",
+      "expiry/damage",
+      "write-off",
+      "found-stock quarantine",
+      "approvals",
+      "compensating entries",
+      "stock correction report"
+    ],
+    "workflow": "Open count snapshot → independent count → compare cutoff and movements → recount material variances → approve → post adjustment",
+    "reports": [
+      "Count variance",
+      "shrinkage",
+      "damage",
+      "adjustment approvals",
+      "audit evidence"
+    ],
+    "collaborates_with": [
+      "M05",
+      "M02"
+    ],
+    "feature_contract_ids": [
+      "M08-F01",
+      "M08-F02",
+      "M08-F03"
+    ],
+    "screen_contract_ids": [
+      "M08-F01-L",
+      "M08-F01-D",
+      "M08-F01-A",
+      "M08-F02-L",
+      "M08-F02-D",
+      "M08-F02-A",
+      "M08-F03-L",
+      "M08-F03-D",
+      "M08-F03-A"
+    ],
+    "feature_traceability": [
+      {
+        "baseline_feature": "Blind cycle counts",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M08-F01",
+          "M08-F02",
+          "M08-F03"
+        ]
+      },
+      {
+        "baseline_feature": "count scope/freeze",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M08-F01",
+          "M08-F02",
+          "M08-F03"
+        ]
+      },
+      {
+        "baseline_feature": "counted qty",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M08-F01",
+          "M08-F02",
+          "M08-F03"
+        ]
+      },
+      {
+        "baseline_feature": "second recount",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M08-F01",
+          "M08-F02",
+          "M08-F03"
+        ]
+      },
+      {
+        "baseline_feature": "variance review",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M08-F01",
+          "M08-F02",
+          "M08-F03"
+        ]
+      },
+      {
+        "baseline_feature": "expiry/damage",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M08-F01",
+          "M08-F02",
+          "M08-F03"
+        ]
+      },
+      {
+        "baseline_feature": "write-off",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M08-F01",
+          "M08-F02",
+          "M08-F03"
+        ]
+      },
+      {
+        "baseline_feature": "found-stock quarantine",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M08-F01",
+          "M08-F02",
+          "M08-F03"
+        ]
+      },
+      {
+        "baseline_feature": "approvals",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M08-F01",
+          "M08-F02",
+          "M08-F03"
+        ]
+      },
+      {
+        "baseline_feature": "compensating entries",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M08-F01",
+          "M08-F02",
+          "M08-F03"
+        ]
+      },
+      {
+        "baseline_feature": "stock correction report",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M08-F01",
+          "M08-F02",
+          "M08-F03"
+        ]
+      }
+    ]
+  },
+  "features": [
+    {
+      "id": "M08-F01",
+      "module_id": "M08",
+      "resource": "stock-counts",
+      "name": "Blind count and recount",
+      "primary_actors": [
+        "Stock Manager",
+        "Warehouse Clerk",
+        "Auditor"
+      ],
+      "reviewers": [
+        "Stock Manager",
+        "Deputy Stock Manager",
+        "Owner"
+      ],
+      "purpose": "Blind count and recount",
+      "web_route": "/inventory/stock-counts",
+      "api_base": "/api/v1/inventory/stock-counts",
+      "fields": [
+        {
+          "name": "locationId",
+          "label": "Location id",
+          "required": true,
+          "type_ref": "ref",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "widget": "reference-picker"
+        },
+        {
+          "name": "binIds",
+          "label": "Bin ids",
+          "required": false,
+          "type_ref": "ref[]",
+          "schema": {
+            "type": "array",
+            "minItems": 0,
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "widget": "multi-reference-picker"
+        },
+        {
+          "name": "partIds",
+          "label": "Part ids",
+          "required": false,
+          "type_ref": "ref[]",
+          "schema": {
+            "type": "array",
+            "minItems": 0,
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "widget": "multi-reference-picker"
+        },
+        {
+          "name": "countDate",
+          "label": "Count date",
+          "required": true,
+          "type_ref": "dt",
+          "schema": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "widget": "datetime"
+        },
+        {
+          "name": "reason",
+          "label": "Reason",
+          "required": true,
+          "type_ref": "s",
+          "schema": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "widget": "text"
+        }
+      ],
+      "states": [
+        "DRAFT",
+        "COUNTING",
+        "REVIEW",
+        "RECOUNT",
+        "CLOSED"
+      ],
+      "actions": [
+        {
+          "action": "create",
+          "label": "Create",
+          "allowed_from": [
+            "NEW"
+          ],
+          "next_state": "DRAFT",
+          "actors": [
+            "Stock Manager",
+            "Warehouse Clerk"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Choose scope and snapshot policy",
+          "input_fields": [
+            {
+              "name": "locationId",
+              "label": "Location id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "binIds",
+              "label": "Bin ids",
+              "required": false,
+              "type_ref": "ref[]",
+              "schema": {
+                "type": "array",
+                "minItems": 0,
+                "items": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              },
+              "widget": "multi-reference-picker"
+            },
+            {
+              "name": "partIds",
+              "label": "Part ids",
+              "required": false,
+              "type_ref": "ref[]",
+              "schema": {
+                "type": "array",
+                "minItems": 0,
+                "items": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              },
+              "widget": "multi-reference-picker"
+            },
+            {
+              "name": "countDate",
+              "label": "Count date",
+              "required": true,
+              "type_ref": "dt",
+              "schema": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "widget": "datetime"
+            },
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "Count lines use part bin lot serial actual qty; no concurrent duplicate count scope; movement cutoff reconciled; approval not direct adjustment"
+          ],
+          "offline_capture": "Encrypted local draft/evidence only; no authoritative state or stock effect before sync, except separately signed grant commands under activated bounded policy."
+        },
+        {
+          "action": "edit-draft",
+          "label": "Save draft",
+          "allowed_from": [
+            "DRAFT"
+          ],
+          "next_state": "DRAFT",
+          "actors": [
+            "Stock Manager",
+            "Warehouse Clerk"
+          ],
+          "executor": "authenticated human",
+          "effect": "Update only draft fields with optimistic version; record change history; no posting.",
+          "input_fields": [
+            {
+              "name": "locationId",
+              "label": "Location id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "binIds",
+              "label": "Bin ids",
+              "required": false,
+              "type_ref": "ref[]",
+              "schema": {
+                "type": "array",
+                "minItems": 0,
+                "items": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              },
+              "widget": "multi-reference-picker"
+            },
+            {
+              "name": "partIds",
+              "label": "Part ids",
+              "required": false,
+              "type_ref": "ref[]",
+              "schema": {
+                "type": "array",
+                "minItems": 0,
+                "items": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              },
+              "widget": "multi-reference-picker"
+            },
+            {
+              "name": "countDate",
+              "label": "Count date",
+              "required": true,
+              "type_ref": "dt",
+              "schema": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "widget": "datetime"
+            },
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key, payload hash and expected version",
+          "guards": [
+            "Count lines use part bin lot serial actual qty; no concurrent duplicate count scope; movement cutoff reconciled; approval not direct adjustment"
+          ]
+        },
+        {
+          "action": "start",
+          "label": "Start",
+          "allowed_from": [
+            "DRAFT"
+          ],
+          "next_state": "COUNTING",
+          "actors": [
+            "Stock Manager",
+            "Warehouse Clerk"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Freeze or track movement cutoff and hide expected quantity",
+          "input_fields": [
+            {
+              "name": "notes",
+              "label": "Notes",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "Count lines use part bin lot serial actual qty; no concurrent duplicate count scope; movement cutoff reconciled; approval not direct adjustment"
+          ]
+        },
+        {
+          "action": "submit",
+          "label": "Submit",
+          "allowed_from": [
+            "COUNTING",
+            "RECOUNT"
+          ],
+          "next_state": "REVIEW",
+          "actors": [
+            "Stock Manager",
+            "Warehouse Clerk"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Record blind counts and variance",
+          "input_fields": [
+            {
+              "name": "lines",
+              "label": "Lines",
+              "required": true,
+              "type_ref": "lines(partId:ref!,binId:ref!,countedQty:qty0!,lot:s,serial:s)",
+              "schema": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "partId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "binId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "countedQty": {
+                      "type": "string",
+                      "pattern": "^\\d+(\\.\\d{1,6})?$",
+                      "semantic": "nonnegative"
+                    },
+                    "lot": {
+                      "type": "string",
+                      "maxLength": 255
+                    },
+                    "serial": {
+                      "type": "string",
+                      "maxLength": 255
+                    }
+                  },
+                  "required": [
+                    "partId",
+                    "binId",
+                    "countedQty"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "widget": "line-editor",
+              "line_fields": [
+                {
+                  "name": "partId",
+                  "label": "Part id",
+                  "required": true,
+                  "type_ref": "ref",
+                  "schema": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "widget": "reference-picker"
+                },
+                {
+                  "name": "binId",
+                  "label": "Bin id",
+                  "required": true,
+                  "type_ref": "ref",
+                  "schema": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "widget": "reference-picker"
+                },
+                {
+                  "name": "countedQty",
+                  "label": "Counted qty",
+                  "required": true,
+                  "type_ref": "qty0",
+                  "schema": {
+                    "type": "string",
+                    "pattern": "^\\d+(\\.\\d{1,6})?$",
+                    "semantic": "nonnegative"
+                  },
+                  "widget": "decimal"
+                },
+                {
+                  "name": "lot",
+                  "label": "Lot",
+                  "required": false,
+                  "type_ref": "s",
+                  "schema": {
+                    "type": "string",
+                    "maxLength": 255
+                  },
+                  "widget": "text"
+                },
+                {
+                  "name": "serial",
+                  "label": "Serial",
+                  "required": false,
+                  "type_ref": "s",
+                  "schema": {
+                    "type": "string",
+                    "maxLength": 255
+                  },
+                  "widget": "text"
+                }
+              ]
+            },
+            {
+              "name": "countedAt",
+              "label": "Counted at",
+              "required": true,
+              "type_ref": "dt",
+              "schema": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "widget": "datetime"
+            },
+            {
+              "name": "evidence",
+              "label": "Evidence",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "Count lines use part bin lot serial actual qty; no concurrent duplicate count scope; movement cutoff reconciled; approval not direct adjustment"
+          ],
+          "offline_capture": "Encrypted local draft/evidence only; no authoritative state or stock effect before sync, except separately signed grant commands under activated bounded policy."
+        },
+        {
+          "action": "recount",
+          "label": "Recount",
+          "allowed_from": [
+            "REVIEW"
+          ],
+          "next_state": "RECOUNT",
+          "actors": [
+            "Stock Manager",
+            "Warehouse Clerk"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Assign independent count",
+          "input_fields": [
+            {
+              "name": "assignedTo",
+              "label": "Assigned to",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "Count lines use part bin lot serial actual qty; no concurrent duplicate count scope; movement cutoff reconciled; approval not direct adjustment"
+          ]
+        },
+        {
+          "action": "approve",
+          "label": "Approve",
+          "allowed_from": [
+            "REVIEW"
+          ],
+          "next_state": "CLOSED",
+          "actors": [
+            "Stock Manager",
+            "Deputy Stock Manager",
+            "Owner"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Approve discrepancy cases rather than overwrite balance",
+          "input_fields": [
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "evidence",
+              "label": "Evidence",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "independent_review": true,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "Count lines use part bin lot serial actual qty; no concurrent duplicate count scope; movement cutoff reconciled; approval not direct adjustment"
+          ]
+        }
+      ],
+      "business_guards": [
+        "Count lines use part bin lot serial actual qty",
+        "no concurrent duplicate count scope",
+        "movement cutoff reconciled",
+        "approval not direct adjustment"
+      ],
+      "screen_ids": [
+        "M08-F01-L",
+        "M08-F01-D",
+        "M08-F01-A"
+      ],
+      "mobile": {
+        "mode": "queue",
+        "route": "/(app)/inventory/stock-counts",
+        "detail_route": "/(app)/inventory/stock-counts/[id]",
+        "behavior": "Capture append-only evidence locally; server validates; no posted balance until acknowledgement."
+      },
+      "data_contract": {
+        "ownership": "M08",
+        "storage": "Versioned domain aggregate or source-linked command record; persist only owning domain data; reuse baseline entity tables and migrations where already defined",
+        "common_columns": [
+          "id UUID",
+          "version BIGINT",
+          "business_id UUID",
+          "branch_id UUID where scoped",
+          "location_id UUID where scoped",
+          "created_by UUID",
+          "created_at TIMESTAMPTZ",
+          "updated_at TIMESTAMPTZ",
+          "state",
+          "correlation_id UUID"
+        ],
+        "fields": [
+          {
+            "name": "locationId",
+            "label": "Location id",
+            "required": true,
+            "type_ref": "ref",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "widget": "reference-picker"
+          },
+          {
+            "name": "binIds",
+            "label": "Bin ids",
+            "required": false,
+            "type_ref": "ref[]",
+            "schema": {
+              "type": "array",
+              "minItems": 0,
+              "items": {
+                "type": "string",
+                "format": "uuid"
+              }
+            },
+            "widget": "multi-reference-picker"
+          },
+          {
+            "name": "partIds",
+            "label": "Part ids",
+            "required": false,
+            "type_ref": "ref[]",
+            "schema": {
+              "type": "array",
+              "minItems": 0,
+              "items": {
+                "type": "string",
+                "format": "uuid"
+              }
+            },
+            "widget": "multi-reference-picker"
+          },
+          {
+            "name": "countDate",
+            "label": "Count date",
+            "required": true,
+            "type_ref": "dt",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "widget": "datetime"
+          },
+          {
+            "name": "reason",
+            "label": "Reason",
+            "required": true,
+            "type_ref": "s",
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            },
+            "widget": "text"
+          }
+        ],
+        "constraints": [
+          "FKs for referenced domain IDs; validate same legal entity and authorized location",
+          "NOT NULL required fields (draft exceptions only as explicitly permitted)",
+          "UNIQUE business key per applicable domain; idempotency record unique on actor/device + key",
+          "Separate child line table for lines, indexed FK, exact decimal numeric; no arbitrary floating point",
+          "Posted facts append-only; projection rebuilt from source; versioned master data effective-dated",
+          "Count lines use part bin lot serial actual qty; no concurrent duplicate count scope; movement cutoff reconciled; approval not direct adjustment"
+        ]
+      },
+      "reports_and_links": [
+        "Count variance",
+        "shrinkage",
+        "damage",
+        "adjustment approvals",
+        "audit evidence"
+      ],
+      "dependencies": [
+        "M05",
+        "M02"
+      ],
+      "baseline_features_retained": [
+        "Blind cycle counts",
+        "count scope/freeze",
+        "counted qty",
+        "second recount",
+        "variance review",
+        "expiry/damage",
+        "write-off",
+        "found-stock quarantine",
+        "approvals",
+        "compensating entries",
+        "stock correction report"
+      ]
+    },
+    {
+      "id": "M08-F02",
+      "module_id": "M08",
+      "resource": "adjustments",
+      "name": "Stock adjustments and write-offs",
+      "primary_actors": [
+        "Warehouse Clerk",
+        "Shop Employee",
+        "Stock Manager"
+      ],
+      "reviewers": [
+        "Stock Manager",
+        "Deputy Stock Manager",
+        "Owner"
+      ],
+      "purpose": "Stock adjustments and write-offs",
+      "web_route": "/inventory/adjustments",
+      "api_base": "/api/v1/inventory/adjustments",
+      "fields": [
+        {
+          "name": "locationId",
+          "label": "Location id",
+          "required": true,
+          "type_ref": "ref",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "widget": "reference-picker"
+        },
+        {
+          "name": "partId",
+          "label": "Part id",
+          "required": true,
+          "type_ref": "ref",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "widget": "reference-picker"
+        },
+        {
+          "name": "bucket",
+          "label": "Bucket",
+          "required": true,
+          "type_ref": "enum(SALEABLE/QUARANTINE/DAMAGED/HOLD)",
+          "schema": {
+            "type": "string",
+            "enum": [
+              "SALEABLE",
+              "QUARANTINE",
+              "DAMAGED",
+              "HOLD"
+            ]
+          },
+          "widget": "select"
+        },
+        {
+          "name": "delta",
+          "label": "Delta",
+          "required": true,
+          "type_ref": "decimal",
+          "schema": {
+            "type": "string",
+            "pattern": "^-?\\d+(\\.\\d{1,6})?$"
+          },
+          "widget": "decimal"
+        },
+        {
+          "name": "lot",
+          "label": "Lot",
+          "required": false,
+          "type_ref": "s",
+          "schema": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "widget": "text"
+        },
+        {
+          "name": "serial",
+          "label": "Serial",
+          "required": false,
+          "type_ref": "s",
+          "schema": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "widget": "text"
+        },
+        {
+          "name": "reason",
+          "label": "Reason",
+          "required": true,
+          "type_ref": "s",
+          "schema": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "widget": "text"
+        },
+        {
+          "name": "evidence",
+          "label": "Evidence",
+          "required": false,
+          "type_ref": "attachment",
+          "schema": {
+            "type": "string",
+            "format": "uuid",
+            "semantic": "server-issued scanned attachment ID"
+          },
+          "widget": "secure-file-upload",
+          "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+        },
+        {
+          "name": "sourceCountId",
+          "label": "Source count id",
+          "required": false,
+          "type_ref": "ref",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "widget": "reference-picker"
+        }
+      ],
+      "states": [
+        "DRAFT",
+        "REVIEW",
+        "POSTED",
+        "REJECTED"
+      ],
+      "actions": [
+        {
+          "action": "create",
+          "label": "Create",
+          "allowed_from": [
+            "NEW"
+          ],
+          "next_state": "DRAFT",
+          "actors": [
+            "Warehouse Clerk",
+            "Shop Employee",
+            "Stock Manager"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Propose signed quantity correction",
+          "input_fields": [
+            {
+              "name": "locationId",
+              "label": "Location id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "partId",
+              "label": "Part id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "bucket",
+              "label": "Bucket",
+              "required": true,
+              "type_ref": "enum(SALEABLE/QUARANTINE/DAMAGED/HOLD)",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "SALEABLE",
+                  "QUARANTINE",
+                  "DAMAGED",
+                  "HOLD"
+                ]
+              },
+              "widget": "select"
+            },
+            {
+              "name": "delta",
+              "label": "Delta",
+              "required": true,
+              "type_ref": "decimal",
+              "schema": {
+                "type": "string",
+                "pattern": "^-?\\d+(\\.\\d{1,6})?$"
+              },
+              "widget": "decimal"
+            },
+            {
+              "name": "lot",
+              "label": "Lot",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "serial",
+              "label": "Serial",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "evidence",
+              "label": "Evidence",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            },
+            {
+              "name": "sourceCountId",
+              "label": "Source count id",
+              "required": false,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "No direct balance update; positive found stock initially quarantine; negative cannot consume reserved/earmarked stock; dual authorization for write-off and opening balance"
+          ],
+          "offline_capture": "Encrypted local draft/evidence only; no authoritative state or stock effect before sync, except separately signed grant commands under activated bounded policy."
+        },
+        {
+          "action": "edit-draft",
+          "label": "Save draft",
+          "allowed_from": [
+            "DRAFT"
+          ],
+          "next_state": "DRAFT",
+          "actors": [
+            "Warehouse Clerk",
+            "Shop Employee",
+            "Stock Manager"
+          ],
+          "executor": "authenticated human",
+          "effect": "Update only draft fields with optimistic version; record change history; no posting.",
+          "input_fields": [
+            {
+              "name": "locationId",
+              "label": "Location id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "partId",
+              "label": "Part id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "bucket",
+              "label": "Bucket",
+              "required": true,
+              "type_ref": "enum(SALEABLE/QUARANTINE/DAMAGED/HOLD)",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "SALEABLE",
+                  "QUARANTINE",
+                  "DAMAGED",
+                  "HOLD"
+                ]
+              },
+              "widget": "select"
+            },
+            {
+              "name": "delta",
+              "label": "Delta",
+              "required": true,
+              "type_ref": "decimal",
+              "schema": {
+                "type": "string",
+                "pattern": "^-?\\d+(\\.\\d{1,6})?$"
+              },
+              "widget": "decimal"
+            },
+            {
+              "name": "lot",
+              "label": "Lot",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "serial",
+              "label": "Serial",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "evidence",
+              "label": "Evidence",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            },
+            {
+              "name": "sourceCountId",
+              "label": "Source count id",
+              "required": false,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key, payload hash and expected version",
+          "guards": [
+            "No direct balance update; positive found stock initially quarantine; negative cannot consume reserved/earmarked stock; dual authorization for write-off and opening balance"
+          ]
+        },
+        {
+          "action": "submit",
+          "label": "Submit",
+          "allowed_from": [
+            "DRAFT"
+          ],
+          "next_state": "REVIEW",
+          "actors": [
+            "Warehouse Clerk",
+            "Shop Employee",
+            "Stock Manager"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Check variance and reservations",
+          "input_fields": [
+            {
+              "name": "notes",
+              "label": "Notes",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "No direct balance update; positive found stock initially quarantine; negative cannot consume reserved/earmarked stock; dual authorization for write-off and opening balance"
+          ]
+        },
+        {
+          "action": "approve",
+          "label": "Approve",
+          "allowed_from": [
+            "REVIEW"
+          ],
+          "next_state": "POSTED",
+          "actors": [
+            "Stock Manager",
+            "Deputy Stock Manager",
+            "Owner"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Append authorized movement and required GL effect",
+          "input_fields": [
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "evidence",
+              "label": "Evidence",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "independent_review": true,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "No direct balance update; positive found stock initially quarantine; negative cannot consume reserved/earmarked stock; dual authorization for write-off and opening balance"
+          ]
+        },
+        {
+          "action": "reject",
+          "label": "Reject",
+          "allowed_from": [
+            "REVIEW"
+          ],
+          "next_state": "REJECTED",
+          "actors": [
+            "Stock Manager",
+            "Deputy Stock Manager",
+            "Owner"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Preserve proposal",
+          "input_fields": [
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "evidence",
+              "label": "Evidence",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "independent_review": true,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "No direct balance update; positive found stock initially quarantine; negative cannot consume reserved/earmarked stock; dual authorization for write-off and opening balance"
+          ]
+        }
+      ],
+      "business_guards": [
+        "No direct balance update",
+        "positive found stock initially quarantine",
+        "negative cannot consume reserved/earmarked stock",
+        "dual authorization for write-off and opening balance"
+      ],
+      "screen_ids": [
+        "M08-F02-L",
+        "M08-F02-D",
+        "M08-F02-A"
+      ],
+      "mobile": {
+        "mode": "draft",
+        "route": "/(app)/inventory/adjustments",
+        "detail_route": "/(app)/inventory/adjustments/[id]",
+        "behavior": "Encrypted local draft where permitted; server rechecks current policy on submit; never posted offline."
+      },
+      "data_contract": {
+        "ownership": "M08",
+        "storage": "Versioned domain aggregate or source-linked command record; persist only owning domain data; reuse baseline entity tables and migrations where already defined",
+        "common_columns": [
+          "id UUID",
+          "version BIGINT",
+          "business_id UUID",
+          "branch_id UUID where scoped",
+          "location_id UUID where scoped",
+          "created_by UUID",
+          "created_at TIMESTAMPTZ",
+          "updated_at TIMESTAMPTZ",
+          "state",
+          "correlation_id UUID"
+        ],
+        "fields": [
+          {
+            "name": "locationId",
+            "label": "Location id",
+            "required": true,
+            "type_ref": "ref",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "widget": "reference-picker"
+          },
+          {
+            "name": "partId",
+            "label": "Part id",
+            "required": true,
+            "type_ref": "ref",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "widget": "reference-picker"
+          },
+          {
+            "name": "bucket",
+            "label": "Bucket",
+            "required": true,
+            "type_ref": "enum(SALEABLE/QUARANTINE/DAMAGED/HOLD)",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "SALEABLE",
+                "QUARANTINE",
+                "DAMAGED",
+                "HOLD"
+              ]
+            },
+            "widget": "select"
+          },
+          {
+            "name": "delta",
+            "label": "Delta",
+            "required": true,
+            "type_ref": "decimal",
+            "schema": {
+              "type": "string",
+              "pattern": "^-?\\d+(\\.\\d{1,6})?$"
+            },
+            "widget": "decimal"
+          },
+          {
+            "name": "lot",
+            "label": "Lot",
+            "required": false,
+            "type_ref": "s",
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            },
+            "widget": "text"
+          },
+          {
+            "name": "serial",
+            "label": "Serial",
+            "required": false,
+            "type_ref": "s",
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            },
+            "widget": "text"
+          },
+          {
+            "name": "reason",
+            "label": "Reason",
+            "required": true,
+            "type_ref": "s",
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            },
+            "widget": "text"
+          },
+          {
+            "name": "evidence",
+            "label": "Evidence",
+            "required": false,
+            "type_ref": "attachment",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "semantic": "server-issued scanned attachment ID"
+            },
+            "widget": "secure-file-upload",
+            "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+          },
+          {
+            "name": "sourceCountId",
+            "label": "Source count id",
+            "required": false,
+            "type_ref": "ref",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "widget": "reference-picker"
+          }
+        ],
+        "constraints": [
+          "FKs for referenced domain IDs; validate same legal entity and authorized location",
+          "NOT NULL required fields (draft exceptions only as explicitly permitted)",
+          "UNIQUE business key per applicable domain; idempotency record unique on actor/device + key",
+          "Separate child line table for lines, indexed FK, exact decimal numeric; no arbitrary floating point",
+          "Posted facts append-only; projection rebuilt from source; versioned master data effective-dated",
+          "No direct balance update; positive found stock initially quarantine; negative cannot consume reserved/earmarked stock; dual authorization for write-off and opening balance"
+        ]
+      },
+      "reports_and_links": [
+        "Count variance",
+        "shrinkage",
+        "damage",
+        "adjustment approvals",
+        "audit evidence"
+      ],
+      "dependencies": [
+        "M05",
+        "M02"
+      ],
+      "baseline_features_retained": [
+        "Blind cycle counts",
+        "count scope/freeze",
+        "counted qty",
+        "second recount",
+        "variance review",
+        "expiry/damage",
+        "write-off",
+        "found-stock quarantine",
+        "approvals",
+        "compensating entries",
+        "stock correction report"
+      ]
+    },
+    {
+      "id": "M08-F03",
+      "module_id": "M08",
+      "resource": "quality-cases",
+      "name": "Damaged stock quarantine and disposition",
+      "primary_actors": [
+        "Warehouse Clerk",
+        "Shop Employee",
+        "Stock Manager"
+      ],
+      "reviewers": [
+        "Stock Manager",
+        "Deputy Stock Manager",
+        "Owner"
+      ],
+      "purpose": "Damaged stock quarantine and disposition",
+      "web_route": "/inventory/quality-cases",
+      "api_base": "/api/v1/inventory/quality-cases",
+      "fields": [
+        {
+          "name": "partId",
+          "label": "Part id",
+          "required": true,
+          "type_ref": "ref",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "widget": "reference-picker"
+        },
+        {
+          "name": "locationId",
+          "label": "Location id",
+          "required": true,
+          "type_ref": "ref",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "widget": "reference-picker"
+        },
+        {
+          "name": "qty",
+          "label": "Qty",
+          "required": true,
+          "type_ref": "qty",
+          "schema": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,6})?$",
+            "semantic": "strictly positive"
+          },
+          "widget": "decimal"
+        },
+        {
+          "name": "lot",
+          "label": "Lot",
+          "required": false,
+          "type_ref": "s",
+          "schema": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "widget": "text"
+        },
+        {
+          "name": "serial",
+          "label": "Serial",
+          "required": false,
+          "type_ref": "s",
+          "schema": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "widget": "text"
+        },
+        {
+          "name": "reason",
+          "label": "Reason",
+          "required": true,
+          "type_ref": "s",
+          "schema": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "widget": "text"
+        },
+        {
+          "name": "disposition",
+          "label": "Disposition",
+          "required": true,
+          "type_ref": "enum(QUARANTINE/RELEASE/RETURN/WRITE_OFF)",
+          "schema": {
+            "type": "string",
+            "enum": [
+              "QUARANTINE",
+              "RELEASE",
+              "RETURN",
+              "WRITE_OFF"
+            ]
+          },
+          "widget": "select"
+        },
+        {
+          "name": "evidence",
+          "label": "Evidence",
+          "required": false,
+          "type_ref": "attachment",
+          "schema": {
+            "type": "string",
+            "format": "uuid",
+            "semantic": "server-issued scanned attachment ID"
+          },
+          "widget": "secure-file-upload",
+          "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+        }
+      ],
+      "states": [
+        "DRAFT",
+        "REVIEW",
+        "POSTED"
+      ],
+      "actions": [
+        {
+          "action": "create",
+          "label": "Create",
+          "allowed_from": [
+            "NEW"
+          ],
+          "next_state": "DRAFT",
+          "actors": [
+            "Warehouse Clerk",
+            "Shop Employee",
+            "Stock Manager"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Capture condition and propose disposition",
+          "input_fields": [
+            {
+              "name": "partId",
+              "label": "Part id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "locationId",
+              "label": "Location id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "qty",
+              "label": "Qty",
+              "required": true,
+              "type_ref": "qty",
+              "schema": {
+                "type": "string",
+                "pattern": "^\\d+(\\.\\d{1,6})?$",
+                "semantic": "strictly positive"
+              },
+              "widget": "decimal"
+            },
+            {
+              "name": "lot",
+              "label": "Lot",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "serial",
+              "label": "Serial",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "disposition",
+              "label": "Disposition",
+              "required": true,
+              "type_ref": "enum(QUARANTINE/RELEASE/RETURN/WRITE_OFF)",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "QUARANTINE",
+                  "RELEASE",
+                  "RETURN",
+                  "WRITE_OFF"
+                ]
+              },
+              "widget": "select"
+            },
+            {
+              "name": "evidence",
+              "label": "Evidence",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "No sale from hold; only inspection approval releases; write-off finance mapping mandatory"
+          ],
+          "offline_capture": "Encrypted local draft/evidence only; no authoritative state or stock effect before sync, except separately signed grant commands under activated bounded policy."
+        },
+        {
+          "action": "edit-draft",
+          "label": "Save draft",
+          "allowed_from": [
+            "DRAFT"
+          ],
+          "next_state": "DRAFT",
+          "actors": [
+            "Warehouse Clerk",
+            "Shop Employee",
+            "Stock Manager"
+          ],
+          "executor": "authenticated human",
+          "effect": "Update only draft fields with optimistic version; record change history; no posting.",
+          "input_fields": [
+            {
+              "name": "partId",
+              "label": "Part id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "locationId",
+              "label": "Location id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "qty",
+              "label": "Qty",
+              "required": true,
+              "type_ref": "qty",
+              "schema": {
+                "type": "string",
+                "pattern": "^\\d+(\\.\\d{1,6})?$",
+                "semantic": "strictly positive"
+              },
+              "widget": "decimal"
+            },
+            {
+              "name": "lot",
+              "label": "Lot",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "serial",
+              "label": "Serial",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "disposition",
+              "label": "Disposition",
+              "required": true,
+              "type_ref": "enum(QUARANTINE/RELEASE/RETURN/WRITE_OFF)",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "QUARANTINE",
+                  "RELEASE",
+                  "RETURN",
+                  "WRITE_OFF"
+                ]
+              },
+              "widget": "select"
+            },
+            {
+              "name": "evidence",
+              "label": "Evidence",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key, payload hash and expected version",
+          "guards": [
+            "No sale from hold; only inspection approval releases; write-off finance mapping mandatory"
+          ]
+        },
+        {
+          "action": "submit",
+          "label": "Submit",
+          "allowed_from": [
+            "DRAFT"
+          ],
+          "next_state": "REVIEW",
+          "actors": [
+            "Warehouse Clerk",
+            "Shop Employee",
+            "Stock Manager"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Inspect and check trace",
+          "input_fields": [
+            {
+              "name": "notes",
+              "label": "Notes",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "No sale from hold; only inspection approval releases; write-off finance mapping mandatory"
+          ]
+        },
+        {
+          "action": "approve",
+          "label": "Approve",
+          "allowed_from": [
+            "REVIEW"
+          ],
+          "next_state": "POSTED",
+          "actors": [
+            "Stock Manager",
+            "Deputy Stock Manager",
+            "Owner"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Move between authorized buckets or loss sink",
+          "input_fields": [
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "evidence",
+              "label": "Evidence",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "independent_review": true,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "No sale from hold; only inspection approval releases; write-off finance mapping mandatory"
+          ]
+        }
+      ],
+      "business_guards": [
+        "No sale from hold",
+        "only inspection approval releases",
+        "write-off finance mapping mandatory"
+      ],
+      "screen_ids": [
+        "M08-F03-L",
+        "M08-F03-D",
+        "M08-F03-A"
+      ],
+      "mobile": {
+        "mode": "draft",
+        "route": "/(app)/inventory/quality-cases",
+        "detail_route": "/(app)/inventory/quality-cases/[id]",
+        "behavior": "Encrypted local draft where permitted; server rechecks current policy on submit; never posted offline."
+      },
+      "data_contract": {
+        "ownership": "M08",
+        "storage": "Versioned domain aggregate or source-linked command record; persist only owning domain data; reuse baseline entity tables and migrations where already defined",
+        "common_columns": [
+          "id UUID",
+          "version BIGINT",
+          "business_id UUID",
+          "branch_id UUID where scoped",
+          "location_id UUID where scoped",
+          "created_by UUID",
+          "created_at TIMESTAMPTZ",
+          "updated_at TIMESTAMPTZ",
+          "state",
+          "correlation_id UUID"
+        ],
+        "fields": [
+          {
+            "name": "partId",
+            "label": "Part id",
+            "required": true,
+            "type_ref": "ref",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "widget": "reference-picker"
+          },
+          {
+            "name": "locationId",
+            "label": "Location id",
+            "required": true,
+            "type_ref": "ref",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "widget": "reference-picker"
+          },
+          {
+            "name": "qty",
+            "label": "Qty",
+            "required": true,
+            "type_ref": "qty",
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d+(\\.\\d{1,6})?$",
+              "semantic": "strictly positive"
+            },
+            "widget": "decimal"
+          },
+          {
+            "name": "lot",
+            "label": "Lot",
+            "required": false,
+            "type_ref": "s",
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            },
+            "widget": "text"
+          },
+          {
+            "name": "serial",
+            "label": "Serial",
+            "required": false,
+            "type_ref": "s",
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            },
+            "widget": "text"
+          },
+          {
+            "name": "reason",
+            "label": "Reason",
+            "required": true,
+            "type_ref": "s",
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            },
+            "widget": "text"
+          },
+          {
+            "name": "disposition",
+            "label": "Disposition",
+            "required": true,
+            "type_ref": "enum(QUARANTINE/RELEASE/RETURN/WRITE_OFF)",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "QUARANTINE",
+                "RELEASE",
+                "RETURN",
+                "WRITE_OFF"
+              ]
+            },
+            "widget": "select"
+          },
+          {
+            "name": "evidence",
+            "label": "Evidence",
+            "required": false,
+            "type_ref": "attachment",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "semantic": "server-issued scanned attachment ID"
+            },
+            "widget": "secure-file-upload",
+            "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+          }
+        ],
+        "constraints": [
+          "FKs for referenced domain IDs; validate same legal entity and authorized location",
+          "NOT NULL required fields (draft exceptions only as explicitly permitted)",
+          "UNIQUE business key per applicable domain; idempotency record unique on actor/device + key",
+          "Separate child line table for lines, indexed FK, exact decimal numeric; no arbitrary floating point",
+          "Posted facts append-only; projection rebuilt from source; versioned master data effective-dated",
+          "No sale from hold; only inspection approval releases; write-off finance mapping mandatory"
+        ]
+      },
+      "reports_and_links": [
+        "Count variance",
+        "shrinkage",
+        "damage",
+        "adjustment approvals",
+        "audit evidence"
+      ],
+      "dependencies": [
+        "M05",
+        "M02"
+      ],
+      "baseline_features_retained": [
+        "Blind cycle counts",
+        "count scope/freeze",
+        "counted qty",
+        "second recount",
+        "variance review",
+        "expiry/damage",
+        "write-off",
+        "found-stock quarantine",
+        "approvals",
+        "compensating entries",
+        "stock correction report"
+      ]
+    }
+  ],
+  "screens": [
+    {
+      "module_id": "M08",
+      "feature_id": "M08-F01",
+      "title": "Blind count and recount",
+      "icon": "ClipboardCheck",
+      "roles": [
+        "Stock Manager",
+        "Warehouse Clerk",
+        "Auditor",
+        "Deputy Stock Manager",
+        "Owner"
+      ],
+      "scope": "company/branch/location/self plus field ACL and server permittedActions",
+      "state_contract": "UX-STATE-01",
+      "accessibility": "UX-A11Y-01",
+      "mobile_mode": "queue",
+      "id": "M08-F01-L",
+      "type": "list_or_inquiry",
+      "route": "/inventory/stock-counts",
+      "layout": "UX-LIST-01",
+      "columns": [
+        {
+          "field": "reference",
+          "label": "Reference",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "locationId",
+          "label": "Location id",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "countDate",
+          "label": "Count date",
+          "align": "right",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "status",
+          "label": "Status",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        }
+      ],
+      "filters": [
+        {
+          "field": "locationId",
+          "control": "typed picker from domain schema",
+          "server_side": true
+        },
+        {
+          "field": "status",
+          "control": "typed picker from domain schema",
+          "server_side": true
+        }
+      ],
+      "primary_action": "create",
+      "row_action": "Open detail if allowed",
+      "empty_copy": "No records match your filters. Clear filters or start an authorized action.",
+      "default_page_size": 25,
+      "sort": "stable domain timestamp desc then ID; master data label asc then ID"
+    },
+    {
+      "module_id": "M08",
+      "feature_id": "M08-F01",
+      "title": "Blind count and recount",
+      "icon": "ClipboardCheck",
+      "roles": [
+        "Stock Manager",
+        "Warehouse Clerk",
+        "Auditor",
+        "Deputy Stock Manager",
+        "Owner"
+      ],
+      "scope": "company/branch/location/self plus field ACL and server permittedActions",
+      "state_contract": "UX-STATE-01",
+      "accessibility": "UX-A11Y-01",
+      "mobile_mode": "queue",
+      "id": "M08-F01-D",
+      "type": "detail",
+      "route": "/inventory/stock-counts/:id",
+      "layout": "UX-DETAIL-01",
+      "header_fields": [
+        "reference",
+        "locationId",
+        "countDate",
+        "status"
+      ],
+      "tabs": [
+        {
+          "label": "Overview",
+          "fields": [
+            "locationId",
+            "binIds",
+            "partIds",
+            "countDate",
+            "reason",
+            "reference",
+            "locationId",
+            "countDate",
+            "status"
+          ]
+        },
+        {
+          "label": "History",
+          "content": "Scoped audit and state timeline; before/after redacted"
+        },
+        {
+          "label": "Related records",
+          "content": "Authorized linked source documents, approvals, postings and exceptions"
+        }
+      ],
+      "actions": [
+        "edit-draft",
+        "start",
+        "submit",
+        "recount",
+        "approve"
+      ],
+      "read_only": false
+    },
+    {
+      "module_id": "M08",
+      "feature_id": "M08-F01",
+      "title": "Blind count and recount",
+      "icon": "ClipboardCheck",
+      "roles": [
+        "Stock Manager",
+        "Warehouse Clerk",
+        "Auditor",
+        "Deputy Stock Manager",
+        "Owner"
+      ],
+      "scope": "company/branch/location/self plus field ACL and server permittedActions",
+      "state_contract": "UX-STATE-01",
+      "accessibility": "UX-A11Y-01",
+      "mobile_mode": "queue",
+      "id": "M08-F01-A",
+      "type": "action_form",
+      "route": "/inventory/stock-counts/:id/actions/:action",
+      "create_route": "/inventory/stock-counts/new",
+      "layout": "UX-FORM-01",
+      "forms": [
+        {
+          "action": "create",
+          "fields": [
+            {
+              "name": "locationId",
+              "label": "Location id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "binIds",
+              "label": "Bin ids",
+              "required": false,
+              "type_ref": "ref[]",
+              "schema": {
+                "type": "array",
+                "minItems": 0,
+                "items": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              },
+              "widget": "multi-reference-picker"
+            },
+            {
+              "name": "partIds",
+              "label": "Part ids",
+              "required": false,
+              "type_ref": "ref[]",
+              "schema": {
+                "type": "array",
+                "minItems": 0,
+                "items": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              },
+              "widget": "multi-reference-picker"
+            },
+            {
+              "name": "countDate",
+              "label": "Count date",
+              "required": true,
+              "type_ref": "dt",
+              "schema": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "widget": "datetime"
+            },
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "confirmation": "inline preview and validation"
+        },
+        {
+          "action": "edit-draft",
+          "fields": [
+            {
+              "name": "locationId",
+              "label": "Location id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "binIds",
+              "label": "Bin ids",
+              "required": false,
+              "type_ref": "ref[]",
+              "schema": {
+                "type": "array",
+                "minItems": 0,
+                "items": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              },
+              "widget": "multi-reference-picker"
+            },
+            {
+              "name": "partIds",
+              "label": "Part ids",
+              "required": false,
+              "type_ref": "ref[]",
+              "schema": {
+                "type": "array",
+                "minItems": 0,
+                "items": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              },
+              "widget": "multi-reference-picker"
+            },
+            {
+              "name": "countDate",
+              "label": "Count date",
+              "required": true,
+              "type_ref": "dt",
+              "schema": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "widget": "datetime"
+            },
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "confirmation": "inline preview and validation"
+        },
+        {
+          "action": "start",
+          "fields": [
+            {
+              "name": "notes",
+              "label": "Notes",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "confirmation": "inline preview and validation"
+        },
+        {
+          "action": "submit",
+          "fields": [
+            {
+              "name": "lines",
+              "label": "Lines",
+              "required": true,
+              "type_ref": "lines(partId:ref!,binId:ref!,countedQty:qty0!,lot:s,serial:s)",
+              "schema": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "partId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "binId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "countedQty": {
+                      "type": "string",
+                      "pattern": "^\\d+(\\.\\d{1,6})?$",
+                      "semantic": "nonnegative"
+                    },
+                    "lot": {
+                      "type": "string",
+                      "maxLength": 255
+                    },
+                    "serial": {
+                      "type": "string",
+                      "maxLength": 255
+                    }
+                  },
+                  "required": [
+                    "partId",
+                    "binId",
+                    "countedQty"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "widget": "line-editor",
+              "line_fields": [
+                {
+                  "name": "partId",
+                  "label": "Part id",
+                  "required": true,
+                  "type_ref": "ref",
+                  "schema": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "widget": "reference-picker"
+                },
+                {
+                  "name": "binId",
+                  "label": "Bin id",
+                  "required": true,
+                  "type_ref": "ref",
+                  "schema": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "widget": "reference-picker"
+                },
+                {
+                  "name": "countedQty",
+                  "label": "Counted qty",
+                  "required": true,
+                  "type_ref": "qty0",
+                  "schema": {
+                    "type": "string",
+                    "pattern": "^\\d+(\\.\\d{1,6})?$",
+                    "semantic": "nonnegative"
+                  },
+                  "widget": "decimal"
+                },
+                {
+                  "name": "lot",
+                  "label": "Lot",
+                  "required": false,
+                  "type_ref": "s",
+                  "schema": {
+                    "type": "string",
+                    "maxLength": 255
+                  },
+                  "widget": "text"
+                },
+                {
+                  "name": "serial",
+                  "label": "Serial",
+                  "required": false,
+                  "type_ref": "s",
+                  "schema": {
+                    "type": "string",
+                    "maxLength": 255
+                  },
+                  "widget": "text"
+                }
+              ]
+            },
+            {
+              "name": "countedAt",
+              "label": "Counted at",
+              "required": true,
+              "type_ref": "dt",
+              "schema": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "widget": "datetime"
+            },
+            {
+              "name": "evidence",
+              "label": "Evidence",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "confirmation": "inline preview and validation"
+        },
+        {
+          "action": "recount",
+          "fields": [
+            {
+              "name": "assignedTo",
+              "label": "Assigned to",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "confirmation": "inline preview and validation"
+        },
+        {
+          "action": "approve",
+          "fields": [
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "evidence",
+              "label": "Evidence",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "confirmation": "UX-CONFIRM-01"
+        }
+      ],
+      "footer": [
+        "Cancel",
+        "Save draft where allowed",
+        "Submit named action"
+      ],
+      "no_optimistic_success": true
+    },
+    {
+      "module_id": "M08",
+      "feature_id": "M08-F02",
+      "title": "Stock adjustments and write-offs",
+      "icon": "ClipboardCheck",
+      "roles": [
+        "Warehouse Clerk",
+        "Shop Employee",
+        "Stock Manager",
+        "Deputy Stock Manager",
+        "Owner"
+      ],
+      "scope": "company/branch/location/self plus field ACL and server permittedActions",
+      "state_contract": "UX-STATE-01",
+      "accessibility": "UX-A11Y-01",
+      "mobile_mode": "draft",
+      "id": "M08-F02-L",
+      "type": "list_or_inquiry",
+      "route": "/inventory/adjustments",
+      "layout": "UX-LIST-01",
+      "columns": [
+        {
+          "field": "reference",
+          "label": "Reference",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "locationId",
+          "label": "Location id",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "partId",
+          "label": "Part id",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "delta",
+          "label": "Delta",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": false,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "status",
+          "label": "Status",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        }
+      ],
+      "filters": [
+        {
+          "field": "locationId",
+          "control": "typed picker from domain schema",
+          "server_side": true
+        },
+        {
+          "field": "status",
+          "control": "typed picker from domain schema",
+          "server_side": true
+        }
+      ],
+      "primary_action": "create",
+      "row_action": "Open detail if allowed",
+      "empty_copy": "No records match your filters. Clear filters or start an authorized action.",
+      "default_page_size": 25,
+      "sort": "stable domain timestamp desc then ID; master data label asc then ID"
+    },
+    {
+      "module_id": "M08",
+      "feature_id": "M08-F02",
+      "title": "Stock adjustments and write-offs",
+      "icon": "ClipboardCheck",
+      "roles": [
+        "Warehouse Clerk",
+        "Shop Employee",
+        "Stock Manager",
+        "Deputy Stock Manager",
+        "Owner"
+      ],
+      "scope": "company/branch/location/self plus field ACL and server permittedActions",
+      "state_contract": "UX-STATE-01",
+      "accessibility": "UX-A11Y-01",
+      "mobile_mode": "draft",
+      "id": "M08-F02-D",
+      "type": "detail",
+      "route": "/inventory/adjustments/:id",
+      "layout": "UX-DETAIL-01",
+      "header_fields": [
+        "reference",
+        "locationId",
+        "partId",
+        "status"
+      ],
+      "tabs": [
+        {
+          "label": "Overview",
+          "fields": [
+            "locationId",
+            "partId",
+            "bucket",
+            "delta",
+            "lot",
+            "serial",
+            "reason",
+            "evidence",
+            "sourceCountId",
+            "reference",
+            "locationId",
+            "partId",
+            "delta",
+            "status"
+          ]
+        },
+        {
+          "label": "History",
+          "content": "Scoped audit and state timeline; before/after redacted"
+        },
+        {
+          "label": "Related records",
+          "content": "Authorized linked source documents, approvals, postings and exceptions"
+        }
+      ],
+      "actions": [
+        "edit-draft",
+        "submit",
+        "approve",
+        "reject"
+      ],
+      "read_only": false
+    },
+    {
+      "module_id": "M08",
+      "feature_id": "M08-F02",
+      "title": "Stock adjustments and write-offs",
+      "icon": "ClipboardCheck",
+      "roles": [
+        "Warehouse Clerk",
+        "Shop Employee",
+        "Stock Manager",
+        "Deputy Stock Manager",
+        "Owner"
+      ],
+      "scope": "company/branch/location/self plus field ACL and server permittedActions",
+      "state_contract": "UX-STATE-01",
+      "accessibility": "UX-A11Y-01",
+      "mobile_mode": "draft",
+      "id": "M08-F02-A",
+      "type": "action_form",
+      "route": "/inventory/adjustments/:id/actions/:action",
+      "create_route": "/inventory/adjustments/new",
+      "layout": "UX-FORM-01",
+      "forms": [
+        {
+          "action": "create",
+          "fields": [
+            {
+              "name": "locationId",
+              "label": "Location id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "partId",
+              "label": "Part id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "bucket",
+              "label": "Bucket",
+              "required": true,
+              "type_ref": "enum(SALEABLE/QUARANTINE/DAMAGED/HOLD)",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "SALEABLE",
+                  "QUARANTINE",
+                  "DAMAGED",
+                  "HOLD"
+                ]
+              },
+              "widget": "select"
+            },
+            {
+              "name": "delta",
+              "label": "Delta",
+              "required": true,
+              "type_ref": "decimal",
+              "schema": {
+                "type": "string",
+                "pattern": "^-?\\d+(\\.\\d{1,6})?$"
+              },
+              "widget": "decimal"
+            },
+            {
+              "name": "lot",
+              "label": "Lot",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "serial",
+              "label": "Serial",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "evidence",
+              "label": "Evidence",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            },
+            {
+              "name": "sourceCountId",
+              "label": "Source count id",
+              "required": false,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            }
+          ],
+          "confirmation": "inline preview and validation"
+        },
+        {
+          "action": "edit-draft",
+          "fields": [
+            {
+              "name": "locationId",
+              "label": "Location id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "partId",
+              "label": "Part id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "bucket",
+              "label": "Bucket",
+              "required": true,
+              "type_ref": "enum(SALEABLE/QUARANTINE/DAMAGED/HOLD)",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "SALEABLE",
+                  "QUARANTINE",
+                  "DAMAGED",
+                  "HOLD"
+                ]
+              },
+              "widget": "select"
+            },
+            {
+              "name": "delta",
+              "label": "Delta",
+              "required": true,
+              "type_ref": "decimal",
+              "schema": {
+                "type": "string",
+                "pattern": "^-?\\d+(\\.\\d{1,6})?$"
+              },
+              "widget": "decimal"
+            },
+            {
+              "name": "lot",
+              "label": "Lot",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "serial",
+              "label": "Serial",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "evidence",
+              "label": "Evidence",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            },
+            {
+              "name": "sourceCountId",
+              "label": "Source count id",
+              "required": false,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            }
+          ],
+          "confirmation": "inline preview and validation"
+        },
+        {
+          "action": "submit",
+          "fields": [
+            {
+              "name": "notes",
+              "label": "Notes",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "confirmation": "inline preview and validation"
+        },
+        {
+          "action": "approve",
+          "fields": [
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "evidence",
+              "label": "Evidence",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "confirmation": "UX-CONFIRM-01"
+        },
+        {
+          "action": "reject",
+          "fields": [
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "evidence",
+              "label": "Evidence",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "confirmation": "UX-CONFIRM-01"
+        }
+      ],
+      "footer": [
+        "Cancel",
+        "Save draft where allowed",
+        "Submit named action"
+      ],
+      "no_optimistic_success": true
+    },
+    {
+      "module_id": "M08",
+      "feature_id": "M08-F03",
+      "title": "Damaged stock quarantine and disposition",
+      "icon": "ClipboardCheck",
+      "roles": [
+        "Warehouse Clerk",
+        "Shop Employee",
+        "Stock Manager",
+        "Deputy Stock Manager",
+        "Owner"
+      ],
+      "scope": "company/branch/location/self plus field ACL and server permittedActions",
+      "state_contract": "UX-STATE-01",
+      "accessibility": "UX-A11Y-01",
+      "mobile_mode": "draft",
+      "id": "M08-F03-L",
+      "type": "list_or_inquiry",
+      "route": "/inventory/quality-cases",
+      "layout": "UX-LIST-01",
+      "columns": [
+        {
+          "field": "partId",
+          "label": "Part id",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "locationId",
+          "label": "Location id",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "qty",
+          "label": "Qty",
+          "align": "right",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "disposition",
+          "label": "Disposition",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": false,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "status",
+          "label": "Status",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        }
+      ],
+      "filters": [
+        {
+          "field": "locationId",
+          "control": "typed picker from domain schema",
+          "server_side": true
+        },
+        {
+          "field": "disposition",
+          "control": "typed picker from domain schema",
+          "server_side": true
+        },
+        {
+          "field": "status",
+          "control": "typed picker from domain schema",
+          "server_side": true
+        }
+      ],
+      "primary_action": "create",
+      "row_action": "Open detail if allowed",
+      "empty_copy": "No records match your filters. Clear filters or start an authorized action.",
+      "default_page_size": 25,
+      "sort": "stable domain timestamp desc then ID; master data label asc then ID"
+    },
+    {
+      "module_id": "M08",
+      "feature_id": "M08-F03",
+      "title": "Damaged stock quarantine and disposition",
+      "icon": "ClipboardCheck",
+      "roles": [
+        "Warehouse Clerk",
+        "Shop Employee",
+        "Stock Manager",
+        "Deputy Stock Manager",
+        "Owner"
+      ],
+      "scope": "company/branch/location/self plus field ACL and server permittedActions",
+      "state_contract": "UX-STATE-01",
+      "accessibility": "UX-A11Y-01",
+      "mobile_mode": "draft",
+      "id": "M08-F03-D",
+      "type": "detail",
+      "route": "/inventory/quality-cases/:id",
+      "layout": "UX-DETAIL-01",
+      "header_fields": [
+        "partId",
+        "locationId",
+        "qty",
+        "status"
+      ],
+      "tabs": [
+        {
+          "label": "Overview",
+          "fields": [
+            "partId",
+            "locationId",
+            "qty",
+            "lot",
+            "serial",
+            "reason",
+            "disposition",
+            "evidence",
+            "partId",
+            "locationId",
+            "qty",
+            "disposition",
+            "status"
+          ]
+        },
+        {
+          "label": "History",
+          "content": "Scoped audit and state timeline; before/after redacted"
+        },
+        {
+          "label": "Related records",
+          "content": "Authorized linked source documents, approvals, postings and exceptions"
+        }
+      ],
+      "actions": [
+        "edit-draft",
+        "submit",
+        "approve"
+      ],
+      "read_only": false
+    },
+    {
+      "module_id": "M08",
+      "feature_id": "M08-F03",
+      "title": "Damaged stock quarantine and disposition",
+      "icon": "ClipboardCheck",
+      "roles": [
+        "Warehouse Clerk",
+        "Shop Employee",
+        "Stock Manager",
+        "Deputy Stock Manager",
+        "Owner"
+      ],
+      "scope": "company/branch/location/self plus field ACL and server permittedActions",
+      "state_contract": "UX-STATE-01",
+      "accessibility": "UX-A11Y-01",
+      "mobile_mode": "draft",
+      "id": "M08-F03-A",
+      "type": "action_form",
+      "route": "/inventory/quality-cases/:id/actions/:action",
+      "create_route": "/inventory/quality-cases/new",
+      "layout": "UX-FORM-01",
+      "forms": [
+        {
+          "action": "create",
+          "fields": [
+            {
+              "name": "partId",
+              "label": "Part id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "locationId",
+              "label": "Location id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "qty",
+              "label": "Qty",
+              "required": true,
+              "type_ref": "qty",
+              "schema": {
+                "type": "string",
+                "pattern": "^\\d+(\\.\\d{1,6})?$",
+                "semantic": "strictly positive"
+              },
+              "widget": "decimal"
+            },
+            {
+              "name": "lot",
+              "label": "Lot",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "serial",
+              "label": "Serial",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "disposition",
+              "label": "Disposition",
+              "required": true,
+              "type_ref": "enum(QUARANTINE/RELEASE/RETURN/WRITE_OFF)",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "QUARANTINE",
+                  "RELEASE",
+                  "RETURN",
+                  "WRITE_OFF"
+                ]
+              },
+              "widget": "select"
+            },
+            {
+              "name": "evidence",
+              "label": "Evidence",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "confirmation": "inline preview and validation"
+        },
+        {
+          "action": "edit-draft",
+          "fields": [
+            {
+              "name": "partId",
+              "label": "Part id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "locationId",
+              "label": "Location id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "qty",
+              "label": "Qty",
+              "required": true,
+              "type_ref": "qty",
+              "schema": {
+                "type": "string",
+                "pattern": "^\\d+(\\.\\d{1,6})?$",
+                "semantic": "strictly positive"
+              },
+              "widget": "decimal"
+            },
+            {
+              "name": "lot",
+              "label": "Lot",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "serial",
+              "label": "Serial",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "disposition",
+              "label": "Disposition",
+              "required": true,
+              "type_ref": "enum(QUARANTINE/RELEASE/RETURN/WRITE_OFF)",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "QUARANTINE",
+                  "RELEASE",
+                  "RETURN",
+                  "WRITE_OFF"
+                ]
+              },
+              "widget": "select"
+            },
+            {
+              "name": "evidence",
+              "label": "Evidence",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "confirmation": "inline preview and validation"
+        },
+        {
+          "action": "submit",
+          "fields": [
+            {
+              "name": "notes",
+              "label": "Notes",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "confirmation": "inline preview and validation"
+        },
+        {
+          "action": "approve",
+          "fields": [
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "evidence",
+              "label": "Evidence",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "confirmation": "UX-CONFIRM-01"
+        }
+      ],
+      "footer": [
+        "Cancel",
+        "Save draft where allowed",
+        "Submit named action"
+      ],
+      "no_optimistic_success": true
+    }
+  ],
+  "api_operations": [
+    {
+      "feature_id": "M08-F01",
+      "method": "GET",
+      "path": "/api/v1/inventory/stock-counts",
+      "permission": "stock-counts:read",
+      "roles": [
+        "Stock Manager",
+        "Warehouse Clerk",
+        "Auditor",
+        "Deputy Stock Manager",
+        "Owner"
+      ],
+      "query": [
+        "locationId",
+        "status",
+        "q",
+        "cursor",
+        "limit",
+        "sort",
+        "asOf"
+      ],
+      "response": "Page<ScopedSummary>; items, nextCursor, asOf, scope, freshness, allowedActions",
+      "errors": [
+        401,
+        403,
+        422,
+        429,
+        503
+      ]
+    },
+    {
+      "feature_id": "M08-F01",
+      "method": "GET",
+      "path": "/api/v1/inventory/stock-counts/{id}",
+      "permission": "stock-counts:read",
+      "roles": [
+        "Stock Manager",
+        "Warehouse Clerk",
+        "Auditor",
+        "Deputy Stock Manager",
+        "Owner"
+      ],
+      "response": "ScopedDetail; id, version, state, authorized fields, links, allowedActions, freshness",
+      "errors": [
+        401,
+        403,
+        404,
+        429,
+        503
+      ]
+    },
+    {
+      "feature_id": "M08-F01",
+      "method": "POST",
+      "path": "/api/v1/inventory/stock-counts",
+      "action": "create",
+      "permission": "stock-counts:create",
+      "roles": [
+        "Stock Manager",
+        "Warehouse Clerk"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "locationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "binIds": {
+            "type": "array",
+            "minItems": 0,
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "partIds": {
+            "type": "array",
+            "minItems": 0,
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "countDate": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 255
+          }
+        },
+        "required": [
+          "locationId",
+          "countDate",
+          "reason"
+        ],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "NEW"
+        ],
+        "to": "DRAFT"
+      },
+      "preconditions": [
+        "Count lines use part bin lot serial actual qty; no concurrent duplicate count scope; movement cutoff reconciled; approval not direct adjustment"
+      ],
+      "independent_review": false
+    },
+    {
+      "feature_id": "M08-F01",
+      "method": "POST",
+      "path": "/api/v1/inventory/stock-counts/{id}/actions/edit-draft",
+      "action": "edit-draft",
+      "permission": "stock-counts:edit-draft",
+      "roles": [
+        "Stock Manager",
+        "Warehouse Clerk"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "locationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "binIds": {
+            "type": "array",
+            "minItems": 0,
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "partIds": {
+            "type": "array",
+            "minItems": 0,
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "countDate": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 255
+          }
+        },
+        "required": [
+          "locationId",
+          "countDate",
+          "reason"
+        ],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "DRAFT"
+        ],
+        "to": "DRAFT"
+      },
+      "preconditions": [
+        "Count lines use part bin lot serial actual qty; no concurrent duplicate count scope; movement cutoff reconciled; approval not direct adjustment"
+      ],
+      "independent_review": false
+    },
+    {
+      "feature_id": "M08-F01",
+      "method": "POST",
+      "path": "/api/v1/inventory/stock-counts/{id}/actions/start",
+      "action": "start",
+      "permission": "stock-counts:start",
+      "roles": [
+        "Stock Manager",
+        "Warehouse Clerk"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "notes": {
+            "type": "string",
+            "maxLength": 255
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "DRAFT"
+        ],
+        "to": "COUNTING"
+      },
+      "preconditions": [
+        "Count lines use part bin lot serial actual qty; no concurrent duplicate count scope; movement cutoff reconciled; approval not direct adjustment"
+      ],
+      "independent_review": false
+    },
+    {
+      "feature_id": "M08-F01",
+      "method": "POST",
+      "path": "/api/v1/inventory/stock-counts/{id}/actions/submit",
+      "action": "submit",
+      "permission": "stock-counts:submit",
+      "roles": [
+        "Stock Manager",
+        "Warehouse Clerk"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "lines": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "properties": {
+                "partId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "binId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "countedQty": {
+                  "type": "string",
+                  "pattern": "^\\d+(\\.\\d{1,6})?$",
+                  "semantic": "nonnegative"
+                },
+                "lot": {
+                  "type": "string",
+                  "maxLength": 255
+                },
+                "serial": {
+                  "type": "string",
+                  "maxLength": 255
+                }
+              },
+              "required": [
+                "partId",
+                "binId",
+                "countedQty"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "countedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "evidence": {
+            "type": "string",
+            "format": "uuid",
+            "semantic": "server-issued scanned attachment ID"
+          }
+        },
+        "required": [
+          "lines",
+          "countedAt"
+        ],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "COUNTING",
+          "RECOUNT"
+        ],
+        "to": "REVIEW"
+      },
+      "preconditions": [
+        "Count lines use part bin lot serial actual qty; no concurrent duplicate count scope; movement cutoff reconciled; approval not direct adjustment"
+      ],
+      "independent_review": false
+    },
+    {
+      "feature_id": "M08-F01",
+      "method": "POST",
+      "path": "/api/v1/inventory/stock-counts/{id}/actions/recount",
+      "action": "recount",
+      "permission": "stock-counts:recount",
+      "roles": [
+        "Stock Manager",
+        "Warehouse Clerk"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "assignedTo": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 255
+          }
+        },
+        "required": [
+          "assignedTo",
+          "reason"
+        ],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "REVIEW"
+        ],
+        "to": "RECOUNT"
+      },
+      "preconditions": [
+        "Count lines use part bin lot serial actual qty; no concurrent duplicate count scope; movement cutoff reconciled; approval not direct adjustment"
+      ],
+      "independent_review": false
+    },
+    {
+      "feature_id": "M08-F01",
+      "method": "POST",
+      "path": "/api/v1/inventory/stock-counts/{id}/actions/approve",
+      "action": "approve",
+      "permission": "stock-counts:approve",
+      "roles": [
+        "Stock Manager",
+        "Deputy Stock Manager",
+        "Owner"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "evidence": {
+            "type": "string",
+            "format": "uuid",
+            "semantic": "server-issued scanned attachment ID"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "REVIEW"
+        ],
+        "to": "CLOSED"
+      },
+      "preconditions": [
+        "Count lines use part bin lot serial actual qty; no concurrent duplicate count scope; movement cutoff reconciled; approval not direct adjustment"
+      ],
+      "independent_review": true
+    },
+    {
+      "feature_id": "M08-F02",
+      "method": "GET",
+      "path": "/api/v1/inventory/adjustments",
+      "permission": "adjustments:read",
+      "roles": [
+        "Warehouse Clerk",
+        "Shop Employee",
+        "Stock Manager",
+        "Deputy Stock Manager",
+        "Owner"
+      ],
+      "query": [
+        "locationId",
+        "status",
+        "q",
+        "cursor",
+        "limit",
+        "sort",
+        "asOf"
+      ],
+      "response": "Page<ScopedSummary>; items, nextCursor, asOf, scope, freshness, allowedActions",
+      "errors": [
+        401,
+        403,
+        422,
+        429,
+        503
+      ]
+    },
+    {
+      "feature_id": "M08-F02",
+      "method": "GET",
+      "path": "/api/v1/inventory/adjustments/{id}",
+      "permission": "adjustments:read",
+      "roles": [
+        "Warehouse Clerk",
+        "Shop Employee",
+        "Stock Manager",
+        "Deputy Stock Manager",
+        "Owner"
+      ],
+      "response": "ScopedDetail; id, version, state, authorized fields, links, allowedActions, freshness",
+      "errors": [
+        401,
+        403,
+        404,
+        429,
+        503
+      ]
+    },
+    {
+      "feature_id": "M08-F02",
+      "method": "POST",
+      "path": "/api/v1/inventory/adjustments",
+      "action": "create",
+      "permission": "adjustments:create",
+      "roles": [
+        "Warehouse Clerk",
+        "Shop Employee",
+        "Stock Manager"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "locationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "partId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "bucket": {
+            "type": "string",
+            "enum": [
+              "SALEABLE",
+              "QUARANTINE",
+              "DAMAGED",
+              "HOLD"
+            ]
+          },
+          "delta": {
+            "type": "string",
+            "pattern": "^-?\\d+(\\.\\d{1,6})?$"
+          },
+          "lot": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "serial": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "evidence": {
+            "type": "string",
+            "format": "uuid",
+            "semantic": "server-issued scanned attachment ID"
+          },
+          "sourceCountId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "locationId",
+          "partId",
+          "bucket",
+          "delta",
+          "reason"
+        ],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "NEW"
+        ],
+        "to": "DRAFT"
+      },
+      "preconditions": [
+        "No direct balance update; positive found stock initially quarantine; negative cannot consume reserved/earmarked stock; dual authorization for write-off and opening balance"
+      ],
+      "independent_review": false
+    },
+    {
+      "feature_id": "M08-F02",
+      "method": "POST",
+      "path": "/api/v1/inventory/adjustments/{id}/actions/edit-draft",
+      "action": "edit-draft",
+      "permission": "adjustments:edit-draft",
+      "roles": [
+        "Warehouse Clerk",
+        "Shop Employee",
+        "Stock Manager"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "locationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "partId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "bucket": {
+            "type": "string",
+            "enum": [
+              "SALEABLE",
+              "QUARANTINE",
+              "DAMAGED",
+              "HOLD"
+            ]
+          },
+          "delta": {
+            "type": "string",
+            "pattern": "^-?\\d+(\\.\\d{1,6})?$"
+          },
+          "lot": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "serial": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "evidence": {
+            "type": "string",
+            "format": "uuid",
+            "semantic": "server-issued scanned attachment ID"
+          },
+          "sourceCountId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "locationId",
+          "partId",
+          "bucket",
+          "delta",
+          "reason"
+        ],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "DRAFT"
+        ],
+        "to": "DRAFT"
+      },
+      "preconditions": [
+        "No direct balance update; positive found stock initially quarantine; negative cannot consume reserved/earmarked stock; dual authorization for write-off and opening balance"
+      ],
+      "independent_review": false
+    },
+    {
+      "feature_id": "M08-F02",
+      "method": "POST",
+      "path": "/api/v1/inventory/adjustments/{id}/actions/submit",
+      "action": "submit",
+      "permission": "adjustments:submit",
+      "roles": [
+        "Warehouse Clerk",
+        "Shop Employee",
+        "Stock Manager"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "notes": {
+            "type": "string",
+            "maxLength": 255
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "DRAFT"
+        ],
+        "to": "REVIEW"
+      },
+      "preconditions": [
+        "No direct balance update; positive found stock initially quarantine; negative cannot consume reserved/earmarked stock; dual authorization for write-off and opening balance"
+      ],
+      "independent_review": false
+    },
+    {
+      "feature_id": "M08-F02",
+      "method": "POST",
+      "path": "/api/v1/inventory/adjustments/{id}/actions/approve",
+      "action": "approve",
+      "permission": "adjustments:approve",
+      "roles": [
+        "Stock Manager",
+        "Deputy Stock Manager",
+        "Owner"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "evidence": {
+            "type": "string",
+            "format": "uuid",
+            "semantic": "server-issued scanned attachment ID"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "REVIEW"
+        ],
+        "to": "POSTED"
+      },
+      "preconditions": [
+        "No direct balance update; positive found stock initially quarantine; negative cannot consume reserved/earmarked stock; dual authorization for write-off and opening balance"
+      ],
+      "independent_review": true
+    },
+    {
+      "feature_id": "M08-F02",
+      "method": "POST",
+      "path": "/api/v1/inventory/adjustments/{id}/actions/reject",
+      "action": "reject",
+      "permission": "adjustments:reject",
+      "roles": [
+        "Stock Manager",
+        "Deputy Stock Manager",
+        "Owner"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "evidence": {
+            "type": "string",
+            "format": "uuid",
+            "semantic": "server-issued scanned attachment ID"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "REVIEW"
+        ],
+        "to": "REJECTED"
+      },
+      "preconditions": [
+        "No direct balance update; positive found stock initially quarantine; negative cannot consume reserved/earmarked stock; dual authorization for write-off and opening balance"
+      ],
+      "independent_review": true
+    },
+    {
+      "feature_id": "M08-F03",
+      "method": "GET",
+      "path": "/api/v1/inventory/quality-cases",
+      "permission": "quality-cases:read",
+      "roles": [
+        "Warehouse Clerk",
+        "Shop Employee",
+        "Stock Manager",
+        "Deputy Stock Manager",
+        "Owner"
+      ],
+      "query": [
+        "locationId",
+        "disposition",
+        "status",
+        "q",
+        "cursor",
+        "limit",
+        "sort",
+        "asOf"
+      ],
+      "response": "Page<ScopedSummary>; items, nextCursor, asOf, scope, freshness, allowedActions",
+      "errors": [
+        401,
+        403,
+        422,
+        429,
+        503
+      ]
+    },
+    {
+      "feature_id": "M08-F03",
+      "method": "GET",
+      "path": "/api/v1/inventory/quality-cases/{id}",
+      "permission": "quality-cases:read",
+      "roles": [
+        "Warehouse Clerk",
+        "Shop Employee",
+        "Stock Manager",
+        "Deputy Stock Manager",
+        "Owner"
+      ],
+      "response": "ScopedDetail; id, version, state, authorized fields, links, allowedActions, freshness",
+      "errors": [
+        401,
+        403,
+        404,
+        429,
+        503
+      ]
+    },
+    {
+      "feature_id": "M08-F03",
+      "method": "POST",
+      "path": "/api/v1/inventory/quality-cases",
+      "action": "create",
+      "permission": "quality-cases:create",
+      "roles": [
+        "Warehouse Clerk",
+        "Shop Employee",
+        "Stock Manager"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "partId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "locationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "qty": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,6})?$",
+            "semantic": "strictly positive"
+          },
+          "lot": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "serial": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "disposition": {
+            "type": "string",
+            "enum": [
+              "QUARANTINE",
+              "RELEASE",
+              "RETURN",
+              "WRITE_OFF"
+            ]
+          },
+          "evidence": {
+            "type": "string",
+            "format": "uuid",
+            "semantic": "server-issued scanned attachment ID"
+          }
+        },
+        "required": [
+          "partId",
+          "locationId",
+          "qty",
+          "reason",
+          "disposition"
+        ],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "NEW"
+        ],
+        "to": "DRAFT"
+      },
+      "preconditions": [
+        "No sale from hold; only inspection approval releases; write-off finance mapping mandatory"
+      ],
+      "independent_review": false
+    },
+    {
+      "feature_id": "M08-F03",
+      "method": "POST",
+      "path": "/api/v1/inventory/quality-cases/{id}/actions/edit-draft",
+      "action": "edit-draft",
+      "permission": "quality-cases:edit-draft",
+      "roles": [
+        "Warehouse Clerk",
+        "Shop Employee",
+        "Stock Manager"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "partId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "locationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "qty": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,6})?$",
+            "semantic": "strictly positive"
+          },
+          "lot": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "serial": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "disposition": {
+            "type": "string",
+            "enum": [
+              "QUARANTINE",
+              "RELEASE",
+              "RETURN",
+              "WRITE_OFF"
+            ]
+          },
+          "evidence": {
+            "type": "string",
+            "format": "uuid",
+            "semantic": "server-issued scanned attachment ID"
+          }
+        },
+        "required": [
+          "partId",
+          "locationId",
+          "qty",
+          "reason",
+          "disposition"
+        ],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "DRAFT"
+        ],
+        "to": "DRAFT"
+      },
+      "preconditions": [
+        "No sale from hold; only inspection approval releases; write-off finance mapping mandatory"
+      ],
+      "independent_review": false
+    },
+    {
+      "feature_id": "M08-F03",
+      "method": "POST",
+      "path": "/api/v1/inventory/quality-cases/{id}/actions/submit",
+      "action": "submit",
+      "permission": "quality-cases:submit",
+      "roles": [
+        "Warehouse Clerk",
+        "Shop Employee",
+        "Stock Manager"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "notes": {
+            "type": "string",
+            "maxLength": 255
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "DRAFT"
+        ],
+        "to": "REVIEW"
+      },
+      "preconditions": [
+        "No sale from hold; only inspection approval releases; write-off finance mapping mandatory"
+      ],
+      "independent_review": false
+    },
+    {
+      "feature_id": "M08-F03",
+      "method": "POST",
+      "path": "/api/v1/inventory/quality-cases/{id}/actions/approve",
+      "action": "approve",
+      "permission": "quality-cases:approve",
+      "roles": [
+        "Stock Manager",
+        "Deputy Stock Manager",
+        "Owner"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "evidence": {
+            "type": "string",
+            "format": "uuid",
+            "semantic": "server-issued scanned attachment ID"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "REVIEW"
+        ],
+        "to": "POSTED"
+      },
+      "preconditions": [
+        "No sale from hold; only inspection approval releases; write-off finance mapping mandatory"
+      ],
+      "independent_review": true
+    }
+  ],
+  "feature_tests": [
+    {
+      "id": "M08-F01-T01",
+      "feature_id": "M08-F01",
+      "type": "happy_path",
+      "given": "Authorized Stock Manager with in-scope data and valid inputs, required reviewer independent",
+      "when": "Execute declared workflow through allowed transitions or query with scope and cutoff",
+      "then": "Approve discrepancy cases rather than overwrite balance; read detail and audit agree, no unrelated state changes.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M08-F01-T02",
+      "feature_id": "M08-F01",
+      "type": "negative_authorization",
+      "given": "Authenticated user without action permission or with another branch/self ID",
+      "when": "Call direct API, guessed detail URL and export, bypassing UI",
+      "then": "403 or concealed 404, no mutation, no restricted field leakage; security event recorded without sensitive data.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M08-F01-T03",
+      "feature_id": "M08-F01",
+      "type": "validation_and_integrity",
+      "given": "Invalid field, invalid state, stale version or violation of domain guard",
+      "when": "Attempt action or inquiry through server contract",
+      "then": "Count lines use part bin lot serial actual qty; no concurrent duplicate count scope; movement cutoff reconciled; approval not direct adjustment; reject unsafe request with field/problem details and no partial posting.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M08-F01-T04",
+      "feature_id": "M08-F01",
+      "type": "client_contract",
+      "given": "Desktop 1440, tablet 768, web 320, native Android/iOS representative device; English and French",
+      "when": "Open list/detail and permitted action; simulate slow network, error and offline",
+      "then": "Correct columns, responsive form, visible freshness, accessible labels, no overflow, no false confirmation, no prohibited action.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M08-F01-T05",
+      "feature_id": "M08-F01",
+      "type": "transaction_and_replay",
+      "given": "Two concurrent commands target same version; same command ID repeated after timeout",
+      "when": "Execute concurrently, then retry identical and altered payloads",
+      "then": "At most one committed effect, same result on exact retry, 409 on altered reuse or stale version; audit and financial/inventory effects reconcile.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M08-F01-T-APPROVE",
+      "feature_id": "M08-F01",
+      "type": "maker_checker",
+      "given": "Maker also has reviewer role",
+      "when": "Maker attempts approve directly",
+      "then": "Denied where independent approval required; no approval/posting change; different authorized reviewer required.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M08-F02-T01",
+      "feature_id": "M08-F02",
+      "type": "happy_path",
+      "given": "Authorized Warehouse Clerk with in-scope data and valid inputs, required reviewer independent",
+      "when": "Execute declared workflow through allowed transitions or query with scope and cutoff",
+      "then": "Preserve proposal; read detail and audit agree, no unrelated state changes.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M08-F02-T02",
+      "feature_id": "M08-F02",
+      "type": "negative_authorization",
+      "given": "Authenticated user without action permission or with another branch/self ID",
+      "when": "Call direct API, guessed detail URL and export, bypassing UI",
+      "then": "403 or concealed 404, no mutation, no restricted field leakage; security event recorded without sensitive data.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M08-F02-T03",
+      "feature_id": "M08-F02",
+      "type": "validation_and_integrity",
+      "given": "Invalid field, invalid state, stale version or violation of domain guard",
+      "when": "Attempt action or inquiry through server contract",
+      "then": "No direct balance update; positive found stock initially quarantine; negative cannot consume reserved/earmarked stock; dual authorization for write-off and opening balance; reject unsafe request with field/problem details and no partial posting.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M08-F02-T04",
+      "feature_id": "M08-F02",
+      "type": "client_contract",
+      "given": "Desktop 1440, tablet 768, web 320, native Android/iOS representative device; English and French",
+      "when": "Open list/detail and permitted action; simulate slow network, error and offline",
+      "then": "Correct columns, responsive form, visible freshness, accessible labels, no overflow, no false confirmation, no prohibited action.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M08-F02-T05",
+      "feature_id": "M08-F02",
+      "type": "transaction_and_replay",
+      "given": "Two concurrent commands target same version; same command ID repeated after timeout",
+      "when": "Execute concurrently, then retry identical and altered payloads",
+      "then": "At most one committed effect, same result on exact retry, 409 on altered reuse or stale version; audit and financial/inventory effects reconcile.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M08-F02-T-APPROVE",
+      "feature_id": "M08-F02",
+      "type": "maker_checker",
+      "given": "Maker also has reviewer role",
+      "when": "Maker attempts approve directly",
+      "then": "Denied where independent approval required; no approval/posting change; different authorized reviewer required.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M08-F02-T-REJECT",
+      "feature_id": "M08-F02",
+      "type": "maker_checker",
+      "given": "Maker also has reviewer role",
+      "when": "Maker attempts reject directly",
+      "then": "Denied where independent approval required; no approval/posting change; different authorized reviewer required.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M08-F03-T01",
+      "feature_id": "M08-F03",
+      "type": "happy_path",
+      "given": "Authorized Warehouse Clerk with in-scope data and valid inputs, required reviewer independent",
+      "when": "Execute declared workflow through allowed transitions or query with scope and cutoff",
+      "then": "Move between authorized buckets or loss sink; read detail and audit agree, no unrelated state changes.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M08-F03-T02",
+      "feature_id": "M08-F03",
+      "type": "negative_authorization",
+      "given": "Authenticated user without action permission or with another branch/self ID",
+      "when": "Call direct API, guessed detail URL and export, bypassing UI",
+      "then": "403 or concealed 404, no mutation, no restricted field leakage; security event recorded without sensitive data.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M08-F03-T03",
+      "feature_id": "M08-F03",
+      "type": "validation_and_integrity",
+      "given": "Invalid field, invalid state, stale version or violation of domain guard",
+      "when": "Attempt action or inquiry through server contract",
+      "then": "No sale from hold; only inspection approval releases; write-off finance mapping mandatory; reject unsafe request with field/problem details and no partial posting.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M08-F03-T04",
+      "feature_id": "M08-F03",
+      "type": "client_contract",
+      "given": "Desktop 1440, tablet 768, web 320, native Android/iOS representative device; English and French",
+      "when": "Open list/detail and permitted action; simulate slow network, error and offline",
+      "then": "Correct columns, responsive form, visible freshness, accessible labels, no overflow, no false confirmation, no prohibited action.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M08-F03-T05",
+      "feature_id": "M08-F03",
+      "type": "transaction_and_replay",
+      "given": "Two concurrent commands target same version; same command ID repeated after timeout",
+      "when": "Execute concurrently, then retry identical and altered payloads",
+      "then": "At most one committed effect, same result on exact retry, 409 on altered reuse or stale version; audit and financial/inventory effects reconcile.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M08-F03-T-APPROVE",
+      "feature_id": "M08-F03",
+      "type": "maker_checker",
+      "given": "Maker also has reviewer role",
+      "when": "Maker attempts approve directly",
+      "then": "Denied where independent approval required; no approval/posting change; different authorized reviewer required.",
+      "status": "NOT_RUN"
+    }
+  ]
+}

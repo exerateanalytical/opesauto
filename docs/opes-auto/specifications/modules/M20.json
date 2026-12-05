@@ -1,0 +1,2485 @@
+{
+  "document": {
+    "id": "OPES-AUTO-SRS-001",
+    "version": "1.2.0",
+    "date": "2026-12-05",
+    "status": "Expanded engineering and UI/UX master specification; proposed baseline, not implemented or certified; supersedes v1.1.0",
+    "product": "OPES AUTO",
+    "subtitle": "Multi-branch Automotive Spare Parts ERP, HR, Payroll & SYSCOHADA Accounting",
+    "owner": "Opesware Technologies",
+    "normative_language": "MUST denotes an engineering requirement; SHOULD denotes a recommended default. Every production gate must have evidence.",
+    "parent_version": "1.1.0"
+  },
+  "module": {
+    "id": "M20",
+    "name": "Owner Dashboard & Analytics",
+    "route": "/dashboard",
+    "roles": [
+      "Owner",
+      "Stock Manager",
+      "Finance",
+      "Shop Manager"
+    ],
+    "features": [
+      "All-location or scoped KPI",
+      "drill-through to source",
+      "sales vs targets",
+      "gross/net profit distinction",
+      "stock value",
+      "available and transit",
+      "debts",
+      "overdue approvals",
+      "offline site freshness",
+      "exception and employee activity",
+      "export"
+    ],
+    "workflow": "Choose location/date → review KPI → drill into transactions → assign exception → review closure",
+    "reports": [
+      "Executive report",
+      "store comparison",
+      "SKU profitability",
+      "employee activity",
+      "stock and cash risk"
+    ],
+    "collaborates_with": [
+      "M05",
+      "M06",
+      "M12",
+      "M13",
+      "M15",
+      "M17",
+      "M18"
+    ],
+    "feature_contract_ids": [
+      "M20-F01",
+      "M20-F02",
+      "M20-F03"
+    ],
+    "screen_contract_ids": [
+      "M20-F01-L",
+      "M20-F01-D",
+      "M20-F02-L",
+      "M20-F02-D",
+      "M20-F02-A",
+      "M20-F03-L",
+      "M20-F03-D"
+    ],
+    "feature_traceability": [
+      {
+        "baseline_feature": "All-location or scoped KPI",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M20-F01",
+          "M20-F02",
+          "M20-F03"
+        ]
+      },
+      {
+        "baseline_feature": "drill-through to source",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M20-F01",
+          "M20-F02",
+          "M20-F03"
+        ]
+      },
+      {
+        "baseline_feature": "sales vs targets",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M20-F01",
+          "M20-F02",
+          "M20-F03"
+        ]
+      },
+      {
+        "baseline_feature": "gross/net profit distinction",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M20-F01",
+          "M20-F02",
+          "M20-F03"
+        ]
+      },
+      {
+        "baseline_feature": "stock value",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M20-F01",
+          "M20-F02",
+          "M20-F03"
+        ]
+      },
+      {
+        "baseline_feature": "available and transit",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M20-F01",
+          "M20-F02",
+          "M20-F03"
+        ]
+      },
+      {
+        "baseline_feature": "debts",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M20-F01",
+          "M20-F02",
+          "M20-F03"
+        ]
+      },
+      {
+        "baseline_feature": "overdue approvals",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M20-F01",
+          "M20-F02",
+          "M20-F03"
+        ]
+      },
+      {
+        "baseline_feature": "offline site freshness",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M20-F01",
+          "M20-F02",
+          "M20-F03"
+        ]
+      },
+      {
+        "baseline_feature": "exception and employee activity",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M20-F01",
+          "M20-F02",
+          "M20-F03"
+        ]
+      },
+      {
+        "baseline_feature": "export",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M20-F01",
+          "M20-F02",
+          "M20-F03"
+        ]
+      }
+    ]
+  },
+  "features": [
+    {
+      "id": "M20-F01",
+      "module_id": "M20",
+      "resource": "business-overview",
+      "name": "Owner and branch operational dashboard",
+      "primary_actors": [
+        "Owner",
+        "Branch Manager",
+        "Shop Manager",
+        "Stock Manager",
+        "Finance",
+        "Accountant"
+      ],
+      "reviewers": [],
+      "purpose": "Owner and branch operational dashboard",
+      "web_route": "/reports/business-overview",
+      "api_base": "/api/v1/reports/business-overview",
+      "fields": [
+        {
+          "name": "branchId",
+          "label": "Branch id",
+          "required": false,
+          "type_ref": "ref",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "widget": "reference-picker"
+        },
+        {
+          "name": "locationId",
+          "label": "Location id",
+          "required": false,
+          "type_ref": "ref",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "widget": "reference-picker"
+        },
+        {
+          "name": "fromDate",
+          "label": "From date",
+          "required": true,
+          "type_ref": "date",
+          "schema": {
+            "type": "string",
+            "format": "date"
+          },
+          "widget": "date"
+        },
+        {
+          "name": "toDate",
+          "label": "To date",
+          "required": true,
+          "type_ref": "date",
+          "schema": {
+            "type": "string",
+            "format": "date"
+          },
+          "widget": "date"
+        }
+      ],
+      "states": [
+        "VIEW"
+      ],
+      "actions": [
+        {
+          "action": "query",
+          "label": "Query",
+          "allowed_from": [
+            "ANY_AUTHORIZED"
+          ],
+          "next_state": "VIEW",
+          "actors": [
+            "Owner",
+            "Branch Manager",
+            "Shop Manager",
+            "Stock Manager",
+            "Finance",
+            "Accountant"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Aggregate authorized posted sales profit cash inventory transit debt approvals and site freshness",
+          "input_fields": [
+            {
+              "name": "branchId",
+              "label": "Branch id",
+              "required": false,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "locationId",
+              "label": "Location id",
+              "required": false,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "fromDate",
+              "label": "From date",
+              "required": true,
+              "type_ref": "date",
+              "schema": {
+                "type": "string",
+                "format": "date"
+              },
+              "widget": "date"
+            },
+            {
+              "name": "toDate",
+              "label": "To date",
+              "required": true,
+              "type_ref": "date",
+              "schema": {
+                "type": "string",
+                "format": "date"
+              },
+              "widget": "date"
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "Read only; stable cursor and as-of watermark",
+          "guards": [
+            "No cost/profit leakage to unauthorized role; KPI drill-through uses same scope and cutoff; pending offline excluded or separate"
+          ]
+        }
+      ],
+      "business_guards": [
+        "No cost/profit leakage to unauthorized role",
+        "KPI drill-through uses same scope and cutoff",
+        "pending offline excluded or separate"
+      ],
+      "screen_ids": [
+        "M20-F01-L",
+        "M20-F01-D"
+      ],
+      "mobile": {
+        "mode": "read",
+        "route": "/(app)/reports/business-overview",
+        "detail_route": "/(app)/reports/business-overview/[id]",
+        "behavior": "Online scoped inquiry; heavy management edits on web; operational approvals online where authorized."
+      },
+      "data_contract": {
+        "ownership": "M20",
+        "storage": "Read projection from owning domain; no independent balance or transaction table",
+        "common_columns": [
+          "id UUID",
+          "version BIGINT",
+          "business_id UUID",
+          "branch_id UUID where scoped",
+          "location_id UUID where scoped",
+          "created_by UUID",
+          "created_at TIMESTAMPTZ",
+          "updated_at TIMESTAMPTZ",
+          "state",
+          "correlation_id UUID"
+        ],
+        "fields": [
+          {
+            "name": "branchId",
+            "label": "Branch id",
+            "required": false,
+            "type_ref": "ref",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "widget": "reference-picker"
+          },
+          {
+            "name": "locationId",
+            "label": "Location id",
+            "required": false,
+            "type_ref": "ref",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "widget": "reference-picker"
+          },
+          {
+            "name": "fromDate",
+            "label": "From date",
+            "required": true,
+            "type_ref": "date",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "widget": "date"
+          },
+          {
+            "name": "toDate",
+            "label": "To date",
+            "required": true,
+            "type_ref": "date",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "widget": "date"
+          }
+        ],
+        "constraints": [
+          "FKs for referenced domain IDs; validate same legal entity and authorized location",
+          "NOT NULL required fields (draft exceptions only as explicitly permitted)",
+          "UNIQUE business key per applicable domain; idempotency record unique on actor/device + key",
+          "Separate child line table for lines, indexed FK, exact decimal numeric; no arbitrary floating point",
+          "Posted facts append-only; projection rebuilt from source; versioned master data effective-dated",
+          "No cost/profit leakage to unauthorized role; KPI drill-through uses same scope and cutoff; pending offline excluded or separate"
+        ]
+      },
+      "reports_and_links": [
+        "Executive report",
+        "store comparison",
+        "SKU profitability",
+        "employee activity",
+        "stock and cash risk"
+      ],
+      "dependencies": [
+        "M05",
+        "M06",
+        "M12",
+        "M13",
+        "M15",
+        "M17",
+        "M18"
+      ],
+      "baseline_features_retained": [
+        "All-location or scoped KPI",
+        "drill-through to source",
+        "sales vs targets",
+        "gross/net profit distinction",
+        "stock value",
+        "available and transit",
+        "debts",
+        "overdue approvals",
+        "offline site freshness",
+        "exception and employee activity",
+        "export"
+      ]
+    },
+    {
+      "id": "M20-F02",
+      "module_id": "M20",
+      "resource": "saved-reports",
+      "name": "Saved reports exports and targets",
+      "primary_actors": [
+        "Owner",
+        "Branch Manager",
+        "Stock Manager",
+        "Finance",
+        "Accountant"
+      ],
+      "reviewers": [
+        "Owner"
+      ],
+      "purpose": "Saved reports exports and targets",
+      "web_route": "/reports/saved-reports",
+      "api_base": "/api/v1/reports/saved-reports",
+      "fields": [
+        {
+          "name": "name",
+          "label": "Name",
+          "required": true,
+          "type_ref": "s",
+          "schema": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "widget": "text"
+        },
+        {
+          "name": "reportType",
+          "label": "Report type",
+          "required": true,
+          "type_ref": "s",
+          "schema": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "widget": "text"
+        },
+        {
+          "name": "scopeId",
+          "label": "Scope id",
+          "required": false,
+          "type_ref": "ref",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "widget": "reference-picker"
+        },
+        {
+          "name": "filters",
+          "label": "Filters",
+          "required": true,
+          "type_ref": "json",
+          "schema": {
+            "type": "object",
+            "semantic": "versioned typed domain object; never arbitrary executable code"
+          },
+          "widget": "structured-editor",
+          "implementation_gate": "Define and validate closed typed sub-schema (properties, required fields and additionalProperties=false) in domain code/OpenAPI before enabling; no generic JSON text editor in production."
+        },
+        {
+          "name": "targetValue",
+          "label": "Target value",
+          "required": false,
+          "type_ref": "decimal",
+          "schema": {
+            "type": "string",
+            "pattern": "^-?\\d+(\\.\\d{1,6})?$"
+          },
+          "widget": "decimal"
+        },
+        {
+          "name": "targetPeriod",
+          "label": "Target period",
+          "required": false,
+          "type_ref": "s",
+          "schema": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "widget": "text"
+        }
+      ],
+      "states": [
+        "DRAFT",
+        "REVIEW",
+        "ACTIVE"
+      ],
+      "actions": [
+        {
+          "action": "create",
+          "label": "Create",
+          "allowed_from": [
+            "NEW"
+          ],
+          "next_state": "DRAFT",
+          "actors": [
+            "Owner",
+            "Branch Manager",
+            "Stock Manager",
+            "Finance",
+            "Accountant"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Configure report or management target",
+          "input_fields": [
+            {
+              "name": "name",
+              "label": "Name",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "reportType",
+              "label": "Report type",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "scopeId",
+              "label": "Scope id",
+              "required": false,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "filters",
+              "label": "Filters",
+              "required": true,
+              "type_ref": "json",
+              "schema": {
+                "type": "object",
+                "semantic": "versioned typed domain object; never arbitrary executable code"
+              },
+              "widget": "structured-editor",
+              "implementation_gate": "Define and validate closed typed sub-schema (properties, required fields and additionalProperties=false) in domain code/OpenAPI before enabling; no generic JSON text editor in production."
+            },
+            {
+              "name": "targetValue",
+              "label": "Target value",
+              "required": false,
+              "type_ref": "decimal",
+              "schema": {
+                "type": "string",
+                "pattern": "^-?\\d+(\\.\\d{1,6})?$"
+              },
+              "widget": "decimal"
+            },
+            {
+              "name": "targetPeriod",
+              "label": "Target period",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "Saved filter cannot expand permission; recheck access at generation and download; no secrets or restricted cost by default"
+          ]
+        },
+        {
+          "action": "edit-draft",
+          "label": "Save draft",
+          "allowed_from": [
+            "DRAFT"
+          ],
+          "next_state": "DRAFT",
+          "actors": [
+            "Owner",
+            "Branch Manager",
+            "Stock Manager",
+            "Finance",
+            "Accountant"
+          ],
+          "executor": "authenticated human",
+          "effect": "Update only draft fields with optimistic version; record change history; no posting.",
+          "input_fields": [
+            {
+              "name": "name",
+              "label": "Name",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "reportType",
+              "label": "Report type",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "scopeId",
+              "label": "Scope id",
+              "required": false,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "filters",
+              "label": "Filters",
+              "required": true,
+              "type_ref": "json",
+              "schema": {
+                "type": "object",
+                "semantic": "versioned typed domain object; never arbitrary executable code"
+              },
+              "widget": "structured-editor",
+              "implementation_gate": "Define and validate closed typed sub-schema (properties, required fields and additionalProperties=false) in domain code/OpenAPI before enabling; no generic JSON text editor in production."
+            },
+            {
+              "name": "targetValue",
+              "label": "Target value",
+              "required": false,
+              "type_ref": "decimal",
+              "schema": {
+                "type": "string",
+                "pattern": "^-?\\d+(\\.\\d{1,6})?$"
+              },
+              "widget": "decimal"
+            },
+            {
+              "name": "targetPeriod",
+              "label": "Target period",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key, payload hash and expected version",
+          "guards": [
+            "Saved filter cannot expand permission; recheck access at generation and download; no secrets or restricted cost by default"
+          ]
+        },
+        {
+          "action": "submit",
+          "label": "Submit",
+          "allowed_from": [
+            "DRAFT"
+          ],
+          "next_state": "REVIEW",
+          "actors": [
+            "Owner",
+            "Branch Manager",
+            "Stock Manager",
+            "Finance",
+            "Accountant"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Validate allowed fields and scope",
+          "input_fields": [
+            {
+              "name": "notes",
+              "label": "Notes",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "Saved filter cannot expand permission; recheck access at generation and download; no secrets or restricted cost by default"
+          ]
+        },
+        {
+          "action": "approve",
+          "label": "Approve",
+          "allowed_from": [
+            "REVIEW"
+          ],
+          "next_state": "ACTIVE",
+          "actors": [
+            "Owner"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Save authorized definition",
+          "input_fields": [
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "evidence",
+              "label": "Evidence",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "independent_review": true,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "Saved filter cannot expand permission; recheck access at generation and download; no secrets or restricted cost by default"
+          ]
+        },
+        {
+          "action": "export",
+          "label": "Export",
+          "allowed_from": [
+            "ACTIVE"
+          ],
+          "next_state": "ACTIVE",
+          "actors": [
+            "Owner",
+            "Branch Manager",
+            "Stock Manager",
+            "Finance",
+            "Accountant"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Queue audited scoped export",
+          "input_fields": [
+            {
+              "name": "notes",
+              "label": "Notes",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "Saved filter cannot expand permission; recheck access at generation and download; no secrets or restricted cost by default"
+          ]
+        }
+      ],
+      "business_guards": [
+        "Saved filter cannot expand permission",
+        "recheck access at generation and download",
+        "no secrets or restricted cost by default"
+      ],
+      "screen_ids": [
+        "M20-F02-L",
+        "M20-F02-D",
+        "M20-F02-A"
+      ],
+      "mobile": {
+        "mode": "read",
+        "route": "/(app)/reports/saved-reports",
+        "detail_route": "/(app)/reports/saved-reports/[id]",
+        "behavior": "Online scoped inquiry; heavy management edits on web; operational approvals online where authorized."
+      },
+      "data_contract": {
+        "ownership": "M20",
+        "storage": "Versioned domain aggregate or source-linked command record; persist only owning domain data; reuse baseline entity tables and migrations where already defined",
+        "common_columns": [
+          "id UUID",
+          "version BIGINT",
+          "business_id UUID",
+          "branch_id UUID where scoped",
+          "location_id UUID where scoped",
+          "created_by UUID",
+          "created_at TIMESTAMPTZ",
+          "updated_at TIMESTAMPTZ",
+          "state",
+          "correlation_id UUID"
+        ],
+        "fields": [
+          {
+            "name": "name",
+            "label": "Name",
+            "required": true,
+            "type_ref": "s",
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            },
+            "widget": "text"
+          },
+          {
+            "name": "reportType",
+            "label": "Report type",
+            "required": true,
+            "type_ref": "s",
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            },
+            "widget": "text"
+          },
+          {
+            "name": "scopeId",
+            "label": "Scope id",
+            "required": false,
+            "type_ref": "ref",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "widget": "reference-picker"
+          },
+          {
+            "name": "filters",
+            "label": "Filters",
+            "required": true,
+            "type_ref": "json",
+            "schema": {
+              "type": "object",
+              "semantic": "versioned typed domain object; never arbitrary executable code"
+            },
+            "widget": "structured-editor",
+            "implementation_gate": "Define and validate closed typed sub-schema (properties, required fields and additionalProperties=false) in domain code/OpenAPI before enabling; no generic JSON text editor in production."
+          },
+          {
+            "name": "targetValue",
+            "label": "Target value",
+            "required": false,
+            "type_ref": "decimal",
+            "schema": {
+              "type": "string",
+              "pattern": "^-?\\d+(\\.\\d{1,6})?$"
+            },
+            "widget": "decimal"
+          },
+          {
+            "name": "targetPeriod",
+            "label": "Target period",
+            "required": false,
+            "type_ref": "s",
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            },
+            "widget": "text"
+          }
+        ],
+        "constraints": [
+          "FKs for referenced domain IDs; validate same legal entity and authorized location",
+          "NOT NULL required fields (draft exceptions only as explicitly permitted)",
+          "UNIQUE business key per applicable domain; idempotency record unique on actor/device + key",
+          "Separate child line table for lines, indexed FK, exact decimal numeric; no arbitrary floating point",
+          "Posted facts append-only; projection rebuilt from source; versioned master data effective-dated",
+          "Saved filter cannot expand permission; recheck access at generation and download; no secrets or restricted cost by default"
+        ]
+      },
+      "reports_and_links": [
+        "Executive report",
+        "store comparison",
+        "SKU profitability",
+        "employee activity",
+        "stock and cash risk"
+      ],
+      "dependencies": [
+        "M05",
+        "M06",
+        "M12",
+        "M13",
+        "M15",
+        "M17",
+        "M18"
+      ],
+      "baseline_features_retained": [
+        "All-location or scoped KPI",
+        "drill-through to source",
+        "sales vs targets",
+        "gross/net profit distinction",
+        "stock value",
+        "available and transit",
+        "debts",
+        "overdue approvals",
+        "offline site freshness",
+        "exception and employee activity",
+        "export"
+      ]
+    },
+    {
+      "id": "M20-F03",
+      "module_id": "M20",
+      "resource": "operational-exceptions",
+      "name": "Operational queue and SLA monitoring",
+      "primary_actors": [
+        "Owner",
+        "Branch Manager",
+        "Stock Manager",
+        "Shop Manager",
+        "Finance",
+        "HR Manager"
+      ],
+      "reviewers": [],
+      "purpose": "Operational queue and SLA monitoring",
+      "web_route": "/reports/operational-exceptions",
+      "api_base": "/api/v1/reports/operational-exceptions",
+      "fields": [
+        {
+          "name": "branchId",
+          "label": "Branch id",
+          "required": false,
+          "type_ref": "ref",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "widget": "reference-picker"
+        },
+        {
+          "name": "kind",
+          "label": "Kind",
+          "required": false,
+          "type_ref": "s",
+          "schema": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "widget": "text"
+        },
+        {
+          "name": "severity",
+          "label": "Severity",
+          "required": false,
+          "type_ref": "enum(INFO/WARNING/CRITICAL)",
+          "schema": {
+            "type": "string",
+            "enum": [
+              "INFO",
+              "WARNING",
+              "CRITICAL"
+            ]
+          },
+          "widget": "select"
+        },
+        {
+          "name": "fromDate",
+          "label": "From date",
+          "required": false,
+          "type_ref": "date",
+          "schema": {
+            "type": "string",
+            "format": "date"
+          },
+          "widget": "date"
+        }
+      ],
+      "states": [
+        "VIEW"
+      ],
+      "actions": [
+        {
+          "action": "query",
+          "label": "Query",
+          "allowed_from": [
+            "ANY_AUTHORIZED"
+          ],
+          "next_state": "VIEW",
+          "actors": [
+            "Owner",
+            "Branch Manager",
+            "Stock Manager",
+            "Shop Manager",
+            "Finance",
+            "HR Manager"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Show overdue approvals discrepancies stale sites and financial exceptions",
+          "input_fields": [
+            {
+              "name": "branchId",
+              "label": "Branch id",
+              "required": false,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "kind",
+              "label": "Kind",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "severity",
+              "label": "Severity",
+              "required": false,
+              "type_ref": "enum(INFO/WARNING/CRITICAL)",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "INFO",
+                  "WARNING",
+                  "CRITICAL"
+                ]
+              },
+              "widget": "select"
+            },
+            {
+              "name": "fromDate",
+              "label": "From date",
+              "required": false,
+              "type_ref": "date",
+              "schema": {
+                "type": "string",
+                "format": "date"
+              },
+              "widget": "date"
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "Read only; stable cursor and as-of watermark",
+          "guards": [
+            "Queue links to owning module; never resolve by dashboard flag alone; mask salary and sensitive HR details"
+          ]
+        }
+      ],
+      "business_guards": [
+        "Queue links to owning module",
+        "never resolve by dashboard flag alone",
+        "mask salary and sensitive HR details"
+      ],
+      "screen_ids": [
+        "M20-F03-L",
+        "M20-F03-D"
+      ],
+      "mobile": {
+        "mode": "read",
+        "route": "/(app)/reports/operational-exceptions",
+        "detail_route": "/(app)/reports/operational-exceptions/[id]",
+        "behavior": "Online scoped inquiry; heavy management edits on web; operational approvals online where authorized."
+      },
+      "data_contract": {
+        "ownership": "M20",
+        "storage": "Read projection from owning domain; no independent balance or transaction table",
+        "common_columns": [
+          "id UUID",
+          "version BIGINT",
+          "business_id UUID",
+          "branch_id UUID where scoped",
+          "location_id UUID where scoped",
+          "created_by UUID",
+          "created_at TIMESTAMPTZ",
+          "updated_at TIMESTAMPTZ",
+          "state",
+          "correlation_id UUID"
+        ],
+        "fields": [
+          {
+            "name": "branchId",
+            "label": "Branch id",
+            "required": false,
+            "type_ref": "ref",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "widget": "reference-picker"
+          },
+          {
+            "name": "kind",
+            "label": "Kind",
+            "required": false,
+            "type_ref": "s",
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            },
+            "widget": "text"
+          },
+          {
+            "name": "severity",
+            "label": "Severity",
+            "required": false,
+            "type_ref": "enum(INFO/WARNING/CRITICAL)",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "INFO",
+                "WARNING",
+                "CRITICAL"
+              ]
+            },
+            "widget": "select"
+          },
+          {
+            "name": "fromDate",
+            "label": "From date",
+            "required": false,
+            "type_ref": "date",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "widget": "date"
+          }
+        ],
+        "constraints": [
+          "FKs for referenced domain IDs; validate same legal entity and authorized location",
+          "NOT NULL required fields (draft exceptions only as explicitly permitted)",
+          "UNIQUE business key per applicable domain; idempotency record unique on actor/device + key",
+          "Separate child line table for lines, indexed FK, exact decimal numeric; no arbitrary floating point",
+          "Posted facts append-only; projection rebuilt from source; versioned master data effective-dated",
+          "Queue links to owning module; never resolve by dashboard flag alone; mask salary and sensitive HR details"
+        ]
+      },
+      "reports_and_links": [
+        "Executive report",
+        "store comparison",
+        "SKU profitability",
+        "employee activity",
+        "stock and cash risk"
+      ],
+      "dependencies": [
+        "M05",
+        "M06",
+        "M12",
+        "M13",
+        "M15",
+        "M17",
+        "M18"
+      ],
+      "baseline_features_retained": [
+        "All-location or scoped KPI",
+        "drill-through to source",
+        "sales vs targets",
+        "gross/net profit distinction",
+        "stock value",
+        "available and transit",
+        "debts",
+        "overdue approvals",
+        "offline site freshness",
+        "exception and employee activity",
+        "export"
+      ]
+    }
+  ],
+  "screens": [
+    {
+      "module_id": "M20",
+      "feature_id": "M20-F01",
+      "title": "Owner and branch operational dashboard",
+      "icon": "LayoutDashboard",
+      "roles": [
+        "Owner",
+        "Branch Manager",
+        "Shop Manager",
+        "Stock Manager",
+        "Finance",
+        "Accountant"
+      ],
+      "scope": "company/branch/location/self plus field ACL and server permittedActions",
+      "state_contract": "UX-STATE-01",
+      "accessibility": "UX-A11Y-01",
+      "mobile_mode": "read",
+      "id": "M20-F01-L",
+      "type": "list_or_inquiry",
+      "route": "/reports/business-overview",
+      "layout": "UX-LIST-01",
+      "columns": [
+        {
+          "field": "metric",
+          "label": "Metric",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "value",
+          "label": "Value",
+          "align": "right",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "previousPeriod",
+          "label": "Previous period",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "asOf",
+          "label": "As of",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": false,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "coverage",
+          "label": "Coverage",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": false,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        }
+      ],
+      "filters": [
+        {
+          "field": "branchId",
+          "control": "typed picker from domain schema",
+          "server_side": true
+        },
+        {
+          "field": "locationId",
+          "control": "typed picker from domain schema",
+          "server_side": true
+        },
+        {
+          "field": "fromDate",
+          "control": "typed picker from domain schema",
+          "server_side": true
+        },
+        {
+          "field": "toDate",
+          "control": "typed picker from domain schema",
+          "server_side": true
+        }
+      ],
+      "primary_action": null,
+      "row_action": "Open detail if allowed",
+      "empty_copy": "No records match your filters. Clear filters or start an authorized action.",
+      "default_page_size": 25,
+      "sort": "stable domain timestamp desc then ID; master data label asc then ID"
+    },
+    {
+      "module_id": "M20",
+      "feature_id": "M20-F01",
+      "title": "Owner and branch operational dashboard",
+      "icon": "LayoutDashboard",
+      "roles": [
+        "Owner",
+        "Branch Manager",
+        "Shop Manager",
+        "Stock Manager",
+        "Finance",
+        "Accountant"
+      ],
+      "scope": "company/branch/location/self plus field ACL and server permittedActions",
+      "state_contract": "UX-STATE-01",
+      "accessibility": "UX-A11Y-01",
+      "mobile_mode": "read",
+      "id": "M20-F01-D",
+      "type": "detail",
+      "route": "/reports/business-overview/:id",
+      "layout": "UX-DETAIL-01",
+      "header_fields": [
+        "metric",
+        "value",
+        "previousPeriod"
+      ],
+      "tabs": [
+        {
+          "label": "Overview",
+          "fields": [
+            "branchId",
+            "locationId",
+            "fromDate",
+            "toDate",
+            "metric",
+            "value",
+            "previousPeriod",
+            "asOf",
+            "coverage"
+          ]
+        },
+        {
+          "label": "History",
+          "content": "Scoped audit and state timeline; before/after redacted"
+        },
+        {
+          "label": "Related records",
+          "content": "Authorized linked source documents, approvals, postings and exceptions"
+        }
+      ],
+      "actions": [],
+      "read_only": true
+    },
+    {
+      "module_id": "M20",
+      "feature_id": "M20-F02",
+      "title": "Saved reports exports and targets",
+      "icon": "LayoutDashboard",
+      "roles": [
+        "Owner",
+        "Branch Manager",
+        "Stock Manager",
+        "Finance",
+        "Accountant"
+      ],
+      "scope": "company/branch/location/self plus field ACL and server permittedActions",
+      "state_contract": "UX-STATE-01",
+      "accessibility": "UX-A11Y-01",
+      "mobile_mode": "read",
+      "id": "M20-F02-L",
+      "type": "list_or_inquiry",
+      "route": "/reports/saved-reports",
+      "layout": "UX-LIST-01",
+      "columns": [
+        {
+          "field": "name",
+          "label": "Name",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "reportType",
+          "label": "Report type",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "scopeId",
+          "label": "Scope id",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "status",
+          "label": "Status",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        }
+      ],
+      "filters": [
+        {
+          "field": "reportType",
+          "control": "typed picker from domain schema",
+          "server_side": true
+        },
+        {
+          "field": "status",
+          "control": "typed picker from domain schema",
+          "server_side": true
+        }
+      ],
+      "primary_action": "create",
+      "row_action": "Open detail if allowed",
+      "empty_copy": "No records match your filters. Clear filters or start an authorized action.",
+      "default_page_size": 25,
+      "sort": "stable domain timestamp desc then ID; master data label asc then ID"
+    },
+    {
+      "module_id": "M20",
+      "feature_id": "M20-F02",
+      "title": "Saved reports exports and targets",
+      "icon": "LayoutDashboard",
+      "roles": [
+        "Owner",
+        "Branch Manager",
+        "Stock Manager",
+        "Finance",
+        "Accountant"
+      ],
+      "scope": "company/branch/location/self plus field ACL and server permittedActions",
+      "state_contract": "UX-STATE-01",
+      "accessibility": "UX-A11Y-01",
+      "mobile_mode": "read",
+      "id": "M20-F02-D",
+      "type": "detail",
+      "route": "/reports/saved-reports/:id",
+      "layout": "UX-DETAIL-01",
+      "header_fields": [
+        "name",
+        "reportType",
+        "scopeId",
+        "status"
+      ],
+      "tabs": [
+        {
+          "label": "Overview",
+          "fields": [
+            "name",
+            "reportType",
+            "scopeId",
+            "filters",
+            "targetValue",
+            "targetPeriod",
+            "name",
+            "reportType",
+            "scopeId",
+            "status"
+          ]
+        },
+        {
+          "label": "History",
+          "content": "Scoped audit and state timeline; before/after redacted"
+        },
+        {
+          "label": "Related records",
+          "content": "Authorized linked source documents, approvals, postings and exceptions"
+        }
+      ],
+      "actions": [
+        "edit-draft",
+        "submit",
+        "approve",
+        "export"
+      ],
+      "read_only": false
+    },
+    {
+      "module_id": "M20",
+      "feature_id": "M20-F02",
+      "title": "Saved reports exports and targets",
+      "icon": "LayoutDashboard",
+      "roles": [
+        "Owner",
+        "Branch Manager",
+        "Stock Manager",
+        "Finance",
+        "Accountant"
+      ],
+      "scope": "company/branch/location/self plus field ACL and server permittedActions",
+      "state_contract": "UX-STATE-01",
+      "accessibility": "UX-A11Y-01",
+      "mobile_mode": "read",
+      "id": "M20-F02-A",
+      "type": "action_form",
+      "route": "/reports/saved-reports/:id/actions/:action",
+      "create_route": "/reports/saved-reports/new",
+      "layout": "UX-FORM-01",
+      "forms": [
+        {
+          "action": "create",
+          "fields": [
+            {
+              "name": "name",
+              "label": "Name",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "reportType",
+              "label": "Report type",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "scopeId",
+              "label": "Scope id",
+              "required": false,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "filters",
+              "label": "Filters",
+              "required": true,
+              "type_ref": "json",
+              "schema": {
+                "type": "object",
+                "semantic": "versioned typed domain object; never arbitrary executable code"
+              },
+              "widget": "structured-editor",
+              "implementation_gate": "Define and validate closed typed sub-schema (properties, required fields and additionalProperties=false) in domain code/OpenAPI before enabling; no generic JSON text editor in production."
+            },
+            {
+              "name": "targetValue",
+              "label": "Target value",
+              "required": false,
+              "type_ref": "decimal",
+              "schema": {
+                "type": "string",
+                "pattern": "^-?\\d+(\\.\\d{1,6})?$"
+              },
+              "widget": "decimal"
+            },
+            {
+              "name": "targetPeriod",
+              "label": "Target period",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "confirmation": "inline preview and validation"
+        },
+        {
+          "action": "edit-draft",
+          "fields": [
+            {
+              "name": "name",
+              "label": "Name",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "reportType",
+              "label": "Report type",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "scopeId",
+              "label": "Scope id",
+              "required": false,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "filters",
+              "label": "Filters",
+              "required": true,
+              "type_ref": "json",
+              "schema": {
+                "type": "object",
+                "semantic": "versioned typed domain object; never arbitrary executable code"
+              },
+              "widget": "structured-editor",
+              "implementation_gate": "Define and validate closed typed sub-schema (properties, required fields and additionalProperties=false) in domain code/OpenAPI before enabling; no generic JSON text editor in production."
+            },
+            {
+              "name": "targetValue",
+              "label": "Target value",
+              "required": false,
+              "type_ref": "decimal",
+              "schema": {
+                "type": "string",
+                "pattern": "^-?\\d+(\\.\\d{1,6})?$"
+              },
+              "widget": "decimal"
+            },
+            {
+              "name": "targetPeriod",
+              "label": "Target period",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "confirmation": "inline preview and validation"
+        },
+        {
+          "action": "submit",
+          "fields": [
+            {
+              "name": "notes",
+              "label": "Notes",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "confirmation": "inline preview and validation"
+        },
+        {
+          "action": "approve",
+          "fields": [
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "evidence",
+              "label": "Evidence",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "confirmation": "UX-CONFIRM-01"
+        },
+        {
+          "action": "export",
+          "fields": [
+            {
+              "name": "notes",
+              "label": "Notes",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "confirmation": "inline preview and validation"
+        }
+      ],
+      "footer": [
+        "Cancel",
+        "Save draft where allowed",
+        "Submit named action"
+      ],
+      "no_optimistic_success": true
+    },
+    {
+      "module_id": "M20",
+      "feature_id": "M20-F03",
+      "title": "Operational queue and SLA monitoring",
+      "icon": "LayoutDashboard",
+      "roles": [
+        "Owner",
+        "Branch Manager",
+        "Stock Manager",
+        "Shop Manager",
+        "Finance",
+        "HR Manager"
+      ],
+      "scope": "company/branch/location/self plus field ACL and server permittedActions",
+      "state_contract": "UX-STATE-01",
+      "accessibility": "UX-A11Y-01",
+      "mobile_mode": "read",
+      "id": "M20-F03-L",
+      "type": "list_or_inquiry",
+      "route": "/reports/operational-exceptions",
+      "layout": "UX-LIST-01",
+      "columns": [
+        {
+          "field": "sourceRef",
+          "label": "Source ref",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "kind",
+          "label": "Kind",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "severity",
+          "label": "Severity",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "age",
+          "label": "Age",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": false,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "status",
+          "label": "Status",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        }
+      ],
+      "filters": [
+        {
+          "field": "branchId",
+          "control": "typed picker from domain schema",
+          "server_side": true
+        },
+        {
+          "field": "kind",
+          "control": "typed picker from domain schema",
+          "server_side": true
+        },
+        {
+          "field": "severity",
+          "control": "typed picker from domain schema",
+          "server_side": true
+        }
+      ],
+      "primary_action": null,
+      "row_action": "Open detail if allowed",
+      "empty_copy": "No records match your filters. Clear filters or start an authorized action.",
+      "default_page_size": 25,
+      "sort": "stable domain timestamp desc then ID; master data label asc then ID"
+    },
+    {
+      "module_id": "M20",
+      "feature_id": "M20-F03",
+      "title": "Operational queue and SLA monitoring",
+      "icon": "LayoutDashboard",
+      "roles": [
+        "Owner",
+        "Branch Manager",
+        "Stock Manager",
+        "Shop Manager",
+        "Finance",
+        "HR Manager"
+      ],
+      "scope": "company/branch/location/self plus field ACL and server permittedActions",
+      "state_contract": "UX-STATE-01",
+      "accessibility": "UX-A11Y-01",
+      "mobile_mode": "read",
+      "id": "M20-F03-D",
+      "type": "detail",
+      "route": "/reports/operational-exceptions/:id",
+      "layout": "UX-DETAIL-01",
+      "header_fields": [
+        "sourceRef",
+        "kind",
+        "severity",
+        "status"
+      ],
+      "tabs": [
+        {
+          "label": "Overview",
+          "fields": [
+            "branchId",
+            "kind",
+            "severity",
+            "fromDate",
+            "sourceRef",
+            "kind",
+            "severity",
+            "age",
+            "status"
+          ]
+        },
+        {
+          "label": "History",
+          "content": "Scoped audit and state timeline; before/after redacted"
+        },
+        {
+          "label": "Related records",
+          "content": "Authorized linked source documents, approvals, postings and exceptions"
+        }
+      ],
+      "actions": [],
+      "read_only": true
+    }
+  ],
+  "api_operations": [
+    {
+      "feature_id": "M20-F01",
+      "method": "GET",
+      "path": "/api/v1/reports/business-overview",
+      "permission": "business-overview:read",
+      "roles": [
+        "Owner",
+        "Branch Manager",
+        "Shop Manager",
+        "Stock Manager",
+        "Finance",
+        "Accountant"
+      ],
+      "query": [
+        "branchId",
+        "locationId",
+        "fromDate",
+        "toDate",
+        "q",
+        "cursor",
+        "limit",
+        "sort",
+        "asOf"
+      ],
+      "response": "Page<ScopedSummary>; items, nextCursor, asOf, scope, freshness, allowedActions",
+      "errors": [
+        401,
+        403,
+        422,
+        429,
+        503
+      ]
+    },
+    {
+      "feature_id": "M20-F01",
+      "method": "GET",
+      "path": "/api/v1/reports/business-overview/{id}",
+      "permission": "business-overview:read",
+      "roles": [
+        "Owner",
+        "Branch Manager",
+        "Shop Manager",
+        "Stock Manager",
+        "Finance",
+        "Accountant"
+      ],
+      "response": "ScopedDetail; id, version, state, authorized fields, links, allowedActions, freshness",
+      "errors": [
+        401,
+        403,
+        404,
+        429,
+        503
+      ]
+    },
+    {
+      "feature_id": "M20-F02",
+      "method": "GET",
+      "path": "/api/v1/reports/saved-reports",
+      "permission": "saved-reports:read",
+      "roles": [
+        "Owner",
+        "Branch Manager",
+        "Stock Manager",
+        "Finance",
+        "Accountant"
+      ],
+      "query": [
+        "reportType",
+        "status",
+        "q",
+        "cursor",
+        "limit",
+        "sort",
+        "asOf"
+      ],
+      "response": "Page<ScopedSummary>; items, nextCursor, asOf, scope, freshness, allowedActions",
+      "errors": [
+        401,
+        403,
+        422,
+        429,
+        503
+      ]
+    },
+    {
+      "feature_id": "M20-F02",
+      "method": "GET",
+      "path": "/api/v1/reports/saved-reports/{id}",
+      "permission": "saved-reports:read",
+      "roles": [
+        "Owner",
+        "Branch Manager",
+        "Stock Manager",
+        "Finance",
+        "Accountant"
+      ],
+      "response": "ScopedDetail; id, version, state, authorized fields, links, allowedActions, freshness",
+      "errors": [
+        401,
+        403,
+        404,
+        429,
+        503
+      ]
+    },
+    {
+      "feature_id": "M20-F02",
+      "method": "POST",
+      "path": "/api/v1/reports/saved-reports",
+      "action": "create",
+      "permission": "saved-reports:create",
+      "roles": [
+        "Owner",
+        "Branch Manager",
+        "Stock Manager",
+        "Finance",
+        "Accountant"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "reportType": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "scopeId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "filters": {
+            "type": "object",
+            "semantic": "versioned typed domain object; never arbitrary executable code"
+          },
+          "targetValue": {
+            "type": "string",
+            "pattern": "^-?\\d+(\\.\\d{1,6})?$"
+          },
+          "targetPeriod": {
+            "type": "string",
+            "maxLength": 255
+          }
+        },
+        "required": [
+          "name",
+          "reportType",
+          "filters"
+        ],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "NEW"
+        ],
+        "to": "DRAFT"
+      },
+      "preconditions": [
+        "Saved filter cannot expand permission; recheck access at generation and download; no secrets or restricted cost by default"
+      ],
+      "independent_review": false
+    },
+    {
+      "feature_id": "M20-F02",
+      "method": "POST",
+      "path": "/api/v1/reports/saved-reports/{id}/actions/edit-draft",
+      "action": "edit-draft",
+      "permission": "saved-reports:edit-draft",
+      "roles": [
+        "Owner",
+        "Branch Manager",
+        "Stock Manager",
+        "Finance",
+        "Accountant"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "reportType": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "scopeId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "filters": {
+            "type": "object",
+            "semantic": "versioned typed domain object; never arbitrary executable code"
+          },
+          "targetValue": {
+            "type": "string",
+            "pattern": "^-?\\d+(\\.\\d{1,6})?$"
+          },
+          "targetPeriod": {
+            "type": "string",
+            "maxLength": 255
+          }
+        },
+        "required": [
+          "name",
+          "reportType",
+          "filters"
+        ],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "DRAFT"
+        ],
+        "to": "DRAFT"
+      },
+      "preconditions": [
+        "Saved filter cannot expand permission; recheck access at generation and download; no secrets or restricted cost by default"
+      ],
+      "independent_review": false
+    },
+    {
+      "feature_id": "M20-F02",
+      "method": "POST",
+      "path": "/api/v1/reports/saved-reports/{id}/actions/submit",
+      "action": "submit",
+      "permission": "saved-reports:submit",
+      "roles": [
+        "Owner",
+        "Branch Manager",
+        "Stock Manager",
+        "Finance",
+        "Accountant"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "notes": {
+            "type": "string",
+            "maxLength": 255
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "DRAFT"
+        ],
+        "to": "REVIEW"
+      },
+      "preconditions": [
+        "Saved filter cannot expand permission; recheck access at generation and download; no secrets or restricted cost by default"
+      ],
+      "independent_review": false
+    },
+    {
+      "feature_id": "M20-F02",
+      "method": "POST",
+      "path": "/api/v1/reports/saved-reports/{id}/actions/approve",
+      "action": "approve",
+      "permission": "saved-reports:approve",
+      "roles": [
+        "Owner"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "evidence": {
+            "type": "string",
+            "format": "uuid",
+            "semantic": "server-issued scanned attachment ID"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "REVIEW"
+        ],
+        "to": "ACTIVE"
+      },
+      "preconditions": [
+        "Saved filter cannot expand permission; recheck access at generation and download; no secrets or restricted cost by default"
+      ],
+      "independent_review": true
+    },
+    {
+      "feature_id": "M20-F02",
+      "method": "POST",
+      "path": "/api/v1/reports/saved-reports/{id}/actions/export",
+      "action": "export",
+      "permission": "saved-reports:export",
+      "roles": [
+        "Owner",
+        "Branch Manager",
+        "Stock Manager",
+        "Finance",
+        "Accountant"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "notes": {
+            "type": "string",
+            "maxLength": 255
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "ACTIVE"
+        ],
+        "to": "ACTIVE"
+      },
+      "preconditions": [
+        "Saved filter cannot expand permission; recheck access at generation and download; no secrets or restricted cost by default"
+      ],
+      "independent_review": false
+    },
+    {
+      "feature_id": "M20-F03",
+      "method": "GET",
+      "path": "/api/v1/reports/operational-exceptions",
+      "permission": "operational-exceptions:read",
+      "roles": [
+        "Owner",
+        "Branch Manager",
+        "Stock Manager",
+        "Shop Manager",
+        "Finance",
+        "HR Manager"
+      ],
+      "query": [
+        "branchId",
+        "kind",
+        "severity",
+        "q",
+        "cursor",
+        "limit",
+        "sort",
+        "asOf"
+      ],
+      "response": "Page<ScopedSummary>; items, nextCursor, asOf, scope, freshness, allowedActions",
+      "errors": [
+        401,
+        403,
+        422,
+        429,
+        503
+      ]
+    },
+    {
+      "feature_id": "M20-F03",
+      "method": "GET",
+      "path": "/api/v1/reports/operational-exceptions/{id}",
+      "permission": "operational-exceptions:read",
+      "roles": [
+        "Owner",
+        "Branch Manager",
+        "Stock Manager",
+        "Shop Manager",
+        "Finance",
+        "HR Manager"
+      ],
+      "response": "ScopedDetail; id, version, state, authorized fields, links, allowedActions, freshness",
+      "errors": [
+        401,
+        403,
+        404,
+        429,
+        503
+      ]
+    }
+  ],
+  "feature_tests": [
+    {
+      "id": "M20-F01-T01",
+      "feature_id": "M20-F01",
+      "type": "happy_path",
+      "given": "Authorized Owner with in-scope data and valid inputs, required reviewer independent",
+      "when": "Execute declared workflow through allowed transitions or query with scope and cutoff",
+      "then": "Aggregate authorized posted sales profit cash inventory transit debt approvals and site freshness; read detail and audit agree, no unrelated state changes.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M20-F01-T02",
+      "feature_id": "M20-F01",
+      "type": "negative_authorization",
+      "given": "Authenticated user without action permission or with another branch/self ID",
+      "when": "Call direct API, guessed detail URL and export, bypassing UI",
+      "then": "403 or concealed 404, no mutation, no restricted field leakage; security event recorded without sensitive data.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M20-F01-T03",
+      "feature_id": "M20-F01",
+      "type": "validation_and_integrity",
+      "given": "Invalid field, invalid state, stale version or violation of domain guard",
+      "when": "Attempt action or inquiry through server contract",
+      "then": "No cost/profit leakage to unauthorized role; KPI drill-through uses same scope and cutoff; pending offline excluded or separate; reject unsafe request with field/problem details and no partial posting.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M20-F01-T04",
+      "feature_id": "M20-F01",
+      "type": "client_contract",
+      "given": "Desktop 1440, tablet 768, web 320, native Android/iOS representative device; English and French",
+      "when": "Open list/detail and permitted action; simulate slow network, error and offline",
+      "then": "Correct columns, responsive form, visible freshness, accessible labels, no overflow, no false confirmation, no prohibited action.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M20-F02-T01",
+      "feature_id": "M20-F02",
+      "type": "happy_path",
+      "given": "Authorized Owner with in-scope data and valid inputs, required reviewer independent",
+      "when": "Execute declared workflow through allowed transitions or query with scope and cutoff",
+      "then": "Queue audited scoped export; read detail and audit agree, no unrelated state changes.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M20-F02-T02",
+      "feature_id": "M20-F02",
+      "type": "negative_authorization",
+      "given": "Authenticated user without action permission or with another branch/self ID",
+      "when": "Call direct API, guessed detail URL and export, bypassing UI",
+      "then": "403 or concealed 404, no mutation, no restricted field leakage; security event recorded without sensitive data.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M20-F02-T03",
+      "feature_id": "M20-F02",
+      "type": "validation_and_integrity",
+      "given": "Invalid field, invalid state, stale version or violation of domain guard",
+      "when": "Attempt action or inquiry through server contract",
+      "then": "Saved filter cannot expand permission; recheck access at generation and download; no secrets or restricted cost by default; reject unsafe request with field/problem details and no partial posting.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M20-F02-T04",
+      "feature_id": "M20-F02",
+      "type": "client_contract",
+      "given": "Desktop 1440, tablet 768, web 320, native Android/iOS representative device; English and French",
+      "when": "Open list/detail and permitted action; simulate slow network, error and offline",
+      "then": "Correct columns, responsive form, visible freshness, accessible labels, no overflow, no false confirmation, no prohibited action.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M20-F02-T05",
+      "feature_id": "M20-F02",
+      "type": "transaction_and_replay",
+      "given": "Two concurrent commands target same version; same command ID repeated after timeout",
+      "when": "Execute concurrently, then retry identical and altered payloads",
+      "then": "At most one committed effect, same result on exact retry, 409 on altered reuse or stale version; audit and financial/inventory effects reconcile.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M20-F02-T-APPROVE",
+      "feature_id": "M20-F02",
+      "type": "maker_checker",
+      "given": "Maker also has reviewer role",
+      "when": "Maker attempts approve directly",
+      "then": "Denied where independent approval required; no approval/posting change; different authorized reviewer required.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M20-F03-T01",
+      "feature_id": "M20-F03",
+      "type": "happy_path",
+      "given": "Authorized Owner with in-scope data and valid inputs, required reviewer independent",
+      "when": "Execute declared workflow through allowed transitions or query with scope and cutoff",
+      "then": "Show overdue approvals discrepancies stale sites and financial exceptions; read detail and audit agree, no unrelated state changes.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M20-F03-T02",
+      "feature_id": "M20-F03",
+      "type": "negative_authorization",
+      "given": "Authenticated user without action permission or with another branch/self ID",
+      "when": "Call direct API, guessed detail URL and export, bypassing UI",
+      "then": "403 or concealed 404, no mutation, no restricted field leakage; security event recorded without sensitive data.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M20-F03-T03",
+      "feature_id": "M20-F03",
+      "type": "validation_and_integrity",
+      "given": "Invalid field, invalid state, stale version or violation of domain guard",
+      "when": "Attempt action or inquiry through server contract",
+      "then": "Queue links to owning module; never resolve by dashboard flag alone; mask salary and sensitive HR details; reject unsafe request with field/problem details and no partial posting.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M20-F03-T04",
+      "feature_id": "M20-F03",
+      "type": "client_contract",
+      "given": "Desktop 1440, tablet 768, web 320, native Android/iOS representative device; English and French",
+      "when": "Open list/detail and permitted action; simulate slow network, error and offline",
+      "then": "Correct columns, responsive form, visible freshness, accessible labels, no overflow, no false confirmation, no prohibited action.",
+      "status": "NOT_RUN"
+    }
+  ]
+}

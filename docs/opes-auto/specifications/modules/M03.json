@@ -1,0 +1,6082 @@
+{
+  "document": {
+    "id": "OPES-AUTO-SRS-001",
+    "version": "1.2.0",
+    "date": "2026-12-05",
+    "status": "Expanded engineering and UI/UX master specification; proposed baseline, not implemented or certified; supersedes v1.1.0",
+    "product": "OPES AUTO",
+    "subtitle": "Multi-branch Automotive Spare Parts ERP, HR, Payroll & SYSCOHADA Accounting",
+    "owner": "Opesware Technologies",
+    "normative_language": "MUST denotes an engineering requirement; SHOULD denotes a recommended default. Every production gate must have evidence.",
+    "parent_version": "1.1.0"
+  },
+  "module": {
+    "id": "M03",
+    "name": "Parts Catalog & Master Data",
+    "route": "/parts",
+    "roles": [
+      "Catalog Clerk",
+      "Stock Manager",
+      "Owner"
+    ],
+    "features": [
+      "Internal immutable SKU",
+      "EN/FR names",
+      "category and manufacturer brand",
+      "manufacturer number",
+      "OEM references",
+      "alternative part numbers",
+      "supersessions",
+      "GTIN and internal barcode",
+      "UOM conversion",
+      "pack sizes",
+      "condition",
+      "images",
+      "dimensions",
+      "warranty",
+      "taxable category",
+      "serial/lot tracking",
+      "duplicate review",
+      "lifecycle",
+      "supplier SKU"
+    ],
+    "workflow": "Draft part → validate references/UOM → review duplicates → approve → publish; retire without deleting historical links",
+    "reports": [
+      "Catalog completeness",
+      "duplicates",
+      "items without barcode",
+      "inactive parts"
+    ],
+    "collaborates_with": [
+      "M01",
+      "M02"
+    ],
+    "feature_contract_ids": [
+      "M03-F01",
+      "M03-F02",
+      "M03-F03",
+      "M03-F04"
+    ],
+    "screen_contract_ids": [
+      "M03-F01-L",
+      "M03-F01-D",
+      "M03-F01-A",
+      "M03-F02-L",
+      "M03-F02-D",
+      "M03-F02-A",
+      "M03-F03-L",
+      "M03-F03-D",
+      "M03-F03-A",
+      "M03-F04-L",
+      "M03-F04-D",
+      "M03-F04-A"
+    ],
+    "feature_traceability": [
+      {
+        "baseline_feature": "Internal immutable SKU",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M03-F01",
+          "M03-F02",
+          "M03-F03",
+          "M03-F04"
+        ]
+      },
+      {
+        "baseline_feature": "EN/FR names",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M03-F01",
+          "M03-F02",
+          "M03-F03",
+          "M03-F04"
+        ]
+      },
+      {
+        "baseline_feature": "category and manufacturer brand",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M03-F01",
+          "M03-F02",
+          "M03-F03",
+          "M03-F04"
+        ]
+      },
+      {
+        "baseline_feature": "manufacturer number",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M03-F01",
+          "M03-F02",
+          "M03-F03",
+          "M03-F04"
+        ]
+      },
+      {
+        "baseline_feature": "OEM references",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M03-F01",
+          "M03-F02",
+          "M03-F03",
+          "M03-F04"
+        ]
+      },
+      {
+        "baseline_feature": "alternative part numbers",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M03-F01",
+          "M03-F02",
+          "M03-F03",
+          "M03-F04"
+        ]
+      },
+      {
+        "baseline_feature": "supersessions",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M03-F01",
+          "M03-F02",
+          "M03-F03",
+          "M03-F04"
+        ]
+      },
+      {
+        "baseline_feature": "GTIN and internal barcode",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M03-F01",
+          "M03-F02",
+          "M03-F03",
+          "M03-F04"
+        ]
+      },
+      {
+        "baseline_feature": "UOM conversion",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M03-F01",
+          "M03-F02",
+          "M03-F03",
+          "M03-F04"
+        ]
+      },
+      {
+        "baseline_feature": "pack sizes",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M03-F01",
+          "M03-F02",
+          "M03-F03",
+          "M03-F04"
+        ]
+      },
+      {
+        "baseline_feature": "condition",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M03-F01",
+          "M03-F02",
+          "M03-F03",
+          "M03-F04"
+        ]
+      },
+      {
+        "baseline_feature": "images",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M03-F01",
+          "M03-F02",
+          "M03-F03",
+          "M03-F04"
+        ]
+      },
+      {
+        "baseline_feature": "dimensions",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M03-F01",
+          "M03-F02",
+          "M03-F03",
+          "M03-F04"
+        ]
+      },
+      {
+        "baseline_feature": "warranty",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M03-F01",
+          "M03-F02",
+          "M03-F03",
+          "M03-F04"
+        ]
+      },
+      {
+        "baseline_feature": "taxable category",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M03-F01",
+          "M03-F02",
+          "M03-F03",
+          "M03-F04"
+        ]
+      },
+      {
+        "baseline_feature": "serial/lot tracking",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M03-F01",
+          "M03-F02",
+          "M03-F03",
+          "M03-F04"
+        ]
+      },
+      {
+        "baseline_feature": "duplicate review",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M03-F01",
+          "M03-F02",
+          "M03-F03",
+          "M03-F04"
+        ]
+      },
+      {
+        "baseline_feature": "lifecycle",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M03-F01",
+          "M03-F02",
+          "M03-F03",
+          "M03-F04"
+        ]
+      },
+      {
+        "baseline_feature": "supplier SKU",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M03-F01",
+          "M03-F02",
+          "M03-F03",
+          "M03-F04"
+        ]
+      }
+    ]
+  },
+  "features": [
+    {
+      "id": "M03-F01",
+      "module_id": "M03",
+      "resource": "parts",
+      "name": "Part master and lifecycle",
+      "primary_actors": [
+        "Catalog Clerk"
+      ],
+      "reviewers": [
+        "Stock Manager"
+      ],
+      "purpose": "Part master and lifecycle",
+      "web_route": "/catalog/parts",
+      "api_base": "/api/v1/catalog/parts",
+      "fields": [
+        {
+          "name": "sku",
+          "label": "Sku",
+          "required": true,
+          "type_ref": "s",
+          "schema": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "widget": "text"
+        },
+        {
+          "name": "nameEn",
+          "label": "Name en",
+          "required": true,
+          "type_ref": "s",
+          "schema": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "widget": "text"
+        },
+        {
+          "name": "nameFr",
+          "label": "Name fr",
+          "required": true,
+          "type_ref": "s",
+          "schema": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "widget": "text"
+        },
+        {
+          "name": "brandId",
+          "label": "Brand id",
+          "required": true,
+          "type_ref": "ref",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "widget": "reference-picker"
+        },
+        {
+          "name": "categoryId",
+          "label": "Category id",
+          "required": true,
+          "type_ref": "ref",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "widget": "reference-picker"
+        },
+        {
+          "name": "manufacturerNumber",
+          "label": "Manufacturer number",
+          "required": false,
+          "type_ref": "s",
+          "schema": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "widget": "text"
+        },
+        {
+          "name": "condition",
+          "label": "Condition",
+          "required": true,
+          "type_ref": "enum(NEW/USED/REMANUFACTURED)",
+          "schema": {
+            "type": "string",
+            "enum": [
+              "NEW",
+              "USED",
+              "REMANUFACTURED"
+            ]
+          },
+          "widget": "select"
+        },
+        {
+          "name": "baseUom",
+          "label": "Base uom",
+          "required": true,
+          "type_ref": "s",
+          "schema": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "widget": "text"
+        },
+        {
+          "name": "tracking",
+          "label": "Tracking",
+          "required": true,
+          "type_ref": "enum(NONE/LOT/SERIAL)",
+          "schema": {
+            "type": "string",
+            "enum": [
+              "NONE",
+              "LOT",
+              "SERIAL"
+            ]
+          },
+          "widget": "select"
+        },
+        {
+          "name": "taxCode",
+          "label": "Tax code",
+          "required": true,
+          "type_ref": "ref",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "widget": "reference-picker"
+        },
+        {
+          "name": "warrantyMonths",
+          "label": "Warranty months",
+          "required": false,
+          "type_ref": "int",
+          "schema": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "widget": "integer"
+        },
+        {
+          "name": "dimensions",
+          "label": "Dimensions",
+          "required": false,
+          "type_ref": "json",
+          "schema": {
+            "type": "object",
+            "semantic": "versioned typed domain object; never arbitrary executable code"
+          },
+          "widget": "structured-editor",
+          "implementation_gate": "Define and validate closed typed sub-schema (properties, required fields and additionalProperties=false) in domain code/OpenAPI before enabling; no generic JSON text editor in production."
+        },
+        {
+          "name": "images",
+          "label": "Images",
+          "required": false,
+          "type_ref": "attachment[]",
+          "schema": {
+            "type": "array",
+            "minItems": 0,
+            "items": {
+              "type": "string",
+              "format": "uuid",
+              "semantic": "server-issued scanned attachment ID"
+            }
+          },
+          "widget": "multi-secure-file-upload"
+        }
+      ],
+      "states": [
+        "DRAFT",
+        "REVIEW",
+        "ACTIVE",
+        "RETIRED"
+      ],
+      "actions": [
+        {
+          "action": "create",
+          "label": "Create",
+          "allowed_from": [
+            "NEW"
+          ],
+          "next_state": "DRAFT",
+          "actors": [
+            "Catalog Clerk"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Prepare product",
+          "input_fields": [
+            {
+              "name": "sku",
+              "label": "Sku",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "nameEn",
+              "label": "Name en",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "nameFr",
+              "label": "Name fr",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "brandId",
+              "label": "Brand id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "categoryId",
+              "label": "Category id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "manufacturerNumber",
+              "label": "Manufacturer number",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "condition",
+              "label": "Condition",
+              "required": true,
+              "type_ref": "enum(NEW/USED/REMANUFACTURED)",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "NEW",
+                  "USED",
+                  "REMANUFACTURED"
+                ]
+              },
+              "widget": "select"
+            },
+            {
+              "name": "baseUom",
+              "label": "Base uom",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "tracking",
+              "label": "Tracking",
+              "required": true,
+              "type_ref": "enum(NONE/LOT/SERIAL)",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "NONE",
+                  "LOT",
+                  "SERIAL"
+                ]
+              },
+              "widget": "select"
+            },
+            {
+              "name": "taxCode",
+              "label": "Tax code",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "warrantyMonths",
+              "label": "Warranty months",
+              "required": false,
+              "type_ref": "int",
+              "schema": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "widget": "integer"
+            },
+            {
+              "name": "dimensions",
+              "label": "Dimensions",
+              "required": false,
+              "type_ref": "json",
+              "schema": {
+                "type": "object",
+                "semantic": "versioned typed domain object; never arbitrary executable code"
+              },
+              "widget": "structured-editor",
+              "implementation_gate": "Define and validate closed typed sub-schema (properties, required fields and additionalProperties=false) in domain code/OpenAPI before enabling; no generic JSON text editor in production."
+            },
+            {
+              "name": "images",
+              "label": "Images",
+              "required": false,
+              "type_ref": "attachment[]",
+              "schema": {
+                "type": "array",
+                "minItems": 0,
+                "items": {
+                  "type": "string",
+                  "format": "uuid",
+                  "semantic": "server-issued scanned attachment ID"
+                }
+              },
+              "widget": "multi-secure-file-upload"
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "SKU immutable after activation; normalize manufacturer number scoped by brand; no tracking or base unit change with stock/history without migration; attachments scanned"
+          ]
+        },
+        {
+          "action": "edit-draft",
+          "label": "Save draft",
+          "allowed_from": [
+            "DRAFT"
+          ],
+          "next_state": "DRAFT",
+          "actors": [
+            "Catalog Clerk"
+          ],
+          "executor": "authenticated human",
+          "effect": "Update only draft fields with optimistic version; record change history; no posting.",
+          "input_fields": [
+            {
+              "name": "sku",
+              "label": "Sku",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "nameEn",
+              "label": "Name en",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "nameFr",
+              "label": "Name fr",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "brandId",
+              "label": "Brand id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "categoryId",
+              "label": "Category id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "manufacturerNumber",
+              "label": "Manufacturer number",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "condition",
+              "label": "Condition",
+              "required": true,
+              "type_ref": "enum(NEW/USED/REMANUFACTURED)",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "NEW",
+                  "USED",
+                  "REMANUFACTURED"
+                ]
+              },
+              "widget": "select"
+            },
+            {
+              "name": "baseUom",
+              "label": "Base uom",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "tracking",
+              "label": "Tracking",
+              "required": true,
+              "type_ref": "enum(NONE/LOT/SERIAL)",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "NONE",
+                  "LOT",
+                  "SERIAL"
+                ]
+              },
+              "widget": "select"
+            },
+            {
+              "name": "taxCode",
+              "label": "Tax code",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "warrantyMonths",
+              "label": "Warranty months",
+              "required": false,
+              "type_ref": "int",
+              "schema": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "widget": "integer"
+            },
+            {
+              "name": "dimensions",
+              "label": "Dimensions",
+              "required": false,
+              "type_ref": "json",
+              "schema": {
+                "type": "object",
+                "semantic": "versioned typed domain object; never arbitrary executable code"
+              },
+              "widget": "structured-editor",
+              "implementation_gate": "Define and validate closed typed sub-schema (properties, required fields and additionalProperties=false) in domain code/OpenAPI before enabling; no generic JSON text editor in production."
+            },
+            {
+              "name": "images",
+              "label": "Images",
+              "required": false,
+              "type_ref": "attachment[]",
+              "schema": {
+                "type": "array",
+                "minItems": 0,
+                "items": {
+                  "type": "string",
+                  "format": "uuid",
+                  "semantic": "server-issued scanned attachment ID"
+                }
+              },
+              "widget": "multi-secure-file-upload"
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key, payload hash and expected version",
+          "guards": [
+            "SKU immutable after activation; normalize manufacturer number scoped by brand; no tracking or base unit change with stock/history without migration; attachments scanned"
+          ]
+        },
+        {
+          "action": "submit",
+          "label": "Submit",
+          "allowed_from": [
+            "DRAFT"
+          ],
+          "next_state": "REVIEW",
+          "actors": [
+            "Catalog Clerk"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Check duplicates and required attributes",
+          "input_fields": [
+            {
+              "name": "notes",
+              "label": "Notes",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "SKU immutable after activation; normalize manufacturer number scoped by brand; no tracking or base unit change with stock/history without migration; attachments scanned"
+          ]
+        },
+        {
+          "action": "approve",
+          "label": "Approve",
+          "allowed_from": [
+            "REVIEW"
+          ],
+          "next_state": "ACTIVE",
+          "actors": [
+            "Stock Manager"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Publish searchable product",
+          "input_fields": [
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "evidence",
+              "label": "Evidence",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "independent_review": true,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "SKU immutable after activation; normalize manufacturer number scoped by brand; no tracking or base unit change with stock/history without migration; attachments scanned"
+          ]
+        },
+        {
+          "action": "retire",
+          "label": "Retire",
+          "allowed_from": [
+            "ACTIVE"
+          ],
+          "next_state": "RETIRED",
+          "actors": [
+            "Catalog Clerk"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Block new procurement and sales subject to stock disposition",
+          "input_fields": [
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "evidence",
+              "label": "Evidence",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "SKU immutable after activation; normalize manufacturer number scoped by brand; no tracking or base unit change with stock/history without migration; attachments scanned"
+          ]
+        }
+      ],
+      "business_guards": [
+        "SKU immutable after activation",
+        "normalize manufacturer number scoped by brand",
+        "no tracking or base unit change with stock/history without migration",
+        "attachments scanned"
+      ],
+      "screen_ids": [
+        "M03-F01-L",
+        "M03-F01-D",
+        "M03-F01-A"
+      ],
+      "mobile": {
+        "mode": "read",
+        "route": "/(app)/catalog/parts",
+        "detail_route": "/(app)/catalog/parts/[id]",
+        "behavior": "Online scoped inquiry; heavy management edits on web; operational approvals online where authorized."
+      },
+      "data_contract": {
+        "ownership": "M03",
+        "storage": "Versioned domain aggregate or source-linked command record; persist only owning domain data; reuse baseline entity tables and migrations where already defined",
+        "common_columns": [
+          "id UUID",
+          "version BIGINT",
+          "business_id UUID",
+          "branch_id UUID where scoped",
+          "location_id UUID where scoped",
+          "created_by UUID",
+          "created_at TIMESTAMPTZ",
+          "updated_at TIMESTAMPTZ",
+          "state",
+          "correlation_id UUID"
+        ],
+        "fields": [
+          {
+            "name": "sku",
+            "label": "Sku",
+            "required": true,
+            "type_ref": "s",
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            },
+            "widget": "text"
+          },
+          {
+            "name": "nameEn",
+            "label": "Name en",
+            "required": true,
+            "type_ref": "s",
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            },
+            "widget": "text"
+          },
+          {
+            "name": "nameFr",
+            "label": "Name fr",
+            "required": true,
+            "type_ref": "s",
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            },
+            "widget": "text"
+          },
+          {
+            "name": "brandId",
+            "label": "Brand id",
+            "required": true,
+            "type_ref": "ref",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "widget": "reference-picker"
+          },
+          {
+            "name": "categoryId",
+            "label": "Category id",
+            "required": true,
+            "type_ref": "ref",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "widget": "reference-picker"
+          },
+          {
+            "name": "manufacturerNumber",
+            "label": "Manufacturer number",
+            "required": false,
+            "type_ref": "s",
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            },
+            "widget": "text"
+          },
+          {
+            "name": "condition",
+            "label": "Condition",
+            "required": true,
+            "type_ref": "enum(NEW/USED/REMANUFACTURED)",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "NEW",
+                "USED",
+                "REMANUFACTURED"
+              ]
+            },
+            "widget": "select"
+          },
+          {
+            "name": "baseUom",
+            "label": "Base uom",
+            "required": true,
+            "type_ref": "s",
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            },
+            "widget": "text"
+          },
+          {
+            "name": "tracking",
+            "label": "Tracking",
+            "required": true,
+            "type_ref": "enum(NONE/LOT/SERIAL)",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "NONE",
+                "LOT",
+                "SERIAL"
+              ]
+            },
+            "widget": "select"
+          },
+          {
+            "name": "taxCode",
+            "label": "Tax code",
+            "required": true,
+            "type_ref": "ref",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "widget": "reference-picker"
+          },
+          {
+            "name": "warrantyMonths",
+            "label": "Warranty months",
+            "required": false,
+            "type_ref": "int",
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "widget": "integer"
+          },
+          {
+            "name": "dimensions",
+            "label": "Dimensions",
+            "required": false,
+            "type_ref": "json",
+            "schema": {
+              "type": "object",
+              "semantic": "versioned typed domain object; never arbitrary executable code"
+            },
+            "widget": "structured-editor",
+            "implementation_gate": "Define and validate closed typed sub-schema (properties, required fields and additionalProperties=false) in domain code/OpenAPI before enabling; no generic JSON text editor in production."
+          },
+          {
+            "name": "images",
+            "label": "Images",
+            "required": false,
+            "type_ref": "attachment[]",
+            "schema": {
+              "type": "array",
+              "minItems": 0,
+              "items": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              }
+            },
+            "widget": "multi-secure-file-upload"
+          }
+        ],
+        "constraints": [
+          "FKs for referenced domain IDs; validate same legal entity and authorized location",
+          "NOT NULL required fields (draft exceptions only as explicitly permitted)",
+          "UNIQUE business key per applicable domain; idempotency record unique on actor/device + key",
+          "Separate child line table for lines, indexed FK, exact decimal numeric; no arbitrary floating point",
+          "Posted facts append-only; projection rebuilt from source; versioned master data effective-dated",
+          "SKU immutable after activation; normalize manufacturer number scoped by brand; no tracking or base unit change with stock/history without migration; attachments scanned"
+        ]
+      },
+      "reports_and_links": [
+        "Catalog completeness",
+        "duplicates",
+        "items without barcode",
+        "inactive parts"
+      ],
+      "dependencies": [
+        "M01",
+        "M02"
+      ],
+      "baseline_features_retained": [
+        "Internal immutable SKU",
+        "EN/FR names",
+        "category and manufacturer brand",
+        "manufacturer number",
+        "OEM references",
+        "alternative part numbers",
+        "supersessions",
+        "GTIN and internal barcode",
+        "UOM conversion",
+        "pack sizes",
+        "condition",
+        "images",
+        "dimensions",
+        "warranty",
+        "taxable category",
+        "serial/lot tracking",
+        "duplicate review",
+        "lifecycle",
+        "supplier SKU"
+      ]
+    },
+    {
+      "id": "M03-F02",
+      "module_id": "M03",
+      "resource": "references",
+      "name": "OEM barcodes and supplier cross identifiers",
+      "primary_actors": [
+        "Catalog Clerk"
+      ],
+      "reviewers": [
+        "Stock Manager"
+      ],
+      "purpose": "OEM barcodes and supplier cross identifiers",
+      "web_route": "/catalog/references",
+      "api_base": "/api/v1/catalog/references",
+      "fields": [
+        {
+          "name": "partId",
+          "label": "Part id",
+          "required": true,
+          "type_ref": "ref",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "widget": "reference-picker"
+        },
+        {
+          "name": "kind",
+          "label": "Kind",
+          "required": true,
+          "type_ref": "enum(OEM/MANUFACTURER/GTIN/INTERNAL/SUPPLIER)",
+          "schema": {
+            "type": "string",
+            "enum": [
+              "OEM",
+              "MANUFACTURER",
+              "GTIN",
+              "INTERNAL",
+              "SUPPLIER"
+            ]
+          },
+          "widget": "select"
+        },
+        {
+          "name": "issuerId",
+          "label": "Issuer id",
+          "required": false,
+          "type_ref": "ref",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "widget": "reference-picker"
+        },
+        {
+          "name": "reference",
+          "label": "Reference",
+          "required": true,
+          "type_ref": "s",
+          "schema": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "widget": "text"
+        },
+        {
+          "name": "uom",
+          "label": "Uom",
+          "required": false,
+          "type_ref": "s",
+          "schema": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "widget": "text"
+        },
+        {
+          "name": "packQty",
+          "label": "Pack qty",
+          "required": false,
+          "type_ref": "qty",
+          "schema": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,6})?$",
+            "semantic": "strictly positive"
+          },
+          "widget": "decimal"
+        },
+        {
+          "name": "source",
+          "label": "Source",
+          "required": true,
+          "type_ref": "s",
+          "schema": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "widget": "text"
+        }
+      ],
+      "states": [
+        "DRAFT",
+        "REVIEW",
+        "ACTIVE",
+        "RETIRED"
+      ],
+      "actions": [
+        {
+          "action": "create",
+          "label": "Create",
+          "allowed_from": [
+            "NEW"
+          ],
+          "next_state": "DRAFT",
+          "actors": [
+            "Catalog Clerk"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Capture identifier and issuer",
+          "input_fields": [
+            {
+              "name": "partId",
+              "label": "Part id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "kind",
+              "label": "Kind",
+              "required": true,
+              "type_ref": "enum(OEM/MANUFACTURER/GTIN/INTERNAL/SUPPLIER)",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "OEM",
+                  "MANUFACTURER",
+                  "GTIN",
+                  "INTERNAL",
+                  "SUPPLIER"
+                ]
+              },
+              "widget": "select"
+            },
+            {
+              "name": "issuerId",
+              "label": "Issuer id",
+              "required": false,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "reference",
+              "label": "Reference",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "uom",
+              "label": "Uom",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "packQty",
+              "label": "Pack qty",
+              "required": false,
+              "type_ref": "qty",
+              "schema": {
+                "type": "string",
+                "pattern": "^\\d+(\\.\\d{1,6})?$",
+                "semantic": "strictly positive"
+              },
+              "widget": "decimal"
+            },
+            {
+              "name": "source",
+              "label": "Source",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "Do not merge products on OEM string alone; barcode unique for sellable pack or disambiguate; GTIN check digit where applicable; positive pack quantity"
+          ]
+        },
+        {
+          "action": "edit-draft",
+          "label": "Save draft",
+          "allowed_from": [
+            "DRAFT"
+          ],
+          "next_state": "DRAFT",
+          "actors": [
+            "Catalog Clerk"
+          ],
+          "executor": "authenticated human",
+          "effect": "Update only draft fields with optimistic version; record change history; no posting.",
+          "input_fields": [
+            {
+              "name": "partId",
+              "label": "Part id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "kind",
+              "label": "Kind",
+              "required": true,
+              "type_ref": "enum(OEM/MANUFACTURER/GTIN/INTERNAL/SUPPLIER)",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "OEM",
+                  "MANUFACTURER",
+                  "GTIN",
+                  "INTERNAL",
+                  "SUPPLIER"
+                ]
+              },
+              "widget": "select"
+            },
+            {
+              "name": "issuerId",
+              "label": "Issuer id",
+              "required": false,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "reference",
+              "label": "Reference",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "uom",
+              "label": "Uom",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "packQty",
+              "label": "Pack qty",
+              "required": false,
+              "type_ref": "qty",
+              "schema": {
+                "type": "string",
+                "pattern": "^\\d+(\\.\\d{1,6})?$",
+                "semantic": "strictly positive"
+              },
+              "widget": "decimal"
+            },
+            {
+              "name": "source",
+              "label": "Source",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key, payload hash and expected version",
+          "guards": [
+            "Do not merge products on OEM string alone; barcode unique for sellable pack or disambiguate; GTIN check digit where applicable; positive pack quantity"
+          ]
+        },
+        {
+          "action": "submit",
+          "label": "Submit",
+          "allowed_from": [
+            "DRAFT"
+          ],
+          "next_state": "REVIEW",
+          "actors": [
+            "Catalog Clerk"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Check normalization and collision",
+          "input_fields": [
+            {
+              "name": "notes",
+              "label": "Notes",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "Do not merge products on OEM string alone; barcode unique for sellable pack or disambiguate; GTIN check digit where applicable; positive pack quantity"
+          ]
+        },
+        {
+          "action": "approve",
+          "label": "Approve",
+          "allowed_from": [
+            "REVIEW"
+          ],
+          "next_state": "ACTIVE",
+          "actors": [
+            "Stock Manager"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Index reference for search",
+          "input_fields": [
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "evidence",
+              "label": "Evidence",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "independent_review": true,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "Do not merge products on OEM string alone; barcode unique for sellable pack or disambiguate; GTIN check digit where applicable; positive pack quantity"
+          ]
+        },
+        {
+          "action": "retire",
+          "label": "Retire",
+          "allowed_from": [
+            "ACTIVE"
+          ],
+          "next_state": "RETIRED",
+          "actors": [
+            "Catalog Clerk"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Exclude from new matching",
+          "input_fields": [
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "evidence",
+              "label": "Evidence",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "Do not merge products on OEM string alone; barcode unique for sellable pack or disambiguate; GTIN check digit where applicable; positive pack quantity"
+          ]
+        }
+      ],
+      "business_guards": [
+        "Do not merge products on OEM string alone",
+        "barcode unique for sellable pack or disambiguate",
+        "GTIN check digit where applicable",
+        "positive pack quantity"
+      ],
+      "screen_ids": [
+        "M03-F02-L",
+        "M03-F02-D",
+        "M03-F02-A"
+      ],
+      "mobile": {
+        "mode": "read",
+        "route": "/(app)/catalog/references",
+        "detail_route": "/(app)/catalog/references/[id]",
+        "behavior": "Online scoped inquiry; heavy management edits on web; operational approvals online where authorized."
+      },
+      "data_contract": {
+        "ownership": "M03",
+        "storage": "Versioned domain aggregate or source-linked command record; persist only owning domain data; reuse baseline entity tables and migrations where already defined",
+        "common_columns": [
+          "id UUID",
+          "version BIGINT",
+          "business_id UUID",
+          "branch_id UUID where scoped",
+          "location_id UUID where scoped",
+          "created_by UUID",
+          "created_at TIMESTAMPTZ",
+          "updated_at TIMESTAMPTZ",
+          "state",
+          "correlation_id UUID"
+        ],
+        "fields": [
+          {
+            "name": "partId",
+            "label": "Part id",
+            "required": true,
+            "type_ref": "ref",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "widget": "reference-picker"
+          },
+          {
+            "name": "kind",
+            "label": "Kind",
+            "required": true,
+            "type_ref": "enum(OEM/MANUFACTURER/GTIN/INTERNAL/SUPPLIER)",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "OEM",
+                "MANUFACTURER",
+                "GTIN",
+                "INTERNAL",
+                "SUPPLIER"
+              ]
+            },
+            "widget": "select"
+          },
+          {
+            "name": "issuerId",
+            "label": "Issuer id",
+            "required": false,
+            "type_ref": "ref",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "widget": "reference-picker"
+          },
+          {
+            "name": "reference",
+            "label": "Reference",
+            "required": true,
+            "type_ref": "s",
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            },
+            "widget": "text"
+          },
+          {
+            "name": "uom",
+            "label": "Uom",
+            "required": false,
+            "type_ref": "s",
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            },
+            "widget": "text"
+          },
+          {
+            "name": "packQty",
+            "label": "Pack qty",
+            "required": false,
+            "type_ref": "qty",
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d+(\\.\\d{1,6})?$",
+              "semantic": "strictly positive"
+            },
+            "widget": "decimal"
+          },
+          {
+            "name": "source",
+            "label": "Source",
+            "required": true,
+            "type_ref": "s",
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            },
+            "widget": "text"
+          }
+        ],
+        "constraints": [
+          "FKs for referenced domain IDs; validate same legal entity and authorized location",
+          "NOT NULL required fields (draft exceptions only as explicitly permitted)",
+          "UNIQUE business key per applicable domain; idempotency record unique on actor/device + key",
+          "Separate child line table for lines, indexed FK, exact decimal numeric; no arbitrary floating point",
+          "Posted facts append-only; projection rebuilt from source; versioned master data effective-dated",
+          "Do not merge products on OEM string alone; barcode unique for sellable pack or disambiguate; GTIN check digit where applicable; positive pack quantity"
+        ]
+      },
+      "reports_and_links": [
+        "Catalog completeness",
+        "duplicates",
+        "items without barcode",
+        "inactive parts"
+      ],
+      "dependencies": [
+        "M01",
+        "M02"
+      ],
+      "baseline_features_retained": [
+        "Internal immutable SKU",
+        "EN/FR names",
+        "category and manufacturer brand",
+        "manufacturer number",
+        "OEM references",
+        "alternative part numbers",
+        "supersessions",
+        "GTIN and internal barcode",
+        "UOM conversion",
+        "pack sizes",
+        "condition",
+        "images",
+        "dimensions",
+        "warranty",
+        "taxable category",
+        "serial/lot tracking",
+        "duplicate review",
+        "lifecycle",
+        "supplier SKU"
+      ]
+    },
+    {
+      "id": "M03-F03",
+      "module_id": "M03",
+      "resource": "catalog-dictionaries",
+      "name": "Brands categories units and packs",
+      "primary_actors": [
+        "Catalog Clerk"
+      ],
+      "reviewers": [
+        "Stock Manager"
+      ],
+      "purpose": "Brands categories units and packs",
+      "web_route": "/catalog/catalog-dictionaries",
+      "api_base": "/api/v1/catalog/catalog-dictionaries",
+      "fields": [
+        {
+          "name": "kind",
+          "label": "Kind",
+          "required": true,
+          "type_ref": "enum(BRAND/CATEGORY/UOM/PACK)",
+          "schema": {
+            "type": "string",
+            "enum": [
+              "BRAND",
+              "CATEGORY",
+              "UOM",
+              "PACK"
+            ]
+          },
+          "widget": "select"
+        },
+        {
+          "name": "code",
+          "label": "Code",
+          "required": true,
+          "type_ref": "s",
+          "schema": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "widget": "text"
+        },
+        {
+          "name": "labelEn",
+          "label": "Label en",
+          "required": true,
+          "type_ref": "s",
+          "schema": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "widget": "text"
+        },
+        {
+          "name": "labelFr",
+          "label": "Label fr",
+          "required": true,
+          "type_ref": "s",
+          "schema": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "widget": "text"
+        },
+        {
+          "name": "parentId",
+          "label": "Parent id",
+          "required": false,
+          "type_ref": "ref",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "widget": "reference-picker"
+        },
+        {
+          "name": "baseFactor",
+          "label": "Base factor",
+          "required": false,
+          "type_ref": "qty",
+          "schema": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,6})?$",
+            "semantic": "strictly positive"
+          },
+          "widget": "decimal"
+        }
+      ],
+      "states": [
+        "DRAFT",
+        "REVIEW",
+        "ACTIVE",
+        "RETIRED"
+      ],
+      "actions": [
+        {
+          "action": "create",
+          "label": "Create",
+          "allowed_from": [
+            "NEW"
+          ],
+          "next_state": "DRAFT",
+          "actors": [
+            "Catalog Clerk"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Prepare controlled value",
+          "input_fields": [
+            {
+              "name": "kind",
+              "label": "Kind",
+              "required": true,
+              "type_ref": "enum(BRAND/CATEGORY/UOM/PACK)",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "BRAND",
+                  "CATEGORY",
+                  "UOM",
+                  "PACK"
+                ]
+              },
+              "widget": "select"
+            },
+            {
+              "name": "code",
+              "label": "Code",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "labelEn",
+              "label": "Label en",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "labelFr",
+              "label": "Label fr",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "parentId",
+              "label": "Parent id",
+              "required": false,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "baseFactor",
+              "label": "Base factor",
+              "required": false,
+              "type_ref": "qty",
+              "schema": {
+                "type": "string",
+                "pattern": "^\\d+(\\.\\d{1,6})?$",
+                "semantic": "strictly positive"
+              },
+              "widget": "decimal"
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "No cycles; exact conversion; historical unit factor preserved; duplicate normalized codes blocked"
+          ]
+        },
+        {
+          "action": "edit-draft",
+          "label": "Save draft",
+          "allowed_from": [
+            "DRAFT"
+          ],
+          "next_state": "DRAFT",
+          "actors": [
+            "Catalog Clerk"
+          ],
+          "executor": "authenticated human",
+          "effect": "Update only draft fields with optimistic version; record change history; no posting.",
+          "input_fields": [
+            {
+              "name": "kind",
+              "label": "Kind",
+              "required": true,
+              "type_ref": "enum(BRAND/CATEGORY/UOM/PACK)",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "BRAND",
+                  "CATEGORY",
+                  "UOM",
+                  "PACK"
+                ]
+              },
+              "widget": "select"
+            },
+            {
+              "name": "code",
+              "label": "Code",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "labelEn",
+              "label": "Label en",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "labelFr",
+              "label": "Label fr",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "parentId",
+              "label": "Parent id",
+              "required": false,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "baseFactor",
+              "label": "Base factor",
+              "required": false,
+              "type_ref": "qty",
+              "schema": {
+                "type": "string",
+                "pattern": "^\\d+(\\.\\d{1,6})?$",
+                "semantic": "strictly positive"
+              },
+              "widget": "decimal"
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key, payload hash and expected version",
+          "guards": [
+            "No cycles; exact conversion; historical unit factor preserved; duplicate normalized codes blocked"
+          ]
+        },
+        {
+          "action": "submit",
+          "label": "Submit",
+          "allowed_from": [
+            "DRAFT"
+          ],
+          "next_state": "REVIEW",
+          "actors": [
+            "Catalog Clerk"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Validate parent and conversion",
+          "input_fields": [
+            {
+              "name": "notes",
+              "label": "Notes",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "No cycles; exact conversion; historical unit factor preserved; duplicate normalized codes blocked"
+          ]
+        },
+        {
+          "action": "approve",
+          "label": "Approve",
+          "allowed_from": [
+            "REVIEW"
+          ],
+          "next_state": "ACTIVE",
+          "actors": [
+            "Stock Manager"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Publish dictionary version",
+          "input_fields": [
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "evidence",
+              "label": "Evidence",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "independent_review": true,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "No cycles; exact conversion; historical unit factor preserved; duplicate normalized codes blocked"
+          ]
+        },
+        {
+          "action": "retire",
+          "label": "Retire",
+          "allowed_from": [
+            "ACTIVE"
+          ],
+          "next_state": "RETIRED",
+          "actors": [
+            "Catalog Clerk"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Stop new use",
+          "input_fields": [
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "evidence",
+              "label": "Evidence",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "No cycles; exact conversion; historical unit factor preserved; duplicate normalized codes blocked"
+          ]
+        }
+      ],
+      "business_guards": [
+        "No cycles",
+        "exact conversion",
+        "historical unit factor preserved",
+        "duplicate normalized codes blocked"
+      ],
+      "screen_ids": [
+        "M03-F03-L",
+        "M03-F03-D",
+        "M03-F03-A"
+      ],
+      "mobile": {
+        "mode": "read",
+        "route": "/(app)/catalog/catalog-dictionaries",
+        "detail_route": "/(app)/catalog/catalog-dictionaries/[id]",
+        "behavior": "Online scoped inquiry; heavy management edits on web; operational approvals online where authorized."
+      },
+      "data_contract": {
+        "ownership": "M03",
+        "storage": "Versioned domain aggregate or source-linked command record; persist only owning domain data; reuse baseline entity tables and migrations where already defined",
+        "common_columns": [
+          "id UUID",
+          "version BIGINT",
+          "business_id UUID",
+          "branch_id UUID where scoped",
+          "location_id UUID where scoped",
+          "created_by UUID",
+          "created_at TIMESTAMPTZ",
+          "updated_at TIMESTAMPTZ",
+          "state",
+          "correlation_id UUID"
+        ],
+        "fields": [
+          {
+            "name": "kind",
+            "label": "Kind",
+            "required": true,
+            "type_ref": "enum(BRAND/CATEGORY/UOM/PACK)",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "BRAND",
+                "CATEGORY",
+                "UOM",
+                "PACK"
+              ]
+            },
+            "widget": "select"
+          },
+          {
+            "name": "code",
+            "label": "Code",
+            "required": true,
+            "type_ref": "s",
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            },
+            "widget": "text"
+          },
+          {
+            "name": "labelEn",
+            "label": "Label en",
+            "required": true,
+            "type_ref": "s",
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            },
+            "widget": "text"
+          },
+          {
+            "name": "labelFr",
+            "label": "Label fr",
+            "required": true,
+            "type_ref": "s",
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            },
+            "widget": "text"
+          },
+          {
+            "name": "parentId",
+            "label": "Parent id",
+            "required": false,
+            "type_ref": "ref",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "widget": "reference-picker"
+          },
+          {
+            "name": "baseFactor",
+            "label": "Base factor",
+            "required": false,
+            "type_ref": "qty",
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d+(\\.\\d{1,6})?$",
+              "semantic": "strictly positive"
+            },
+            "widget": "decimal"
+          }
+        ],
+        "constraints": [
+          "FKs for referenced domain IDs; validate same legal entity and authorized location",
+          "NOT NULL required fields (draft exceptions only as explicitly permitted)",
+          "UNIQUE business key per applicable domain; idempotency record unique on actor/device + key",
+          "Separate child line table for lines, indexed FK, exact decimal numeric; no arbitrary floating point",
+          "Posted facts append-only; projection rebuilt from source; versioned master data effective-dated",
+          "No cycles; exact conversion; historical unit factor preserved; duplicate normalized codes blocked"
+        ]
+      },
+      "reports_and_links": [
+        "Catalog completeness",
+        "duplicates",
+        "items without barcode",
+        "inactive parts"
+      ],
+      "dependencies": [
+        "M01",
+        "M02"
+      ],
+      "baseline_features_retained": [
+        "Internal immutable SKU",
+        "EN/FR names",
+        "category and manufacturer brand",
+        "manufacturer number",
+        "OEM references",
+        "alternative part numbers",
+        "supersessions",
+        "GTIN and internal barcode",
+        "UOM conversion",
+        "pack sizes",
+        "condition",
+        "images",
+        "dimensions",
+        "warranty",
+        "taxable category",
+        "serial/lot tracking",
+        "duplicate review",
+        "lifecycle",
+        "supplier SKU"
+      ]
+    },
+    {
+      "id": "M03-F04",
+      "module_id": "M03",
+      "resource": "catalog-duplicates",
+      "name": "Duplicate resolution and import review",
+      "primary_actors": [
+        "Catalog Clerk"
+      ],
+      "reviewers": [
+        "Stock Manager"
+      ],
+      "purpose": "Duplicate resolution and import review",
+      "web_route": "/catalog/catalog-duplicates",
+      "api_base": "/api/v1/catalog/catalog-duplicates",
+      "fields": [
+        {
+          "name": "candidateIds",
+          "label": "Candidate ids",
+          "required": true,
+          "type_ref": "ref[]",
+          "schema": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "widget": "multi-reference-picker"
+        },
+        {
+          "name": "canonicalId",
+          "label": "Canonical id",
+          "required": true,
+          "type_ref": "ref",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "widget": "reference-picker"
+        },
+        {
+          "name": "reason",
+          "label": "Reason",
+          "required": true,
+          "type_ref": "s",
+          "schema": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "widget": "text"
+        },
+        {
+          "name": "evidence",
+          "label": "Evidence",
+          "required": false,
+          "type_ref": "attachment",
+          "schema": {
+            "type": "string",
+            "format": "uuid",
+            "semantic": "server-issued scanned attachment ID"
+          },
+          "widget": "secure-file-upload",
+          "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+        }
+      ],
+      "states": [
+        "DRAFT",
+        "REVIEW",
+        "CLOSED"
+      ],
+      "actions": [
+        {
+          "action": "create",
+          "label": "Create",
+          "allowed_from": [
+            "NEW"
+          ],
+          "next_state": "DRAFT",
+          "actors": [
+            "Catalog Clerk"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Propose duplicate or import resolution",
+          "input_fields": [
+            {
+              "name": "candidateIds",
+              "label": "Candidate ids",
+              "required": true,
+              "type_ref": "ref[]",
+              "schema": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              },
+              "widget": "multi-reference-picker"
+            },
+            {
+              "name": "canonicalId",
+              "label": "Canonical id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "evidence",
+              "label": "Evidence",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "Never collapse distinct conditions or verified incompatible parts; preserve historical SKU and movements; no direct balance merge"
+          ]
+        },
+        {
+          "action": "edit-draft",
+          "label": "Save draft",
+          "allowed_from": [
+            "DRAFT"
+          ],
+          "next_state": "DRAFT",
+          "actors": [
+            "Catalog Clerk"
+          ],
+          "executor": "authenticated human",
+          "effect": "Update only draft fields with optimistic version; record change history; no posting.",
+          "input_fields": [
+            {
+              "name": "candidateIds",
+              "label": "Candidate ids",
+              "required": true,
+              "type_ref": "ref[]",
+              "schema": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              },
+              "widget": "multi-reference-picker"
+            },
+            {
+              "name": "canonicalId",
+              "label": "Canonical id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "evidence",
+              "label": "Evidence",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key, payload hash and expected version",
+          "guards": [
+            "Never collapse distinct conditions or verified incompatible parts; preserve historical SKU and movements; no direct balance merge"
+          ]
+        },
+        {
+          "action": "submit",
+          "label": "Submit",
+          "allowed_from": [
+            "DRAFT"
+          ],
+          "next_state": "REVIEW",
+          "actors": [
+            "Catalog Clerk"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Show differences and stock references",
+          "input_fields": [
+            {
+              "name": "notes",
+              "label": "Notes",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "Never collapse distinct conditions or verified incompatible parts; preserve historical SKU and movements; no direct balance merge"
+          ]
+        },
+        {
+          "action": "approve",
+          "label": "Approve",
+          "allowed_from": [
+            "REVIEW"
+          ],
+          "next_state": "CLOSED",
+          "actors": [
+            "Stock Manager"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Link aliases or authorize reviewed migration",
+          "input_fields": [
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "evidence",
+              "label": "Evidence",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "independent_review": true,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "Never collapse distinct conditions or verified incompatible parts; preserve historical SKU and movements; no direct balance merge"
+          ]
+        }
+      ],
+      "business_guards": [
+        "Never collapse distinct conditions or verified incompatible parts",
+        "preserve historical SKU and movements",
+        "no direct balance merge"
+      ],
+      "screen_ids": [
+        "M03-F04-L",
+        "M03-F04-D",
+        "M03-F04-A"
+      ],
+      "mobile": {
+        "mode": "read",
+        "route": "/(app)/catalog/catalog-duplicates",
+        "detail_route": "/(app)/catalog/catalog-duplicates/[id]",
+        "behavior": "Online scoped inquiry; heavy management edits on web; operational approvals online where authorized."
+      },
+      "data_contract": {
+        "ownership": "M03",
+        "storage": "Versioned domain aggregate or source-linked command record; persist only owning domain data; reuse baseline entity tables and migrations where already defined",
+        "common_columns": [
+          "id UUID",
+          "version BIGINT",
+          "business_id UUID",
+          "branch_id UUID where scoped",
+          "location_id UUID where scoped",
+          "created_by UUID",
+          "created_at TIMESTAMPTZ",
+          "updated_at TIMESTAMPTZ",
+          "state",
+          "correlation_id UUID"
+        ],
+        "fields": [
+          {
+            "name": "candidateIds",
+            "label": "Candidate ids",
+            "required": true,
+            "type_ref": "ref[]",
+            "schema": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "string",
+                "format": "uuid"
+              }
+            },
+            "widget": "multi-reference-picker"
+          },
+          {
+            "name": "canonicalId",
+            "label": "Canonical id",
+            "required": true,
+            "type_ref": "ref",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "widget": "reference-picker"
+          },
+          {
+            "name": "reason",
+            "label": "Reason",
+            "required": true,
+            "type_ref": "s",
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            },
+            "widget": "text"
+          },
+          {
+            "name": "evidence",
+            "label": "Evidence",
+            "required": false,
+            "type_ref": "attachment",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "semantic": "server-issued scanned attachment ID"
+            },
+            "widget": "secure-file-upload",
+            "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+          }
+        ],
+        "constraints": [
+          "FKs for referenced domain IDs; validate same legal entity and authorized location",
+          "NOT NULL required fields (draft exceptions only as explicitly permitted)",
+          "UNIQUE business key per applicable domain; idempotency record unique on actor/device + key",
+          "Separate child line table for lines, indexed FK, exact decimal numeric; no arbitrary floating point",
+          "Posted facts append-only; projection rebuilt from source; versioned master data effective-dated",
+          "Never collapse distinct conditions or verified incompatible parts; preserve historical SKU and movements; no direct balance merge"
+        ]
+      },
+      "reports_and_links": [
+        "Catalog completeness",
+        "duplicates",
+        "items without barcode",
+        "inactive parts"
+      ],
+      "dependencies": [
+        "M01",
+        "M02"
+      ],
+      "baseline_features_retained": [
+        "Internal immutable SKU",
+        "EN/FR names",
+        "category and manufacturer brand",
+        "manufacturer number",
+        "OEM references",
+        "alternative part numbers",
+        "supersessions",
+        "GTIN and internal barcode",
+        "UOM conversion",
+        "pack sizes",
+        "condition",
+        "images",
+        "dimensions",
+        "warranty",
+        "taxable category",
+        "serial/lot tracking",
+        "duplicate review",
+        "lifecycle",
+        "supplier SKU"
+      ]
+    }
+  ],
+  "screens": [
+    {
+      "module_id": "M03",
+      "feature_id": "M03-F01",
+      "title": "Part master and lifecycle",
+      "icon": "PackageSearch",
+      "roles": [
+        "Catalog Clerk",
+        "Stock Manager"
+      ],
+      "scope": "company/branch/location/self plus field ACL and server permittedActions",
+      "state_contract": "UX-STATE-01",
+      "accessibility": "UX-A11Y-01",
+      "mobile_mode": "read",
+      "id": "M03-F01-L",
+      "type": "list_or_inquiry",
+      "route": "/catalog/parts",
+      "layout": "UX-LIST-01",
+      "columns": [
+        {
+          "field": "sku",
+          "label": "Sku",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "nameEn",
+          "label": "Name en",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "brandId",
+          "label": "Brand id",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "manufacturerNumber",
+          "label": "Manufacturer number",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": false,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "condition",
+          "label": "Condition",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": false,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "status",
+          "label": "Status",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        }
+      ],
+      "filters": [
+        {
+          "field": "brandId",
+          "control": "typed picker from domain schema",
+          "server_side": true
+        },
+        {
+          "field": "categoryId",
+          "control": "typed picker from domain schema",
+          "server_side": true
+        },
+        {
+          "field": "condition",
+          "control": "typed picker from domain schema",
+          "server_side": true
+        },
+        {
+          "field": "status",
+          "control": "typed picker from domain schema",
+          "server_side": true
+        }
+      ],
+      "primary_action": "create",
+      "row_action": "Open detail if allowed",
+      "empty_copy": "No records match your filters. Clear filters or start an authorized action.",
+      "default_page_size": 25,
+      "sort": "stable domain timestamp desc then ID; master data label asc then ID"
+    },
+    {
+      "module_id": "M03",
+      "feature_id": "M03-F01",
+      "title": "Part master and lifecycle",
+      "icon": "PackageSearch",
+      "roles": [
+        "Catalog Clerk",
+        "Stock Manager"
+      ],
+      "scope": "company/branch/location/self plus field ACL and server permittedActions",
+      "state_contract": "UX-STATE-01",
+      "accessibility": "UX-A11Y-01",
+      "mobile_mode": "read",
+      "id": "M03-F01-D",
+      "type": "detail",
+      "route": "/catalog/parts/:id",
+      "layout": "UX-DETAIL-01",
+      "header_fields": [
+        "sku",
+        "nameEn",
+        "brandId",
+        "status"
+      ],
+      "tabs": [
+        {
+          "label": "Overview",
+          "fields": [
+            "sku",
+            "nameEn",
+            "nameFr",
+            "brandId",
+            "categoryId",
+            "manufacturerNumber",
+            "condition",
+            "baseUom",
+            "tracking",
+            "taxCode",
+            "warrantyMonths",
+            "dimensions",
+            "images",
+            "sku",
+            "nameEn",
+            "brandId",
+            "manufacturerNumber",
+            "condition",
+            "status"
+          ]
+        },
+        {
+          "label": "History",
+          "content": "Scoped audit and state timeline; before/after redacted"
+        },
+        {
+          "label": "Related records",
+          "content": "Authorized linked source documents, approvals, postings and exceptions"
+        }
+      ],
+      "actions": [
+        "edit-draft",
+        "submit",
+        "approve",
+        "retire"
+      ],
+      "read_only": false
+    },
+    {
+      "module_id": "M03",
+      "feature_id": "M03-F01",
+      "title": "Part master and lifecycle",
+      "icon": "PackageSearch",
+      "roles": [
+        "Catalog Clerk",
+        "Stock Manager"
+      ],
+      "scope": "company/branch/location/self plus field ACL and server permittedActions",
+      "state_contract": "UX-STATE-01",
+      "accessibility": "UX-A11Y-01",
+      "mobile_mode": "read",
+      "id": "M03-F01-A",
+      "type": "action_form",
+      "route": "/catalog/parts/:id/actions/:action",
+      "create_route": "/catalog/parts/new",
+      "layout": "UX-FORM-01",
+      "forms": [
+        {
+          "action": "create",
+          "fields": [
+            {
+              "name": "sku",
+              "label": "Sku",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "nameEn",
+              "label": "Name en",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "nameFr",
+              "label": "Name fr",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "brandId",
+              "label": "Brand id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "categoryId",
+              "label": "Category id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "manufacturerNumber",
+              "label": "Manufacturer number",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "condition",
+              "label": "Condition",
+              "required": true,
+              "type_ref": "enum(NEW/USED/REMANUFACTURED)",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "NEW",
+                  "USED",
+                  "REMANUFACTURED"
+                ]
+              },
+              "widget": "select"
+            },
+            {
+              "name": "baseUom",
+              "label": "Base uom",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "tracking",
+              "label": "Tracking",
+              "required": true,
+              "type_ref": "enum(NONE/LOT/SERIAL)",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "NONE",
+                  "LOT",
+                  "SERIAL"
+                ]
+              },
+              "widget": "select"
+            },
+            {
+              "name": "taxCode",
+              "label": "Tax code",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "warrantyMonths",
+              "label": "Warranty months",
+              "required": false,
+              "type_ref": "int",
+              "schema": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "widget": "integer"
+            },
+            {
+              "name": "dimensions",
+              "label": "Dimensions",
+              "required": false,
+              "type_ref": "json",
+              "schema": {
+                "type": "object",
+                "semantic": "versioned typed domain object; never arbitrary executable code"
+              },
+              "widget": "structured-editor",
+              "implementation_gate": "Define and validate closed typed sub-schema (properties, required fields and additionalProperties=false) in domain code/OpenAPI before enabling; no generic JSON text editor in production."
+            },
+            {
+              "name": "images",
+              "label": "Images",
+              "required": false,
+              "type_ref": "attachment[]",
+              "schema": {
+                "type": "array",
+                "minItems": 0,
+                "items": {
+                  "type": "string",
+                  "format": "uuid",
+                  "semantic": "server-issued scanned attachment ID"
+                }
+              },
+              "widget": "multi-secure-file-upload"
+            }
+          ],
+          "confirmation": "inline preview and validation"
+        },
+        {
+          "action": "edit-draft",
+          "fields": [
+            {
+              "name": "sku",
+              "label": "Sku",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "nameEn",
+              "label": "Name en",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "nameFr",
+              "label": "Name fr",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "brandId",
+              "label": "Brand id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "categoryId",
+              "label": "Category id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "manufacturerNumber",
+              "label": "Manufacturer number",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "condition",
+              "label": "Condition",
+              "required": true,
+              "type_ref": "enum(NEW/USED/REMANUFACTURED)",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "NEW",
+                  "USED",
+                  "REMANUFACTURED"
+                ]
+              },
+              "widget": "select"
+            },
+            {
+              "name": "baseUom",
+              "label": "Base uom",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "tracking",
+              "label": "Tracking",
+              "required": true,
+              "type_ref": "enum(NONE/LOT/SERIAL)",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "NONE",
+                  "LOT",
+                  "SERIAL"
+                ]
+              },
+              "widget": "select"
+            },
+            {
+              "name": "taxCode",
+              "label": "Tax code",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "warrantyMonths",
+              "label": "Warranty months",
+              "required": false,
+              "type_ref": "int",
+              "schema": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "widget": "integer"
+            },
+            {
+              "name": "dimensions",
+              "label": "Dimensions",
+              "required": false,
+              "type_ref": "json",
+              "schema": {
+                "type": "object",
+                "semantic": "versioned typed domain object; never arbitrary executable code"
+              },
+              "widget": "structured-editor",
+              "implementation_gate": "Define and validate closed typed sub-schema (properties, required fields and additionalProperties=false) in domain code/OpenAPI before enabling; no generic JSON text editor in production."
+            },
+            {
+              "name": "images",
+              "label": "Images",
+              "required": false,
+              "type_ref": "attachment[]",
+              "schema": {
+                "type": "array",
+                "minItems": 0,
+                "items": {
+                  "type": "string",
+                  "format": "uuid",
+                  "semantic": "server-issued scanned attachment ID"
+                }
+              },
+              "widget": "multi-secure-file-upload"
+            }
+          ],
+          "confirmation": "inline preview and validation"
+        },
+        {
+          "action": "submit",
+          "fields": [
+            {
+              "name": "notes",
+              "label": "Notes",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "confirmation": "inline preview and validation"
+        },
+        {
+          "action": "approve",
+          "fields": [
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "evidence",
+              "label": "Evidence",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "confirmation": "UX-CONFIRM-01"
+        },
+        {
+          "action": "retire",
+          "fields": [
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "evidence",
+              "label": "Evidence",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "confirmation": "UX-CONFIRM-01"
+        }
+      ],
+      "footer": [
+        "Cancel",
+        "Save draft where allowed",
+        "Submit named action"
+      ],
+      "no_optimistic_success": true
+    },
+    {
+      "module_id": "M03",
+      "feature_id": "M03-F02",
+      "title": "OEM barcodes and supplier cross identifiers",
+      "icon": "PackageSearch",
+      "roles": [
+        "Catalog Clerk",
+        "Stock Manager"
+      ],
+      "scope": "company/branch/location/self plus field ACL and server permittedActions",
+      "state_contract": "UX-STATE-01",
+      "accessibility": "UX-A11Y-01",
+      "mobile_mode": "read",
+      "id": "M03-F02-L",
+      "type": "list_or_inquiry",
+      "route": "/catalog/references",
+      "layout": "UX-LIST-01",
+      "columns": [
+        {
+          "field": "partId",
+          "label": "Part id",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "kind",
+          "label": "Kind",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "issuerId",
+          "label": "Issuer id",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "reference",
+          "label": "Reference",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": false,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "status",
+          "label": "Status",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        }
+      ],
+      "filters": [
+        {
+          "field": "kind",
+          "control": "typed picker from domain schema",
+          "server_side": true
+        },
+        {
+          "field": "issuerId",
+          "control": "typed picker from domain schema",
+          "server_side": true
+        },
+        {
+          "field": "status",
+          "control": "typed picker from domain schema",
+          "server_side": true
+        }
+      ],
+      "primary_action": "create",
+      "row_action": "Open detail if allowed",
+      "empty_copy": "No records match your filters. Clear filters or start an authorized action.",
+      "default_page_size": 25,
+      "sort": "stable domain timestamp desc then ID; master data label asc then ID"
+    },
+    {
+      "module_id": "M03",
+      "feature_id": "M03-F02",
+      "title": "OEM barcodes and supplier cross identifiers",
+      "icon": "PackageSearch",
+      "roles": [
+        "Catalog Clerk",
+        "Stock Manager"
+      ],
+      "scope": "company/branch/location/self plus field ACL and server permittedActions",
+      "state_contract": "UX-STATE-01",
+      "accessibility": "UX-A11Y-01",
+      "mobile_mode": "read",
+      "id": "M03-F02-D",
+      "type": "detail",
+      "route": "/catalog/references/:id",
+      "layout": "UX-DETAIL-01",
+      "header_fields": [
+        "partId",
+        "kind",
+        "issuerId",
+        "status"
+      ],
+      "tabs": [
+        {
+          "label": "Overview",
+          "fields": [
+            "partId",
+            "kind",
+            "issuerId",
+            "reference",
+            "uom",
+            "packQty",
+            "source",
+            "partId",
+            "kind",
+            "issuerId",
+            "reference",
+            "status"
+          ]
+        },
+        {
+          "label": "History",
+          "content": "Scoped audit and state timeline; before/after redacted"
+        },
+        {
+          "label": "Related records",
+          "content": "Authorized linked source documents, approvals, postings and exceptions"
+        }
+      ],
+      "actions": [
+        "edit-draft",
+        "submit",
+        "approve",
+        "retire"
+      ],
+      "read_only": false
+    },
+    {
+      "module_id": "M03",
+      "feature_id": "M03-F02",
+      "title": "OEM barcodes and supplier cross identifiers",
+      "icon": "PackageSearch",
+      "roles": [
+        "Catalog Clerk",
+        "Stock Manager"
+      ],
+      "scope": "company/branch/location/self plus field ACL and server permittedActions",
+      "state_contract": "UX-STATE-01",
+      "accessibility": "UX-A11Y-01",
+      "mobile_mode": "read",
+      "id": "M03-F02-A",
+      "type": "action_form",
+      "route": "/catalog/references/:id/actions/:action",
+      "create_route": "/catalog/references/new",
+      "layout": "UX-FORM-01",
+      "forms": [
+        {
+          "action": "create",
+          "fields": [
+            {
+              "name": "partId",
+              "label": "Part id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "kind",
+              "label": "Kind",
+              "required": true,
+              "type_ref": "enum(OEM/MANUFACTURER/GTIN/INTERNAL/SUPPLIER)",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "OEM",
+                  "MANUFACTURER",
+                  "GTIN",
+                  "INTERNAL",
+                  "SUPPLIER"
+                ]
+              },
+              "widget": "select"
+            },
+            {
+              "name": "issuerId",
+              "label": "Issuer id",
+              "required": false,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "reference",
+              "label": "Reference",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "uom",
+              "label": "Uom",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "packQty",
+              "label": "Pack qty",
+              "required": false,
+              "type_ref": "qty",
+              "schema": {
+                "type": "string",
+                "pattern": "^\\d+(\\.\\d{1,6})?$",
+                "semantic": "strictly positive"
+              },
+              "widget": "decimal"
+            },
+            {
+              "name": "source",
+              "label": "Source",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "confirmation": "inline preview and validation"
+        },
+        {
+          "action": "edit-draft",
+          "fields": [
+            {
+              "name": "partId",
+              "label": "Part id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "kind",
+              "label": "Kind",
+              "required": true,
+              "type_ref": "enum(OEM/MANUFACTURER/GTIN/INTERNAL/SUPPLIER)",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "OEM",
+                  "MANUFACTURER",
+                  "GTIN",
+                  "INTERNAL",
+                  "SUPPLIER"
+                ]
+              },
+              "widget": "select"
+            },
+            {
+              "name": "issuerId",
+              "label": "Issuer id",
+              "required": false,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "reference",
+              "label": "Reference",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "uom",
+              "label": "Uom",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "packQty",
+              "label": "Pack qty",
+              "required": false,
+              "type_ref": "qty",
+              "schema": {
+                "type": "string",
+                "pattern": "^\\d+(\\.\\d{1,6})?$",
+                "semantic": "strictly positive"
+              },
+              "widget": "decimal"
+            },
+            {
+              "name": "source",
+              "label": "Source",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "confirmation": "inline preview and validation"
+        },
+        {
+          "action": "submit",
+          "fields": [
+            {
+              "name": "notes",
+              "label": "Notes",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "confirmation": "inline preview and validation"
+        },
+        {
+          "action": "approve",
+          "fields": [
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "evidence",
+              "label": "Evidence",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "confirmation": "UX-CONFIRM-01"
+        },
+        {
+          "action": "retire",
+          "fields": [
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "evidence",
+              "label": "Evidence",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "confirmation": "UX-CONFIRM-01"
+        }
+      ],
+      "footer": [
+        "Cancel",
+        "Save draft where allowed",
+        "Submit named action"
+      ],
+      "no_optimistic_success": true
+    },
+    {
+      "module_id": "M03",
+      "feature_id": "M03-F03",
+      "title": "Brands categories units and packs",
+      "icon": "PackageSearch",
+      "roles": [
+        "Catalog Clerk",
+        "Stock Manager"
+      ],
+      "scope": "company/branch/location/self plus field ACL and server permittedActions",
+      "state_contract": "UX-STATE-01",
+      "accessibility": "UX-A11Y-01",
+      "mobile_mode": "read",
+      "id": "M03-F03-L",
+      "type": "list_or_inquiry",
+      "route": "/catalog/catalog-dictionaries",
+      "layout": "UX-LIST-01",
+      "columns": [
+        {
+          "field": "kind",
+          "label": "Kind",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "code",
+          "label": "Code",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "labelEn",
+          "label": "Label en",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "status",
+          "label": "Status",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        }
+      ],
+      "filters": [
+        {
+          "field": "kind",
+          "control": "typed picker from domain schema",
+          "server_side": true
+        },
+        {
+          "field": "status",
+          "control": "typed picker from domain schema",
+          "server_side": true
+        }
+      ],
+      "primary_action": "create",
+      "row_action": "Open detail if allowed",
+      "empty_copy": "No records match your filters. Clear filters or start an authorized action.",
+      "default_page_size": 25,
+      "sort": "stable domain timestamp desc then ID; master data label asc then ID"
+    },
+    {
+      "module_id": "M03",
+      "feature_id": "M03-F03",
+      "title": "Brands categories units and packs",
+      "icon": "PackageSearch",
+      "roles": [
+        "Catalog Clerk",
+        "Stock Manager"
+      ],
+      "scope": "company/branch/location/self plus field ACL and server permittedActions",
+      "state_contract": "UX-STATE-01",
+      "accessibility": "UX-A11Y-01",
+      "mobile_mode": "read",
+      "id": "M03-F03-D",
+      "type": "detail",
+      "route": "/catalog/catalog-dictionaries/:id",
+      "layout": "UX-DETAIL-01",
+      "header_fields": [
+        "kind",
+        "code",
+        "labelEn",
+        "status"
+      ],
+      "tabs": [
+        {
+          "label": "Overview",
+          "fields": [
+            "kind",
+            "code",
+            "labelEn",
+            "labelFr",
+            "parentId",
+            "baseFactor",
+            "kind",
+            "code",
+            "labelEn",
+            "status"
+          ]
+        },
+        {
+          "label": "History",
+          "content": "Scoped audit and state timeline; before/after redacted"
+        },
+        {
+          "label": "Related records",
+          "content": "Authorized linked source documents, approvals, postings and exceptions"
+        }
+      ],
+      "actions": [
+        "edit-draft",
+        "submit",
+        "approve",
+        "retire"
+      ],
+      "read_only": false
+    },
+    {
+      "module_id": "M03",
+      "feature_id": "M03-F03",
+      "title": "Brands categories units and packs",
+      "icon": "PackageSearch",
+      "roles": [
+        "Catalog Clerk",
+        "Stock Manager"
+      ],
+      "scope": "company/branch/location/self plus field ACL and server permittedActions",
+      "state_contract": "UX-STATE-01",
+      "accessibility": "UX-A11Y-01",
+      "mobile_mode": "read",
+      "id": "M03-F03-A",
+      "type": "action_form",
+      "route": "/catalog/catalog-dictionaries/:id/actions/:action",
+      "create_route": "/catalog/catalog-dictionaries/new",
+      "layout": "UX-FORM-01",
+      "forms": [
+        {
+          "action": "create",
+          "fields": [
+            {
+              "name": "kind",
+              "label": "Kind",
+              "required": true,
+              "type_ref": "enum(BRAND/CATEGORY/UOM/PACK)",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "BRAND",
+                  "CATEGORY",
+                  "UOM",
+                  "PACK"
+                ]
+              },
+              "widget": "select"
+            },
+            {
+              "name": "code",
+              "label": "Code",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "labelEn",
+              "label": "Label en",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "labelFr",
+              "label": "Label fr",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "parentId",
+              "label": "Parent id",
+              "required": false,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "baseFactor",
+              "label": "Base factor",
+              "required": false,
+              "type_ref": "qty",
+              "schema": {
+                "type": "string",
+                "pattern": "^\\d+(\\.\\d{1,6})?$",
+                "semantic": "strictly positive"
+              },
+              "widget": "decimal"
+            }
+          ],
+          "confirmation": "inline preview and validation"
+        },
+        {
+          "action": "edit-draft",
+          "fields": [
+            {
+              "name": "kind",
+              "label": "Kind",
+              "required": true,
+              "type_ref": "enum(BRAND/CATEGORY/UOM/PACK)",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "BRAND",
+                  "CATEGORY",
+                  "UOM",
+                  "PACK"
+                ]
+              },
+              "widget": "select"
+            },
+            {
+              "name": "code",
+              "label": "Code",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "labelEn",
+              "label": "Label en",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "labelFr",
+              "label": "Label fr",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "parentId",
+              "label": "Parent id",
+              "required": false,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "baseFactor",
+              "label": "Base factor",
+              "required": false,
+              "type_ref": "qty",
+              "schema": {
+                "type": "string",
+                "pattern": "^\\d+(\\.\\d{1,6})?$",
+                "semantic": "strictly positive"
+              },
+              "widget": "decimal"
+            }
+          ],
+          "confirmation": "inline preview and validation"
+        },
+        {
+          "action": "submit",
+          "fields": [
+            {
+              "name": "notes",
+              "label": "Notes",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "confirmation": "inline preview and validation"
+        },
+        {
+          "action": "approve",
+          "fields": [
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "evidence",
+              "label": "Evidence",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "confirmation": "UX-CONFIRM-01"
+        },
+        {
+          "action": "retire",
+          "fields": [
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "evidence",
+              "label": "Evidence",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "confirmation": "UX-CONFIRM-01"
+        }
+      ],
+      "footer": [
+        "Cancel",
+        "Save draft where allowed",
+        "Submit named action"
+      ],
+      "no_optimistic_success": true
+    },
+    {
+      "module_id": "M03",
+      "feature_id": "M03-F04",
+      "title": "Duplicate resolution and import review",
+      "icon": "PackageSearch",
+      "roles": [
+        "Catalog Clerk",
+        "Stock Manager"
+      ],
+      "scope": "company/branch/location/self plus field ACL and server permittedActions",
+      "state_contract": "UX-STATE-01",
+      "accessibility": "UX-A11Y-01",
+      "mobile_mode": "read",
+      "id": "M03-F04-L",
+      "type": "list_or_inquiry",
+      "route": "/catalog/catalog-duplicates",
+      "layout": "UX-LIST-01",
+      "columns": [
+        {
+          "field": "canonicalId",
+          "label": "Canonical id",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "reason",
+          "label": "Reason",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "status",
+          "label": "Status",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        }
+      ],
+      "filters": [
+        {
+          "field": "status",
+          "control": "typed picker from domain schema",
+          "server_side": true
+        }
+      ],
+      "primary_action": "create",
+      "row_action": "Open detail if allowed",
+      "empty_copy": "No records match your filters. Clear filters or start an authorized action.",
+      "default_page_size": 25,
+      "sort": "stable domain timestamp desc then ID; master data label asc then ID"
+    },
+    {
+      "module_id": "M03",
+      "feature_id": "M03-F04",
+      "title": "Duplicate resolution and import review",
+      "icon": "PackageSearch",
+      "roles": [
+        "Catalog Clerk",
+        "Stock Manager"
+      ],
+      "scope": "company/branch/location/self plus field ACL and server permittedActions",
+      "state_contract": "UX-STATE-01",
+      "accessibility": "UX-A11Y-01",
+      "mobile_mode": "read",
+      "id": "M03-F04-D",
+      "type": "detail",
+      "route": "/catalog/catalog-duplicates/:id",
+      "layout": "UX-DETAIL-01",
+      "header_fields": [
+        "canonicalId",
+        "reason",
+        "status",
+        "status"
+      ],
+      "tabs": [
+        {
+          "label": "Overview",
+          "fields": [
+            "candidateIds",
+            "canonicalId",
+            "reason",
+            "evidence",
+            "canonicalId",
+            "reason",
+            "status"
+          ]
+        },
+        {
+          "label": "History",
+          "content": "Scoped audit and state timeline; before/after redacted"
+        },
+        {
+          "label": "Related records",
+          "content": "Authorized linked source documents, approvals, postings and exceptions"
+        }
+      ],
+      "actions": [
+        "edit-draft",
+        "submit",
+        "approve"
+      ],
+      "read_only": false
+    },
+    {
+      "module_id": "M03",
+      "feature_id": "M03-F04",
+      "title": "Duplicate resolution and import review",
+      "icon": "PackageSearch",
+      "roles": [
+        "Catalog Clerk",
+        "Stock Manager"
+      ],
+      "scope": "company/branch/location/self plus field ACL and server permittedActions",
+      "state_contract": "UX-STATE-01",
+      "accessibility": "UX-A11Y-01",
+      "mobile_mode": "read",
+      "id": "M03-F04-A",
+      "type": "action_form",
+      "route": "/catalog/catalog-duplicates/:id/actions/:action",
+      "create_route": "/catalog/catalog-duplicates/new",
+      "layout": "UX-FORM-01",
+      "forms": [
+        {
+          "action": "create",
+          "fields": [
+            {
+              "name": "candidateIds",
+              "label": "Candidate ids",
+              "required": true,
+              "type_ref": "ref[]",
+              "schema": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              },
+              "widget": "multi-reference-picker"
+            },
+            {
+              "name": "canonicalId",
+              "label": "Canonical id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "evidence",
+              "label": "Evidence",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "confirmation": "inline preview and validation"
+        },
+        {
+          "action": "edit-draft",
+          "fields": [
+            {
+              "name": "candidateIds",
+              "label": "Candidate ids",
+              "required": true,
+              "type_ref": "ref[]",
+              "schema": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              },
+              "widget": "multi-reference-picker"
+            },
+            {
+              "name": "canonicalId",
+              "label": "Canonical id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "evidence",
+              "label": "Evidence",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "confirmation": "inline preview and validation"
+        },
+        {
+          "action": "submit",
+          "fields": [
+            {
+              "name": "notes",
+              "label": "Notes",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "confirmation": "inline preview and validation"
+        },
+        {
+          "action": "approve",
+          "fields": [
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "evidence",
+              "label": "Evidence",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "confirmation": "UX-CONFIRM-01"
+        }
+      ],
+      "footer": [
+        "Cancel",
+        "Save draft where allowed",
+        "Submit named action"
+      ],
+      "no_optimistic_success": true
+    }
+  ],
+  "api_operations": [
+    {
+      "feature_id": "M03-F01",
+      "method": "GET",
+      "path": "/api/v1/catalog/parts",
+      "permission": "parts:read",
+      "roles": [
+        "Catalog Clerk",
+        "Stock Manager"
+      ],
+      "query": [
+        "brandId",
+        "categoryId",
+        "condition",
+        "status",
+        "q",
+        "cursor",
+        "limit",
+        "sort",
+        "asOf"
+      ],
+      "response": "Page<ScopedSummary>; items, nextCursor, asOf, scope, freshness, allowedActions",
+      "errors": [
+        401,
+        403,
+        422,
+        429,
+        503
+      ]
+    },
+    {
+      "feature_id": "M03-F01",
+      "method": "GET",
+      "path": "/api/v1/catalog/parts/{id}",
+      "permission": "parts:read",
+      "roles": [
+        "Catalog Clerk",
+        "Stock Manager"
+      ],
+      "response": "ScopedDetail; id, version, state, authorized fields, links, allowedActions, freshness",
+      "errors": [
+        401,
+        403,
+        404,
+        429,
+        503
+      ]
+    },
+    {
+      "feature_id": "M03-F01",
+      "method": "POST",
+      "path": "/api/v1/catalog/parts",
+      "action": "create",
+      "permission": "parts:create",
+      "roles": [
+        "Catalog Clerk"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "sku": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "nameEn": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "nameFr": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "brandId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "categoryId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "manufacturerNumber": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "condition": {
+            "type": "string",
+            "enum": [
+              "NEW",
+              "USED",
+              "REMANUFACTURED"
+            ]
+          },
+          "baseUom": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "tracking": {
+            "type": "string",
+            "enum": [
+              "NONE",
+              "LOT",
+              "SERIAL"
+            ]
+          },
+          "taxCode": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "warrantyMonths": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "dimensions": {
+            "type": "object",
+            "semantic": "versioned typed domain object; never arbitrary executable code"
+          },
+          "images": {
+            "type": "array",
+            "minItems": 0,
+            "items": {
+              "type": "string",
+              "format": "uuid",
+              "semantic": "server-issued scanned attachment ID"
+            }
+          }
+        },
+        "required": [
+          "sku",
+          "nameEn",
+          "nameFr",
+          "brandId",
+          "categoryId",
+          "condition",
+          "baseUom",
+          "tracking",
+          "taxCode"
+        ],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "NEW"
+        ],
+        "to": "DRAFT"
+      },
+      "preconditions": [
+        "SKU immutable after activation; normalize manufacturer number scoped by brand; no tracking or base unit change with stock/history without migration; attachments scanned"
+      ],
+      "independent_review": false
+    },
+    {
+      "feature_id": "M03-F01",
+      "method": "POST",
+      "path": "/api/v1/catalog/parts/{id}/actions/edit-draft",
+      "action": "edit-draft",
+      "permission": "parts:edit-draft",
+      "roles": [
+        "Catalog Clerk"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "sku": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "nameEn": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "nameFr": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "brandId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "categoryId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "manufacturerNumber": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "condition": {
+            "type": "string",
+            "enum": [
+              "NEW",
+              "USED",
+              "REMANUFACTURED"
+            ]
+          },
+          "baseUom": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "tracking": {
+            "type": "string",
+            "enum": [
+              "NONE",
+              "LOT",
+              "SERIAL"
+            ]
+          },
+          "taxCode": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "warrantyMonths": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "dimensions": {
+            "type": "object",
+            "semantic": "versioned typed domain object; never arbitrary executable code"
+          },
+          "images": {
+            "type": "array",
+            "minItems": 0,
+            "items": {
+              "type": "string",
+              "format": "uuid",
+              "semantic": "server-issued scanned attachment ID"
+            }
+          }
+        },
+        "required": [
+          "sku",
+          "nameEn",
+          "nameFr",
+          "brandId",
+          "categoryId",
+          "condition",
+          "baseUom",
+          "tracking",
+          "taxCode"
+        ],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "DRAFT"
+        ],
+        "to": "DRAFT"
+      },
+      "preconditions": [
+        "SKU immutable after activation; normalize manufacturer number scoped by brand; no tracking or base unit change with stock/history without migration; attachments scanned"
+      ],
+      "independent_review": false
+    },
+    {
+      "feature_id": "M03-F01",
+      "method": "POST",
+      "path": "/api/v1/catalog/parts/{id}/actions/submit",
+      "action": "submit",
+      "permission": "parts:submit",
+      "roles": [
+        "Catalog Clerk"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "notes": {
+            "type": "string",
+            "maxLength": 255
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "DRAFT"
+        ],
+        "to": "REVIEW"
+      },
+      "preconditions": [
+        "SKU immutable after activation; normalize manufacturer number scoped by brand; no tracking or base unit change with stock/history without migration; attachments scanned"
+      ],
+      "independent_review": false
+    },
+    {
+      "feature_id": "M03-F01",
+      "method": "POST",
+      "path": "/api/v1/catalog/parts/{id}/actions/approve",
+      "action": "approve",
+      "permission": "parts:approve",
+      "roles": [
+        "Stock Manager"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "evidence": {
+            "type": "string",
+            "format": "uuid",
+            "semantic": "server-issued scanned attachment ID"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "REVIEW"
+        ],
+        "to": "ACTIVE"
+      },
+      "preconditions": [
+        "SKU immutable after activation; normalize manufacturer number scoped by brand; no tracking or base unit change with stock/history without migration; attachments scanned"
+      ],
+      "independent_review": true
+    },
+    {
+      "feature_id": "M03-F01",
+      "method": "POST",
+      "path": "/api/v1/catalog/parts/{id}/actions/retire",
+      "action": "retire",
+      "permission": "parts:retire",
+      "roles": [
+        "Catalog Clerk"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "evidence": {
+            "type": "string",
+            "format": "uuid",
+            "semantic": "server-issued scanned attachment ID"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "ACTIVE"
+        ],
+        "to": "RETIRED"
+      },
+      "preconditions": [
+        "SKU immutable after activation; normalize manufacturer number scoped by brand; no tracking or base unit change with stock/history without migration; attachments scanned"
+      ],
+      "independent_review": false
+    },
+    {
+      "feature_id": "M03-F02",
+      "method": "GET",
+      "path": "/api/v1/catalog/references",
+      "permission": "references:read",
+      "roles": [
+        "Catalog Clerk",
+        "Stock Manager"
+      ],
+      "query": [
+        "kind",
+        "issuerId",
+        "status",
+        "q",
+        "cursor",
+        "limit",
+        "sort",
+        "asOf"
+      ],
+      "response": "Page<ScopedSummary>; items, nextCursor, asOf, scope, freshness, allowedActions",
+      "errors": [
+        401,
+        403,
+        422,
+        429,
+        503
+      ]
+    },
+    {
+      "feature_id": "M03-F02",
+      "method": "GET",
+      "path": "/api/v1/catalog/references/{id}",
+      "permission": "references:read",
+      "roles": [
+        "Catalog Clerk",
+        "Stock Manager"
+      ],
+      "response": "ScopedDetail; id, version, state, authorized fields, links, allowedActions, freshness",
+      "errors": [
+        401,
+        403,
+        404,
+        429,
+        503
+      ]
+    },
+    {
+      "feature_id": "M03-F02",
+      "method": "POST",
+      "path": "/api/v1/catalog/references",
+      "action": "create",
+      "permission": "references:create",
+      "roles": [
+        "Catalog Clerk"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "partId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "OEM",
+              "MANUFACTURER",
+              "GTIN",
+              "INTERNAL",
+              "SUPPLIER"
+            ]
+          },
+          "issuerId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "reference": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "uom": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "packQty": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,6})?$",
+            "semantic": "strictly positive"
+          },
+          "source": {
+            "type": "string",
+            "maxLength": 255
+          }
+        },
+        "required": [
+          "partId",
+          "kind",
+          "reference",
+          "source"
+        ],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "NEW"
+        ],
+        "to": "DRAFT"
+      },
+      "preconditions": [
+        "Do not merge products on OEM string alone; barcode unique for sellable pack or disambiguate; GTIN check digit where applicable; positive pack quantity"
+      ],
+      "independent_review": false
+    },
+    {
+      "feature_id": "M03-F02",
+      "method": "POST",
+      "path": "/api/v1/catalog/references/{id}/actions/edit-draft",
+      "action": "edit-draft",
+      "permission": "references:edit-draft",
+      "roles": [
+        "Catalog Clerk"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "partId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "OEM",
+              "MANUFACTURER",
+              "GTIN",
+              "INTERNAL",
+              "SUPPLIER"
+            ]
+          },
+          "issuerId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "reference": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "uom": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "packQty": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,6})?$",
+            "semantic": "strictly positive"
+          },
+          "source": {
+            "type": "string",
+            "maxLength": 255
+          }
+        },
+        "required": [
+          "partId",
+          "kind",
+          "reference",
+          "source"
+        ],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "DRAFT"
+        ],
+        "to": "DRAFT"
+      },
+      "preconditions": [
+        "Do not merge products on OEM string alone; barcode unique for sellable pack or disambiguate; GTIN check digit where applicable; positive pack quantity"
+      ],
+      "independent_review": false
+    },
+    {
+      "feature_id": "M03-F02",
+      "method": "POST",
+      "path": "/api/v1/catalog/references/{id}/actions/submit",
+      "action": "submit",
+      "permission": "references:submit",
+      "roles": [
+        "Catalog Clerk"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "notes": {
+            "type": "string",
+            "maxLength": 255
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "DRAFT"
+        ],
+        "to": "REVIEW"
+      },
+      "preconditions": [
+        "Do not merge products on OEM string alone; barcode unique for sellable pack or disambiguate; GTIN check digit where applicable; positive pack quantity"
+      ],
+      "independent_review": false
+    },
+    {
+      "feature_id": "M03-F02",
+      "method": "POST",
+      "path": "/api/v1/catalog/references/{id}/actions/approve",
+      "action": "approve",
+      "permission": "references:approve",
+      "roles": [
+        "Stock Manager"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "evidence": {
+            "type": "string",
+            "format": "uuid",
+            "semantic": "server-issued scanned attachment ID"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "REVIEW"
+        ],
+        "to": "ACTIVE"
+      },
+      "preconditions": [
+        "Do not merge products on OEM string alone; barcode unique for sellable pack or disambiguate; GTIN check digit where applicable; positive pack quantity"
+      ],
+      "independent_review": true
+    },
+    {
+      "feature_id": "M03-F02",
+      "method": "POST",
+      "path": "/api/v1/catalog/references/{id}/actions/retire",
+      "action": "retire",
+      "permission": "references:retire",
+      "roles": [
+        "Catalog Clerk"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "evidence": {
+            "type": "string",
+            "format": "uuid",
+            "semantic": "server-issued scanned attachment ID"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "ACTIVE"
+        ],
+        "to": "RETIRED"
+      },
+      "preconditions": [
+        "Do not merge products on OEM string alone; barcode unique for sellable pack or disambiguate; GTIN check digit where applicable; positive pack quantity"
+      ],
+      "independent_review": false
+    },
+    {
+      "feature_id": "M03-F03",
+      "method": "GET",
+      "path": "/api/v1/catalog/catalog-dictionaries",
+      "permission": "catalog-dictionaries:read",
+      "roles": [
+        "Catalog Clerk",
+        "Stock Manager"
+      ],
+      "query": [
+        "kind",
+        "status",
+        "q",
+        "cursor",
+        "limit",
+        "sort",
+        "asOf"
+      ],
+      "response": "Page<ScopedSummary>; items, nextCursor, asOf, scope, freshness, allowedActions",
+      "errors": [
+        401,
+        403,
+        422,
+        429,
+        503
+      ]
+    },
+    {
+      "feature_id": "M03-F03",
+      "method": "GET",
+      "path": "/api/v1/catalog/catalog-dictionaries/{id}",
+      "permission": "catalog-dictionaries:read",
+      "roles": [
+        "Catalog Clerk",
+        "Stock Manager"
+      ],
+      "response": "ScopedDetail; id, version, state, authorized fields, links, allowedActions, freshness",
+      "errors": [
+        401,
+        403,
+        404,
+        429,
+        503
+      ]
+    },
+    {
+      "feature_id": "M03-F03",
+      "method": "POST",
+      "path": "/api/v1/catalog/catalog-dictionaries",
+      "action": "create",
+      "permission": "catalog-dictionaries:create",
+      "roles": [
+        "Catalog Clerk"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "BRAND",
+              "CATEGORY",
+              "UOM",
+              "PACK"
+            ]
+          },
+          "code": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "labelEn": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "labelFr": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "parentId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "baseFactor": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,6})?$",
+            "semantic": "strictly positive"
+          }
+        },
+        "required": [
+          "kind",
+          "code",
+          "labelEn",
+          "labelFr"
+        ],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "NEW"
+        ],
+        "to": "DRAFT"
+      },
+      "preconditions": [
+        "No cycles; exact conversion; historical unit factor preserved; duplicate normalized codes blocked"
+      ],
+      "independent_review": false
+    },
+    {
+      "feature_id": "M03-F03",
+      "method": "POST",
+      "path": "/api/v1/catalog/catalog-dictionaries/{id}/actions/edit-draft",
+      "action": "edit-draft",
+      "permission": "catalog-dictionaries:edit-draft",
+      "roles": [
+        "Catalog Clerk"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "BRAND",
+              "CATEGORY",
+              "UOM",
+              "PACK"
+            ]
+          },
+          "code": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "labelEn": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "labelFr": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "parentId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "baseFactor": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,6})?$",
+            "semantic": "strictly positive"
+          }
+        },
+        "required": [
+          "kind",
+          "code",
+          "labelEn",
+          "labelFr"
+        ],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "DRAFT"
+        ],
+        "to": "DRAFT"
+      },
+      "preconditions": [
+        "No cycles; exact conversion; historical unit factor preserved; duplicate normalized codes blocked"
+      ],
+      "independent_review": false
+    },
+    {
+      "feature_id": "M03-F03",
+      "method": "POST",
+      "path": "/api/v1/catalog/catalog-dictionaries/{id}/actions/submit",
+      "action": "submit",
+      "permission": "catalog-dictionaries:submit",
+      "roles": [
+        "Catalog Clerk"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "notes": {
+            "type": "string",
+            "maxLength": 255
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "DRAFT"
+        ],
+        "to": "REVIEW"
+      },
+      "preconditions": [
+        "No cycles; exact conversion; historical unit factor preserved; duplicate normalized codes blocked"
+      ],
+      "independent_review": false
+    },
+    {
+      "feature_id": "M03-F03",
+      "method": "POST",
+      "path": "/api/v1/catalog/catalog-dictionaries/{id}/actions/approve",
+      "action": "approve",
+      "permission": "catalog-dictionaries:approve",
+      "roles": [
+        "Stock Manager"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "evidence": {
+            "type": "string",
+            "format": "uuid",
+            "semantic": "server-issued scanned attachment ID"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "REVIEW"
+        ],
+        "to": "ACTIVE"
+      },
+      "preconditions": [
+        "No cycles; exact conversion; historical unit factor preserved; duplicate normalized codes blocked"
+      ],
+      "independent_review": true
+    },
+    {
+      "feature_id": "M03-F03",
+      "method": "POST",
+      "path": "/api/v1/catalog/catalog-dictionaries/{id}/actions/retire",
+      "action": "retire",
+      "permission": "catalog-dictionaries:retire",
+      "roles": [
+        "Catalog Clerk"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "evidence": {
+            "type": "string",
+            "format": "uuid",
+            "semantic": "server-issued scanned attachment ID"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "ACTIVE"
+        ],
+        "to": "RETIRED"
+      },
+      "preconditions": [
+        "No cycles; exact conversion; historical unit factor preserved; duplicate normalized codes blocked"
+      ],
+      "independent_review": false
+    },
+    {
+      "feature_id": "M03-F04",
+      "method": "GET",
+      "path": "/api/v1/catalog/catalog-duplicates",
+      "permission": "catalog-duplicates:read",
+      "roles": [
+        "Catalog Clerk",
+        "Stock Manager"
+      ],
+      "query": [
+        "status",
+        "q",
+        "cursor",
+        "limit",
+        "sort",
+        "asOf"
+      ],
+      "response": "Page<ScopedSummary>; items, nextCursor, asOf, scope, freshness, allowedActions",
+      "errors": [
+        401,
+        403,
+        422,
+        429,
+        503
+      ]
+    },
+    {
+      "feature_id": "M03-F04",
+      "method": "GET",
+      "path": "/api/v1/catalog/catalog-duplicates/{id}",
+      "permission": "catalog-duplicates:read",
+      "roles": [
+        "Catalog Clerk",
+        "Stock Manager"
+      ],
+      "response": "ScopedDetail; id, version, state, authorized fields, links, allowedActions, freshness",
+      "errors": [
+        401,
+        403,
+        404,
+        429,
+        503
+      ]
+    },
+    {
+      "feature_id": "M03-F04",
+      "method": "POST",
+      "path": "/api/v1/catalog/catalog-duplicates",
+      "action": "create",
+      "permission": "catalog-duplicates:create",
+      "roles": [
+        "Catalog Clerk"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "candidateIds": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "canonicalId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "evidence": {
+            "type": "string",
+            "format": "uuid",
+            "semantic": "server-issued scanned attachment ID"
+          }
+        },
+        "required": [
+          "candidateIds",
+          "canonicalId",
+          "reason"
+        ],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "NEW"
+        ],
+        "to": "DRAFT"
+      },
+      "preconditions": [
+        "Never collapse distinct conditions or verified incompatible parts; preserve historical SKU and movements; no direct balance merge"
+      ],
+      "independent_review": false
+    },
+    {
+      "feature_id": "M03-F04",
+      "method": "POST",
+      "path": "/api/v1/catalog/catalog-duplicates/{id}/actions/edit-draft",
+      "action": "edit-draft",
+      "permission": "catalog-duplicates:edit-draft",
+      "roles": [
+        "Catalog Clerk"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "candidateIds": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "canonicalId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "evidence": {
+            "type": "string",
+            "format": "uuid",
+            "semantic": "server-issued scanned attachment ID"
+          }
+        },
+        "required": [
+          "candidateIds",
+          "canonicalId",
+          "reason"
+        ],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "DRAFT"
+        ],
+        "to": "DRAFT"
+      },
+      "preconditions": [
+        "Never collapse distinct conditions or verified incompatible parts; preserve historical SKU and movements; no direct balance merge"
+      ],
+      "independent_review": false
+    },
+    {
+      "feature_id": "M03-F04",
+      "method": "POST",
+      "path": "/api/v1/catalog/catalog-duplicates/{id}/actions/submit",
+      "action": "submit",
+      "permission": "catalog-duplicates:submit",
+      "roles": [
+        "Catalog Clerk"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "notes": {
+            "type": "string",
+            "maxLength": 255
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "DRAFT"
+        ],
+        "to": "REVIEW"
+      },
+      "preconditions": [
+        "Never collapse distinct conditions or verified incompatible parts; preserve historical SKU and movements; no direct balance merge"
+      ],
+      "independent_review": false
+    },
+    {
+      "feature_id": "M03-F04",
+      "method": "POST",
+      "path": "/api/v1/catalog/catalog-duplicates/{id}/actions/approve",
+      "action": "approve",
+      "permission": "catalog-duplicates:approve",
+      "roles": [
+        "Stock Manager"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "evidence": {
+            "type": "string",
+            "format": "uuid",
+            "semantic": "server-issued scanned attachment ID"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "REVIEW"
+        ],
+        "to": "CLOSED"
+      },
+      "preconditions": [
+        "Never collapse distinct conditions or verified incompatible parts; preserve historical SKU and movements; no direct balance merge"
+      ],
+      "independent_review": true
+    }
+  ],
+  "feature_tests": [
+    {
+      "id": "M03-F01-T01",
+      "feature_id": "M03-F01",
+      "type": "happy_path",
+      "given": "Authorized Catalog Clerk with in-scope data and valid inputs, required reviewer independent",
+      "when": "Execute declared workflow through allowed transitions or query with scope and cutoff",
+      "then": "Block new procurement and sales subject to stock disposition; read detail and audit agree, no unrelated state changes.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M03-F01-T02",
+      "feature_id": "M03-F01",
+      "type": "negative_authorization",
+      "given": "Authenticated user without action permission or with another branch/self ID",
+      "when": "Call direct API, guessed detail URL and export, bypassing UI",
+      "then": "403 or concealed 404, no mutation, no restricted field leakage; security event recorded without sensitive data.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M03-F01-T03",
+      "feature_id": "M03-F01",
+      "type": "validation_and_integrity",
+      "given": "Invalid field, invalid state, stale version or violation of domain guard",
+      "when": "Attempt action or inquiry through server contract",
+      "then": "SKU immutable after activation; normalize manufacturer number scoped by brand; no tracking or base unit change with stock/history without migration; attachments scanned; reject unsafe request with field/problem details and no partial posting.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M03-F01-T04",
+      "feature_id": "M03-F01",
+      "type": "client_contract",
+      "given": "Desktop 1440, tablet 768, web 320, native Android/iOS representative device; English and French",
+      "when": "Open list/detail and permitted action; simulate slow network, error and offline",
+      "then": "Correct columns, responsive form, visible freshness, accessible labels, no overflow, no false confirmation, no prohibited action.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M03-F01-T05",
+      "feature_id": "M03-F01",
+      "type": "transaction_and_replay",
+      "given": "Two concurrent commands target same version; same command ID repeated after timeout",
+      "when": "Execute concurrently, then retry identical and altered payloads",
+      "then": "At most one committed effect, same result on exact retry, 409 on altered reuse or stale version; audit and financial/inventory effects reconcile.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M03-F01-T-APPROVE",
+      "feature_id": "M03-F01",
+      "type": "maker_checker",
+      "given": "Maker also has reviewer role",
+      "when": "Maker attempts approve directly",
+      "then": "Denied where independent approval required; no approval/posting change; different authorized reviewer required.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M03-F02-T01",
+      "feature_id": "M03-F02",
+      "type": "happy_path",
+      "given": "Authorized Catalog Clerk with in-scope data and valid inputs, required reviewer independent",
+      "when": "Execute declared workflow through allowed transitions or query with scope and cutoff",
+      "then": "Exclude from new matching; read detail and audit agree, no unrelated state changes.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M03-F02-T02",
+      "feature_id": "M03-F02",
+      "type": "negative_authorization",
+      "given": "Authenticated user without action permission or with another branch/self ID",
+      "when": "Call direct API, guessed detail URL and export, bypassing UI",
+      "then": "403 or concealed 404, no mutation, no restricted field leakage; security event recorded without sensitive data.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M03-F02-T03",
+      "feature_id": "M03-F02",
+      "type": "validation_and_integrity",
+      "given": "Invalid field, invalid state, stale version or violation of domain guard",
+      "when": "Attempt action or inquiry through server contract",
+      "then": "Do not merge products on OEM string alone; barcode unique for sellable pack or disambiguate; GTIN check digit where applicable; positive pack quantity; reject unsafe request with field/problem details and no partial posting.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M03-F02-T04",
+      "feature_id": "M03-F02",
+      "type": "client_contract",
+      "given": "Desktop 1440, tablet 768, web 320, native Android/iOS representative device; English and French",
+      "when": "Open list/detail and permitted action; simulate slow network, error and offline",
+      "then": "Correct columns, responsive form, visible freshness, accessible labels, no overflow, no false confirmation, no prohibited action.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M03-F02-T05",
+      "feature_id": "M03-F02",
+      "type": "transaction_and_replay",
+      "given": "Two concurrent commands target same version; same command ID repeated after timeout",
+      "when": "Execute concurrently, then retry identical and altered payloads",
+      "then": "At most one committed effect, same result on exact retry, 409 on altered reuse or stale version; audit and financial/inventory effects reconcile.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M03-F02-T-APPROVE",
+      "feature_id": "M03-F02",
+      "type": "maker_checker",
+      "given": "Maker also has reviewer role",
+      "when": "Maker attempts approve directly",
+      "then": "Denied where independent approval required; no approval/posting change; different authorized reviewer required.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M03-F03-T01",
+      "feature_id": "M03-F03",
+      "type": "happy_path",
+      "given": "Authorized Catalog Clerk with in-scope data and valid inputs, required reviewer independent",
+      "when": "Execute declared workflow through allowed transitions or query with scope and cutoff",
+      "then": "Stop new use; read detail and audit agree, no unrelated state changes.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M03-F03-T02",
+      "feature_id": "M03-F03",
+      "type": "negative_authorization",
+      "given": "Authenticated user without action permission or with another branch/self ID",
+      "when": "Call direct API, guessed detail URL and export, bypassing UI",
+      "then": "403 or concealed 404, no mutation, no restricted field leakage; security event recorded without sensitive data.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M03-F03-T03",
+      "feature_id": "M03-F03",
+      "type": "validation_and_integrity",
+      "given": "Invalid field, invalid state, stale version or violation of domain guard",
+      "when": "Attempt action or inquiry through server contract",
+      "then": "No cycles; exact conversion; historical unit factor preserved; duplicate normalized codes blocked; reject unsafe request with field/problem details and no partial posting.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M03-F03-T04",
+      "feature_id": "M03-F03",
+      "type": "client_contract",
+      "given": "Desktop 1440, tablet 768, web 320, native Android/iOS representative device; English and French",
+      "when": "Open list/detail and permitted action; simulate slow network, error and offline",
+      "then": "Correct columns, responsive form, visible freshness, accessible labels, no overflow, no false confirmation, no prohibited action.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M03-F03-T05",
+      "feature_id": "M03-F03",
+      "type": "transaction_and_replay",
+      "given": "Two concurrent commands target same version; same command ID repeated after timeout",
+      "when": "Execute concurrently, then retry identical and altered payloads",
+      "then": "At most one committed effect, same result on exact retry, 409 on altered reuse or stale version; audit and financial/inventory effects reconcile.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M03-F03-T-APPROVE",
+      "feature_id": "M03-F03",
+      "type": "maker_checker",
+      "given": "Maker also has reviewer role",
+      "when": "Maker attempts approve directly",
+      "then": "Denied where independent approval required; no approval/posting change; different authorized reviewer required.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M03-F04-T01",
+      "feature_id": "M03-F04",
+      "type": "happy_path",
+      "given": "Authorized Catalog Clerk with in-scope data and valid inputs, required reviewer independent",
+      "when": "Execute declared workflow through allowed transitions or query with scope and cutoff",
+      "then": "Link aliases or authorize reviewed migration; read detail and audit agree, no unrelated state changes.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M03-F04-T02",
+      "feature_id": "M03-F04",
+      "type": "negative_authorization",
+      "given": "Authenticated user without action permission or with another branch/self ID",
+      "when": "Call direct API, guessed detail URL and export, bypassing UI",
+      "then": "403 or concealed 404, no mutation, no restricted field leakage; security event recorded without sensitive data.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M03-F04-T03",
+      "feature_id": "M03-F04",
+      "type": "validation_and_integrity",
+      "given": "Invalid field, invalid state, stale version or violation of domain guard",
+      "when": "Attempt action or inquiry through server contract",
+      "then": "Never collapse distinct conditions or verified incompatible parts; preserve historical SKU and movements; no direct balance merge; reject unsafe request with field/problem details and no partial posting.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M03-F04-T04",
+      "feature_id": "M03-F04",
+      "type": "client_contract",
+      "given": "Desktop 1440, tablet 768, web 320, native Android/iOS representative device; English and French",
+      "when": "Open list/detail and permitted action; simulate slow network, error and offline",
+      "then": "Correct columns, responsive form, visible freshness, accessible labels, no overflow, no false confirmation, no prohibited action.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M03-F04-T05",
+      "feature_id": "M03-F04",
+      "type": "transaction_and_replay",
+      "given": "Two concurrent commands target same version; same command ID repeated after timeout",
+      "when": "Execute concurrently, then retry identical and altered payloads",
+      "then": "At most one committed effect, same result on exact retry, 409 on altered reuse or stale version; audit and financial/inventory effects reconcile.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M03-F04-T-APPROVE",
+      "feature_id": "M03-F04",
+      "type": "maker_checker",
+      "given": "Maker also has reviewer role",
+      "when": "Maker attempts approve directly",
+      "then": "Denied where independent approval required; no approval/posting change; different authorized reviewer required.",
+      "status": "NOT_RUN"
+    }
+  ]
+}

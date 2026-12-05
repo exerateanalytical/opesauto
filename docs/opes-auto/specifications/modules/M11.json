@@ -1,0 +1,4954 @@
+{
+  "document": {
+    "id": "OPES-AUTO-SRS-001",
+    "version": "1.2.0",
+    "date": "2026-12-05",
+    "status": "Expanded engineering and UI/UX master specification; proposed baseline, not implemented or certified; supersedes v1.1.0",
+    "product": "OPES AUTO",
+    "subtitle": "Multi-branch Automotive Spare Parts ERP, HR, Payroll & SYSCOHADA Accounting",
+    "owner": "Opesware Technologies",
+    "normative_language": "MUST denotes an engineering requirement; SHOULD denotes a recommended default. Every production gate must have evidence.",
+    "parent_version": "1.1.0"
+  },
+  "module": {
+    "id": "M11",
+    "name": "Pricing, Discounts & Quotations",
+    "route": "/sales/quotes",
+    "roles": [
+      "Salesperson",
+      "Shop Manager",
+      "Owner"
+    ],
+    "features": [
+      "Retail/wholesale price lists",
+      "customer-tier pricing",
+      "quantity breaks",
+      "validity dates",
+      "floor/margin limits",
+      "quote revisions",
+      "discount approval",
+      "tax snapshots",
+      "expiry and conversion",
+      "no stock reservation without explicit action"
+    ],
+    "workflow": "Find part → select price list → draft quote → approve exceptional discount → send/print → convert to sale or expire",
+    "reports": [
+      "Price history",
+      "discounts",
+      "quote conversion",
+      "margins",
+      "overrides"
+    ],
+    "collaborates_with": [
+      "M03",
+      "M04",
+      "M12"
+    ],
+    "feature_contract_ids": [
+      "M11-F01",
+      "M11-F02",
+      "M11-F03"
+    ],
+    "screen_contract_ids": [
+      "M11-F01-L",
+      "M11-F01-D",
+      "M11-F01-A",
+      "M11-F02-L",
+      "M11-F02-D",
+      "M11-F02-A",
+      "M11-F03-L",
+      "M11-F03-D",
+      "M11-F03-A"
+    ],
+    "feature_traceability": [
+      {
+        "baseline_feature": "Retail/wholesale price lists",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M11-F01",
+          "M11-F02",
+          "M11-F03"
+        ]
+      },
+      {
+        "baseline_feature": "customer-tier pricing",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M11-F01",
+          "M11-F02",
+          "M11-F03"
+        ]
+      },
+      {
+        "baseline_feature": "quantity breaks",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M11-F01",
+          "M11-F02",
+          "M11-F03"
+        ]
+      },
+      {
+        "baseline_feature": "validity dates",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M11-F01",
+          "M11-F02",
+          "M11-F03"
+        ]
+      },
+      {
+        "baseline_feature": "floor/margin limits",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M11-F01",
+          "M11-F02",
+          "M11-F03"
+        ]
+      },
+      {
+        "baseline_feature": "quote revisions",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M11-F01",
+          "M11-F02",
+          "M11-F03"
+        ]
+      },
+      {
+        "baseline_feature": "discount approval",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M11-F01",
+          "M11-F02",
+          "M11-F03"
+        ]
+      },
+      {
+        "baseline_feature": "tax snapshots",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M11-F01",
+          "M11-F02",
+          "M11-F03"
+        ]
+      },
+      {
+        "baseline_feature": "expiry and conversion",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M11-F01",
+          "M11-F02",
+          "M11-F03"
+        ]
+      },
+      {
+        "baseline_feature": "no stock reservation without explicit action",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M11-F01",
+          "M11-F02",
+          "M11-F03"
+        ]
+      }
+    ]
+  },
+  "features": [
+    {
+      "id": "M11-F01",
+      "module_id": "M11",
+      "resource": "price-lists",
+      "name": "Price lists tiers and validity",
+      "primary_actors": [
+        "Salesperson",
+        "Shop Manager"
+      ],
+      "reviewers": [
+        "Owner",
+        "Shop Manager"
+      ],
+      "purpose": "Price lists tiers and validity",
+      "web_route": "/sales/price-lists",
+      "api_base": "/api/v1/sales/price-lists",
+      "fields": [
+        {
+          "name": "name",
+          "label": "Name",
+          "required": true,
+          "type_ref": "s",
+          "schema": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "widget": "text"
+        },
+        {
+          "name": "branchId",
+          "label": "Branch id",
+          "required": false,
+          "type_ref": "ref",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "widget": "reference-picker"
+        },
+        {
+          "name": "customerTier",
+          "label": "Customer tier",
+          "required": false,
+          "type_ref": "s",
+          "schema": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "widget": "text"
+        },
+        {
+          "name": "startsOn",
+          "label": "Starts on",
+          "required": true,
+          "type_ref": "date",
+          "schema": {
+            "type": "string",
+            "format": "date"
+          },
+          "widget": "date"
+        },
+        {
+          "name": "endsOn",
+          "label": "Ends on",
+          "required": false,
+          "type_ref": "date",
+          "schema": {
+            "type": "string",
+            "format": "date"
+          },
+          "widget": "date"
+        },
+        {
+          "name": "lines",
+          "label": "Lines",
+          "required": true,
+          "type_ref": "lines(partId:ref!,minQty:qty!,price:money!,taxIncluded:bool!)",
+          "schema": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "properties": {
+                "partId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "minQty": {
+                  "type": "string",
+                  "pattern": "^\\d+(\\.\\d{1,6})?$",
+                  "semantic": "strictly positive"
+                },
+                "price": {
+                  "type": "string",
+                  "pattern": "^\\d+(\\.\\d{1,6})?$",
+                  "semantic": "nonnegative input, XAF posted values integer; FX/calculation precision retained"
+                },
+                "taxIncluded": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "partId",
+                "minQty",
+                "price",
+                "taxIncluded"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "widget": "line-editor",
+          "line_fields": [
+            {
+              "name": "partId",
+              "label": "Part id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "minQty",
+              "label": "Min qty",
+              "required": true,
+              "type_ref": "qty",
+              "schema": {
+                "type": "string",
+                "pattern": "^\\d+(\\.\\d{1,6})?$",
+                "semantic": "strictly positive"
+              },
+              "widget": "decimal"
+            },
+            {
+              "name": "price",
+              "label": "Price",
+              "required": true,
+              "type_ref": "money",
+              "schema": {
+                "type": "string",
+                "pattern": "^\\d+(\\.\\d{1,6})?$",
+                "semantic": "nonnegative input, XAF posted values integer; FX/calculation precision retained"
+              },
+              "widget": "money"
+            },
+            {
+              "name": "taxIncluded",
+              "label": "Tax included",
+              "required": true,
+              "type_ref": "bool",
+              "schema": {
+                "type": "boolean"
+              },
+              "widget": "checkbox"
+            }
+          ]
+        }
+      ],
+      "states": [
+        "DRAFT",
+        "REVIEW",
+        "ACTIVE",
+        "RETIRED"
+      ],
+      "actions": [
+        {
+          "action": "create",
+          "label": "Create",
+          "allowed_from": [
+            "NEW"
+          ],
+          "next_state": "DRAFT",
+          "actors": [
+            "Salesperson",
+            "Shop Manager"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Prepare retail wholesale and tier prices",
+          "input_fields": [
+            {
+              "name": "name",
+              "label": "Name",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "branchId",
+              "label": "Branch id",
+              "required": false,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "customerTier",
+              "label": "Customer tier",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "startsOn",
+              "label": "Starts on",
+              "required": true,
+              "type_ref": "date",
+              "schema": {
+                "type": "string",
+                "format": "date"
+              },
+              "widget": "date"
+            },
+            {
+              "name": "endsOn",
+              "label": "Ends on",
+              "required": false,
+              "type_ref": "date",
+              "schema": {
+                "type": "string",
+                "format": "date"
+              },
+              "widget": "date"
+            },
+            {
+              "name": "lines",
+              "label": "Lines",
+              "required": true,
+              "type_ref": "lines(partId:ref!,minQty:qty!,price:money!,taxIncluded:bool!)",
+              "schema": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "partId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "minQty": {
+                      "type": "string",
+                      "pattern": "^\\d+(\\.\\d{1,6})?$",
+                      "semantic": "strictly positive"
+                    },
+                    "price": {
+                      "type": "string",
+                      "pattern": "^\\d+(\\.\\d{1,6})?$",
+                      "semantic": "nonnegative input, XAF posted values integer; FX/calculation precision retained"
+                    },
+                    "taxIncluded": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "partId",
+                    "minQty",
+                    "price",
+                    "taxIncluded"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "widget": "line-editor",
+              "line_fields": [
+                {
+                  "name": "partId",
+                  "label": "Part id",
+                  "required": true,
+                  "type_ref": "ref",
+                  "schema": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "widget": "reference-picker"
+                },
+                {
+                  "name": "minQty",
+                  "label": "Min qty",
+                  "required": true,
+                  "type_ref": "qty",
+                  "schema": {
+                    "type": "string",
+                    "pattern": "^\\d+(\\.\\d{1,6})?$",
+                    "semantic": "strictly positive"
+                  },
+                  "widget": "decimal"
+                },
+                {
+                  "name": "price",
+                  "label": "Price",
+                  "required": true,
+                  "type_ref": "money",
+                  "schema": {
+                    "type": "string",
+                    "pattern": "^\\d+(\\.\\d{1,6})?$",
+                    "semantic": "nonnegative input, XAF posted values integer; FX/calculation precision retained"
+                  },
+                  "widget": "money"
+                },
+                {
+                  "name": "taxIncluded",
+                  "label": "Tax included",
+                  "required": true,
+                  "type_ref": "bool",
+                  "schema": {
+                    "type": "boolean"
+                  },
+                  "widget": "checkbox"
+                }
+              ]
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "Deterministic price precedence; no overlapping equivalent rules; cost hidden from salesperson; approved sale retains snapshot"
+          ]
+        },
+        {
+          "action": "edit-draft",
+          "label": "Save draft",
+          "allowed_from": [
+            "DRAFT"
+          ],
+          "next_state": "DRAFT",
+          "actors": [
+            "Salesperson",
+            "Shop Manager"
+          ],
+          "executor": "authenticated human",
+          "effect": "Update only draft fields with optimistic version; record change history; no posting.",
+          "input_fields": [
+            {
+              "name": "name",
+              "label": "Name",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "branchId",
+              "label": "Branch id",
+              "required": false,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "customerTier",
+              "label": "Customer tier",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "startsOn",
+              "label": "Starts on",
+              "required": true,
+              "type_ref": "date",
+              "schema": {
+                "type": "string",
+                "format": "date"
+              },
+              "widget": "date"
+            },
+            {
+              "name": "endsOn",
+              "label": "Ends on",
+              "required": false,
+              "type_ref": "date",
+              "schema": {
+                "type": "string",
+                "format": "date"
+              },
+              "widget": "date"
+            },
+            {
+              "name": "lines",
+              "label": "Lines",
+              "required": true,
+              "type_ref": "lines(partId:ref!,minQty:qty!,price:money!,taxIncluded:bool!)",
+              "schema": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "partId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "minQty": {
+                      "type": "string",
+                      "pattern": "^\\d+(\\.\\d{1,6})?$",
+                      "semantic": "strictly positive"
+                    },
+                    "price": {
+                      "type": "string",
+                      "pattern": "^\\d+(\\.\\d{1,6})?$",
+                      "semantic": "nonnegative input, XAF posted values integer; FX/calculation precision retained"
+                    },
+                    "taxIncluded": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "partId",
+                    "minQty",
+                    "price",
+                    "taxIncluded"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "widget": "line-editor",
+              "line_fields": [
+                {
+                  "name": "partId",
+                  "label": "Part id",
+                  "required": true,
+                  "type_ref": "ref",
+                  "schema": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "widget": "reference-picker"
+                },
+                {
+                  "name": "minQty",
+                  "label": "Min qty",
+                  "required": true,
+                  "type_ref": "qty",
+                  "schema": {
+                    "type": "string",
+                    "pattern": "^\\d+(\\.\\d{1,6})?$",
+                    "semantic": "strictly positive"
+                  },
+                  "widget": "decimal"
+                },
+                {
+                  "name": "price",
+                  "label": "Price",
+                  "required": true,
+                  "type_ref": "money",
+                  "schema": {
+                    "type": "string",
+                    "pattern": "^\\d+(\\.\\d{1,6})?$",
+                    "semantic": "nonnegative input, XAF posted values integer; FX/calculation precision retained"
+                  },
+                  "widget": "money"
+                },
+                {
+                  "name": "taxIncluded",
+                  "label": "Tax included",
+                  "required": true,
+                  "type_ref": "bool",
+                  "schema": {
+                    "type": "boolean"
+                  },
+                  "widget": "checkbox"
+                }
+              ]
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key, payload hash and expected version",
+          "guards": [
+            "Deterministic price precedence; no overlapping equivalent rules; cost hidden from salesperson; approved sale retains snapshot"
+          ]
+        },
+        {
+          "action": "submit",
+          "label": "Submit",
+          "allowed_from": [
+            "DRAFT"
+          ],
+          "next_state": "REVIEW",
+          "actors": [
+            "Salesperson",
+            "Shop Manager"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Review floors margins and overlap",
+          "input_fields": [
+            {
+              "name": "notes",
+              "label": "Notes",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "Deterministic price precedence; no overlapping equivalent rules; cost hidden from salesperson; approved sale retains snapshot"
+          ]
+        },
+        {
+          "action": "approve",
+          "label": "Approve",
+          "allowed_from": [
+            "REVIEW"
+          ],
+          "next_state": "ACTIVE",
+          "actors": [
+            "Owner",
+            "Shop Manager"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Publish effective price version",
+          "input_fields": [
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "evidence",
+              "label": "Evidence",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "independent_review": true,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "Deterministic price precedence; no overlapping equivalent rules; cost hidden from salesperson; approved sale retains snapshot"
+          ]
+        },
+        {
+          "action": "retire",
+          "label": "Retire",
+          "allowed_from": [
+            "ACTIVE"
+          ],
+          "next_state": "RETIRED",
+          "actors": [
+            "Salesperson",
+            "Shop Manager"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "End future applicability",
+          "input_fields": [
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "evidence",
+              "label": "Evidence",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "Deterministic price precedence; no overlapping equivalent rules; cost hidden from salesperson; approved sale retains snapshot"
+          ]
+        }
+      ],
+      "business_guards": [
+        "Deterministic price precedence",
+        "no overlapping equivalent rules",
+        "cost hidden from salesperson",
+        "approved sale retains snapshot"
+      ],
+      "screen_ids": [
+        "M11-F01-L",
+        "M11-F01-D",
+        "M11-F01-A"
+      ],
+      "mobile": {
+        "mode": "read",
+        "route": "/(app)/sales/price-lists",
+        "detail_route": "/(app)/sales/price-lists/[id]",
+        "behavior": "Online scoped inquiry; heavy management edits on web; operational approvals online where authorized."
+      },
+      "data_contract": {
+        "ownership": "M11",
+        "storage": "Versioned domain aggregate or source-linked command record; persist only owning domain data; reuse baseline entity tables and migrations where already defined",
+        "common_columns": [
+          "id UUID",
+          "version BIGINT",
+          "business_id UUID",
+          "branch_id UUID where scoped",
+          "location_id UUID where scoped",
+          "created_by UUID",
+          "created_at TIMESTAMPTZ",
+          "updated_at TIMESTAMPTZ",
+          "state",
+          "correlation_id UUID"
+        ],
+        "fields": [
+          {
+            "name": "name",
+            "label": "Name",
+            "required": true,
+            "type_ref": "s",
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            },
+            "widget": "text"
+          },
+          {
+            "name": "branchId",
+            "label": "Branch id",
+            "required": false,
+            "type_ref": "ref",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "widget": "reference-picker"
+          },
+          {
+            "name": "customerTier",
+            "label": "Customer tier",
+            "required": false,
+            "type_ref": "s",
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            },
+            "widget": "text"
+          },
+          {
+            "name": "startsOn",
+            "label": "Starts on",
+            "required": true,
+            "type_ref": "date",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "widget": "date"
+          },
+          {
+            "name": "endsOn",
+            "label": "Ends on",
+            "required": false,
+            "type_ref": "date",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "widget": "date"
+          },
+          {
+            "name": "lines",
+            "label": "Lines",
+            "required": true,
+            "type_ref": "lines(partId:ref!,minQty:qty!,price:money!,taxIncluded:bool!)",
+            "schema": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "properties": {
+                  "partId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "minQty": {
+                    "type": "string",
+                    "pattern": "^\\d+(\\.\\d{1,6})?$",
+                    "semantic": "strictly positive"
+                  },
+                  "price": {
+                    "type": "string",
+                    "pattern": "^\\d+(\\.\\d{1,6})?$",
+                    "semantic": "nonnegative input, XAF posted values integer; FX/calculation precision retained"
+                  },
+                  "taxIncluded": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "partId",
+                  "minQty",
+                  "price",
+                  "taxIncluded"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "widget": "line-editor",
+            "line_fields": [
+              {
+                "name": "partId",
+                "label": "Part id",
+                "required": true,
+                "type_ref": "ref",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "widget": "reference-picker"
+              },
+              {
+                "name": "minQty",
+                "label": "Min qty",
+                "required": true,
+                "type_ref": "qty",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^\\d+(\\.\\d{1,6})?$",
+                  "semantic": "strictly positive"
+                },
+                "widget": "decimal"
+              },
+              {
+                "name": "price",
+                "label": "Price",
+                "required": true,
+                "type_ref": "money",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^\\d+(\\.\\d{1,6})?$",
+                  "semantic": "nonnegative input, XAF posted values integer; FX/calculation precision retained"
+                },
+                "widget": "money"
+              },
+              {
+                "name": "taxIncluded",
+                "label": "Tax included",
+                "required": true,
+                "type_ref": "bool",
+                "schema": {
+                  "type": "boolean"
+                },
+                "widget": "checkbox"
+              }
+            ]
+          }
+        ],
+        "constraints": [
+          "FKs for referenced domain IDs; validate same legal entity and authorized location",
+          "NOT NULL required fields (draft exceptions only as explicitly permitted)",
+          "UNIQUE business key per applicable domain; idempotency record unique on actor/device + key",
+          "Separate child line table for lines, indexed FK, exact decimal numeric; no arbitrary floating point",
+          "Posted facts append-only; projection rebuilt from source; versioned master data effective-dated",
+          "Deterministic price precedence; no overlapping equivalent rules; cost hidden from salesperson; approved sale retains snapshot"
+        ]
+      },
+      "reports_and_links": [
+        "Price history",
+        "discounts",
+        "quote conversion",
+        "margins",
+        "overrides"
+      ],
+      "dependencies": [
+        "M03",
+        "M04",
+        "M12"
+      ],
+      "baseline_features_retained": [
+        "Retail/wholesale price lists",
+        "customer-tier pricing",
+        "quantity breaks",
+        "validity dates",
+        "floor/margin limits",
+        "quote revisions",
+        "discount approval",
+        "tax snapshots",
+        "expiry and conversion",
+        "no stock reservation without explicit action"
+      ]
+    },
+    {
+      "id": "M11-F02",
+      "module_id": "M11",
+      "resource": "discount-requests",
+      "name": "Discount and price-floor exceptions",
+      "primary_actors": [
+        "Salesperson",
+        "Cashier"
+      ],
+      "reviewers": [
+        "Shop Manager",
+        "Owner"
+      ],
+      "purpose": "Discount and price-floor exceptions",
+      "web_route": "/sales/discount-requests",
+      "api_base": "/api/v1/sales/discount-requests",
+      "fields": [
+        {
+          "name": "saleOrQuoteId",
+          "label": "Sale or quote id",
+          "required": true,
+          "type_ref": "ref",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "widget": "reference-picker"
+        },
+        {
+          "name": "lineId",
+          "label": "Line id",
+          "required": true,
+          "type_ref": "ref",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "widget": "reference-picker"
+        },
+        {
+          "name": "proposedPrice",
+          "label": "Proposed price",
+          "required": true,
+          "type_ref": "money",
+          "schema": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,6})?$",
+            "semantic": "nonnegative input, XAF posted values integer; FX/calculation precision retained"
+          },
+          "widget": "money"
+        },
+        {
+          "name": "reason",
+          "label": "Reason",
+          "required": true,
+          "type_ref": "s",
+          "schema": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "widget": "text"
+        }
+      ],
+      "states": [
+        "DRAFT",
+        "REVIEW",
+        "APPROVED",
+        "REJECTED"
+      ],
+      "actions": [
+        {
+          "action": "create",
+          "label": "Create",
+          "allowed_from": [
+            "NEW"
+          ],
+          "next_state": "DRAFT",
+          "actors": [
+            "Salesperson",
+            "Cashier"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Request exact price override",
+          "input_fields": [
+            {
+              "name": "saleOrQuoteId",
+              "label": "Sale or quote id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "lineId",
+              "label": "Line id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "proposedPrice",
+              "label": "Proposed price",
+              "required": true,
+              "type_ref": "money",
+              "schema": {
+                "type": "string",
+                "pattern": "^\\d+(\\.\\d{1,6})?$",
+                "semantic": "nonnegative input, XAF posted values integer; FX/calculation precision retained"
+              },
+              "widget": "money"
+            },
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "Approver not requester; no reuse; approval invalid on quantity price customer change; negative price prohibited"
+          ],
+          "offline_capture": "Encrypted local draft/evidence only; no authoritative state or stock effect before sync, except separately signed grant commands under activated bounded policy."
+        },
+        {
+          "action": "edit-draft",
+          "label": "Save draft",
+          "allowed_from": [
+            "DRAFT"
+          ],
+          "next_state": "DRAFT",
+          "actors": [
+            "Salesperson",
+            "Cashier"
+          ],
+          "executor": "authenticated human",
+          "effect": "Update only draft fields with optimistic version; record change history; no posting.",
+          "input_fields": [
+            {
+              "name": "saleOrQuoteId",
+              "label": "Sale or quote id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "lineId",
+              "label": "Line id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "proposedPrice",
+              "label": "Proposed price",
+              "required": true,
+              "type_ref": "money",
+              "schema": {
+                "type": "string",
+                "pattern": "^\\d+(\\.\\d{1,6})?$",
+                "semantic": "nonnegative input, XAF posted values integer; FX/calculation precision retained"
+              },
+              "widget": "money"
+            },
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key, payload hash and expected version",
+          "guards": [
+            "Approver not requester; no reuse; approval invalid on quantity price customer change; negative price prohibited"
+          ]
+        },
+        {
+          "action": "submit",
+          "label": "Submit",
+          "allowed_from": [
+            "DRAFT"
+          ],
+          "next_state": "REVIEW",
+          "actors": [
+            "Salesperson",
+            "Cashier"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Evaluate price floor and limit",
+          "input_fields": [
+            {
+              "name": "notes",
+              "label": "Notes",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "Approver not requester; no reuse; approval invalid on quantity price customer change; negative price prohibited"
+          ]
+        },
+        {
+          "action": "approve",
+          "label": "Approve",
+          "allowed_from": [
+            "REVIEW"
+          ],
+          "next_state": "APPROVED",
+          "actors": [
+            "Shop Manager",
+            "Owner"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Issue one-document version-bound authorization",
+          "input_fields": [
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "evidence",
+              "label": "Evidence",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "independent_review": true,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "Approver not requester; no reuse; approval invalid on quantity price customer change; negative price prohibited"
+          ]
+        },
+        {
+          "action": "reject",
+          "label": "Reject",
+          "allowed_from": [
+            "REVIEW"
+          ],
+          "next_state": "REJECTED",
+          "actors": [
+            "Shop Manager",
+            "Owner"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Keep standard pricing",
+          "input_fields": [
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "evidence",
+              "label": "Evidence",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "independent_review": true,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "Approver not requester; no reuse; approval invalid on quantity price customer change; negative price prohibited"
+          ]
+        }
+      ],
+      "business_guards": [
+        "Approver not requester",
+        "no reuse",
+        "approval invalid on quantity price customer change",
+        "negative price prohibited"
+      ],
+      "screen_ids": [
+        "M11-F02-L",
+        "M11-F02-D",
+        "M11-F02-A"
+      ],
+      "mobile": {
+        "mode": "draft",
+        "route": "/(app)/sales/discount-requests",
+        "detail_route": "/(app)/sales/discount-requests/[id]",
+        "behavior": "Encrypted local draft where permitted; server rechecks current policy on submit; never posted offline."
+      },
+      "data_contract": {
+        "ownership": "M11",
+        "storage": "Versioned domain aggregate or source-linked command record; persist only owning domain data; reuse baseline entity tables and migrations where already defined",
+        "common_columns": [
+          "id UUID",
+          "version BIGINT",
+          "business_id UUID",
+          "branch_id UUID where scoped",
+          "location_id UUID where scoped",
+          "created_by UUID",
+          "created_at TIMESTAMPTZ",
+          "updated_at TIMESTAMPTZ",
+          "state",
+          "correlation_id UUID"
+        ],
+        "fields": [
+          {
+            "name": "saleOrQuoteId",
+            "label": "Sale or quote id",
+            "required": true,
+            "type_ref": "ref",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "widget": "reference-picker"
+          },
+          {
+            "name": "lineId",
+            "label": "Line id",
+            "required": true,
+            "type_ref": "ref",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "widget": "reference-picker"
+          },
+          {
+            "name": "proposedPrice",
+            "label": "Proposed price",
+            "required": true,
+            "type_ref": "money",
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d+(\\.\\d{1,6})?$",
+              "semantic": "nonnegative input, XAF posted values integer; FX/calculation precision retained"
+            },
+            "widget": "money"
+          },
+          {
+            "name": "reason",
+            "label": "Reason",
+            "required": true,
+            "type_ref": "s",
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            },
+            "widget": "text"
+          }
+        ],
+        "constraints": [
+          "FKs for referenced domain IDs; validate same legal entity and authorized location",
+          "NOT NULL required fields (draft exceptions only as explicitly permitted)",
+          "UNIQUE business key per applicable domain; idempotency record unique on actor/device + key",
+          "Separate child line table for lines, indexed FK, exact decimal numeric; no arbitrary floating point",
+          "Posted facts append-only; projection rebuilt from source; versioned master data effective-dated",
+          "Approver not requester; no reuse; approval invalid on quantity price customer change; negative price prohibited"
+        ]
+      },
+      "reports_and_links": [
+        "Price history",
+        "discounts",
+        "quote conversion",
+        "margins",
+        "overrides"
+      ],
+      "dependencies": [
+        "M03",
+        "M04",
+        "M12"
+      ],
+      "baseline_features_retained": [
+        "Retail/wholesale price lists",
+        "customer-tier pricing",
+        "quantity breaks",
+        "validity dates",
+        "floor/margin limits",
+        "quote revisions",
+        "discount approval",
+        "tax snapshots",
+        "expiry and conversion",
+        "no stock reservation without explicit action"
+      ]
+    },
+    {
+      "id": "M11-F03",
+      "module_id": "M11",
+      "resource": "quotations",
+      "name": "Quote creation revision and conversion",
+      "primary_actors": [
+        "Salesperson",
+        "Shop Manager"
+      ],
+      "reviewers": [
+        "Shop Manager"
+      ],
+      "purpose": "Quote creation revision and conversion",
+      "web_route": "/sales/quotations",
+      "api_base": "/api/v1/sales/quotations",
+      "fields": [
+        {
+          "name": "customerId",
+          "label": "Customer id",
+          "required": false,
+          "type_ref": "ref",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "widget": "reference-picker"
+        },
+        {
+          "name": "locationId",
+          "label": "Location id",
+          "required": true,
+          "type_ref": "ref",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "widget": "reference-picker"
+        },
+        {
+          "name": "validUntil",
+          "label": "Valid until",
+          "required": true,
+          "type_ref": "date",
+          "schema": {
+            "type": "string",
+            "format": "date"
+          },
+          "widget": "date"
+        },
+        {
+          "name": "lines",
+          "label": "Lines",
+          "required": true,
+          "type_ref": "lines(partId:ref!,qty:qty!,unitPrice:money!,taxCode:ref!)",
+          "schema": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "properties": {
+                "partId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "qty": {
+                  "type": "string",
+                  "pattern": "^\\d+(\\.\\d{1,6})?$",
+                  "semantic": "strictly positive"
+                },
+                "unitPrice": {
+                  "type": "string",
+                  "pattern": "^\\d+(\\.\\d{1,6})?$",
+                  "semantic": "nonnegative input, XAF posted values integer; FX/calculation precision retained"
+                },
+                "taxCode": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              },
+              "required": [
+                "partId",
+                "qty",
+                "unitPrice",
+                "taxCode"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "widget": "line-editor",
+          "line_fields": [
+            {
+              "name": "partId",
+              "label": "Part id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "qty",
+              "label": "Qty",
+              "required": true,
+              "type_ref": "qty",
+              "schema": {
+                "type": "string",
+                "pattern": "^\\d+(\\.\\d{1,6})?$",
+                "semantic": "strictly positive"
+              },
+              "widget": "decimal"
+            },
+            {
+              "name": "unitPrice",
+              "label": "Unit price",
+              "required": true,
+              "type_ref": "money",
+              "schema": {
+                "type": "string",
+                "pattern": "^\\d+(\\.\\d{1,6})?$",
+                "semantic": "nonnegative input, XAF posted values integer; FX/calculation precision retained"
+              },
+              "widget": "money"
+            },
+            {
+              "name": "taxCode",
+              "label": "Tax code",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            }
+          ]
+        },
+        {
+          "name": "notes",
+          "label": "Notes",
+          "required": false,
+          "type_ref": "s",
+          "schema": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "widget": "text"
+        }
+      ],
+      "states": [
+        "DRAFT",
+        "ISSUED",
+        "ACCEPTED",
+        "CONVERTED"
+      ],
+      "actions": [
+        {
+          "action": "create",
+          "label": "Create",
+          "allowed_from": [
+            "NEW"
+          ],
+          "next_state": "DRAFT",
+          "actors": [
+            "Salesperson",
+            "Shop Manager"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Prepare priced quote",
+          "input_fields": [
+            {
+              "name": "customerId",
+              "label": "Customer id",
+              "required": false,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "locationId",
+              "label": "Location id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "validUntil",
+              "label": "Valid until",
+              "required": true,
+              "type_ref": "date",
+              "schema": {
+                "type": "string",
+                "format": "date"
+              },
+              "widget": "date"
+            },
+            {
+              "name": "lines",
+              "label": "Lines",
+              "required": true,
+              "type_ref": "lines(partId:ref!,qty:qty!,unitPrice:money!,taxCode:ref!)",
+              "schema": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "partId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "qty": {
+                      "type": "string",
+                      "pattern": "^\\d+(\\.\\d{1,6})?$",
+                      "semantic": "strictly positive"
+                    },
+                    "unitPrice": {
+                      "type": "string",
+                      "pattern": "^\\d+(\\.\\d{1,6})?$",
+                      "semantic": "nonnegative input, XAF posted values integer; FX/calculation precision retained"
+                    },
+                    "taxCode": {
+                      "type": "string",
+                      "format": "uuid"
+                    }
+                  },
+                  "required": [
+                    "partId",
+                    "qty",
+                    "unitPrice",
+                    "taxCode"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "widget": "line-editor",
+              "line_fields": [
+                {
+                  "name": "partId",
+                  "label": "Part id",
+                  "required": true,
+                  "type_ref": "ref",
+                  "schema": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "widget": "reference-picker"
+                },
+                {
+                  "name": "qty",
+                  "label": "Qty",
+                  "required": true,
+                  "type_ref": "qty",
+                  "schema": {
+                    "type": "string",
+                    "pattern": "^\\d+(\\.\\d{1,6})?$",
+                    "semantic": "strictly positive"
+                  },
+                  "widget": "decimal"
+                },
+                {
+                  "name": "unitPrice",
+                  "label": "Unit price",
+                  "required": true,
+                  "type_ref": "money",
+                  "schema": {
+                    "type": "string",
+                    "pattern": "^\\d+(\\.\\d{1,6})?$",
+                    "semantic": "nonnegative input, XAF posted values integer; FX/calculation precision retained"
+                  },
+                  "widget": "money"
+                },
+                {
+                  "name": "taxCode",
+                  "label": "Tax code",
+                  "required": true,
+                  "type_ref": "ref",
+                  "schema": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "widget": "reference-picker"
+                }
+              ]
+            },
+            {
+              "name": "notes",
+              "label": "Notes",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "No stock held by default; conversion rechecks price expiry availability and credit; discount requires authorization"
+          ],
+          "offline_capture": "Encrypted local draft/evidence only; no authoritative state or stock effect before sync, except separately signed grant commands under activated bounded policy."
+        },
+        {
+          "action": "edit-draft",
+          "label": "Save draft",
+          "allowed_from": [
+            "DRAFT"
+          ],
+          "next_state": "DRAFT",
+          "actors": [
+            "Salesperson",
+            "Shop Manager"
+          ],
+          "executor": "authenticated human",
+          "effect": "Update only draft fields with optimistic version; record change history; no posting.",
+          "input_fields": [
+            {
+              "name": "customerId",
+              "label": "Customer id",
+              "required": false,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "locationId",
+              "label": "Location id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "validUntil",
+              "label": "Valid until",
+              "required": true,
+              "type_ref": "date",
+              "schema": {
+                "type": "string",
+                "format": "date"
+              },
+              "widget": "date"
+            },
+            {
+              "name": "lines",
+              "label": "Lines",
+              "required": true,
+              "type_ref": "lines(partId:ref!,qty:qty!,unitPrice:money!,taxCode:ref!)",
+              "schema": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "partId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "qty": {
+                      "type": "string",
+                      "pattern": "^\\d+(\\.\\d{1,6})?$",
+                      "semantic": "strictly positive"
+                    },
+                    "unitPrice": {
+                      "type": "string",
+                      "pattern": "^\\d+(\\.\\d{1,6})?$",
+                      "semantic": "nonnegative input, XAF posted values integer; FX/calculation precision retained"
+                    },
+                    "taxCode": {
+                      "type": "string",
+                      "format": "uuid"
+                    }
+                  },
+                  "required": [
+                    "partId",
+                    "qty",
+                    "unitPrice",
+                    "taxCode"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "widget": "line-editor",
+              "line_fields": [
+                {
+                  "name": "partId",
+                  "label": "Part id",
+                  "required": true,
+                  "type_ref": "ref",
+                  "schema": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "widget": "reference-picker"
+                },
+                {
+                  "name": "qty",
+                  "label": "Qty",
+                  "required": true,
+                  "type_ref": "qty",
+                  "schema": {
+                    "type": "string",
+                    "pattern": "^\\d+(\\.\\d{1,6})?$",
+                    "semantic": "strictly positive"
+                  },
+                  "widget": "decimal"
+                },
+                {
+                  "name": "unitPrice",
+                  "label": "Unit price",
+                  "required": true,
+                  "type_ref": "money",
+                  "schema": {
+                    "type": "string",
+                    "pattern": "^\\d+(\\.\\d{1,6})?$",
+                    "semantic": "nonnegative input, XAF posted values integer; FX/calculation precision retained"
+                  },
+                  "widget": "money"
+                },
+                {
+                  "name": "taxCode",
+                  "label": "Tax code",
+                  "required": true,
+                  "type_ref": "ref",
+                  "schema": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "widget": "reference-picker"
+                }
+              ]
+            },
+            {
+              "name": "notes",
+              "label": "Notes",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key, payload hash and expected version",
+          "guards": [
+            "No stock held by default; conversion rechecks price expiry availability and credit; discount requires authorization"
+          ]
+        },
+        {
+          "action": "issue",
+          "label": "Issue",
+          "allowed_from": [
+            "DRAFT"
+          ],
+          "next_state": "ISSUED",
+          "actors": [
+            "Salesperson",
+            "Shop Manager"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Snapshot tax price and terms",
+          "input_fields": [
+            {
+              "name": "notes",
+              "label": "Notes",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "No stock held by default; conversion rechecks price expiry availability and credit; discount requires authorization"
+          ]
+        },
+        {
+          "action": "revise",
+          "label": "Revise",
+          "allowed_from": [
+            "ISSUED",
+            "ACCEPTED"
+          ],
+          "next_state": "DRAFT",
+          "actors": [
+            "Salesperson",
+            "Shop Manager"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Create new revision",
+          "input_fields": [
+            {
+              "name": "notes",
+              "label": "Notes",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "No stock held by default; conversion rechecks price expiry availability and credit; discount requires authorization"
+          ]
+        },
+        {
+          "action": "accept",
+          "label": "Accept",
+          "allowed_from": [
+            "ISSUED"
+          ],
+          "next_state": "ACCEPTED",
+          "actors": [
+            "Salesperson",
+            "Shop Manager"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Record customer acceptance",
+          "input_fields": [
+            {
+              "name": "notes",
+              "label": "Notes",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "No stock held by default; conversion rechecks price expiry availability and credit; discount requires authorization"
+          ]
+        },
+        {
+          "action": "convert",
+          "label": "Convert",
+          "allowed_from": [
+            "ACCEPTED"
+          ],
+          "next_state": "CONVERTED",
+          "actors": [
+            "Salesperson",
+            "Shop Manager"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Create linked sale draft",
+          "input_fields": [
+            {
+              "name": "notes",
+              "label": "Notes",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "No stock held by default; conversion rechecks price expiry availability and credit; discount requires authorization"
+          ]
+        }
+      ],
+      "business_guards": [
+        "No stock held by default",
+        "conversion rechecks price expiry availability and credit",
+        "discount requires authorization"
+      ],
+      "screen_ids": [
+        "M11-F03-L",
+        "M11-F03-D",
+        "M11-F03-A"
+      ],
+      "mobile": {
+        "mode": "draft",
+        "route": "/(app)/sales/quotations",
+        "detail_route": "/(app)/sales/quotations/[id]",
+        "behavior": "Encrypted local draft where permitted; server rechecks current policy on submit; never posted offline."
+      },
+      "data_contract": {
+        "ownership": "M11",
+        "storage": "Versioned domain aggregate or source-linked command record; persist only owning domain data; reuse baseline entity tables and migrations where already defined",
+        "common_columns": [
+          "id UUID",
+          "version BIGINT",
+          "business_id UUID",
+          "branch_id UUID where scoped",
+          "location_id UUID where scoped",
+          "created_by UUID",
+          "created_at TIMESTAMPTZ",
+          "updated_at TIMESTAMPTZ",
+          "state",
+          "correlation_id UUID"
+        ],
+        "fields": [
+          {
+            "name": "customerId",
+            "label": "Customer id",
+            "required": false,
+            "type_ref": "ref",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "widget": "reference-picker"
+          },
+          {
+            "name": "locationId",
+            "label": "Location id",
+            "required": true,
+            "type_ref": "ref",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "widget": "reference-picker"
+          },
+          {
+            "name": "validUntil",
+            "label": "Valid until",
+            "required": true,
+            "type_ref": "date",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "widget": "date"
+          },
+          {
+            "name": "lines",
+            "label": "Lines",
+            "required": true,
+            "type_ref": "lines(partId:ref!,qty:qty!,unitPrice:money!,taxCode:ref!)",
+            "schema": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "properties": {
+                  "partId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "qty": {
+                    "type": "string",
+                    "pattern": "^\\d+(\\.\\d{1,6})?$",
+                    "semantic": "strictly positive"
+                  },
+                  "unitPrice": {
+                    "type": "string",
+                    "pattern": "^\\d+(\\.\\d{1,6})?$",
+                    "semantic": "nonnegative input, XAF posted values integer; FX/calculation precision retained"
+                  },
+                  "taxCode": {
+                    "type": "string",
+                    "format": "uuid"
+                  }
+                },
+                "required": [
+                  "partId",
+                  "qty",
+                  "unitPrice",
+                  "taxCode"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "widget": "line-editor",
+            "line_fields": [
+              {
+                "name": "partId",
+                "label": "Part id",
+                "required": true,
+                "type_ref": "ref",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "widget": "reference-picker"
+              },
+              {
+                "name": "qty",
+                "label": "Qty",
+                "required": true,
+                "type_ref": "qty",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^\\d+(\\.\\d{1,6})?$",
+                  "semantic": "strictly positive"
+                },
+                "widget": "decimal"
+              },
+              {
+                "name": "unitPrice",
+                "label": "Unit price",
+                "required": true,
+                "type_ref": "money",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^\\d+(\\.\\d{1,6})?$",
+                  "semantic": "nonnegative input, XAF posted values integer; FX/calculation precision retained"
+                },
+                "widget": "money"
+              },
+              {
+                "name": "taxCode",
+                "label": "Tax code",
+                "required": true,
+                "type_ref": "ref",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "widget": "reference-picker"
+              }
+            ]
+          },
+          {
+            "name": "notes",
+            "label": "Notes",
+            "required": false,
+            "type_ref": "s",
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            },
+            "widget": "text"
+          }
+        ],
+        "constraints": [
+          "FKs for referenced domain IDs; validate same legal entity and authorized location",
+          "NOT NULL required fields (draft exceptions only as explicitly permitted)",
+          "UNIQUE business key per applicable domain; idempotency record unique on actor/device + key",
+          "Separate child line table for lines, indexed FK, exact decimal numeric; no arbitrary floating point",
+          "Posted facts append-only; projection rebuilt from source; versioned master data effective-dated",
+          "No stock held by default; conversion rechecks price expiry availability and credit; discount requires authorization"
+        ]
+      },
+      "reports_and_links": [
+        "Price history",
+        "discounts",
+        "quote conversion",
+        "margins",
+        "overrides"
+      ],
+      "dependencies": [
+        "M03",
+        "M04",
+        "M12"
+      ],
+      "baseline_features_retained": [
+        "Retail/wholesale price lists",
+        "customer-tier pricing",
+        "quantity breaks",
+        "validity dates",
+        "floor/margin limits",
+        "quote revisions",
+        "discount approval",
+        "tax snapshots",
+        "expiry and conversion",
+        "no stock reservation without explicit action"
+      ]
+    }
+  ],
+  "screens": [
+    {
+      "module_id": "M11",
+      "feature_id": "M11-F01",
+      "title": "Price lists tiers and validity",
+      "icon": "Tags",
+      "roles": [
+        "Salesperson",
+        "Shop Manager",
+        "Owner"
+      ],
+      "scope": "company/branch/location/self plus field ACL and server permittedActions",
+      "state_contract": "UX-STATE-01",
+      "accessibility": "UX-A11Y-01",
+      "mobile_mode": "read",
+      "id": "M11-F01-L",
+      "type": "list_or_inquiry",
+      "route": "/sales/price-lists",
+      "layout": "UX-LIST-01",
+      "columns": [
+        {
+          "field": "name",
+          "label": "Name",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "branchId",
+          "label": "Branch id",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "customerTier",
+          "label": "Customer tier",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "startsOn",
+          "label": "Starts on",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": false,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "status",
+          "label": "Status",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        }
+      ],
+      "filters": [
+        {
+          "field": "branchId",
+          "control": "typed picker from domain schema",
+          "server_side": true
+        },
+        {
+          "field": "status",
+          "control": "typed picker from domain schema",
+          "server_side": true
+        }
+      ],
+      "primary_action": "create",
+      "row_action": "Open detail if allowed",
+      "empty_copy": "No records match your filters. Clear filters or start an authorized action.",
+      "default_page_size": 25,
+      "sort": "stable domain timestamp desc then ID; master data label asc then ID"
+    },
+    {
+      "module_id": "M11",
+      "feature_id": "M11-F01",
+      "title": "Price lists tiers and validity",
+      "icon": "Tags",
+      "roles": [
+        "Salesperson",
+        "Shop Manager",
+        "Owner"
+      ],
+      "scope": "company/branch/location/self plus field ACL and server permittedActions",
+      "state_contract": "UX-STATE-01",
+      "accessibility": "UX-A11Y-01",
+      "mobile_mode": "read",
+      "id": "M11-F01-D",
+      "type": "detail",
+      "route": "/sales/price-lists/:id",
+      "layout": "UX-DETAIL-01",
+      "header_fields": [
+        "name",
+        "branchId",
+        "customerTier",
+        "status"
+      ],
+      "tabs": [
+        {
+          "label": "Overview",
+          "fields": [
+            "name",
+            "branchId",
+            "customerTier",
+            "startsOn",
+            "endsOn",
+            "lines",
+            "name",
+            "branchId",
+            "customerTier",
+            "startsOn",
+            "status"
+          ]
+        },
+        {
+          "label": "History",
+          "content": "Scoped audit and state timeline; before/after redacted"
+        },
+        {
+          "label": "Related records",
+          "content": "Authorized linked source documents, approvals, postings and exceptions"
+        }
+      ],
+      "actions": [
+        "edit-draft",
+        "submit",
+        "approve",
+        "retire"
+      ],
+      "read_only": false
+    },
+    {
+      "module_id": "M11",
+      "feature_id": "M11-F01",
+      "title": "Price lists tiers and validity",
+      "icon": "Tags",
+      "roles": [
+        "Salesperson",
+        "Shop Manager",
+        "Owner"
+      ],
+      "scope": "company/branch/location/self plus field ACL and server permittedActions",
+      "state_contract": "UX-STATE-01",
+      "accessibility": "UX-A11Y-01",
+      "mobile_mode": "read",
+      "id": "M11-F01-A",
+      "type": "action_form",
+      "route": "/sales/price-lists/:id/actions/:action",
+      "create_route": "/sales/price-lists/new",
+      "layout": "UX-FORM-01",
+      "forms": [
+        {
+          "action": "create",
+          "fields": [
+            {
+              "name": "name",
+              "label": "Name",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "branchId",
+              "label": "Branch id",
+              "required": false,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "customerTier",
+              "label": "Customer tier",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "startsOn",
+              "label": "Starts on",
+              "required": true,
+              "type_ref": "date",
+              "schema": {
+                "type": "string",
+                "format": "date"
+              },
+              "widget": "date"
+            },
+            {
+              "name": "endsOn",
+              "label": "Ends on",
+              "required": false,
+              "type_ref": "date",
+              "schema": {
+                "type": "string",
+                "format": "date"
+              },
+              "widget": "date"
+            },
+            {
+              "name": "lines",
+              "label": "Lines",
+              "required": true,
+              "type_ref": "lines(partId:ref!,minQty:qty!,price:money!,taxIncluded:bool!)",
+              "schema": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "partId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "minQty": {
+                      "type": "string",
+                      "pattern": "^\\d+(\\.\\d{1,6})?$",
+                      "semantic": "strictly positive"
+                    },
+                    "price": {
+                      "type": "string",
+                      "pattern": "^\\d+(\\.\\d{1,6})?$",
+                      "semantic": "nonnegative input, XAF posted values integer; FX/calculation precision retained"
+                    },
+                    "taxIncluded": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "partId",
+                    "minQty",
+                    "price",
+                    "taxIncluded"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "widget": "line-editor",
+              "line_fields": [
+                {
+                  "name": "partId",
+                  "label": "Part id",
+                  "required": true,
+                  "type_ref": "ref",
+                  "schema": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "widget": "reference-picker"
+                },
+                {
+                  "name": "minQty",
+                  "label": "Min qty",
+                  "required": true,
+                  "type_ref": "qty",
+                  "schema": {
+                    "type": "string",
+                    "pattern": "^\\d+(\\.\\d{1,6})?$",
+                    "semantic": "strictly positive"
+                  },
+                  "widget": "decimal"
+                },
+                {
+                  "name": "price",
+                  "label": "Price",
+                  "required": true,
+                  "type_ref": "money",
+                  "schema": {
+                    "type": "string",
+                    "pattern": "^\\d+(\\.\\d{1,6})?$",
+                    "semantic": "nonnegative input, XAF posted values integer; FX/calculation precision retained"
+                  },
+                  "widget": "money"
+                },
+                {
+                  "name": "taxIncluded",
+                  "label": "Tax included",
+                  "required": true,
+                  "type_ref": "bool",
+                  "schema": {
+                    "type": "boolean"
+                  },
+                  "widget": "checkbox"
+                }
+              ]
+            }
+          ],
+          "confirmation": "inline preview and validation"
+        },
+        {
+          "action": "edit-draft",
+          "fields": [
+            {
+              "name": "name",
+              "label": "Name",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "branchId",
+              "label": "Branch id",
+              "required": false,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "customerTier",
+              "label": "Customer tier",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "startsOn",
+              "label": "Starts on",
+              "required": true,
+              "type_ref": "date",
+              "schema": {
+                "type": "string",
+                "format": "date"
+              },
+              "widget": "date"
+            },
+            {
+              "name": "endsOn",
+              "label": "Ends on",
+              "required": false,
+              "type_ref": "date",
+              "schema": {
+                "type": "string",
+                "format": "date"
+              },
+              "widget": "date"
+            },
+            {
+              "name": "lines",
+              "label": "Lines",
+              "required": true,
+              "type_ref": "lines(partId:ref!,minQty:qty!,price:money!,taxIncluded:bool!)",
+              "schema": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "partId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "minQty": {
+                      "type": "string",
+                      "pattern": "^\\d+(\\.\\d{1,6})?$",
+                      "semantic": "strictly positive"
+                    },
+                    "price": {
+                      "type": "string",
+                      "pattern": "^\\d+(\\.\\d{1,6})?$",
+                      "semantic": "nonnegative input, XAF posted values integer; FX/calculation precision retained"
+                    },
+                    "taxIncluded": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "partId",
+                    "minQty",
+                    "price",
+                    "taxIncluded"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "widget": "line-editor",
+              "line_fields": [
+                {
+                  "name": "partId",
+                  "label": "Part id",
+                  "required": true,
+                  "type_ref": "ref",
+                  "schema": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "widget": "reference-picker"
+                },
+                {
+                  "name": "minQty",
+                  "label": "Min qty",
+                  "required": true,
+                  "type_ref": "qty",
+                  "schema": {
+                    "type": "string",
+                    "pattern": "^\\d+(\\.\\d{1,6})?$",
+                    "semantic": "strictly positive"
+                  },
+                  "widget": "decimal"
+                },
+                {
+                  "name": "price",
+                  "label": "Price",
+                  "required": true,
+                  "type_ref": "money",
+                  "schema": {
+                    "type": "string",
+                    "pattern": "^\\d+(\\.\\d{1,6})?$",
+                    "semantic": "nonnegative input, XAF posted values integer; FX/calculation precision retained"
+                  },
+                  "widget": "money"
+                },
+                {
+                  "name": "taxIncluded",
+                  "label": "Tax included",
+                  "required": true,
+                  "type_ref": "bool",
+                  "schema": {
+                    "type": "boolean"
+                  },
+                  "widget": "checkbox"
+                }
+              ]
+            }
+          ],
+          "confirmation": "inline preview and validation"
+        },
+        {
+          "action": "submit",
+          "fields": [
+            {
+              "name": "notes",
+              "label": "Notes",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "confirmation": "inline preview and validation"
+        },
+        {
+          "action": "approve",
+          "fields": [
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "evidence",
+              "label": "Evidence",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "confirmation": "UX-CONFIRM-01"
+        },
+        {
+          "action": "retire",
+          "fields": [
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "evidence",
+              "label": "Evidence",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "confirmation": "UX-CONFIRM-01"
+        }
+      ],
+      "footer": [
+        "Cancel",
+        "Save draft where allowed",
+        "Submit named action"
+      ],
+      "no_optimistic_success": true
+    },
+    {
+      "module_id": "M11",
+      "feature_id": "M11-F02",
+      "title": "Discount and price-floor exceptions",
+      "icon": "Tags",
+      "roles": [
+        "Salesperson",
+        "Cashier",
+        "Shop Manager",
+        "Owner"
+      ],
+      "scope": "company/branch/location/self plus field ACL and server permittedActions",
+      "state_contract": "UX-STATE-01",
+      "accessibility": "UX-A11Y-01",
+      "mobile_mode": "draft",
+      "id": "M11-F02-L",
+      "type": "list_or_inquiry",
+      "route": "/sales/discount-requests",
+      "layout": "UX-LIST-01",
+      "columns": [
+        {
+          "field": "saleOrQuoteId",
+          "label": "Sale or quote id",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "lineId",
+          "label": "Line id",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "proposedPrice",
+          "label": "Proposed price",
+          "align": "right",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "status",
+          "label": "Status",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        }
+      ],
+      "filters": [
+        {
+          "field": "status",
+          "control": "typed picker from domain schema",
+          "server_side": true
+        }
+      ],
+      "primary_action": "create",
+      "row_action": "Open detail if allowed",
+      "empty_copy": "No records match your filters. Clear filters or start an authorized action.",
+      "default_page_size": 25,
+      "sort": "stable domain timestamp desc then ID; master data label asc then ID"
+    },
+    {
+      "module_id": "M11",
+      "feature_id": "M11-F02",
+      "title": "Discount and price-floor exceptions",
+      "icon": "Tags",
+      "roles": [
+        "Salesperson",
+        "Cashier",
+        "Shop Manager",
+        "Owner"
+      ],
+      "scope": "company/branch/location/self plus field ACL and server permittedActions",
+      "state_contract": "UX-STATE-01",
+      "accessibility": "UX-A11Y-01",
+      "mobile_mode": "draft",
+      "id": "M11-F02-D",
+      "type": "detail",
+      "route": "/sales/discount-requests/:id",
+      "layout": "UX-DETAIL-01",
+      "header_fields": [
+        "saleOrQuoteId",
+        "lineId",
+        "proposedPrice",
+        "status"
+      ],
+      "tabs": [
+        {
+          "label": "Overview",
+          "fields": [
+            "saleOrQuoteId",
+            "lineId",
+            "proposedPrice",
+            "reason",
+            "saleOrQuoteId",
+            "lineId",
+            "proposedPrice",
+            "status"
+          ]
+        },
+        {
+          "label": "History",
+          "content": "Scoped audit and state timeline; before/after redacted"
+        },
+        {
+          "label": "Related records",
+          "content": "Authorized linked source documents, approvals, postings and exceptions"
+        }
+      ],
+      "actions": [
+        "edit-draft",
+        "submit",
+        "approve",
+        "reject"
+      ],
+      "read_only": false
+    },
+    {
+      "module_id": "M11",
+      "feature_id": "M11-F02",
+      "title": "Discount and price-floor exceptions",
+      "icon": "Tags",
+      "roles": [
+        "Salesperson",
+        "Cashier",
+        "Shop Manager",
+        "Owner"
+      ],
+      "scope": "company/branch/location/self plus field ACL and server permittedActions",
+      "state_contract": "UX-STATE-01",
+      "accessibility": "UX-A11Y-01",
+      "mobile_mode": "draft",
+      "id": "M11-F02-A",
+      "type": "action_form",
+      "route": "/sales/discount-requests/:id/actions/:action",
+      "create_route": "/sales/discount-requests/new",
+      "layout": "UX-FORM-01",
+      "forms": [
+        {
+          "action": "create",
+          "fields": [
+            {
+              "name": "saleOrQuoteId",
+              "label": "Sale or quote id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "lineId",
+              "label": "Line id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "proposedPrice",
+              "label": "Proposed price",
+              "required": true,
+              "type_ref": "money",
+              "schema": {
+                "type": "string",
+                "pattern": "^\\d+(\\.\\d{1,6})?$",
+                "semantic": "nonnegative input, XAF posted values integer; FX/calculation precision retained"
+              },
+              "widget": "money"
+            },
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "confirmation": "inline preview and validation"
+        },
+        {
+          "action": "edit-draft",
+          "fields": [
+            {
+              "name": "saleOrQuoteId",
+              "label": "Sale or quote id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "lineId",
+              "label": "Line id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "proposedPrice",
+              "label": "Proposed price",
+              "required": true,
+              "type_ref": "money",
+              "schema": {
+                "type": "string",
+                "pattern": "^\\d+(\\.\\d{1,6})?$",
+                "semantic": "nonnegative input, XAF posted values integer; FX/calculation precision retained"
+              },
+              "widget": "money"
+            },
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "confirmation": "inline preview and validation"
+        },
+        {
+          "action": "submit",
+          "fields": [
+            {
+              "name": "notes",
+              "label": "Notes",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "confirmation": "inline preview and validation"
+        },
+        {
+          "action": "approve",
+          "fields": [
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "evidence",
+              "label": "Evidence",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "confirmation": "UX-CONFIRM-01"
+        },
+        {
+          "action": "reject",
+          "fields": [
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "evidence",
+              "label": "Evidence",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "confirmation": "UX-CONFIRM-01"
+        }
+      ],
+      "footer": [
+        "Cancel",
+        "Save draft where allowed",
+        "Submit named action"
+      ],
+      "no_optimistic_success": true
+    },
+    {
+      "module_id": "M11",
+      "feature_id": "M11-F03",
+      "title": "Quote creation revision and conversion",
+      "icon": "Tags",
+      "roles": [
+        "Salesperson",
+        "Shop Manager"
+      ],
+      "scope": "company/branch/location/self plus field ACL and server permittedActions",
+      "state_contract": "UX-STATE-01",
+      "accessibility": "UX-A11Y-01",
+      "mobile_mode": "draft",
+      "id": "M11-F03-L",
+      "type": "list_or_inquiry",
+      "route": "/sales/quotations",
+      "layout": "UX-LIST-01",
+      "columns": [
+        {
+          "field": "reference",
+          "label": "Reference",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "customerId",
+          "label": "Customer id",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "validUntil",
+          "label": "Valid until",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "total",
+          "label": "Total",
+          "align": "right",
+          "sortable": true,
+          "mobile_priority": false,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "status",
+          "label": "Status",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        }
+      ],
+      "filters": [
+        {
+          "field": "locationId",
+          "control": "typed picker from domain schema",
+          "server_side": true
+        },
+        {
+          "field": "status",
+          "control": "typed picker from domain schema",
+          "server_side": true
+        }
+      ],
+      "primary_action": "create",
+      "row_action": "Open detail if allowed",
+      "empty_copy": "No records match your filters. Clear filters or start an authorized action.",
+      "default_page_size": 25,
+      "sort": "stable domain timestamp desc then ID; master data label asc then ID"
+    },
+    {
+      "module_id": "M11",
+      "feature_id": "M11-F03",
+      "title": "Quote creation revision and conversion",
+      "icon": "Tags",
+      "roles": [
+        "Salesperson",
+        "Shop Manager"
+      ],
+      "scope": "company/branch/location/self plus field ACL and server permittedActions",
+      "state_contract": "UX-STATE-01",
+      "accessibility": "UX-A11Y-01",
+      "mobile_mode": "draft",
+      "id": "M11-F03-D",
+      "type": "detail",
+      "route": "/sales/quotations/:id",
+      "layout": "UX-DETAIL-01",
+      "header_fields": [
+        "reference",
+        "customerId",
+        "validUntil",
+        "status"
+      ],
+      "tabs": [
+        {
+          "label": "Overview",
+          "fields": [
+            "customerId",
+            "locationId",
+            "validUntil",
+            "lines",
+            "notes",
+            "reference",
+            "customerId",
+            "validUntil",
+            "total",
+            "status"
+          ]
+        },
+        {
+          "label": "History",
+          "content": "Scoped audit and state timeline; before/after redacted"
+        },
+        {
+          "label": "Related records",
+          "content": "Authorized linked source documents, approvals, postings and exceptions"
+        }
+      ],
+      "actions": [
+        "edit-draft",
+        "issue",
+        "revise",
+        "accept",
+        "convert"
+      ],
+      "read_only": false
+    },
+    {
+      "module_id": "M11",
+      "feature_id": "M11-F03",
+      "title": "Quote creation revision and conversion",
+      "icon": "Tags",
+      "roles": [
+        "Salesperson",
+        "Shop Manager"
+      ],
+      "scope": "company/branch/location/self plus field ACL and server permittedActions",
+      "state_contract": "UX-STATE-01",
+      "accessibility": "UX-A11Y-01",
+      "mobile_mode": "draft",
+      "id": "M11-F03-A",
+      "type": "action_form",
+      "route": "/sales/quotations/:id/actions/:action",
+      "create_route": "/sales/quotations/new",
+      "layout": "UX-FORM-01",
+      "forms": [
+        {
+          "action": "create",
+          "fields": [
+            {
+              "name": "customerId",
+              "label": "Customer id",
+              "required": false,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "locationId",
+              "label": "Location id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "validUntil",
+              "label": "Valid until",
+              "required": true,
+              "type_ref": "date",
+              "schema": {
+                "type": "string",
+                "format": "date"
+              },
+              "widget": "date"
+            },
+            {
+              "name": "lines",
+              "label": "Lines",
+              "required": true,
+              "type_ref": "lines(partId:ref!,qty:qty!,unitPrice:money!,taxCode:ref!)",
+              "schema": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "partId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "qty": {
+                      "type": "string",
+                      "pattern": "^\\d+(\\.\\d{1,6})?$",
+                      "semantic": "strictly positive"
+                    },
+                    "unitPrice": {
+                      "type": "string",
+                      "pattern": "^\\d+(\\.\\d{1,6})?$",
+                      "semantic": "nonnegative input, XAF posted values integer; FX/calculation precision retained"
+                    },
+                    "taxCode": {
+                      "type": "string",
+                      "format": "uuid"
+                    }
+                  },
+                  "required": [
+                    "partId",
+                    "qty",
+                    "unitPrice",
+                    "taxCode"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "widget": "line-editor",
+              "line_fields": [
+                {
+                  "name": "partId",
+                  "label": "Part id",
+                  "required": true,
+                  "type_ref": "ref",
+                  "schema": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "widget": "reference-picker"
+                },
+                {
+                  "name": "qty",
+                  "label": "Qty",
+                  "required": true,
+                  "type_ref": "qty",
+                  "schema": {
+                    "type": "string",
+                    "pattern": "^\\d+(\\.\\d{1,6})?$",
+                    "semantic": "strictly positive"
+                  },
+                  "widget": "decimal"
+                },
+                {
+                  "name": "unitPrice",
+                  "label": "Unit price",
+                  "required": true,
+                  "type_ref": "money",
+                  "schema": {
+                    "type": "string",
+                    "pattern": "^\\d+(\\.\\d{1,6})?$",
+                    "semantic": "nonnegative input, XAF posted values integer; FX/calculation precision retained"
+                  },
+                  "widget": "money"
+                },
+                {
+                  "name": "taxCode",
+                  "label": "Tax code",
+                  "required": true,
+                  "type_ref": "ref",
+                  "schema": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "widget": "reference-picker"
+                }
+              ]
+            },
+            {
+              "name": "notes",
+              "label": "Notes",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "confirmation": "inline preview and validation"
+        },
+        {
+          "action": "edit-draft",
+          "fields": [
+            {
+              "name": "customerId",
+              "label": "Customer id",
+              "required": false,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "locationId",
+              "label": "Location id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "validUntil",
+              "label": "Valid until",
+              "required": true,
+              "type_ref": "date",
+              "schema": {
+                "type": "string",
+                "format": "date"
+              },
+              "widget": "date"
+            },
+            {
+              "name": "lines",
+              "label": "Lines",
+              "required": true,
+              "type_ref": "lines(partId:ref!,qty:qty!,unitPrice:money!,taxCode:ref!)",
+              "schema": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "partId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "qty": {
+                      "type": "string",
+                      "pattern": "^\\d+(\\.\\d{1,6})?$",
+                      "semantic": "strictly positive"
+                    },
+                    "unitPrice": {
+                      "type": "string",
+                      "pattern": "^\\d+(\\.\\d{1,6})?$",
+                      "semantic": "nonnegative input, XAF posted values integer; FX/calculation precision retained"
+                    },
+                    "taxCode": {
+                      "type": "string",
+                      "format": "uuid"
+                    }
+                  },
+                  "required": [
+                    "partId",
+                    "qty",
+                    "unitPrice",
+                    "taxCode"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "widget": "line-editor",
+              "line_fields": [
+                {
+                  "name": "partId",
+                  "label": "Part id",
+                  "required": true,
+                  "type_ref": "ref",
+                  "schema": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "widget": "reference-picker"
+                },
+                {
+                  "name": "qty",
+                  "label": "Qty",
+                  "required": true,
+                  "type_ref": "qty",
+                  "schema": {
+                    "type": "string",
+                    "pattern": "^\\d+(\\.\\d{1,6})?$",
+                    "semantic": "strictly positive"
+                  },
+                  "widget": "decimal"
+                },
+                {
+                  "name": "unitPrice",
+                  "label": "Unit price",
+                  "required": true,
+                  "type_ref": "money",
+                  "schema": {
+                    "type": "string",
+                    "pattern": "^\\d+(\\.\\d{1,6})?$",
+                    "semantic": "nonnegative input, XAF posted values integer; FX/calculation precision retained"
+                  },
+                  "widget": "money"
+                },
+                {
+                  "name": "taxCode",
+                  "label": "Tax code",
+                  "required": true,
+                  "type_ref": "ref",
+                  "schema": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "widget": "reference-picker"
+                }
+              ]
+            },
+            {
+              "name": "notes",
+              "label": "Notes",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "confirmation": "inline preview and validation"
+        },
+        {
+          "action": "issue",
+          "fields": [
+            {
+              "name": "notes",
+              "label": "Notes",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "confirmation": "inline preview and validation"
+        },
+        {
+          "action": "revise",
+          "fields": [
+            {
+              "name": "notes",
+              "label": "Notes",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "confirmation": "inline preview and validation"
+        },
+        {
+          "action": "accept",
+          "fields": [
+            {
+              "name": "notes",
+              "label": "Notes",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "confirmation": "inline preview and validation"
+        },
+        {
+          "action": "convert",
+          "fields": [
+            {
+              "name": "notes",
+              "label": "Notes",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "confirmation": "inline preview and validation"
+        }
+      ],
+      "footer": [
+        "Cancel",
+        "Save draft where allowed",
+        "Submit named action"
+      ],
+      "no_optimistic_success": true
+    }
+  ],
+  "api_operations": [
+    {
+      "feature_id": "M11-F01",
+      "method": "GET",
+      "path": "/api/v1/sales/price-lists",
+      "permission": "price-lists:read",
+      "roles": [
+        "Salesperson",
+        "Shop Manager",
+        "Owner"
+      ],
+      "query": [
+        "branchId",
+        "status",
+        "q",
+        "cursor",
+        "limit",
+        "sort",
+        "asOf"
+      ],
+      "response": "Page<ScopedSummary>; items, nextCursor, asOf, scope, freshness, allowedActions",
+      "errors": [
+        401,
+        403,
+        422,
+        429,
+        503
+      ]
+    },
+    {
+      "feature_id": "M11-F01",
+      "method": "GET",
+      "path": "/api/v1/sales/price-lists/{id}",
+      "permission": "price-lists:read",
+      "roles": [
+        "Salesperson",
+        "Shop Manager",
+        "Owner"
+      ],
+      "response": "ScopedDetail; id, version, state, authorized fields, links, allowedActions, freshness",
+      "errors": [
+        401,
+        403,
+        404,
+        429,
+        503
+      ]
+    },
+    {
+      "feature_id": "M11-F01",
+      "method": "POST",
+      "path": "/api/v1/sales/price-lists",
+      "action": "create",
+      "permission": "price-lists:create",
+      "roles": [
+        "Salesperson",
+        "Shop Manager"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "branchId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "customerTier": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "startsOn": {
+            "type": "string",
+            "format": "date"
+          },
+          "endsOn": {
+            "type": "string",
+            "format": "date"
+          },
+          "lines": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "properties": {
+                "partId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "minQty": {
+                  "type": "string",
+                  "pattern": "^\\d+(\\.\\d{1,6})?$",
+                  "semantic": "strictly positive"
+                },
+                "price": {
+                  "type": "string",
+                  "pattern": "^\\d+(\\.\\d{1,6})?$",
+                  "semantic": "nonnegative input, XAF posted values integer; FX/calculation precision retained"
+                },
+                "taxIncluded": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "partId",
+                "minQty",
+                "price",
+                "taxIncluded"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "name",
+          "startsOn",
+          "lines"
+        ],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "NEW"
+        ],
+        "to": "DRAFT"
+      },
+      "preconditions": [
+        "Deterministic price precedence; no overlapping equivalent rules; cost hidden from salesperson; approved sale retains snapshot"
+      ],
+      "independent_review": false
+    },
+    {
+      "feature_id": "M11-F01",
+      "method": "POST",
+      "path": "/api/v1/sales/price-lists/{id}/actions/edit-draft",
+      "action": "edit-draft",
+      "permission": "price-lists:edit-draft",
+      "roles": [
+        "Salesperson",
+        "Shop Manager"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "branchId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "customerTier": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "startsOn": {
+            "type": "string",
+            "format": "date"
+          },
+          "endsOn": {
+            "type": "string",
+            "format": "date"
+          },
+          "lines": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "properties": {
+                "partId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "minQty": {
+                  "type": "string",
+                  "pattern": "^\\d+(\\.\\d{1,6})?$",
+                  "semantic": "strictly positive"
+                },
+                "price": {
+                  "type": "string",
+                  "pattern": "^\\d+(\\.\\d{1,6})?$",
+                  "semantic": "nonnegative input, XAF posted values integer; FX/calculation precision retained"
+                },
+                "taxIncluded": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "partId",
+                "minQty",
+                "price",
+                "taxIncluded"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "name",
+          "startsOn",
+          "lines"
+        ],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "DRAFT"
+        ],
+        "to": "DRAFT"
+      },
+      "preconditions": [
+        "Deterministic price precedence; no overlapping equivalent rules; cost hidden from salesperson; approved sale retains snapshot"
+      ],
+      "independent_review": false
+    },
+    {
+      "feature_id": "M11-F01",
+      "method": "POST",
+      "path": "/api/v1/sales/price-lists/{id}/actions/submit",
+      "action": "submit",
+      "permission": "price-lists:submit",
+      "roles": [
+        "Salesperson",
+        "Shop Manager"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "notes": {
+            "type": "string",
+            "maxLength": 255
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "DRAFT"
+        ],
+        "to": "REVIEW"
+      },
+      "preconditions": [
+        "Deterministic price precedence; no overlapping equivalent rules; cost hidden from salesperson; approved sale retains snapshot"
+      ],
+      "independent_review": false
+    },
+    {
+      "feature_id": "M11-F01",
+      "method": "POST",
+      "path": "/api/v1/sales/price-lists/{id}/actions/approve",
+      "action": "approve",
+      "permission": "price-lists:approve",
+      "roles": [
+        "Owner",
+        "Shop Manager"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "evidence": {
+            "type": "string",
+            "format": "uuid",
+            "semantic": "server-issued scanned attachment ID"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "REVIEW"
+        ],
+        "to": "ACTIVE"
+      },
+      "preconditions": [
+        "Deterministic price precedence; no overlapping equivalent rules; cost hidden from salesperson; approved sale retains snapshot"
+      ],
+      "independent_review": true
+    },
+    {
+      "feature_id": "M11-F01",
+      "method": "POST",
+      "path": "/api/v1/sales/price-lists/{id}/actions/retire",
+      "action": "retire",
+      "permission": "price-lists:retire",
+      "roles": [
+        "Salesperson",
+        "Shop Manager"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "evidence": {
+            "type": "string",
+            "format": "uuid",
+            "semantic": "server-issued scanned attachment ID"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "ACTIVE"
+        ],
+        "to": "RETIRED"
+      },
+      "preconditions": [
+        "Deterministic price precedence; no overlapping equivalent rules; cost hidden from salesperson; approved sale retains snapshot"
+      ],
+      "independent_review": false
+    },
+    {
+      "feature_id": "M11-F02",
+      "method": "GET",
+      "path": "/api/v1/sales/discount-requests",
+      "permission": "discount-requests:read",
+      "roles": [
+        "Salesperson",
+        "Cashier",
+        "Shop Manager",
+        "Owner"
+      ],
+      "query": [
+        "status",
+        "q",
+        "cursor",
+        "limit",
+        "sort",
+        "asOf"
+      ],
+      "response": "Page<ScopedSummary>; items, nextCursor, asOf, scope, freshness, allowedActions",
+      "errors": [
+        401,
+        403,
+        422,
+        429,
+        503
+      ]
+    },
+    {
+      "feature_id": "M11-F02",
+      "method": "GET",
+      "path": "/api/v1/sales/discount-requests/{id}",
+      "permission": "discount-requests:read",
+      "roles": [
+        "Salesperson",
+        "Cashier",
+        "Shop Manager",
+        "Owner"
+      ],
+      "response": "ScopedDetail; id, version, state, authorized fields, links, allowedActions, freshness",
+      "errors": [
+        401,
+        403,
+        404,
+        429,
+        503
+      ]
+    },
+    {
+      "feature_id": "M11-F02",
+      "method": "POST",
+      "path": "/api/v1/sales/discount-requests",
+      "action": "create",
+      "permission": "discount-requests:create",
+      "roles": [
+        "Salesperson",
+        "Cashier"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "saleOrQuoteId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "lineId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "proposedPrice": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,6})?$",
+            "semantic": "nonnegative input, XAF posted values integer; FX/calculation precision retained"
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 255
+          }
+        },
+        "required": [
+          "saleOrQuoteId",
+          "lineId",
+          "proposedPrice",
+          "reason"
+        ],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "NEW"
+        ],
+        "to": "DRAFT"
+      },
+      "preconditions": [
+        "Approver not requester; no reuse; approval invalid on quantity price customer change; negative price prohibited"
+      ],
+      "independent_review": false
+    },
+    {
+      "feature_id": "M11-F02",
+      "method": "POST",
+      "path": "/api/v1/sales/discount-requests/{id}/actions/edit-draft",
+      "action": "edit-draft",
+      "permission": "discount-requests:edit-draft",
+      "roles": [
+        "Salesperson",
+        "Cashier"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "saleOrQuoteId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "lineId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "proposedPrice": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,6})?$",
+            "semantic": "nonnegative input, XAF posted values integer; FX/calculation precision retained"
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 255
+          }
+        },
+        "required": [
+          "saleOrQuoteId",
+          "lineId",
+          "proposedPrice",
+          "reason"
+        ],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "DRAFT"
+        ],
+        "to": "DRAFT"
+      },
+      "preconditions": [
+        "Approver not requester; no reuse; approval invalid on quantity price customer change; negative price prohibited"
+      ],
+      "independent_review": false
+    },
+    {
+      "feature_id": "M11-F02",
+      "method": "POST",
+      "path": "/api/v1/sales/discount-requests/{id}/actions/submit",
+      "action": "submit",
+      "permission": "discount-requests:submit",
+      "roles": [
+        "Salesperson",
+        "Cashier"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "notes": {
+            "type": "string",
+            "maxLength": 255
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "DRAFT"
+        ],
+        "to": "REVIEW"
+      },
+      "preconditions": [
+        "Approver not requester; no reuse; approval invalid on quantity price customer change; negative price prohibited"
+      ],
+      "independent_review": false
+    },
+    {
+      "feature_id": "M11-F02",
+      "method": "POST",
+      "path": "/api/v1/sales/discount-requests/{id}/actions/approve",
+      "action": "approve",
+      "permission": "discount-requests:approve",
+      "roles": [
+        "Shop Manager",
+        "Owner"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "evidence": {
+            "type": "string",
+            "format": "uuid",
+            "semantic": "server-issued scanned attachment ID"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "REVIEW"
+        ],
+        "to": "APPROVED"
+      },
+      "preconditions": [
+        "Approver not requester; no reuse; approval invalid on quantity price customer change; negative price prohibited"
+      ],
+      "independent_review": true
+    },
+    {
+      "feature_id": "M11-F02",
+      "method": "POST",
+      "path": "/api/v1/sales/discount-requests/{id}/actions/reject",
+      "action": "reject",
+      "permission": "discount-requests:reject",
+      "roles": [
+        "Shop Manager",
+        "Owner"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "evidence": {
+            "type": "string",
+            "format": "uuid",
+            "semantic": "server-issued scanned attachment ID"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "REVIEW"
+        ],
+        "to": "REJECTED"
+      },
+      "preconditions": [
+        "Approver not requester; no reuse; approval invalid on quantity price customer change; negative price prohibited"
+      ],
+      "independent_review": true
+    },
+    {
+      "feature_id": "M11-F03",
+      "method": "GET",
+      "path": "/api/v1/sales/quotations",
+      "permission": "quotations:read",
+      "roles": [
+        "Salesperson",
+        "Shop Manager"
+      ],
+      "query": [
+        "locationId",
+        "status",
+        "q",
+        "cursor",
+        "limit",
+        "sort",
+        "asOf"
+      ],
+      "response": "Page<ScopedSummary>; items, nextCursor, asOf, scope, freshness, allowedActions",
+      "errors": [
+        401,
+        403,
+        422,
+        429,
+        503
+      ]
+    },
+    {
+      "feature_id": "M11-F03",
+      "method": "GET",
+      "path": "/api/v1/sales/quotations/{id}",
+      "permission": "quotations:read",
+      "roles": [
+        "Salesperson",
+        "Shop Manager"
+      ],
+      "response": "ScopedDetail; id, version, state, authorized fields, links, allowedActions, freshness",
+      "errors": [
+        401,
+        403,
+        404,
+        429,
+        503
+      ]
+    },
+    {
+      "feature_id": "M11-F03",
+      "method": "POST",
+      "path": "/api/v1/sales/quotations",
+      "action": "create",
+      "permission": "quotations:create",
+      "roles": [
+        "Salesperson",
+        "Shop Manager"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "customerId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "locationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "validUntil": {
+            "type": "string",
+            "format": "date"
+          },
+          "lines": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "properties": {
+                "partId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "qty": {
+                  "type": "string",
+                  "pattern": "^\\d+(\\.\\d{1,6})?$",
+                  "semantic": "strictly positive"
+                },
+                "unitPrice": {
+                  "type": "string",
+                  "pattern": "^\\d+(\\.\\d{1,6})?$",
+                  "semantic": "nonnegative input, XAF posted values integer; FX/calculation precision retained"
+                },
+                "taxCode": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              },
+              "required": [
+                "partId",
+                "qty",
+                "unitPrice",
+                "taxCode"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "notes": {
+            "type": "string",
+            "maxLength": 255
+          }
+        },
+        "required": [
+          "locationId",
+          "validUntil",
+          "lines"
+        ],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "NEW"
+        ],
+        "to": "DRAFT"
+      },
+      "preconditions": [
+        "No stock held by default; conversion rechecks price expiry availability and credit; discount requires authorization"
+      ],
+      "independent_review": false
+    },
+    {
+      "feature_id": "M11-F03",
+      "method": "POST",
+      "path": "/api/v1/sales/quotations/{id}/actions/edit-draft",
+      "action": "edit-draft",
+      "permission": "quotations:edit-draft",
+      "roles": [
+        "Salesperson",
+        "Shop Manager"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "customerId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "locationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "validUntil": {
+            "type": "string",
+            "format": "date"
+          },
+          "lines": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "properties": {
+                "partId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "qty": {
+                  "type": "string",
+                  "pattern": "^\\d+(\\.\\d{1,6})?$",
+                  "semantic": "strictly positive"
+                },
+                "unitPrice": {
+                  "type": "string",
+                  "pattern": "^\\d+(\\.\\d{1,6})?$",
+                  "semantic": "nonnegative input, XAF posted values integer; FX/calculation precision retained"
+                },
+                "taxCode": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              },
+              "required": [
+                "partId",
+                "qty",
+                "unitPrice",
+                "taxCode"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "notes": {
+            "type": "string",
+            "maxLength": 255
+          }
+        },
+        "required": [
+          "locationId",
+          "validUntil",
+          "lines"
+        ],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "DRAFT"
+        ],
+        "to": "DRAFT"
+      },
+      "preconditions": [
+        "No stock held by default; conversion rechecks price expiry availability and credit; discount requires authorization"
+      ],
+      "independent_review": false
+    },
+    {
+      "feature_id": "M11-F03",
+      "method": "POST",
+      "path": "/api/v1/sales/quotations/{id}/actions/issue",
+      "action": "issue",
+      "permission": "quotations:issue",
+      "roles": [
+        "Salesperson",
+        "Shop Manager"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "notes": {
+            "type": "string",
+            "maxLength": 255
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "DRAFT"
+        ],
+        "to": "ISSUED"
+      },
+      "preconditions": [
+        "No stock held by default; conversion rechecks price expiry availability and credit; discount requires authorization"
+      ],
+      "independent_review": false
+    },
+    {
+      "feature_id": "M11-F03",
+      "method": "POST",
+      "path": "/api/v1/sales/quotations/{id}/actions/revise",
+      "action": "revise",
+      "permission": "quotations:revise",
+      "roles": [
+        "Salesperson",
+        "Shop Manager"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "notes": {
+            "type": "string",
+            "maxLength": 255
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "ISSUED",
+          "ACCEPTED"
+        ],
+        "to": "DRAFT"
+      },
+      "preconditions": [
+        "No stock held by default; conversion rechecks price expiry availability and credit; discount requires authorization"
+      ],
+      "independent_review": false
+    },
+    {
+      "feature_id": "M11-F03",
+      "method": "POST",
+      "path": "/api/v1/sales/quotations/{id}/actions/accept",
+      "action": "accept",
+      "permission": "quotations:accept",
+      "roles": [
+        "Salesperson",
+        "Shop Manager"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "notes": {
+            "type": "string",
+            "maxLength": 255
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "ISSUED"
+        ],
+        "to": "ACCEPTED"
+      },
+      "preconditions": [
+        "No stock held by default; conversion rechecks price expiry availability and credit; discount requires authorization"
+      ],
+      "independent_review": false
+    },
+    {
+      "feature_id": "M11-F03",
+      "method": "POST",
+      "path": "/api/v1/sales/quotations/{id}/actions/convert",
+      "action": "convert",
+      "permission": "quotations:convert",
+      "roles": [
+        "Salesperson",
+        "Shop Manager"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "notes": {
+            "type": "string",
+            "maxLength": 255
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "ACCEPTED"
+        ],
+        "to": "CONVERTED"
+      },
+      "preconditions": [
+        "No stock held by default; conversion rechecks price expiry availability and credit; discount requires authorization"
+      ],
+      "independent_review": false
+    }
+  ],
+  "feature_tests": [
+    {
+      "id": "M11-F01-T01",
+      "feature_id": "M11-F01",
+      "type": "happy_path",
+      "given": "Authorized Salesperson with in-scope data and valid inputs, required reviewer independent",
+      "when": "Execute declared workflow through allowed transitions or query with scope and cutoff",
+      "then": "End future applicability; read detail and audit agree, no unrelated state changes.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M11-F01-T02",
+      "feature_id": "M11-F01",
+      "type": "negative_authorization",
+      "given": "Authenticated user without action permission or with another branch/self ID",
+      "when": "Call direct API, guessed detail URL and export, bypassing UI",
+      "then": "403 or concealed 404, no mutation, no restricted field leakage; security event recorded without sensitive data.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M11-F01-T03",
+      "feature_id": "M11-F01",
+      "type": "validation_and_integrity",
+      "given": "Invalid field, invalid state, stale version or violation of domain guard",
+      "when": "Attempt action or inquiry through server contract",
+      "then": "Deterministic price precedence; no overlapping equivalent rules; cost hidden from salesperson; approved sale retains snapshot; reject unsafe request with field/problem details and no partial posting.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M11-F01-T04",
+      "feature_id": "M11-F01",
+      "type": "client_contract",
+      "given": "Desktop 1440, tablet 768, web 320, native Android/iOS representative device; English and French",
+      "when": "Open list/detail and permitted action; simulate slow network, error and offline",
+      "then": "Correct columns, responsive form, visible freshness, accessible labels, no overflow, no false confirmation, no prohibited action.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M11-F01-T05",
+      "feature_id": "M11-F01",
+      "type": "transaction_and_replay",
+      "given": "Two concurrent commands target same version; same command ID repeated after timeout",
+      "when": "Execute concurrently, then retry identical and altered payloads",
+      "then": "At most one committed effect, same result on exact retry, 409 on altered reuse or stale version; audit and financial/inventory effects reconcile.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M11-F01-T-APPROVE",
+      "feature_id": "M11-F01",
+      "type": "maker_checker",
+      "given": "Maker also has reviewer role",
+      "when": "Maker attempts approve directly",
+      "then": "Denied where independent approval required; no approval/posting change; different authorized reviewer required.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M11-F02-T01",
+      "feature_id": "M11-F02",
+      "type": "happy_path",
+      "given": "Authorized Salesperson with in-scope data and valid inputs, required reviewer independent",
+      "when": "Execute declared workflow through allowed transitions or query with scope and cutoff",
+      "then": "Keep standard pricing; read detail and audit agree, no unrelated state changes.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M11-F02-T02",
+      "feature_id": "M11-F02",
+      "type": "negative_authorization",
+      "given": "Authenticated user without action permission or with another branch/self ID",
+      "when": "Call direct API, guessed detail URL and export, bypassing UI",
+      "then": "403 or concealed 404, no mutation, no restricted field leakage; security event recorded without sensitive data.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M11-F02-T03",
+      "feature_id": "M11-F02",
+      "type": "validation_and_integrity",
+      "given": "Invalid field, invalid state, stale version or violation of domain guard",
+      "when": "Attempt action or inquiry through server contract",
+      "then": "Approver not requester; no reuse; approval invalid on quantity price customer change; negative price prohibited; reject unsafe request with field/problem details and no partial posting.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M11-F02-T04",
+      "feature_id": "M11-F02",
+      "type": "client_contract",
+      "given": "Desktop 1440, tablet 768, web 320, native Android/iOS representative device; English and French",
+      "when": "Open list/detail and permitted action; simulate slow network, error and offline",
+      "then": "Correct columns, responsive form, visible freshness, accessible labels, no overflow, no false confirmation, no prohibited action.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M11-F02-T05",
+      "feature_id": "M11-F02",
+      "type": "transaction_and_replay",
+      "given": "Two concurrent commands target same version; same command ID repeated after timeout",
+      "when": "Execute concurrently, then retry identical and altered payloads",
+      "then": "At most one committed effect, same result on exact retry, 409 on altered reuse or stale version; audit and financial/inventory effects reconcile.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M11-F02-T-APPROVE",
+      "feature_id": "M11-F02",
+      "type": "maker_checker",
+      "given": "Maker also has reviewer role",
+      "when": "Maker attempts approve directly",
+      "then": "Denied where independent approval required; no approval/posting change; different authorized reviewer required.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M11-F02-T-REJECT",
+      "feature_id": "M11-F02",
+      "type": "maker_checker",
+      "given": "Maker also has reviewer role",
+      "when": "Maker attempts reject directly",
+      "then": "Denied where independent approval required; no approval/posting change; different authorized reviewer required.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M11-F03-T01",
+      "feature_id": "M11-F03",
+      "type": "happy_path",
+      "given": "Authorized Salesperson with in-scope data and valid inputs, required reviewer independent",
+      "when": "Execute declared workflow through allowed transitions or query with scope and cutoff",
+      "then": "Create linked sale draft; read detail and audit agree, no unrelated state changes.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M11-F03-T02",
+      "feature_id": "M11-F03",
+      "type": "negative_authorization",
+      "given": "Authenticated user without action permission or with another branch/self ID",
+      "when": "Call direct API, guessed detail URL and export, bypassing UI",
+      "then": "403 or concealed 404, no mutation, no restricted field leakage; security event recorded without sensitive data.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M11-F03-T03",
+      "feature_id": "M11-F03",
+      "type": "validation_and_integrity",
+      "given": "Invalid field, invalid state, stale version or violation of domain guard",
+      "when": "Attempt action or inquiry through server contract",
+      "then": "No stock held by default; conversion rechecks price expiry availability and credit; discount requires authorization; reject unsafe request with field/problem details and no partial posting.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M11-F03-T04",
+      "feature_id": "M11-F03",
+      "type": "client_contract",
+      "given": "Desktop 1440, tablet 768, web 320, native Android/iOS representative device; English and French",
+      "when": "Open list/detail and permitted action; simulate slow network, error and offline",
+      "then": "Correct columns, responsive form, visible freshness, accessible labels, no overflow, no false confirmation, no prohibited action.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M11-F03-T05",
+      "feature_id": "M11-F03",
+      "type": "transaction_and_replay",
+      "given": "Two concurrent commands target same version; same command ID repeated after timeout",
+      "when": "Execute concurrently, then retry identical and altered payloads",
+      "then": "At most one committed effect, same result on exact retry, 409 on altered reuse or stale version; audit and financial/inventory effects reconcile.",
+      "status": "NOT_RUN"
+    }
+  ]
+}

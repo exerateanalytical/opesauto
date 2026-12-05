@@ -1,0 +1,3660 @@
+{
+  "document": {
+    "id": "OPES-AUTO-SRS-001",
+    "version": "1.2.0",
+    "date": "2026-12-05",
+    "status": "Expanded engineering and UI/UX master specification; proposed baseline, not implemented or certified; supersedes v1.1.0",
+    "product": "OPES AUTO",
+    "subtitle": "Multi-branch Automotive Spare Parts ERP, HR, Payroll & SYSCOHADA Accounting",
+    "owner": "Opesware Technologies",
+    "normative_language": "MUST denotes an engineering requirement; SHOULD denotes a recommended default. Every production gate must have evidence.",
+    "parent_version": "1.1.0"
+  },
+  "module": {
+    "id": "M15",
+    "name": "Cash, Payments & Shift Control",
+    "route": "/cash/shifts",
+    "roles": [
+      "Cashier",
+      "Finance",
+      "Shop Manager",
+      "Owner"
+    ],
+    "features": [
+      "Opening float",
+      "tender transactions",
+      "change",
+      "payment references",
+      "pending/confirmed/failed payment",
+      "split tender",
+      "cash expenses",
+      "safe drops",
+      "deposits",
+      "opening/closing count",
+      "cash variance",
+      "reconciliation",
+      "payment reversal"
+    ],
+    "workflow": "Open shift → receive tender → verify provider/record cash → close blind count → supervisor reconciles variance → deposit or carry float",
+    "reports": [
+      "Cash book",
+      "shift variance",
+      "mobile money and bank reconciliation",
+      "receipts",
+      "deposits"
+    ],
+    "collaborates_with": [
+      "M02",
+      "M17"
+    ],
+    "feature_contract_ids": [
+      "M15-F01",
+      "M15-F02",
+      "M15-F03"
+    ],
+    "screen_contract_ids": [
+      "M15-F01-L",
+      "M15-F01-D",
+      "M15-F01-A",
+      "M15-F02-L",
+      "M15-F02-D",
+      "M15-F02-A",
+      "M15-F03-L",
+      "M15-F03-D",
+      "M15-F03-A"
+    ],
+    "feature_traceability": [
+      {
+        "baseline_feature": "Opening float",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M15-F01",
+          "M15-F02",
+          "M15-F03"
+        ]
+      },
+      {
+        "baseline_feature": "tender transactions",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M15-F01",
+          "M15-F02",
+          "M15-F03"
+        ]
+      },
+      {
+        "baseline_feature": "change",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M15-F01",
+          "M15-F02",
+          "M15-F03"
+        ]
+      },
+      {
+        "baseline_feature": "payment references",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M15-F01",
+          "M15-F02",
+          "M15-F03"
+        ]
+      },
+      {
+        "baseline_feature": "pending/confirmed/failed payment",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M15-F01",
+          "M15-F02",
+          "M15-F03"
+        ]
+      },
+      {
+        "baseline_feature": "split tender",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M15-F01",
+          "M15-F02",
+          "M15-F03"
+        ]
+      },
+      {
+        "baseline_feature": "cash expenses",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M15-F01",
+          "M15-F02",
+          "M15-F03"
+        ]
+      },
+      {
+        "baseline_feature": "safe drops",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M15-F01",
+          "M15-F02",
+          "M15-F03"
+        ]
+      },
+      {
+        "baseline_feature": "deposits",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M15-F01",
+          "M15-F02",
+          "M15-F03"
+        ]
+      },
+      {
+        "baseline_feature": "opening/closing count",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M15-F01",
+          "M15-F02",
+          "M15-F03"
+        ]
+      },
+      {
+        "baseline_feature": "cash variance",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M15-F01",
+          "M15-F02",
+          "M15-F03"
+        ]
+      },
+      {
+        "baseline_feature": "reconciliation",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M15-F01",
+          "M15-F02",
+          "M15-F03"
+        ]
+      },
+      {
+        "baseline_feature": "payment reversal",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M15-F01",
+          "M15-F02",
+          "M15-F03"
+        ]
+      }
+    ]
+  },
+  "features": [
+    {
+      "id": "M15-F01",
+      "module_id": "M15",
+      "resource": "shifts",
+      "name": "Cashier shifts and float",
+      "primary_actors": [
+        "Cashier"
+      ],
+      "reviewers": [
+        "Shop Manager",
+        "Finance"
+      ],
+      "purpose": "Cashier shifts and float",
+      "web_route": "/cash/shifts",
+      "api_base": "/api/v1/cash/shifts",
+      "fields": [
+        {
+          "name": "registerId",
+          "label": "Register id",
+          "required": true,
+          "type_ref": "ref",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "widget": "reference-picker"
+        },
+        {
+          "name": "openingFloat",
+          "label": "Opening float",
+          "required": true,
+          "type_ref": "money",
+          "schema": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,6})?$",
+            "semantic": "nonnegative input, XAF posted values integer; FX/calculation precision retained"
+          },
+          "widget": "money"
+        },
+        {
+          "name": "currency",
+          "label": "Currency",
+          "required": true,
+          "type_ref": "enum(XAF)",
+          "schema": {
+            "type": "string",
+            "enum": [
+              "XAF"
+            ]
+          },
+          "widget": "select"
+        },
+        {
+          "name": "countBreakdown",
+          "label": "Count breakdown",
+          "required": false,
+          "type_ref": "json",
+          "schema": {
+            "type": "object",
+            "semantic": "versioned typed domain object; never arbitrary executable code"
+          },
+          "widget": "structured-editor",
+          "implementation_gate": "Define and validate closed typed sub-schema (properties, required fields and additionalProperties=false) in domain code/OpenAPI before enabling; no generic JSON text editor in production."
+        }
+      ],
+      "states": [
+        "OPEN",
+        "CLOSING",
+        "REVIEW",
+        "CLOSED"
+      ],
+      "actions": [
+        {
+          "action": "open",
+          "label": "Open",
+          "allowed_from": [
+            "NEW"
+          ],
+          "next_state": "OPEN",
+          "actors": [
+            "Cashier"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Record float and assigned cashier",
+          "input_fields": [
+            {
+              "name": "registerId",
+              "label": "Register id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "openingFloat",
+              "label": "Opening float",
+              "required": true,
+              "type_ref": "money",
+              "schema": {
+                "type": "string",
+                "pattern": "^\\d+(\\.\\d{1,6})?$",
+                "semantic": "nonnegative input, XAF posted values integer; FX/calculation precision retained"
+              },
+              "widget": "money"
+            },
+            {
+              "name": "currency",
+              "label": "Currency",
+              "required": true,
+              "type_ref": "enum(XAF)",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "XAF"
+                ]
+              },
+              "widget": "select"
+            },
+            {
+              "name": "countBreakdown",
+              "label": "Count breakdown",
+              "required": false,
+              "type_ref": "json",
+              "schema": {
+                "type": "object",
+                "semantic": "versioned typed domain object; never arbitrary executable code"
+              },
+              "widget": "structured-editor",
+              "implementation_gate": "Define and validate closed typed sub-schema (properties, required fields and additionalProperties=false) in domain code/OpenAPI before enabling; no generic JSON text editor in production."
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "Only one active shift per register/cashier unless reviewed policy; cannot self approve variance; unconfirmed payment separate"
+          ],
+          "offline_capture": "Encrypted local draft/evidence only; no authoritative state or stock effect before sync, except separately signed grant commands under activated bounded policy."
+        },
+        {
+          "action": "request-close",
+          "label": "Request close",
+          "allowed_from": [
+            "OPEN"
+          ],
+          "next_state": "CLOSING",
+          "actors": [
+            "Cashier"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Freeze tender additions and enter blind cash count",
+          "input_fields": [
+            {
+              "name": "actualCash",
+              "label": "Actual cash",
+              "required": true,
+              "type_ref": "money",
+              "schema": {
+                "type": "string",
+                "pattern": "^\\d+(\\.\\d{1,6})?$",
+                "semantic": "nonnegative input, XAF posted values integer; FX/calculation precision retained"
+              },
+              "widget": "money"
+            },
+            {
+              "name": "countBreakdown",
+              "label": "Count breakdown",
+              "required": true,
+              "type_ref": "json",
+              "schema": {
+                "type": "object",
+                "semantic": "versioned typed domain object; never arbitrary executable code"
+              },
+              "widget": "structured-editor",
+              "implementation_gate": "Define and validate closed typed sub-schema (properties, required fields and additionalProperties=false) in domain code/OpenAPI before enabling; no generic JSON text editor in production."
+            },
+            {
+              "name": "notes",
+              "label": "Notes",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "Only one active shift per register/cashier unless reviewed policy; cannot self approve variance; unconfirmed payment separate"
+          ]
+        },
+        {
+          "action": "submit",
+          "label": "Submit",
+          "allowed_from": [
+            "CLOSING"
+          ],
+          "next_state": "REVIEW",
+          "actors": [
+            "Cashier"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Compute variance",
+          "input_fields": [
+            {
+              "name": "notes",
+              "label": "Notes",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "Only one active shift per register/cashier unless reviewed policy; cannot self approve variance; unconfirmed payment separate"
+          ]
+        },
+        {
+          "action": "approve",
+          "label": "Approve",
+          "allowed_from": [
+            "REVIEW"
+          ],
+          "next_state": "CLOSED",
+          "actors": [
+            "Shop Manager",
+            "Finance"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Reconcile expected cash and authorized variance",
+          "input_fields": [
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "evidence",
+              "label": "Evidence",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "independent_review": true,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "Only one active shift per register/cashier unless reviewed policy; cannot self approve variance; unconfirmed payment separate"
+          ]
+        }
+      ],
+      "business_guards": [
+        "Only one active shift per register/cashier unless reviewed policy",
+        "cannot self approve variance",
+        "unconfirmed payment separate"
+      ],
+      "screen_ids": [
+        "M15-F01-L",
+        "M15-F01-D",
+        "M15-F01-A"
+      ],
+      "mobile": {
+        "mode": "task",
+        "route": "/(app)/cash/shifts",
+        "detail_route": "/(app)/cash/shifts/[id]",
+        "behavior": "Assigned scan/operational tasks; online mutation, disconnected evidence stays pending."
+      },
+      "data_contract": {
+        "ownership": "M15",
+        "storage": "Versioned domain aggregate or source-linked command record; persist only owning domain data; reuse baseline entity tables and migrations where already defined",
+        "common_columns": [
+          "id UUID",
+          "version BIGINT",
+          "business_id UUID",
+          "branch_id UUID where scoped",
+          "location_id UUID where scoped",
+          "created_by UUID",
+          "created_at TIMESTAMPTZ",
+          "updated_at TIMESTAMPTZ",
+          "state",
+          "correlation_id UUID"
+        ],
+        "fields": [
+          {
+            "name": "registerId",
+            "label": "Register id",
+            "required": true,
+            "type_ref": "ref",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "widget": "reference-picker"
+          },
+          {
+            "name": "openingFloat",
+            "label": "Opening float",
+            "required": true,
+            "type_ref": "money",
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d+(\\.\\d{1,6})?$",
+              "semantic": "nonnegative input, XAF posted values integer; FX/calculation precision retained"
+            },
+            "widget": "money"
+          },
+          {
+            "name": "currency",
+            "label": "Currency",
+            "required": true,
+            "type_ref": "enum(XAF)",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "XAF"
+              ]
+            },
+            "widget": "select"
+          },
+          {
+            "name": "countBreakdown",
+            "label": "Count breakdown",
+            "required": false,
+            "type_ref": "json",
+            "schema": {
+              "type": "object",
+              "semantic": "versioned typed domain object; never arbitrary executable code"
+            },
+            "widget": "structured-editor",
+            "implementation_gate": "Define and validate closed typed sub-schema (properties, required fields and additionalProperties=false) in domain code/OpenAPI before enabling; no generic JSON text editor in production."
+          }
+        ],
+        "constraints": [
+          "FKs for referenced domain IDs; validate same legal entity and authorized location",
+          "NOT NULL required fields (draft exceptions only as explicitly permitted)",
+          "UNIQUE business key per applicable domain; idempotency record unique on actor/device + key",
+          "Separate child line table for lines, indexed FK, exact decimal numeric; no arbitrary floating point",
+          "Posted facts append-only; projection rebuilt from source; versioned master data effective-dated",
+          "Only one active shift per register/cashier unless reviewed policy; cannot self approve variance; unconfirmed payment separate"
+        ]
+      },
+      "reports_and_links": [
+        "Cash book",
+        "shift variance",
+        "mobile money and bank reconciliation",
+        "receipts",
+        "deposits"
+      ],
+      "dependencies": [
+        "M02",
+        "M17"
+      ],
+      "baseline_features_retained": [
+        "Opening float",
+        "tender transactions",
+        "change",
+        "payment references",
+        "pending/confirmed/failed payment",
+        "split tender",
+        "cash expenses",
+        "safe drops",
+        "deposits",
+        "opening/closing count",
+        "cash variance",
+        "reconciliation",
+        "payment reversal"
+      ]
+    },
+    {
+      "id": "M15-F02",
+      "module_id": "M15",
+      "resource": "cash-movements",
+      "name": "Cash drops expenses and shift corrections",
+      "primary_actors": [
+        "Cashier"
+      ],
+      "reviewers": [
+        "Shop Manager",
+        "Finance"
+      ],
+      "purpose": "Cash drops expenses and shift corrections",
+      "web_route": "/cash/cash-movements",
+      "api_base": "/api/v1/cash/cash-movements",
+      "fields": [
+        {
+          "name": "shiftId",
+          "label": "Shift id",
+          "required": true,
+          "type_ref": "ref",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "widget": "reference-picker"
+        },
+        {
+          "name": "kind",
+          "label": "Kind",
+          "required": true,
+          "type_ref": "enum(SAFE_DROP/FLOAT_TOPUP/EXPENSE/DEPOSIT/CORRECTION)",
+          "schema": {
+            "type": "string",
+            "enum": [
+              "SAFE_DROP",
+              "FLOAT_TOPUP",
+              "EXPENSE",
+              "DEPOSIT",
+              "CORRECTION"
+            ]
+          },
+          "widget": "select"
+        },
+        {
+          "name": "amount",
+          "label": "Amount",
+          "required": true,
+          "type_ref": "money",
+          "schema": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,6})?$",
+            "semantic": "nonnegative input, XAF posted values integer; FX/calculation precision retained"
+          },
+          "widget": "money"
+        },
+        {
+          "name": "reason",
+          "label": "Reason",
+          "required": true,
+          "type_ref": "s",
+          "schema": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "widget": "text"
+        },
+        {
+          "name": "proof",
+          "label": "Proof",
+          "required": false,
+          "type_ref": "attachment",
+          "schema": {
+            "type": "string",
+            "format": "uuid",
+            "semantic": "server-issued scanned attachment ID"
+          },
+          "widget": "secure-file-upload",
+          "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+        }
+      ],
+      "states": [
+        "DRAFT",
+        "REVIEW",
+        "AUTHORIZED",
+        "POSTED"
+      ],
+      "actions": [
+        {
+          "action": "create",
+          "label": "Create",
+          "allowed_from": [
+            "NEW"
+          ],
+          "next_state": "DRAFT",
+          "actors": [
+            "Cashier"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Request cash movement",
+          "input_fields": [
+            {
+              "name": "shiftId",
+              "label": "Shift id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "kind",
+              "label": "Kind",
+              "required": true,
+              "type_ref": "enum(SAFE_DROP/FLOAT_TOPUP/EXPENSE/DEPOSIT/CORRECTION)",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "SAFE_DROP",
+                  "FLOAT_TOPUP",
+                  "EXPENSE",
+                  "DEPOSIT",
+                  "CORRECTION"
+                ]
+              },
+              "widget": "select"
+            },
+            {
+              "name": "amount",
+              "label": "Amount",
+              "required": true,
+              "type_ref": "money",
+              "schema": {
+                "type": "string",
+                "pattern": "^\\d+(\\.\\d{1,6})?$",
+                "semantic": "nonnegative input, XAF posted values integer; FX/calculation precision retained"
+              },
+              "widget": "money"
+            },
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "proof",
+              "label": "Proof",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "No negative till; cash expenses link M17/M30; physical transfer tracked to receiving treasury account; correction linked to original"
+          ],
+          "offline_capture": "Encrypted local draft/evidence only; no authoritative state or stock effect before sync, except separately signed grant commands under activated bounded policy."
+        },
+        {
+          "action": "edit-draft",
+          "label": "Save draft",
+          "allowed_from": [
+            "DRAFT"
+          ],
+          "next_state": "DRAFT",
+          "actors": [
+            "Cashier"
+          ],
+          "executor": "authenticated human",
+          "effect": "Update only draft fields with optimistic version; record change history; no posting.",
+          "input_fields": [
+            {
+              "name": "shiftId",
+              "label": "Shift id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "kind",
+              "label": "Kind",
+              "required": true,
+              "type_ref": "enum(SAFE_DROP/FLOAT_TOPUP/EXPENSE/DEPOSIT/CORRECTION)",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "SAFE_DROP",
+                  "FLOAT_TOPUP",
+                  "EXPENSE",
+                  "DEPOSIT",
+                  "CORRECTION"
+                ]
+              },
+              "widget": "select"
+            },
+            {
+              "name": "amount",
+              "label": "Amount",
+              "required": true,
+              "type_ref": "money",
+              "schema": {
+                "type": "string",
+                "pattern": "^\\d+(\\.\\d{1,6})?$",
+                "semantic": "nonnegative input, XAF posted values integer; FX/calculation precision retained"
+              },
+              "widget": "money"
+            },
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "proof",
+              "label": "Proof",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key, payload hash and expected version",
+          "guards": [
+            "No negative till; cash expenses link M17/M30; physical transfer tracked to receiving treasury account; correction linked to original"
+          ]
+        },
+        {
+          "action": "submit",
+          "label": "Submit",
+          "allowed_from": [
+            "DRAFT"
+          ],
+          "next_state": "REVIEW",
+          "actors": [
+            "Cashier"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Check cash availability and evidence",
+          "input_fields": [
+            {
+              "name": "notes",
+              "label": "Notes",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "No negative till; cash expenses link M17/M30; physical transfer tracked to receiving treasury account; correction linked to original"
+          ]
+        },
+        {
+          "action": "approve",
+          "label": "Approve",
+          "allowed_from": [
+            "REVIEW"
+          ],
+          "next_state": "AUTHORIZED",
+          "actors": [
+            "Shop Manager",
+            "Finance"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Authorize exact movement",
+          "input_fields": [
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "evidence",
+              "label": "Evidence",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "independent_review": true,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "No negative till; cash expenses link M17/M30; physical transfer tracked to receiving treasury account; correction linked to original"
+          ]
+        },
+        {
+          "action": "post",
+          "label": "Post",
+          "allowed_from": [
+            "AUTHORIZED"
+          ],
+          "next_state": "POSTED",
+          "actors": [
+            "Cashier"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Record handover and accounting",
+          "input_fields": [
+            {
+              "name": "handoverReference",
+              "label": "Handover reference",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "proof",
+              "label": "Proof",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "No negative till; cash expenses link M17/M30; physical transfer tracked to receiving treasury account; correction linked to original"
+          ]
+        }
+      ],
+      "business_guards": [
+        "No negative till",
+        "cash expenses link M17/M30",
+        "physical transfer tracked to receiving treasury account",
+        "correction linked to original"
+      ],
+      "screen_ids": [
+        "M15-F02-L",
+        "M15-F02-D",
+        "M15-F02-A"
+      ],
+      "mobile": {
+        "mode": "draft",
+        "route": "/(app)/cash/cash-movements",
+        "detail_route": "/(app)/cash/cash-movements/[id]",
+        "behavior": "Encrypted local draft where permitted; server rechecks current policy on submit; never posted offline."
+      },
+      "data_contract": {
+        "ownership": "M15",
+        "storage": "Versioned domain aggregate or source-linked command record; persist only owning domain data; reuse baseline entity tables and migrations where already defined",
+        "common_columns": [
+          "id UUID",
+          "version BIGINT",
+          "business_id UUID",
+          "branch_id UUID where scoped",
+          "location_id UUID where scoped",
+          "created_by UUID",
+          "created_at TIMESTAMPTZ",
+          "updated_at TIMESTAMPTZ",
+          "state",
+          "correlation_id UUID"
+        ],
+        "fields": [
+          {
+            "name": "shiftId",
+            "label": "Shift id",
+            "required": true,
+            "type_ref": "ref",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "widget": "reference-picker"
+          },
+          {
+            "name": "kind",
+            "label": "Kind",
+            "required": true,
+            "type_ref": "enum(SAFE_DROP/FLOAT_TOPUP/EXPENSE/DEPOSIT/CORRECTION)",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "SAFE_DROP",
+                "FLOAT_TOPUP",
+                "EXPENSE",
+                "DEPOSIT",
+                "CORRECTION"
+              ]
+            },
+            "widget": "select"
+          },
+          {
+            "name": "amount",
+            "label": "Amount",
+            "required": true,
+            "type_ref": "money",
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d+(\\.\\d{1,6})?$",
+              "semantic": "nonnegative input, XAF posted values integer; FX/calculation precision retained"
+            },
+            "widget": "money"
+          },
+          {
+            "name": "reason",
+            "label": "Reason",
+            "required": true,
+            "type_ref": "s",
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            },
+            "widget": "text"
+          },
+          {
+            "name": "proof",
+            "label": "Proof",
+            "required": false,
+            "type_ref": "attachment",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "semantic": "server-issued scanned attachment ID"
+            },
+            "widget": "secure-file-upload",
+            "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+          }
+        ],
+        "constraints": [
+          "FKs for referenced domain IDs; validate same legal entity and authorized location",
+          "NOT NULL required fields (draft exceptions only as explicitly permitted)",
+          "UNIQUE business key per applicable domain; idempotency record unique on actor/device + key",
+          "Separate child line table for lines, indexed FK, exact decimal numeric; no arbitrary floating point",
+          "Posted facts append-only; projection rebuilt from source; versioned master data effective-dated",
+          "No negative till; cash expenses link M17/M30; physical transfer tracked to receiving treasury account; correction linked to original"
+        ]
+      },
+      "reports_and_links": [
+        "Cash book",
+        "shift variance",
+        "mobile money and bank reconciliation",
+        "receipts",
+        "deposits"
+      ],
+      "dependencies": [
+        "M02",
+        "M17"
+      ],
+      "baseline_features_retained": [
+        "Opening float",
+        "tender transactions",
+        "change",
+        "payment references",
+        "pending/confirmed/failed payment",
+        "split tender",
+        "cash expenses",
+        "safe drops",
+        "deposits",
+        "opening/closing count",
+        "cash variance",
+        "reconciliation",
+        "payment reversal"
+      ]
+    },
+    {
+      "id": "M15-F03",
+      "module_id": "M15",
+      "resource": "payment-reconciliation",
+      "name": "Tender settlement and discrepancy",
+      "primary_actors": [
+        "Finance",
+        "Treasury Officer"
+      ],
+      "reviewers": [
+        "Accountant"
+      ],
+      "purpose": "Tender settlement and discrepancy",
+      "web_route": "/cash/payment-reconciliation",
+      "api_base": "/api/v1/cash/payment-reconciliation",
+      "fields": [
+        {
+          "name": "method",
+          "label": "Method",
+          "required": true,
+          "type_ref": "enum(CASH/CARD/MOBILE_MONEY/BANK)",
+          "schema": {
+            "type": "string",
+            "enum": [
+              "CASH",
+              "CARD",
+              "MOBILE_MONEY",
+              "BANK"
+            ]
+          },
+          "widget": "select"
+        },
+        {
+          "name": "periodFrom",
+          "label": "Period from",
+          "required": true,
+          "type_ref": "date",
+          "schema": {
+            "type": "string",
+            "format": "date"
+          },
+          "widget": "date"
+        },
+        {
+          "name": "periodTo",
+          "label": "Period to",
+          "required": true,
+          "type_ref": "date",
+          "schema": {
+            "type": "string",
+            "format": "date"
+          },
+          "widget": "date"
+        },
+        {
+          "name": "statement",
+          "label": "Statement",
+          "required": false,
+          "type_ref": "attachment",
+          "schema": {
+            "type": "string",
+            "format": "uuid",
+            "semantic": "server-issued scanned attachment ID"
+          },
+          "widget": "secure-file-upload"
+        },
+        {
+          "name": "notes",
+          "label": "Notes",
+          "required": false,
+          "type_ref": "s",
+          "schema": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "widget": "text"
+        }
+      ],
+      "states": [
+        "DRAFT",
+        "REVIEW",
+        "CLOSED"
+      ],
+      "actions": [
+        {
+          "action": "create",
+          "label": "Create",
+          "allowed_from": [
+            "NEW"
+          ],
+          "next_state": "DRAFT",
+          "actors": [
+            "Finance",
+            "Treasury Officer"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Collect tender report and verified statement",
+          "input_fields": [
+            {
+              "name": "method",
+              "label": "Method",
+              "required": true,
+              "type_ref": "enum(CASH/CARD/MOBILE_MONEY/BANK)",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "CASH",
+                  "CARD",
+                  "MOBILE_MONEY",
+                  "BANK"
+                ]
+              },
+              "widget": "select"
+            },
+            {
+              "name": "periodFrom",
+              "label": "Period from",
+              "required": true,
+              "type_ref": "date",
+              "schema": {
+                "type": "string",
+                "format": "date"
+              },
+              "widget": "date"
+            },
+            {
+              "name": "periodTo",
+              "label": "Period to",
+              "required": true,
+              "type_ref": "date",
+              "schema": {
+                "type": "string",
+                "format": "date"
+              },
+              "widget": "date"
+            },
+            {
+              "name": "statement",
+              "label": "Statement",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload"
+            },
+            {
+              "name": "notes",
+              "label": "Notes",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "Never manufacture provider confirmation; settlement fees separately posted; duplicate refs detected"
+          ]
+        },
+        {
+          "action": "edit-draft",
+          "label": "Save draft",
+          "allowed_from": [
+            "DRAFT"
+          ],
+          "next_state": "DRAFT",
+          "actors": [
+            "Finance",
+            "Treasury Officer"
+          ],
+          "executor": "authenticated human",
+          "effect": "Update only draft fields with optimistic version; record change history; no posting.",
+          "input_fields": [
+            {
+              "name": "method",
+              "label": "Method",
+              "required": true,
+              "type_ref": "enum(CASH/CARD/MOBILE_MONEY/BANK)",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "CASH",
+                  "CARD",
+                  "MOBILE_MONEY",
+                  "BANK"
+                ]
+              },
+              "widget": "select"
+            },
+            {
+              "name": "periodFrom",
+              "label": "Period from",
+              "required": true,
+              "type_ref": "date",
+              "schema": {
+                "type": "string",
+                "format": "date"
+              },
+              "widget": "date"
+            },
+            {
+              "name": "periodTo",
+              "label": "Period to",
+              "required": true,
+              "type_ref": "date",
+              "schema": {
+                "type": "string",
+                "format": "date"
+              },
+              "widget": "date"
+            },
+            {
+              "name": "statement",
+              "label": "Statement",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload"
+            },
+            {
+              "name": "notes",
+              "label": "Notes",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key, payload hash and expected version",
+          "guards": [
+            "Never manufacture provider confirmation; settlement fees separately posted; duplicate refs detected"
+          ]
+        },
+        {
+          "action": "match",
+          "label": "Match",
+          "allowed_from": [
+            "DRAFT"
+          ],
+          "next_state": "REVIEW",
+          "actors": [
+            "Finance",
+            "Treasury Officer"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Match external settlements and differences",
+          "input_fields": [
+            {
+              "name": "notes",
+              "label": "Notes",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "Never manufacture provider confirmation; settlement fees separately posted; duplicate refs detected"
+          ]
+        },
+        {
+          "action": "approve",
+          "label": "Approve",
+          "allowed_from": [
+            "REVIEW"
+          ],
+          "next_state": "CLOSED",
+          "actors": [
+            "Accountant"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Confirm matched lines and open unresolved cases",
+          "input_fields": [
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "evidence",
+              "label": "Evidence",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "independent_review": true,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "Never manufacture provider confirmation; settlement fees separately posted; duplicate refs detected"
+          ]
+        }
+      ],
+      "business_guards": [
+        "Never manufacture provider confirmation",
+        "settlement fees separately posted",
+        "duplicate refs detected"
+      ],
+      "screen_ids": [
+        "M15-F03-L",
+        "M15-F03-D",
+        "M15-F03-A"
+      ],
+      "mobile": {
+        "mode": "read",
+        "route": "/(app)/cash/payment-reconciliation",
+        "detail_route": "/(app)/cash/payment-reconciliation/[id]",
+        "behavior": "Online scoped inquiry; heavy management edits on web; operational approvals online where authorized."
+      },
+      "data_contract": {
+        "ownership": "M15",
+        "storage": "Versioned domain aggregate or source-linked command record; persist only owning domain data; reuse baseline entity tables and migrations where already defined",
+        "common_columns": [
+          "id UUID",
+          "version BIGINT",
+          "business_id UUID",
+          "branch_id UUID where scoped",
+          "location_id UUID where scoped",
+          "created_by UUID",
+          "created_at TIMESTAMPTZ",
+          "updated_at TIMESTAMPTZ",
+          "state",
+          "correlation_id UUID"
+        ],
+        "fields": [
+          {
+            "name": "method",
+            "label": "Method",
+            "required": true,
+            "type_ref": "enum(CASH/CARD/MOBILE_MONEY/BANK)",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "CASH",
+                "CARD",
+                "MOBILE_MONEY",
+                "BANK"
+              ]
+            },
+            "widget": "select"
+          },
+          {
+            "name": "periodFrom",
+            "label": "Period from",
+            "required": true,
+            "type_ref": "date",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "widget": "date"
+          },
+          {
+            "name": "periodTo",
+            "label": "Period to",
+            "required": true,
+            "type_ref": "date",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "widget": "date"
+          },
+          {
+            "name": "statement",
+            "label": "Statement",
+            "required": false,
+            "type_ref": "attachment",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "semantic": "server-issued scanned attachment ID"
+            },
+            "widget": "secure-file-upload"
+          },
+          {
+            "name": "notes",
+            "label": "Notes",
+            "required": false,
+            "type_ref": "s",
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            },
+            "widget": "text"
+          }
+        ],
+        "constraints": [
+          "FKs for referenced domain IDs; validate same legal entity and authorized location",
+          "NOT NULL required fields (draft exceptions only as explicitly permitted)",
+          "UNIQUE business key per applicable domain; idempotency record unique on actor/device + key",
+          "Separate child line table for lines, indexed FK, exact decimal numeric; no arbitrary floating point",
+          "Posted facts append-only; projection rebuilt from source; versioned master data effective-dated",
+          "Never manufacture provider confirmation; settlement fees separately posted; duplicate refs detected"
+        ]
+      },
+      "reports_and_links": [
+        "Cash book",
+        "shift variance",
+        "mobile money and bank reconciliation",
+        "receipts",
+        "deposits"
+      ],
+      "dependencies": [
+        "M02",
+        "M17"
+      ],
+      "baseline_features_retained": [
+        "Opening float",
+        "tender transactions",
+        "change",
+        "payment references",
+        "pending/confirmed/failed payment",
+        "split tender",
+        "cash expenses",
+        "safe drops",
+        "deposits",
+        "opening/closing count",
+        "cash variance",
+        "reconciliation",
+        "payment reversal"
+      ]
+    }
+  ],
+  "screens": [
+    {
+      "module_id": "M15",
+      "feature_id": "M15-F01",
+      "title": "Cashier shifts and float",
+      "icon": "Wallet",
+      "roles": [
+        "Cashier",
+        "Shop Manager",
+        "Finance"
+      ],
+      "scope": "company/branch/location/self plus field ACL and server permittedActions",
+      "state_contract": "UX-STATE-01",
+      "accessibility": "UX-A11Y-01",
+      "mobile_mode": "task",
+      "id": "M15-F01-L",
+      "type": "list_or_inquiry",
+      "route": "/cash/shifts",
+      "layout": "UX-LIST-01",
+      "columns": [
+        {
+          "field": "reference",
+          "label": "Reference",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "registerId",
+          "label": "Register id",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "cashierId",
+          "label": "Cashier id",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "openedAt",
+          "label": "Opened at",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": false,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "status",
+          "label": "Status",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        }
+      ],
+      "filters": [
+        {
+          "field": "registerId",
+          "control": "typed picker from domain schema",
+          "server_side": true
+        },
+        {
+          "field": "status",
+          "control": "typed picker from domain schema",
+          "server_side": true
+        }
+      ],
+      "primary_action": "open",
+      "row_action": "Open detail if allowed",
+      "empty_copy": "No records match your filters. Clear filters or start an authorized action.",
+      "default_page_size": 25,
+      "sort": "stable domain timestamp desc then ID; master data label asc then ID"
+    },
+    {
+      "module_id": "M15",
+      "feature_id": "M15-F01",
+      "title": "Cashier shifts and float",
+      "icon": "Wallet",
+      "roles": [
+        "Cashier",
+        "Shop Manager",
+        "Finance"
+      ],
+      "scope": "company/branch/location/self plus field ACL and server permittedActions",
+      "state_contract": "UX-STATE-01",
+      "accessibility": "UX-A11Y-01",
+      "mobile_mode": "task",
+      "id": "M15-F01-D",
+      "type": "detail",
+      "route": "/cash/shifts/:id",
+      "layout": "UX-DETAIL-01",
+      "header_fields": [
+        "reference",
+        "registerId",
+        "cashierId",
+        "status"
+      ],
+      "tabs": [
+        {
+          "label": "Overview",
+          "fields": [
+            "registerId",
+            "openingFloat",
+            "currency",
+            "countBreakdown",
+            "reference",
+            "registerId",
+            "cashierId",
+            "openedAt",
+            "status"
+          ]
+        },
+        {
+          "label": "History",
+          "content": "Scoped audit and state timeline; before/after redacted"
+        },
+        {
+          "label": "Related records",
+          "content": "Authorized linked source documents, approvals, postings and exceptions"
+        }
+      ],
+      "actions": [
+        "request-close",
+        "submit",
+        "approve"
+      ],
+      "read_only": false
+    },
+    {
+      "module_id": "M15",
+      "feature_id": "M15-F01",
+      "title": "Cashier shifts and float",
+      "icon": "Wallet",
+      "roles": [
+        "Cashier",
+        "Shop Manager",
+        "Finance"
+      ],
+      "scope": "company/branch/location/self plus field ACL and server permittedActions",
+      "state_contract": "UX-STATE-01",
+      "accessibility": "UX-A11Y-01",
+      "mobile_mode": "task",
+      "id": "M15-F01-A",
+      "type": "action_form",
+      "route": "/cash/shifts/:id/actions/:action",
+      "create_route": "/cash/shifts/new",
+      "layout": "UX-FORM-01",
+      "forms": [
+        {
+          "action": "open",
+          "fields": [
+            {
+              "name": "registerId",
+              "label": "Register id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "openingFloat",
+              "label": "Opening float",
+              "required": true,
+              "type_ref": "money",
+              "schema": {
+                "type": "string",
+                "pattern": "^\\d+(\\.\\d{1,6})?$",
+                "semantic": "nonnegative input, XAF posted values integer; FX/calculation precision retained"
+              },
+              "widget": "money"
+            },
+            {
+              "name": "currency",
+              "label": "Currency",
+              "required": true,
+              "type_ref": "enum(XAF)",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "XAF"
+                ]
+              },
+              "widget": "select"
+            },
+            {
+              "name": "countBreakdown",
+              "label": "Count breakdown",
+              "required": false,
+              "type_ref": "json",
+              "schema": {
+                "type": "object",
+                "semantic": "versioned typed domain object; never arbitrary executable code"
+              },
+              "widget": "structured-editor",
+              "implementation_gate": "Define and validate closed typed sub-schema (properties, required fields and additionalProperties=false) in domain code/OpenAPI before enabling; no generic JSON text editor in production."
+            }
+          ],
+          "confirmation": "inline preview and validation"
+        },
+        {
+          "action": "request-close",
+          "fields": [
+            {
+              "name": "actualCash",
+              "label": "Actual cash",
+              "required": true,
+              "type_ref": "money",
+              "schema": {
+                "type": "string",
+                "pattern": "^\\d+(\\.\\d{1,6})?$",
+                "semantic": "nonnegative input, XAF posted values integer; FX/calculation precision retained"
+              },
+              "widget": "money"
+            },
+            {
+              "name": "countBreakdown",
+              "label": "Count breakdown",
+              "required": true,
+              "type_ref": "json",
+              "schema": {
+                "type": "object",
+                "semantic": "versioned typed domain object; never arbitrary executable code"
+              },
+              "widget": "structured-editor",
+              "implementation_gate": "Define and validate closed typed sub-schema (properties, required fields and additionalProperties=false) in domain code/OpenAPI before enabling; no generic JSON text editor in production."
+            },
+            {
+              "name": "notes",
+              "label": "Notes",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "confirmation": "inline preview and validation"
+        },
+        {
+          "action": "submit",
+          "fields": [
+            {
+              "name": "notes",
+              "label": "Notes",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "confirmation": "inline preview and validation"
+        },
+        {
+          "action": "approve",
+          "fields": [
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "evidence",
+              "label": "Evidence",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "confirmation": "UX-CONFIRM-01"
+        }
+      ],
+      "footer": [
+        "Cancel",
+        "Save draft where allowed",
+        "Submit named action"
+      ],
+      "no_optimistic_success": true
+    },
+    {
+      "module_id": "M15",
+      "feature_id": "M15-F02",
+      "title": "Cash drops expenses and shift corrections",
+      "icon": "Wallet",
+      "roles": [
+        "Cashier",
+        "Shop Manager",
+        "Finance"
+      ],
+      "scope": "company/branch/location/self plus field ACL and server permittedActions",
+      "state_contract": "UX-STATE-01",
+      "accessibility": "UX-A11Y-01",
+      "mobile_mode": "draft",
+      "id": "M15-F02-L",
+      "type": "list_or_inquiry",
+      "route": "/cash/cash-movements",
+      "layout": "UX-LIST-01",
+      "columns": [
+        {
+          "field": "shiftId",
+          "label": "Shift id",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "kind",
+          "label": "Kind",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "amount",
+          "label": "Amount",
+          "align": "right",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "status",
+          "label": "Status",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        }
+      ],
+      "filters": [
+        {
+          "field": "kind",
+          "control": "typed picker from domain schema",
+          "server_side": true
+        },
+        {
+          "field": "status",
+          "control": "typed picker from domain schema",
+          "server_side": true
+        }
+      ],
+      "primary_action": "create",
+      "row_action": "Open detail if allowed",
+      "empty_copy": "No records match your filters. Clear filters or start an authorized action.",
+      "default_page_size": 25,
+      "sort": "stable domain timestamp desc then ID; master data label asc then ID"
+    },
+    {
+      "module_id": "M15",
+      "feature_id": "M15-F02",
+      "title": "Cash drops expenses and shift corrections",
+      "icon": "Wallet",
+      "roles": [
+        "Cashier",
+        "Shop Manager",
+        "Finance"
+      ],
+      "scope": "company/branch/location/self plus field ACL and server permittedActions",
+      "state_contract": "UX-STATE-01",
+      "accessibility": "UX-A11Y-01",
+      "mobile_mode": "draft",
+      "id": "M15-F02-D",
+      "type": "detail",
+      "route": "/cash/cash-movements/:id",
+      "layout": "UX-DETAIL-01",
+      "header_fields": [
+        "shiftId",
+        "kind",
+        "amount",
+        "status"
+      ],
+      "tabs": [
+        {
+          "label": "Overview",
+          "fields": [
+            "shiftId",
+            "kind",
+            "amount",
+            "reason",
+            "proof",
+            "shiftId",
+            "kind",
+            "amount",
+            "status"
+          ]
+        },
+        {
+          "label": "History",
+          "content": "Scoped audit and state timeline; before/after redacted"
+        },
+        {
+          "label": "Related records",
+          "content": "Authorized linked source documents, approvals, postings and exceptions"
+        }
+      ],
+      "actions": [
+        "edit-draft",
+        "submit",
+        "approve",
+        "post"
+      ],
+      "read_only": false
+    },
+    {
+      "module_id": "M15",
+      "feature_id": "M15-F02",
+      "title": "Cash drops expenses and shift corrections",
+      "icon": "Wallet",
+      "roles": [
+        "Cashier",
+        "Shop Manager",
+        "Finance"
+      ],
+      "scope": "company/branch/location/self plus field ACL and server permittedActions",
+      "state_contract": "UX-STATE-01",
+      "accessibility": "UX-A11Y-01",
+      "mobile_mode": "draft",
+      "id": "M15-F02-A",
+      "type": "action_form",
+      "route": "/cash/cash-movements/:id/actions/:action",
+      "create_route": "/cash/cash-movements/new",
+      "layout": "UX-FORM-01",
+      "forms": [
+        {
+          "action": "create",
+          "fields": [
+            {
+              "name": "shiftId",
+              "label": "Shift id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "kind",
+              "label": "Kind",
+              "required": true,
+              "type_ref": "enum(SAFE_DROP/FLOAT_TOPUP/EXPENSE/DEPOSIT/CORRECTION)",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "SAFE_DROP",
+                  "FLOAT_TOPUP",
+                  "EXPENSE",
+                  "DEPOSIT",
+                  "CORRECTION"
+                ]
+              },
+              "widget": "select"
+            },
+            {
+              "name": "amount",
+              "label": "Amount",
+              "required": true,
+              "type_ref": "money",
+              "schema": {
+                "type": "string",
+                "pattern": "^\\d+(\\.\\d{1,6})?$",
+                "semantic": "nonnegative input, XAF posted values integer; FX/calculation precision retained"
+              },
+              "widget": "money"
+            },
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "proof",
+              "label": "Proof",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "confirmation": "inline preview and validation"
+        },
+        {
+          "action": "edit-draft",
+          "fields": [
+            {
+              "name": "shiftId",
+              "label": "Shift id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "kind",
+              "label": "Kind",
+              "required": true,
+              "type_ref": "enum(SAFE_DROP/FLOAT_TOPUP/EXPENSE/DEPOSIT/CORRECTION)",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "SAFE_DROP",
+                  "FLOAT_TOPUP",
+                  "EXPENSE",
+                  "DEPOSIT",
+                  "CORRECTION"
+                ]
+              },
+              "widget": "select"
+            },
+            {
+              "name": "amount",
+              "label": "Amount",
+              "required": true,
+              "type_ref": "money",
+              "schema": {
+                "type": "string",
+                "pattern": "^\\d+(\\.\\d{1,6})?$",
+                "semantic": "nonnegative input, XAF posted values integer; FX/calculation precision retained"
+              },
+              "widget": "money"
+            },
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "proof",
+              "label": "Proof",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "confirmation": "inline preview and validation"
+        },
+        {
+          "action": "submit",
+          "fields": [
+            {
+              "name": "notes",
+              "label": "Notes",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "confirmation": "inline preview and validation"
+        },
+        {
+          "action": "approve",
+          "fields": [
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "evidence",
+              "label": "Evidence",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "confirmation": "UX-CONFIRM-01"
+        },
+        {
+          "action": "post",
+          "fields": [
+            {
+              "name": "handoverReference",
+              "label": "Handover reference",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "proof",
+              "label": "Proof",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "confirmation": "UX-CONFIRM-01"
+        }
+      ],
+      "footer": [
+        "Cancel",
+        "Save draft where allowed",
+        "Submit named action"
+      ],
+      "no_optimistic_success": true
+    },
+    {
+      "module_id": "M15",
+      "feature_id": "M15-F03",
+      "title": "Tender settlement and discrepancy",
+      "icon": "Wallet",
+      "roles": [
+        "Finance",
+        "Treasury Officer",
+        "Accountant"
+      ],
+      "scope": "company/branch/location/self plus field ACL and server permittedActions",
+      "state_contract": "UX-STATE-01",
+      "accessibility": "UX-A11Y-01",
+      "mobile_mode": "read",
+      "id": "M15-F03-L",
+      "type": "list_or_inquiry",
+      "route": "/cash/payment-reconciliation",
+      "layout": "UX-LIST-01",
+      "columns": [
+        {
+          "field": "method",
+          "label": "Method",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "periodFrom",
+          "label": "Period from",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "periodTo",
+          "label": "Period to",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "status",
+          "label": "Status",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        }
+      ],
+      "filters": [
+        {
+          "field": "method",
+          "control": "typed picker from domain schema",
+          "server_side": true
+        },
+        {
+          "field": "status",
+          "control": "typed picker from domain schema",
+          "server_side": true
+        }
+      ],
+      "primary_action": "create",
+      "row_action": "Open detail if allowed",
+      "empty_copy": "No records match your filters. Clear filters or start an authorized action.",
+      "default_page_size": 25,
+      "sort": "stable domain timestamp desc then ID; master data label asc then ID"
+    },
+    {
+      "module_id": "M15",
+      "feature_id": "M15-F03",
+      "title": "Tender settlement and discrepancy",
+      "icon": "Wallet",
+      "roles": [
+        "Finance",
+        "Treasury Officer",
+        "Accountant"
+      ],
+      "scope": "company/branch/location/self plus field ACL and server permittedActions",
+      "state_contract": "UX-STATE-01",
+      "accessibility": "UX-A11Y-01",
+      "mobile_mode": "read",
+      "id": "M15-F03-D",
+      "type": "detail",
+      "route": "/cash/payment-reconciliation/:id",
+      "layout": "UX-DETAIL-01",
+      "header_fields": [
+        "method",
+        "periodFrom",
+        "periodTo",
+        "status"
+      ],
+      "tabs": [
+        {
+          "label": "Overview",
+          "fields": [
+            "method",
+            "periodFrom",
+            "periodTo",
+            "statement",
+            "notes",
+            "method",
+            "periodFrom",
+            "periodTo",
+            "status"
+          ]
+        },
+        {
+          "label": "History",
+          "content": "Scoped audit and state timeline; before/after redacted"
+        },
+        {
+          "label": "Related records",
+          "content": "Authorized linked source documents, approvals, postings and exceptions"
+        }
+      ],
+      "actions": [
+        "edit-draft",
+        "match",
+        "approve"
+      ],
+      "read_only": false
+    },
+    {
+      "module_id": "M15",
+      "feature_id": "M15-F03",
+      "title": "Tender settlement and discrepancy",
+      "icon": "Wallet",
+      "roles": [
+        "Finance",
+        "Treasury Officer",
+        "Accountant"
+      ],
+      "scope": "company/branch/location/self plus field ACL and server permittedActions",
+      "state_contract": "UX-STATE-01",
+      "accessibility": "UX-A11Y-01",
+      "mobile_mode": "read",
+      "id": "M15-F03-A",
+      "type": "action_form",
+      "route": "/cash/payment-reconciliation/:id/actions/:action",
+      "create_route": "/cash/payment-reconciliation/new",
+      "layout": "UX-FORM-01",
+      "forms": [
+        {
+          "action": "create",
+          "fields": [
+            {
+              "name": "method",
+              "label": "Method",
+              "required": true,
+              "type_ref": "enum(CASH/CARD/MOBILE_MONEY/BANK)",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "CASH",
+                  "CARD",
+                  "MOBILE_MONEY",
+                  "BANK"
+                ]
+              },
+              "widget": "select"
+            },
+            {
+              "name": "periodFrom",
+              "label": "Period from",
+              "required": true,
+              "type_ref": "date",
+              "schema": {
+                "type": "string",
+                "format": "date"
+              },
+              "widget": "date"
+            },
+            {
+              "name": "periodTo",
+              "label": "Period to",
+              "required": true,
+              "type_ref": "date",
+              "schema": {
+                "type": "string",
+                "format": "date"
+              },
+              "widget": "date"
+            },
+            {
+              "name": "statement",
+              "label": "Statement",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload"
+            },
+            {
+              "name": "notes",
+              "label": "Notes",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "confirmation": "inline preview and validation"
+        },
+        {
+          "action": "edit-draft",
+          "fields": [
+            {
+              "name": "method",
+              "label": "Method",
+              "required": true,
+              "type_ref": "enum(CASH/CARD/MOBILE_MONEY/BANK)",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "CASH",
+                  "CARD",
+                  "MOBILE_MONEY",
+                  "BANK"
+                ]
+              },
+              "widget": "select"
+            },
+            {
+              "name": "periodFrom",
+              "label": "Period from",
+              "required": true,
+              "type_ref": "date",
+              "schema": {
+                "type": "string",
+                "format": "date"
+              },
+              "widget": "date"
+            },
+            {
+              "name": "periodTo",
+              "label": "Period to",
+              "required": true,
+              "type_ref": "date",
+              "schema": {
+                "type": "string",
+                "format": "date"
+              },
+              "widget": "date"
+            },
+            {
+              "name": "statement",
+              "label": "Statement",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload"
+            },
+            {
+              "name": "notes",
+              "label": "Notes",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "confirmation": "inline preview and validation"
+        },
+        {
+          "action": "match",
+          "fields": [
+            {
+              "name": "notes",
+              "label": "Notes",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "confirmation": "inline preview and validation"
+        },
+        {
+          "action": "approve",
+          "fields": [
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "evidence",
+              "label": "Evidence",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "confirmation": "UX-CONFIRM-01"
+        }
+      ],
+      "footer": [
+        "Cancel",
+        "Save draft where allowed",
+        "Submit named action"
+      ],
+      "no_optimistic_success": true
+    }
+  ],
+  "api_operations": [
+    {
+      "feature_id": "M15-F01",
+      "method": "GET",
+      "path": "/api/v1/cash/shifts",
+      "permission": "shifts:read",
+      "roles": [
+        "Cashier",
+        "Shop Manager",
+        "Finance"
+      ],
+      "query": [
+        "registerId",
+        "status",
+        "q",
+        "cursor",
+        "limit",
+        "sort",
+        "asOf"
+      ],
+      "response": "Page<ScopedSummary>; items, nextCursor, asOf, scope, freshness, allowedActions",
+      "errors": [
+        401,
+        403,
+        422,
+        429,
+        503
+      ]
+    },
+    {
+      "feature_id": "M15-F01",
+      "method": "GET",
+      "path": "/api/v1/cash/shifts/{id}",
+      "permission": "shifts:read",
+      "roles": [
+        "Cashier",
+        "Shop Manager",
+        "Finance"
+      ],
+      "response": "ScopedDetail; id, version, state, authorized fields, links, allowedActions, freshness",
+      "errors": [
+        401,
+        403,
+        404,
+        429,
+        503
+      ]
+    },
+    {
+      "feature_id": "M15-F01",
+      "method": "POST",
+      "path": "/api/v1/cash/shifts",
+      "action": "open",
+      "permission": "shifts:open",
+      "roles": [
+        "Cashier"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "registerId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "openingFloat": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,6})?$",
+            "semantic": "nonnegative input, XAF posted values integer; FX/calculation precision retained"
+          },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "XAF"
+            ]
+          },
+          "countBreakdown": {
+            "type": "object",
+            "semantic": "versioned typed domain object; never arbitrary executable code"
+          }
+        },
+        "required": [
+          "registerId",
+          "openingFloat",
+          "currency"
+        ],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "NEW"
+        ],
+        "to": "OPEN"
+      },
+      "preconditions": [
+        "Only one active shift per register/cashier unless reviewed policy; cannot self approve variance; unconfirmed payment separate"
+      ],
+      "independent_review": false
+    },
+    {
+      "feature_id": "M15-F01",
+      "method": "POST",
+      "path": "/api/v1/cash/shifts/{id}/actions/request-close",
+      "action": "request-close",
+      "permission": "shifts:request-close",
+      "roles": [
+        "Cashier"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "actualCash": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,6})?$",
+            "semantic": "nonnegative input, XAF posted values integer; FX/calculation precision retained"
+          },
+          "countBreakdown": {
+            "type": "object",
+            "semantic": "versioned typed domain object; never arbitrary executable code"
+          },
+          "notes": {
+            "type": "string",
+            "maxLength": 255
+          }
+        },
+        "required": [
+          "actualCash",
+          "countBreakdown"
+        ],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "OPEN"
+        ],
+        "to": "CLOSING"
+      },
+      "preconditions": [
+        "Only one active shift per register/cashier unless reviewed policy; cannot self approve variance; unconfirmed payment separate"
+      ],
+      "independent_review": false
+    },
+    {
+      "feature_id": "M15-F01",
+      "method": "POST",
+      "path": "/api/v1/cash/shifts/{id}/actions/submit",
+      "action": "submit",
+      "permission": "shifts:submit",
+      "roles": [
+        "Cashier"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "notes": {
+            "type": "string",
+            "maxLength": 255
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "CLOSING"
+        ],
+        "to": "REVIEW"
+      },
+      "preconditions": [
+        "Only one active shift per register/cashier unless reviewed policy; cannot self approve variance; unconfirmed payment separate"
+      ],
+      "independent_review": false
+    },
+    {
+      "feature_id": "M15-F01",
+      "method": "POST",
+      "path": "/api/v1/cash/shifts/{id}/actions/approve",
+      "action": "approve",
+      "permission": "shifts:approve",
+      "roles": [
+        "Shop Manager",
+        "Finance"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "evidence": {
+            "type": "string",
+            "format": "uuid",
+            "semantic": "server-issued scanned attachment ID"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "REVIEW"
+        ],
+        "to": "CLOSED"
+      },
+      "preconditions": [
+        "Only one active shift per register/cashier unless reviewed policy; cannot self approve variance; unconfirmed payment separate"
+      ],
+      "independent_review": true
+    },
+    {
+      "feature_id": "M15-F02",
+      "method": "GET",
+      "path": "/api/v1/cash/cash-movements",
+      "permission": "cash-movements:read",
+      "roles": [
+        "Cashier",
+        "Shop Manager",
+        "Finance"
+      ],
+      "query": [
+        "kind",
+        "status",
+        "q",
+        "cursor",
+        "limit",
+        "sort",
+        "asOf"
+      ],
+      "response": "Page<ScopedSummary>; items, nextCursor, asOf, scope, freshness, allowedActions",
+      "errors": [
+        401,
+        403,
+        422,
+        429,
+        503
+      ]
+    },
+    {
+      "feature_id": "M15-F02",
+      "method": "GET",
+      "path": "/api/v1/cash/cash-movements/{id}",
+      "permission": "cash-movements:read",
+      "roles": [
+        "Cashier",
+        "Shop Manager",
+        "Finance"
+      ],
+      "response": "ScopedDetail; id, version, state, authorized fields, links, allowedActions, freshness",
+      "errors": [
+        401,
+        403,
+        404,
+        429,
+        503
+      ]
+    },
+    {
+      "feature_id": "M15-F02",
+      "method": "POST",
+      "path": "/api/v1/cash/cash-movements",
+      "action": "create",
+      "permission": "cash-movements:create",
+      "roles": [
+        "Cashier"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "shiftId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "SAFE_DROP",
+              "FLOAT_TOPUP",
+              "EXPENSE",
+              "DEPOSIT",
+              "CORRECTION"
+            ]
+          },
+          "amount": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,6})?$",
+            "semantic": "nonnegative input, XAF posted values integer; FX/calculation precision retained"
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "proof": {
+            "type": "string",
+            "format": "uuid",
+            "semantic": "server-issued scanned attachment ID"
+          }
+        },
+        "required": [
+          "shiftId",
+          "kind",
+          "amount",
+          "reason"
+        ],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "NEW"
+        ],
+        "to": "DRAFT"
+      },
+      "preconditions": [
+        "No negative till; cash expenses link M17/M30; physical transfer tracked to receiving treasury account; correction linked to original"
+      ],
+      "independent_review": false
+    },
+    {
+      "feature_id": "M15-F02",
+      "method": "POST",
+      "path": "/api/v1/cash/cash-movements/{id}/actions/edit-draft",
+      "action": "edit-draft",
+      "permission": "cash-movements:edit-draft",
+      "roles": [
+        "Cashier"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "shiftId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "SAFE_DROP",
+              "FLOAT_TOPUP",
+              "EXPENSE",
+              "DEPOSIT",
+              "CORRECTION"
+            ]
+          },
+          "amount": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,6})?$",
+            "semantic": "nonnegative input, XAF posted values integer; FX/calculation precision retained"
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "proof": {
+            "type": "string",
+            "format": "uuid",
+            "semantic": "server-issued scanned attachment ID"
+          }
+        },
+        "required": [
+          "shiftId",
+          "kind",
+          "amount",
+          "reason"
+        ],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "DRAFT"
+        ],
+        "to": "DRAFT"
+      },
+      "preconditions": [
+        "No negative till; cash expenses link M17/M30; physical transfer tracked to receiving treasury account; correction linked to original"
+      ],
+      "independent_review": false
+    },
+    {
+      "feature_id": "M15-F02",
+      "method": "POST",
+      "path": "/api/v1/cash/cash-movements/{id}/actions/submit",
+      "action": "submit",
+      "permission": "cash-movements:submit",
+      "roles": [
+        "Cashier"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "notes": {
+            "type": "string",
+            "maxLength": 255
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "DRAFT"
+        ],
+        "to": "REVIEW"
+      },
+      "preconditions": [
+        "No negative till; cash expenses link M17/M30; physical transfer tracked to receiving treasury account; correction linked to original"
+      ],
+      "independent_review": false
+    },
+    {
+      "feature_id": "M15-F02",
+      "method": "POST",
+      "path": "/api/v1/cash/cash-movements/{id}/actions/approve",
+      "action": "approve",
+      "permission": "cash-movements:approve",
+      "roles": [
+        "Shop Manager",
+        "Finance"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "evidence": {
+            "type": "string",
+            "format": "uuid",
+            "semantic": "server-issued scanned attachment ID"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "REVIEW"
+        ],
+        "to": "AUTHORIZED"
+      },
+      "preconditions": [
+        "No negative till; cash expenses link M17/M30; physical transfer tracked to receiving treasury account; correction linked to original"
+      ],
+      "independent_review": true
+    },
+    {
+      "feature_id": "M15-F02",
+      "method": "POST",
+      "path": "/api/v1/cash/cash-movements/{id}/actions/post",
+      "action": "post",
+      "permission": "cash-movements:post",
+      "roles": [
+        "Cashier"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "handoverReference": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "proof": {
+            "type": "string",
+            "format": "uuid",
+            "semantic": "server-issued scanned attachment ID"
+          }
+        },
+        "required": [
+          "handoverReference"
+        ],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "AUTHORIZED"
+        ],
+        "to": "POSTED"
+      },
+      "preconditions": [
+        "No negative till; cash expenses link M17/M30; physical transfer tracked to receiving treasury account; correction linked to original"
+      ],
+      "independent_review": false
+    },
+    {
+      "feature_id": "M15-F03",
+      "method": "GET",
+      "path": "/api/v1/cash/payment-reconciliation",
+      "permission": "payment-reconciliation:read",
+      "roles": [
+        "Finance",
+        "Treasury Officer",
+        "Accountant"
+      ],
+      "query": [
+        "method",
+        "status",
+        "q",
+        "cursor",
+        "limit",
+        "sort",
+        "asOf"
+      ],
+      "response": "Page<ScopedSummary>; items, nextCursor, asOf, scope, freshness, allowedActions",
+      "errors": [
+        401,
+        403,
+        422,
+        429,
+        503
+      ]
+    },
+    {
+      "feature_id": "M15-F03",
+      "method": "GET",
+      "path": "/api/v1/cash/payment-reconciliation/{id}",
+      "permission": "payment-reconciliation:read",
+      "roles": [
+        "Finance",
+        "Treasury Officer",
+        "Accountant"
+      ],
+      "response": "ScopedDetail; id, version, state, authorized fields, links, allowedActions, freshness",
+      "errors": [
+        401,
+        403,
+        404,
+        429,
+        503
+      ]
+    },
+    {
+      "feature_id": "M15-F03",
+      "method": "POST",
+      "path": "/api/v1/cash/payment-reconciliation",
+      "action": "create",
+      "permission": "payment-reconciliation:create",
+      "roles": [
+        "Finance",
+        "Treasury Officer"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "method": {
+            "type": "string",
+            "enum": [
+              "CASH",
+              "CARD",
+              "MOBILE_MONEY",
+              "BANK"
+            ]
+          },
+          "periodFrom": {
+            "type": "string",
+            "format": "date"
+          },
+          "periodTo": {
+            "type": "string",
+            "format": "date"
+          },
+          "statement": {
+            "type": "string",
+            "format": "uuid",
+            "semantic": "server-issued scanned attachment ID"
+          },
+          "notes": {
+            "type": "string",
+            "maxLength": 255
+          }
+        },
+        "required": [
+          "method",
+          "periodFrom",
+          "periodTo"
+        ],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "NEW"
+        ],
+        "to": "DRAFT"
+      },
+      "preconditions": [
+        "Never manufacture provider confirmation; settlement fees separately posted; duplicate refs detected"
+      ],
+      "independent_review": false
+    },
+    {
+      "feature_id": "M15-F03",
+      "method": "POST",
+      "path": "/api/v1/cash/payment-reconciliation/{id}/actions/edit-draft",
+      "action": "edit-draft",
+      "permission": "payment-reconciliation:edit-draft",
+      "roles": [
+        "Finance",
+        "Treasury Officer"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "method": {
+            "type": "string",
+            "enum": [
+              "CASH",
+              "CARD",
+              "MOBILE_MONEY",
+              "BANK"
+            ]
+          },
+          "periodFrom": {
+            "type": "string",
+            "format": "date"
+          },
+          "periodTo": {
+            "type": "string",
+            "format": "date"
+          },
+          "statement": {
+            "type": "string",
+            "format": "uuid",
+            "semantic": "server-issued scanned attachment ID"
+          },
+          "notes": {
+            "type": "string",
+            "maxLength": 255
+          }
+        },
+        "required": [
+          "method",
+          "periodFrom",
+          "periodTo"
+        ],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "DRAFT"
+        ],
+        "to": "DRAFT"
+      },
+      "preconditions": [
+        "Never manufacture provider confirmation; settlement fees separately posted; duplicate refs detected"
+      ],
+      "independent_review": false
+    },
+    {
+      "feature_id": "M15-F03",
+      "method": "POST",
+      "path": "/api/v1/cash/payment-reconciliation/{id}/actions/match",
+      "action": "match",
+      "permission": "payment-reconciliation:match",
+      "roles": [
+        "Finance",
+        "Treasury Officer"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "notes": {
+            "type": "string",
+            "maxLength": 255
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "DRAFT"
+        ],
+        "to": "REVIEW"
+      },
+      "preconditions": [
+        "Never manufacture provider confirmation; settlement fees separately posted; duplicate refs detected"
+      ],
+      "independent_review": false
+    },
+    {
+      "feature_id": "M15-F03",
+      "method": "POST",
+      "path": "/api/v1/cash/payment-reconciliation/{id}/actions/approve",
+      "action": "approve",
+      "permission": "payment-reconciliation:approve",
+      "roles": [
+        "Accountant"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "evidence": {
+            "type": "string",
+            "format": "uuid",
+            "semantic": "server-issued scanned attachment ID"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "REVIEW"
+        ],
+        "to": "CLOSED"
+      },
+      "preconditions": [
+        "Never manufacture provider confirmation; settlement fees separately posted; duplicate refs detected"
+      ],
+      "independent_review": true
+    }
+  ],
+  "feature_tests": [
+    {
+      "id": "M15-F01-T01",
+      "feature_id": "M15-F01",
+      "type": "happy_path",
+      "given": "Authorized Cashier with in-scope data and valid inputs, required reviewer independent",
+      "when": "Execute declared workflow through allowed transitions or query with scope and cutoff",
+      "then": "Reconcile expected cash and authorized variance; read detail and audit agree, no unrelated state changes.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M15-F01-T02",
+      "feature_id": "M15-F01",
+      "type": "negative_authorization",
+      "given": "Authenticated user without action permission or with another branch/self ID",
+      "when": "Call direct API, guessed detail URL and export, bypassing UI",
+      "then": "403 or concealed 404, no mutation, no restricted field leakage; security event recorded without sensitive data.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M15-F01-T03",
+      "feature_id": "M15-F01",
+      "type": "validation_and_integrity",
+      "given": "Invalid field, invalid state, stale version or violation of domain guard",
+      "when": "Attempt action or inquiry through server contract",
+      "then": "Only one active shift per register/cashier unless reviewed policy; cannot self approve variance; unconfirmed payment separate; reject unsafe request with field/problem details and no partial posting.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M15-F01-T04",
+      "feature_id": "M15-F01",
+      "type": "client_contract",
+      "given": "Desktop 1440, tablet 768, web 320, native Android/iOS representative device; English and French",
+      "when": "Open list/detail and permitted action; simulate slow network, error and offline",
+      "then": "Correct columns, responsive form, visible freshness, accessible labels, no overflow, no false confirmation, no prohibited action.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M15-F01-T05",
+      "feature_id": "M15-F01",
+      "type": "transaction_and_replay",
+      "given": "Two concurrent commands target same version; same command ID repeated after timeout",
+      "when": "Execute concurrently, then retry identical and altered payloads",
+      "then": "At most one committed effect, same result on exact retry, 409 on altered reuse or stale version; audit and financial/inventory effects reconcile.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M15-F01-T-APPROVE",
+      "feature_id": "M15-F01",
+      "type": "maker_checker",
+      "given": "Maker also has reviewer role",
+      "when": "Maker attempts approve directly",
+      "then": "Denied where independent approval required; no approval/posting change; different authorized reviewer required.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M15-F02-T01",
+      "feature_id": "M15-F02",
+      "type": "happy_path",
+      "given": "Authorized Cashier with in-scope data and valid inputs, required reviewer independent",
+      "when": "Execute declared workflow through allowed transitions or query with scope and cutoff",
+      "then": "Record handover and accounting; read detail and audit agree, no unrelated state changes.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M15-F02-T02",
+      "feature_id": "M15-F02",
+      "type": "negative_authorization",
+      "given": "Authenticated user without action permission or with another branch/self ID",
+      "when": "Call direct API, guessed detail URL and export, bypassing UI",
+      "then": "403 or concealed 404, no mutation, no restricted field leakage; security event recorded without sensitive data.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M15-F02-T03",
+      "feature_id": "M15-F02",
+      "type": "validation_and_integrity",
+      "given": "Invalid field, invalid state, stale version or violation of domain guard",
+      "when": "Attempt action or inquiry through server contract",
+      "then": "No negative till; cash expenses link M17/M30; physical transfer tracked to receiving treasury account; correction linked to original; reject unsafe request with field/problem details and no partial posting.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M15-F02-T04",
+      "feature_id": "M15-F02",
+      "type": "client_contract",
+      "given": "Desktop 1440, tablet 768, web 320, native Android/iOS representative device; English and French",
+      "when": "Open list/detail and permitted action; simulate slow network, error and offline",
+      "then": "Correct columns, responsive form, visible freshness, accessible labels, no overflow, no false confirmation, no prohibited action.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M15-F02-T05",
+      "feature_id": "M15-F02",
+      "type": "transaction_and_replay",
+      "given": "Two concurrent commands target same version; same command ID repeated after timeout",
+      "when": "Execute concurrently, then retry identical and altered payloads",
+      "then": "At most one committed effect, same result on exact retry, 409 on altered reuse or stale version; audit and financial/inventory effects reconcile.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M15-F02-T-APPROVE",
+      "feature_id": "M15-F02",
+      "type": "maker_checker",
+      "given": "Maker also has reviewer role",
+      "when": "Maker attempts approve directly",
+      "then": "Denied where independent approval required; no approval/posting change; different authorized reviewer required.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M15-F03-T01",
+      "feature_id": "M15-F03",
+      "type": "happy_path",
+      "given": "Authorized Finance with in-scope data and valid inputs, required reviewer independent",
+      "when": "Execute declared workflow through allowed transitions or query with scope and cutoff",
+      "then": "Confirm matched lines and open unresolved cases; read detail and audit agree, no unrelated state changes.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M15-F03-T02",
+      "feature_id": "M15-F03",
+      "type": "negative_authorization",
+      "given": "Authenticated user without action permission or with another branch/self ID",
+      "when": "Call direct API, guessed detail URL and export, bypassing UI",
+      "then": "403 or concealed 404, no mutation, no restricted field leakage; security event recorded without sensitive data.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M15-F03-T03",
+      "feature_id": "M15-F03",
+      "type": "validation_and_integrity",
+      "given": "Invalid field, invalid state, stale version or violation of domain guard",
+      "when": "Attempt action or inquiry through server contract",
+      "then": "Never manufacture provider confirmation; settlement fees separately posted; duplicate refs detected; reject unsafe request with field/problem details and no partial posting.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M15-F03-T04",
+      "feature_id": "M15-F03",
+      "type": "client_contract",
+      "given": "Desktop 1440, tablet 768, web 320, native Android/iOS representative device; English and French",
+      "when": "Open list/detail and permitted action; simulate slow network, error and offline",
+      "then": "Correct columns, responsive form, visible freshness, accessible labels, no overflow, no false confirmation, no prohibited action.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M15-F03-T05",
+      "feature_id": "M15-F03",
+      "type": "transaction_and_replay",
+      "given": "Two concurrent commands target same version; same command ID repeated after timeout",
+      "when": "Execute concurrently, then retry identical and altered payloads",
+      "then": "At most one committed effect, same result on exact retry, 409 on altered reuse or stale version; audit and financial/inventory effects reconcile.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M15-F03-T-APPROVE",
+      "feature_id": "M15-F03",
+      "type": "maker_checker",
+      "given": "Maker also has reviewer role",
+      "when": "Maker attempts approve directly",
+      "then": "Denied where independent approval required; no approval/posting change; different authorized reviewer required.",
+      "status": "NOT_RUN"
+    }
+  ]
+}

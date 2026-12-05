@@ -1,0 +1,5823 @@
+{
+  "document": {
+    "id": "OPES-AUTO-SRS-001",
+    "version": "1.2.0",
+    "date": "2026-12-05",
+    "status": "Expanded engineering and UI/UX master specification; proposed baseline, not implemented or certified; supersedes v1.1.0",
+    "product": "OPES AUTO",
+    "subtitle": "Multi-branch Automotive Spare Parts ERP, HR, Payroll & SYSCOHADA Accounting",
+    "owner": "Opesware Technologies",
+    "normative_language": "MUST denotes an engineering requirement; SHOULD denotes a recommended default. Every production gate must have evidence.",
+    "parent_version": "1.1.0"
+  },
+  "module": {
+    "id": "M13",
+    "name": "Customers, Credit & Receivables",
+    "route": "/customers",
+    "roles": [
+      "Salesperson",
+      "Finance",
+      "Owner"
+    ],
+    "features": [
+      "Customer/contact record",
+      "company and fleet details",
+      "credit limit/terms",
+      "outstanding balances",
+      "aging",
+      "partial settlement",
+      "deposit",
+      "statement",
+      "debt collection",
+      "dispute",
+      "credit hold",
+      "approved write-off",
+      "credit override"
+    ],
+    "workflow": "Register customer → approve credit limit → validate available credit → post invoice → allocate payments → follow up overdue debt",
+    "reports": [
+      "Aged receivables",
+      "statements",
+      "overdue accounts",
+      "credit exposure",
+      "collections"
+    ],
+    "collaborates_with": [
+      "M02",
+      "M12",
+      "M15",
+      "M17"
+    ],
+    "feature_contract_ids": [
+      "M13-F01",
+      "M13-F02",
+      "M13-F03",
+      "M13-F04"
+    ],
+    "screen_contract_ids": [
+      "M13-F01-L",
+      "M13-F01-D",
+      "M13-F01-A",
+      "M13-F02-L",
+      "M13-F02-D",
+      "M13-F02-A",
+      "M13-F03-L",
+      "M13-F03-D",
+      "M13-F03-A",
+      "M13-F04-L",
+      "M13-F04-D",
+      "M13-F04-A"
+    ],
+    "feature_traceability": [
+      {
+        "baseline_feature": "Customer/contact record",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M13-F01",
+          "M13-F02",
+          "M13-F03",
+          "M13-F04"
+        ]
+      },
+      {
+        "baseline_feature": "company and fleet details",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M13-F01",
+          "M13-F02",
+          "M13-F03",
+          "M13-F04"
+        ]
+      },
+      {
+        "baseline_feature": "credit limit/terms",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M13-F01",
+          "M13-F02",
+          "M13-F03",
+          "M13-F04"
+        ]
+      },
+      {
+        "baseline_feature": "outstanding balances",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M13-F01",
+          "M13-F02",
+          "M13-F03",
+          "M13-F04"
+        ]
+      },
+      {
+        "baseline_feature": "aging",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M13-F01",
+          "M13-F02",
+          "M13-F03",
+          "M13-F04"
+        ]
+      },
+      {
+        "baseline_feature": "partial settlement",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M13-F01",
+          "M13-F02",
+          "M13-F03",
+          "M13-F04"
+        ]
+      },
+      {
+        "baseline_feature": "deposit",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M13-F01",
+          "M13-F02",
+          "M13-F03",
+          "M13-F04"
+        ]
+      },
+      {
+        "baseline_feature": "statement",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M13-F01",
+          "M13-F02",
+          "M13-F03",
+          "M13-F04"
+        ]
+      },
+      {
+        "baseline_feature": "debt collection",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M13-F01",
+          "M13-F02",
+          "M13-F03",
+          "M13-F04"
+        ]
+      },
+      {
+        "baseline_feature": "dispute",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M13-F01",
+          "M13-F02",
+          "M13-F03",
+          "M13-F04"
+        ]
+      },
+      {
+        "baseline_feature": "credit hold",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M13-F01",
+          "M13-F02",
+          "M13-F03",
+          "M13-F04"
+        ]
+      },
+      {
+        "baseline_feature": "approved write-off",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M13-F01",
+          "M13-F02",
+          "M13-F03",
+          "M13-F04"
+        ]
+      },
+      {
+        "baseline_feature": "credit override",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M13-F01",
+          "M13-F02",
+          "M13-F03",
+          "M13-F04"
+        ]
+      }
+    ]
+  },
+  "features": [
+    {
+      "id": "M13-F01",
+      "module_id": "M13",
+      "resource": "customers",
+      "name": "Customer fleet profile and credit terms",
+      "primary_actors": [
+        "Salesperson",
+        "Finance"
+      ],
+      "reviewers": [
+        "Finance",
+        "Owner"
+      ],
+      "purpose": "Customer fleet profile and credit terms",
+      "web_route": "/customers/customers",
+      "api_base": "/api/v1/customers/customers",
+      "fields": [
+        {
+          "name": "code",
+          "label": "Code",
+          "required": true,
+          "type_ref": "s",
+          "schema": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "widget": "text"
+        },
+        {
+          "name": "name",
+          "label": "Name",
+          "required": true,
+          "type_ref": "s",
+          "schema": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "widget": "text"
+        },
+        {
+          "name": "kind",
+          "label": "Kind",
+          "required": true,
+          "type_ref": "enum(PERSON/COMPANY/FLEET)",
+          "schema": {
+            "type": "string",
+            "enum": [
+              "PERSON",
+              "COMPANY",
+              "FLEET"
+            ]
+          },
+          "widget": "select"
+        },
+        {
+          "name": "contact",
+          "label": "Contact",
+          "required": false,
+          "type_ref": "s",
+          "schema": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "widget": "text",
+          "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+        },
+        {
+          "name": "niu",
+          "label": "Niu",
+          "required": false,
+          "type_ref": "s",
+          "schema": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "widget": "text"
+        },
+        {
+          "name": "address",
+          "label": "Address",
+          "required": false,
+          "type_ref": "s",
+          "schema": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "widget": "text"
+        },
+        {
+          "name": "fleetNotes",
+          "label": "Fleet notes",
+          "required": false,
+          "type_ref": "s",
+          "schema": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "widget": "text"
+        },
+        {
+          "name": "termsDays",
+          "label": "Terms days",
+          "required": false,
+          "type_ref": "int",
+          "schema": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "widget": "integer"
+        },
+        {
+          "name": "creditLimit",
+          "label": "Credit limit",
+          "required": false,
+          "type_ref": "money",
+          "schema": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,6})?$",
+            "semantic": "nonnegative input, XAF posted values integer; FX/calculation precision retained"
+          },
+          "widget": "money"
+        }
+      ],
+      "states": [
+        "DRAFT",
+        "REVIEW",
+        "ACTIVE",
+        "ON_HOLD",
+        "RETIRED"
+      ],
+      "actions": [
+        {
+          "action": "create",
+          "label": "Create",
+          "allowed_from": [
+            "NEW"
+          ],
+          "next_state": "DRAFT",
+          "actors": [
+            "Salesperson",
+            "Finance"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Capture customer",
+          "input_fields": [
+            {
+              "name": "code",
+              "label": "Code",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "name",
+              "label": "Name",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "kind",
+              "label": "Kind",
+              "required": true,
+              "type_ref": "enum(PERSON/COMPANY/FLEET)",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "PERSON",
+                  "COMPANY",
+                  "FLEET"
+                ]
+              },
+              "widget": "select"
+            },
+            {
+              "name": "contact",
+              "label": "Contact",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            },
+            {
+              "name": "niu",
+              "label": "Niu",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "address",
+              "label": "Address",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "fleetNotes",
+              "label": "Fleet notes",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "termsDays",
+              "label": "Terms days",
+              "required": false,
+              "type_ref": "int",
+              "schema": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "widget": "integer"
+            },
+            {
+              "name": "creditLimit",
+              "label": "Credit limit",
+              "required": false,
+              "type_ref": "money",
+              "schema": {
+                "type": "string",
+                "pattern": "^\\d+(\\.\\d{1,6})?$",
+                "semantic": "nonnegative input, XAF posted values integer; FX/calculation precision retained"
+              },
+              "widget": "money"
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "Walk-in cash permitted without unnecessary personal data; salesperson cannot approve credit; retain debt history"
+          ]
+        },
+        {
+          "action": "edit-draft",
+          "label": "Save draft",
+          "allowed_from": [
+            "DRAFT"
+          ],
+          "next_state": "DRAFT",
+          "actors": [
+            "Salesperson",
+            "Finance"
+          ],
+          "executor": "authenticated human",
+          "effect": "Update only draft fields with optimistic version; record change history; no posting.",
+          "input_fields": [
+            {
+              "name": "code",
+              "label": "Code",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "name",
+              "label": "Name",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "kind",
+              "label": "Kind",
+              "required": true,
+              "type_ref": "enum(PERSON/COMPANY/FLEET)",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "PERSON",
+                  "COMPANY",
+                  "FLEET"
+                ]
+              },
+              "widget": "select"
+            },
+            {
+              "name": "contact",
+              "label": "Contact",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            },
+            {
+              "name": "niu",
+              "label": "Niu",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "address",
+              "label": "Address",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "fleetNotes",
+              "label": "Fleet notes",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "termsDays",
+              "label": "Terms days",
+              "required": false,
+              "type_ref": "int",
+              "schema": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "widget": "integer"
+            },
+            {
+              "name": "creditLimit",
+              "label": "Credit limit",
+              "required": false,
+              "type_ref": "money",
+              "schema": {
+                "type": "string",
+                "pattern": "^\\d+(\\.\\d{1,6})?$",
+                "semantic": "nonnegative input, XAF posted values integer; FX/calculation precision retained"
+              },
+              "widget": "money"
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key, payload hash and expected version",
+          "guards": [
+            "Walk-in cash permitted without unnecessary personal data; salesperson cannot approve credit; retain debt history"
+          ]
+        },
+        {
+          "action": "submit",
+          "label": "Submit",
+          "allowed_from": [
+            "DRAFT"
+          ],
+          "next_state": "REVIEW",
+          "actors": [
+            "Salesperson",
+            "Finance"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Check duplicate and requested credit terms",
+          "input_fields": [
+            {
+              "name": "notes",
+              "label": "Notes",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "Walk-in cash permitted without unnecessary personal data; salesperson cannot approve credit; retain debt history"
+          ]
+        },
+        {
+          "action": "approve",
+          "label": "Approve",
+          "allowed_from": [
+            "REVIEW"
+          ],
+          "next_state": "ACTIVE",
+          "actors": [
+            "Finance",
+            "Owner"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Activate approved account",
+          "input_fields": [
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "evidence",
+              "label": "Evidence",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "independent_review": true,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "Walk-in cash permitted without unnecessary personal data; salesperson cannot approve credit; retain debt history"
+          ]
+        },
+        {
+          "action": "hold",
+          "label": "Hold",
+          "allowed_from": [
+            "ACTIVE"
+          ],
+          "next_state": "ON_HOLD",
+          "actors": [
+            "Salesperson",
+            "Finance"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Block new credit",
+          "input_fields": [
+            {
+              "name": "notes",
+              "label": "Notes",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "Walk-in cash permitted without unnecessary personal data; salesperson cannot approve credit; retain debt history"
+          ]
+        },
+        {
+          "action": "retire",
+          "label": "Retire",
+          "allowed_from": [
+            "ACTIVE",
+            "ON_HOLD"
+          ],
+          "next_state": "RETIRED",
+          "actors": [
+            "Salesperson",
+            "Finance"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Stop new sales on account",
+          "input_fields": [
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "evidence",
+              "label": "Evidence",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "Walk-in cash permitted without unnecessary personal data; salesperson cannot approve credit; retain debt history"
+          ]
+        }
+      ],
+      "business_guards": [
+        "Walk-in cash permitted without unnecessary personal data",
+        "salesperson cannot approve credit",
+        "retain debt history"
+      ],
+      "screen_ids": [
+        "M13-F01-L",
+        "M13-F01-D",
+        "M13-F01-A"
+      ],
+      "mobile": {
+        "mode": "read",
+        "route": "/(app)/customers/customers",
+        "detail_route": "/(app)/customers/customers/[id]",
+        "behavior": "Online scoped inquiry; heavy management edits on web; operational approvals online where authorized."
+      },
+      "data_contract": {
+        "ownership": "M13",
+        "storage": "Versioned domain aggregate or source-linked command record; persist only owning domain data; reuse baseline entity tables and migrations where already defined",
+        "common_columns": [
+          "id UUID",
+          "version BIGINT",
+          "business_id UUID",
+          "branch_id UUID where scoped",
+          "location_id UUID where scoped",
+          "created_by UUID",
+          "created_at TIMESTAMPTZ",
+          "updated_at TIMESTAMPTZ",
+          "state",
+          "correlation_id UUID"
+        ],
+        "fields": [
+          {
+            "name": "code",
+            "label": "Code",
+            "required": true,
+            "type_ref": "s",
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            },
+            "widget": "text"
+          },
+          {
+            "name": "name",
+            "label": "Name",
+            "required": true,
+            "type_ref": "s",
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            },
+            "widget": "text"
+          },
+          {
+            "name": "kind",
+            "label": "Kind",
+            "required": true,
+            "type_ref": "enum(PERSON/COMPANY/FLEET)",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "PERSON",
+                "COMPANY",
+                "FLEET"
+              ]
+            },
+            "widget": "select"
+          },
+          {
+            "name": "contact",
+            "label": "Contact",
+            "required": false,
+            "type_ref": "s",
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            },
+            "widget": "text",
+            "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+          },
+          {
+            "name": "niu",
+            "label": "Niu",
+            "required": false,
+            "type_ref": "s",
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            },
+            "widget": "text"
+          },
+          {
+            "name": "address",
+            "label": "Address",
+            "required": false,
+            "type_ref": "s",
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            },
+            "widget": "text"
+          },
+          {
+            "name": "fleetNotes",
+            "label": "Fleet notes",
+            "required": false,
+            "type_ref": "s",
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            },
+            "widget": "text"
+          },
+          {
+            "name": "termsDays",
+            "label": "Terms days",
+            "required": false,
+            "type_ref": "int",
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "widget": "integer"
+          },
+          {
+            "name": "creditLimit",
+            "label": "Credit limit",
+            "required": false,
+            "type_ref": "money",
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d+(\\.\\d{1,6})?$",
+              "semantic": "nonnegative input, XAF posted values integer; FX/calculation precision retained"
+            },
+            "widget": "money"
+          }
+        ],
+        "constraints": [
+          "FKs for referenced domain IDs; validate same legal entity and authorized location",
+          "NOT NULL required fields (draft exceptions only as explicitly permitted)",
+          "UNIQUE business key per applicable domain; idempotency record unique on actor/device + key",
+          "Separate child line table for lines, indexed FK, exact decimal numeric; no arbitrary floating point",
+          "Posted facts append-only; projection rebuilt from source; versioned master data effective-dated",
+          "Walk-in cash permitted without unnecessary personal data; salesperson cannot approve credit; retain debt history"
+        ]
+      },
+      "reports_and_links": [
+        "Aged receivables",
+        "statements",
+        "overdue accounts",
+        "credit exposure",
+        "collections"
+      ],
+      "dependencies": [
+        "M02",
+        "M12",
+        "M15",
+        "M17"
+      ],
+      "baseline_features_retained": [
+        "Customer/contact record",
+        "company and fleet details",
+        "credit limit/terms",
+        "outstanding balances",
+        "aging",
+        "partial settlement",
+        "deposit",
+        "statement",
+        "debt collection",
+        "dispute",
+        "credit hold",
+        "approved write-off",
+        "credit override"
+      ]
+    },
+    {
+      "id": "M13-F02",
+      "module_id": "M13",
+      "resource": "credit-requests",
+      "name": "Credit authorization and override",
+      "primary_actors": [
+        "Salesperson",
+        "Cashier",
+        "Finance"
+      ],
+      "reviewers": [
+        "Finance",
+        "Owner"
+      ],
+      "purpose": "Credit authorization and override",
+      "web_route": "/customers/credit-requests",
+      "api_base": "/api/v1/customers/credit-requests",
+      "fields": [
+        {
+          "name": "customerId",
+          "label": "Customer id",
+          "required": true,
+          "type_ref": "ref",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "widget": "reference-picker"
+        },
+        {
+          "name": "saleId",
+          "label": "Sale id",
+          "required": true,
+          "type_ref": "ref",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "widget": "reference-picker"
+        },
+        {
+          "name": "amount",
+          "label": "Amount",
+          "required": true,
+          "type_ref": "money",
+          "schema": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,6})?$",
+            "semantic": "nonnegative input, XAF posted values integer; FX/calculation precision retained"
+          },
+          "widget": "money"
+        },
+        {
+          "name": "reason",
+          "label": "Reason",
+          "required": true,
+          "type_ref": "s",
+          "schema": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "widget": "text"
+        },
+        {
+          "name": "dueOn",
+          "label": "Due on",
+          "required": true,
+          "type_ref": "date",
+          "schema": {
+            "type": "string",
+            "format": "date"
+          },
+          "widget": "date"
+        }
+      ],
+      "states": [
+        "DRAFT",
+        "REVIEW",
+        "APPROVED",
+        "REJECTED"
+      ],
+      "actions": [
+        {
+          "action": "create",
+          "label": "Create",
+          "allowed_from": [
+            "NEW"
+          ],
+          "next_state": "DRAFT",
+          "actors": [
+            "Salesperson",
+            "Cashier",
+            "Finance"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Request credit for exact order",
+          "input_fields": [
+            {
+              "name": "customerId",
+              "label": "Customer id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "saleId",
+              "label": "Sale id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "amount",
+              "label": "Amount",
+              "required": true,
+              "type_ref": "money",
+              "schema": {
+                "type": "string",
+                "pattern": "^\\d+(\\.\\d{1,6})?$",
+                "semantic": "nonnegative input, XAF posted values integer; FX/calculation precision retained"
+              },
+              "widget": "money"
+            },
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "dueOn",
+              "label": "Due on",
+              "required": true,
+              "type_ref": "date",
+              "schema": {
+                "type": "string",
+                "format": "date"
+              },
+              "widget": "date"
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "Lock exposure; account hold or delinquency requires owner policy; approval cannot be reused; no offline new credit"
+          ]
+        },
+        {
+          "action": "edit-draft",
+          "label": "Save draft",
+          "allowed_from": [
+            "DRAFT"
+          ],
+          "next_state": "DRAFT",
+          "actors": [
+            "Salesperson",
+            "Cashier",
+            "Finance"
+          ],
+          "executor": "authenticated human",
+          "effect": "Update only draft fields with optimistic version; record change history; no posting.",
+          "input_fields": [
+            {
+              "name": "customerId",
+              "label": "Customer id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "saleId",
+              "label": "Sale id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "amount",
+              "label": "Amount",
+              "required": true,
+              "type_ref": "money",
+              "schema": {
+                "type": "string",
+                "pattern": "^\\d+(\\.\\d{1,6})?$",
+                "semantic": "nonnegative input, XAF posted values integer; FX/calculation precision retained"
+              },
+              "widget": "money"
+            },
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "dueOn",
+              "label": "Due on",
+              "required": true,
+              "type_ref": "date",
+              "schema": {
+                "type": "string",
+                "format": "date"
+              },
+              "widget": "date"
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key, payload hash and expected version",
+          "guards": [
+            "Lock exposure; account hold or delinquency requires owner policy; approval cannot be reused; no offline new credit"
+          ]
+        },
+        {
+          "action": "submit",
+          "label": "Submit",
+          "allowed_from": [
+            "DRAFT"
+          ],
+          "next_state": "REVIEW",
+          "actors": [
+            "Salesperson",
+            "Cashier",
+            "Finance"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Calculate exposure aging and remaining limit",
+          "input_fields": [
+            {
+              "name": "notes",
+              "label": "Notes",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "Lock exposure; account hold or delinquency requires owner policy; approval cannot be reused; no offline new credit"
+          ]
+        },
+        {
+          "action": "approve",
+          "label": "Approve",
+          "allowed_from": [
+            "REVIEW"
+          ],
+          "next_state": "APPROVED",
+          "actors": [
+            "Finance",
+            "Owner"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Reserve credit exposure for order",
+          "input_fields": [
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "evidence",
+              "label": "Evidence",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "independent_review": true,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "Lock exposure; account hold or delinquency requires owner policy; approval cannot be reused; no offline new credit"
+          ]
+        },
+        {
+          "action": "reject",
+          "label": "Reject",
+          "allowed_from": [
+            "REVIEW"
+          ],
+          "next_state": "REJECTED",
+          "actors": [
+            "Finance",
+            "Owner"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Require other payment",
+          "input_fields": [
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "evidence",
+              "label": "Evidence",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "independent_review": true,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "Lock exposure; account hold or delinquency requires owner policy; approval cannot be reused; no offline new credit"
+          ]
+        }
+      ],
+      "business_guards": [
+        "Lock exposure",
+        "account hold or delinquency requires owner policy",
+        "approval cannot be reused",
+        "no offline new credit"
+      ],
+      "screen_ids": [
+        "M13-F02-L",
+        "M13-F02-D",
+        "M13-F02-A"
+      ],
+      "mobile": {
+        "mode": "read",
+        "route": "/(app)/customers/credit-requests",
+        "detail_route": "/(app)/customers/credit-requests/[id]",
+        "behavior": "Online scoped inquiry; heavy management edits on web; operational approvals online where authorized."
+      },
+      "data_contract": {
+        "ownership": "M13",
+        "storage": "Versioned domain aggregate or source-linked command record; persist only owning domain data; reuse baseline entity tables and migrations where already defined",
+        "common_columns": [
+          "id UUID",
+          "version BIGINT",
+          "business_id UUID",
+          "branch_id UUID where scoped",
+          "location_id UUID where scoped",
+          "created_by UUID",
+          "created_at TIMESTAMPTZ",
+          "updated_at TIMESTAMPTZ",
+          "state",
+          "correlation_id UUID"
+        ],
+        "fields": [
+          {
+            "name": "customerId",
+            "label": "Customer id",
+            "required": true,
+            "type_ref": "ref",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "widget": "reference-picker"
+          },
+          {
+            "name": "saleId",
+            "label": "Sale id",
+            "required": true,
+            "type_ref": "ref",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "widget": "reference-picker"
+          },
+          {
+            "name": "amount",
+            "label": "Amount",
+            "required": true,
+            "type_ref": "money",
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d+(\\.\\d{1,6})?$",
+              "semantic": "nonnegative input, XAF posted values integer; FX/calculation precision retained"
+            },
+            "widget": "money"
+          },
+          {
+            "name": "reason",
+            "label": "Reason",
+            "required": true,
+            "type_ref": "s",
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            },
+            "widget": "text"
+          },
+          {
+            "name": "dueOn",
+            "label": "Due on",
+            "required": true,
+            "type_ref": "date",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "widget": "date"
+          }
+        ],
+        "constraints": [
+          "FKs for referenced domain IDs; validate same legal entity and authorized location",
+          "NOT NULL required fields (draft exceptions only as explicitly permitted)",
+          "UNIQUE business key per applicable domain; idempotency record unique on actor/device + key",
+          "Separate child line table for lines, indexed FK, exact decimal numeric; no arbitrary floating point",
+          "Posted facts append-only; projection rebuilt from source; versioned master data effective-dated",
+          "Lock exposure; account hold or delinquency requires owner policy; approval cannot be reused; no offline new credit"
+        ]
+      },
+      "reports_and_links": [
+        "Aged receivables",
+        "statements",
+        "overdue accounts",
+        "credit exposure",
+        "collections"
+      ],
+      "dependencies": [
+        "M02",
+        "M12",
+        "M15",
+        "M17"
+      ],
+      "baseline_features_retained": [
+        "Customer/contact record",
+        "company and fleet details",
+        "credit limit/terms",
+        "outstanding balances",
+        "aging",
+        "partial settlement",
+        "deposit",
+        "statement",
+        "debt collection",
+        "dispute",
+        "credit hold",
+        "approved write-off",
+        "credit override"
+      ]
+    },
+    {
+      "id": "M13-F03",
+      "module_id": "M13",
+      "resource": "customer-settlements",
+      "name": "Customer receipts deposits and allocation",
+      "primary_actors": [
+        "Cashier",
+        "Finance"
+      ],
+      "reviewers": [
+        "Finance"
+      ],
+      "purpose": "Customer receipts deposits and allocation",
+      "web_route": "/customers/customer-settlements",
+      "api_base": "/api/v1/customers/customer-settlements",
+      "fields": [
+        {
+          "name": "customerId",
+          "label": "Customer id",
+          "required": true,
+          "type_ref": "ref",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "widget": "reference-picker"
+        },
+        {
+          "name": "method",
+          "label": "Method",
+          "required": true,
+          "type_ref": "enum(CASH/BANK/CARD/MOBILE_MONEY)",
+          "schema": {
+            "type": "string",
+            "enum": [
+              "CASH",
+              "BANK",
+              "CARD",
+              "MOBILE_MONEY"
+            ]
+          },
+          "widget": "select"
+        },
+        {
+          "name": "amount",
+          "label": "Amount",
+          "required": true,
+          "type_ref": "money",
+          "schema": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,6})?$",
+            "semantic": "nonnegative input, XAF posted values integer; FX/calculation precision retained"
+          },
+          "widget": "money"
+        },
+        {
+          "name": "externalRef",
+          "label": "External ref",
+          "required": false,
+          "type_ref": "s",
+          "schema": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "widget": "text"
+        },
+        {
+          "name": "allocations",
+          "label": "Allocations",
+          "required": false,
+          "type_ref": "lines(invoiceId:ref!,amount:money)",
+          "schema": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "properties": {
+                "invoiceId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "amount": {
+                  "type": "string",
+                  "pattern": "^\\d+(\\.\\d{1,6})?$",
+                  "semantic": "nonnegative input, XAF posted values integer; FX/calculation precision retained"
+                }
+              },
+              "required": [
+                "invoiceId"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "widget": "line-editor",
+          "line_fields": [
+            {
+              "name": "invoiceId",
+              "label": "Invoice id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "amount",
+              "label": "Amount",
+              "required": false,
+              "type_ref": "money",
+              "schema": {
+                "type": "string",
+                "pattern": "^\\d+(\\.\\d{1,6})?$",
+                "semantic": "nonnegative input, XAF posted values integer; FX/calculation precision retained"
+              },
+              "widget": "money"
+            }
+          ]
+        },
+        {
+          "name": "proof",
+          "label": "Proof",
+          "required": false,
+          "type_ref": "attachment",
+          "schema": {
+            "type": "string",
+            "format": "uuid",
+            "semantic": "server-issued scanned attachment ID"
+          },
+          "widget": "secure-file-upload",
+          "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+        }
+      ],
+      "states": [
+        "DRAFT",
+        "PENDING",
+        "POSTED",
+        "REVERSAL_REVIEW"
+      ],
+      "actions": [
+        {
+          "action": "create",
+          "label": "Create",
+          "allowed_from": [
+            "NEW"
+          ],
+          "next_state": "DRAFT",
+          "actors": [
+            "Cashier",
+            "Finance"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Enter payment or deposit",
+          "input_fields": [
+            {
+              "name": "customerId",
+              "label": "Customer id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "method",
+              "label": "Method",
+              "required": true,
+              "type_ref": "enum(CASH/BANK/CARD/MOBILE_MONEY)",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "CASH",
+                  "BANK",
+                  "CARD",
+                  "MOBILE_MONEY"
+                ]
+              },
+              "widget": "select"
+            },
+            {
+              "name": "amount",
+              "label": "Amount",
+              "required": true,
+              "type_ref": "money",
+              "schema": {
+                "type": "string",
+                "pattern": "^\\d+(\\.\\d{1,6})?$",
+                "semantic": "nonnegative input, XAF posted values integer; FX/calculation precision retained"
+              },
+              "widget": "money"
+            },
+            {
+              "name": "externalRef",
+              "label": "External ref",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "allocations",
+              "label": "Allocations",
+              "required": false,
+              "type_ref": "lines(invoiceId:ref!,amount:money)",
+              "schema": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "invoiceId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "amount": {
+                      "type": "string",
+                      "pattern": "^\\d+(\\.\\d{1,6})?$",
+                      "semantic": "nonnegative input, XAF posted values integer; FX/calculation precision retained"
+                    }
+                  },
+                  "required": [
+                    "invoiceId"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "widget": "line-editor",
+              "line_fields": [
+                {
+                  "name": "invoiceId",
+                  "label": "Invoice id",
+                  "required": true,
+                  "type_ref": "ref",
+                  "schema": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "widget": "reference-picker"
+                },
+                {
+                  "name": "amount",
+                  "label": "Amount",
+                  "required": false,
+                  "type_ref": "money",
+                  "schema": {
+                    "type": "string",
+                    "pattern": "^\\d+(\\.\\d{1,6})?$",
+                    "semantic": "nonnegative input, XAF posted values integer; FX/calculation precision retained"
+                  },
+                  "widget": "money"
+                }
+              ]
+            },
+            {
+              "name": "proof",
+              "label": "Proof",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "No overallocate invoice; unallocated deposits remain liability/credit per mapping; settlement confirmation separate from initiation"
+          ]
+        },
+        {
+          "action": "edit-draft",
+          "label": "Save draft",
+          "allowed_from": [
+            "DRAFT"
+          ],
+          "next_state": "DRAFT",
+          "actors": [
+            "Cashier",
+            "Finance"
+          ],
+          "executor": "authenticated human",
+          "effect": "Update only draft fields with optimistic version; record change history; no posting.",
+          "input_fields": [
+            {
+              "name": "customerId",
+              "label": "Customer id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "method",
+              "label": "Method",
+              "required": true,
+              "type_ref": "enum(CASH/BANK/CARD/MOBILE_MONEY)",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "CASH",
+                  "BANK",
+                  "CARD",
+                  "MOBILE_MONEY"
+                ]
+              },
+              "widget": "select"
+            },
+            {
+              "name": "amount",
+              "label": "Amount",
+              "required": true,
+              "type_ref": "money",
+              "schema": {
+                "type": "string",
+                "pattern": "^\\d+(\\.\\d{1,6})?$",
+                "semantic": "nonnegative input, XAF posted values integer; FX/calculation precision retained"
+              },
+              "widget": "money"
+            },
+            {
+              "name": "externalRef",
+              "label": "External ref",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "allocations",
+              "label": "Allocations",
+              "required": false,
+              "type_ref": "lines(invoiceId:ref!,amount:money)",
+              "schema": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "invoiceId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "amount": {
+                      "type": "string",
+                      "pattern": "^\\d+(\\.\\d{1,6})?$",
+                      "semantic": "nonnegative input, XAF posted values integer; FX/calculation precision retained"
+                    }
+                  },
+                  "required": [
+                    "invoiceId"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "widget": "line-editor",
+              "line_fields": [
+                {
+                  "name": "invoiceId",
+                  "label": "Invoice id",
+                  "required": true,
+                  "type_ref": "ref",
+                  "schema": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "widget": "reference-picker"
+                },
+                {
+                  "name": "amount",
+                  "label": "Amount",
+                  "required": false,
+                  "type_ref": "money",
+                  "schema": {
+                    "type": "string",
+                    "pattern": "^\\d+(\\.\\d{1,6})?$",
+                    "semantic": "nonnegative input, XAF posted values integer; FX/calculation precision retained"
+                  },
+                  "widget": "money"
+                }
+              ]
+            },
+            {
+              "name": "proof",
+              "label": "Proof",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key, payload hash and expected version",
+          "guards": [
+            "No overallocate invoice; unallocated deposits remain liability/credit per mapping; settlement confirmation separate from initiation"
+          ]
+        },
+        {
+          "action": "submit",
+          "label": "Submit",
+          "allowed_from": [
+            "DRAFT"
+          ],
+          "next_state": "PENDING",
+          "actors": [
+            "Cashier",
+            "Finance"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Validate cash or external reference",
+          "input_fields": [
+            {
+              "name": "notes",
+              "label": "Notes",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "No overallocate invoice; unallocated deposits remain liability/credit per mapping; settlement confirmation separate from initiation"
+          ]
+        },
+        {
+          "action": "confirm",
+          "label": "Confirm",
+          "allowed_from": [
+            "PENDING"
+          ],
+          "next_state": "POSTED",
+          "actors": [
+            "Cashier",
+            "Finance"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Post cash clearing and allocate invoices or unapplied credit",
+          "input_fields": [
+            {
+              "name": "verifiedReference",
+              "label": "Verified reference",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "proof",
+              "label": "Proof",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "No overallocate invoice; unallocated deposits remain liability/credit per mapping; settlement confirmation separate from initiation"
+          ]
+        },
+        {
+          "action": "reverse",
+          "label": "Reverse",
+          "allowed_from": [
+            "POSTED"
+          ],
+          "next_state": "REVERSAL_REVIEW",
+          "actors": [
+            "Cashier",
+            "Finance"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Request linked correction",
+          "input_fields": [
+            {
+              "name": "notes",
+              "label": "Notes",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "No overallocate invoice; unallocated deposits remain liability/credit per mapping; settlement confirmation separate from initiation"
+          ]
+        }
+      ],
+      "business_guards": [
+        "No overallocate invoice",
+        "unallocated deposits remain liability/credit per mapping",
+        "settlement confirmation separate from initiation"
+      ],
+      "screen_ids": [
+        "M13-F03-L",
+        "M13-F03-D",
+        "M13-F03-A"
+      ],
+      "mobile": {
+        "mode": "read",
+        "route": "/(app)/customers/customer-settlements",
+        "detail_route": "/(app)/customers/customer-settlements/[id]",
+        "behavior": "Online scoped inquiry; heavy management edits on web; operational approvals online where authorized."
+      },
+      "data_contract": {
+        "ownership": "M13",
+        "storage": "Versioned domain aggregate or source-linked command record; persist only owning domain data; reuse baseline entity tables and migrations where already defined",
+        "common_columns": [
+          "id UUID",
+          "version BIGINT",
+          "business_id UUID",
+          "branch_id UUID where scoped",
+          "location_id UUID where scoped",
+          "created_by UUID",
+          "created_at TIMESTAMPTZ",
+          "updated_at TIMESTAMPTZ",
+          "state",
+          "correlation_id UUID"
+        ],
+        "fields": [
+          {
+            "name": "customerId",
+            "label": "Customer id",
+            "required": true,
+            "type_ref": "ref",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "widget": "reference-picker"
+          },
+          {
+            "name": "method",
+            "label": "Method",
+            "required": true,
+            "type_ref": "enum(CASH/BANK/CARD/MOBILE_MONEY)",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "CASH",
+                "BANK",
+                "CARD",
+                "MOBILE_MONEY"
+              ]
+            },
+            "widget": "select"
+          },
+          {
+            "name": "amount",
+            "label": "Amount",
+            "required": true,
+            "type_ref": "money",
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d+(\\.\\d{1,6})?$",
+              "semantic": "nonnegative input, XAF posted values integer; FX/calculation precision retained"
+            },
+            "widget": "money"
+          },
+          {
+            "name": "externalRef",
+            "label": "External ref",
+            "required": false,
+            "type_ref": "s",
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            },
+            "widget": "text"
+          },
+          {
+            "name": "allocations",
+            "label": "Allocations",
+            "required": false,
+            "type_ref": "lines(invoiceId:ref!,amount:money)",
+            "schema": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "properties": {
+                  "invoiceId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "amount": {
+                    "type": "string",
+                    "pattern": "^\\d+(\\.\\d{1,6})?$",
+                    "semantic": "nonnegative input, XAF posted values integer; FX/calculation precision retained"
+                  }
+                },
+                "required": [
+                  "invoiceId"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "widget": "line-editor",
+            "line_fields": [
+              {
+                "name": "invoiceId",
+                "label": "Invoice id",
+                "required": true,
+                "type_ref": "ref",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "widget": "reference-picker"
+              },
+              {
+                "name": "amount",
+                "label": "Amount",
+                "required": false,
+                "type_ref": "money",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^\\d+(\\.\\d{1,6})?$",
+                  "semantic": "nonnegative input, XAF posted values integer; FX/calculation precision retained"
+                },
+                "widget": "money"
+              }
+            ]
+          },
+          {
+            "name": "proof",
+            "label": "Proof",
+            "required": false,
+            "type_ref": "attachment",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "semantic": "server-issued scanned attachment ID"
+            },
+            "widget": "secure-file-upload",
+            "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+          }
+        ],
+        "constraints": [
+          "FKs for referenced domain IDs; validate same legal entity and authorized location",
+          "NOT NULL required fields (draft exceptions only as explicitly permitted)",
+          "UNIQUE business key per applicable domain; idempotency record unique on actor/device + key",
+          "Separate child line table for lines, indexed FK, exact decimal numeric; no arbitrary floating point",
+          "Posted facts append-only; projection rebuilt from source; versioned master data effective-dated",
+          "No overallocate invoice; unallocated deposits remain liability/credit per mapping; settlement confirmation separate from initiation"
+        ]
+      },
+      "reports_and_links": [
+        "Aged receivables",
+        "statements",
+        "overdue accounts",
+        "credit exposure",
+        "collections"
+      ],
+      "dependencies": [
+        "M02",
+        "M12",
+        "M15",
+        "M17"
+      ],
+      "baseline_features_retained": [
+        "Customer/contact record",
+        "company and fleet details",
+        "credit limit/terms",
+        "outstanding balances",
+        "aging",
+        "partial settlement",
+        "deposit",
+        "statement",
+        "debt collection",
+        "dispute",
+        "credit hold",
+        "approved write-off",
+        "credit override"
+      ]
+    },
+    {
+      "id": "M13-F04",
+      "module_id": "M13",
+      "resource": "collections",
+      "name": "Debt collection disputes and write-offs",
+      "primary_actors": [
+        "Finance"
+      ],
+      "reviewers": [
+        "Owner",
+        "Accountant"
+      ],
+      "purpose": "Debt collection disputes and write-offs",
+      "web_route": "/customers/collections",
+      "api_base": "/api/v1/customers/collections",
+      "fields": [
+        {
+          "name": "customerId",
+          "label": "Customer id",
+          "required": true,
+          "type_ref": "ref",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "widget": "reference-picker"
+        },
+        {
+          "name": "invoiceId",
+          "label": "Invoice id",
+          "required": true,
+          "type_ref": "ref",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "widget": "reference-picker"
+        },
+        {
+          "name": "kind",
+          "label": "Kind",
+          "required": true,
+          "type_ref": "enum(FOLLOW_UP/DISPUTE/WRITE_OFF)",
+          "schema": {
+            "type": "string",
+            "enum": [
+              "FOLLOW_UP",
+              "DISPUTE",
+              "WRITE_OFF"
+            ]
+          },
+          "widget": "select"
+        },
+        {
+          "name": "amount",
+          "label": "Amount",
+          "required": false,
+          "type_ref": "money",
+          "schema": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,6})?$",
+            "semantic": "nonnegative input, XAF posted values integer; FX/calculation precision retained"
+          },
+          "widget": "money"
+        },
+        {
+          "name": "reason",
+          "label": "Reason",
+          "required": true,
+          "type_ref": "s",
+          "schema": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "widget": "text"
+        },
+        {
+          "name": "nextContactOn",
+          "label": "Next contact on",
+          "required": false,
+          "type_ref": "date",
+          "schema": {
+            "type": "string",
+            "format": "date"
+          },
+          "widget": "date"
+        },
+        {
+          "name": "evidence",
+          "label": "Evidence",
+          "required": false,
+          "type_ref": "attachment",
+          "schema": {
+            "type": "string",
+            "format": "uuid",
+            "semantic": "server-issued scanned attachment ID"
+          },
+          "widget": "secure-file-upload",
+          "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+        }
+      ],
+      "states": [
+        "OPEN",
+        "REVIEW",
+        "CLOSED"
+      ],
+      "actions": [
+        {
+          "action": "create",
+          "label": "Create",
+          "allowed_from": [
+            "NEW"
+          ],
+          "next_state": "OPEN",
+          "actors": [
+            "Finance"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Record follow-up or dispute",
+          "input_fields": [
+            {
+              "name": "customerId",
+              "label": "Customer id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "invoiceId",
+              "label": "Invoice id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "kind",
+              "label": "Kind",
+              "required": true,
+              "type_ref": "enum(FOLLOW_UP/DISPUTE/WRITE_OFF)",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "FOLLOW_UP",
+                  "DISPUTE",
+                  "WRITE_OFF"
+                ]
+              },
+              "widget": "select"
+            },
+            {
+              "name": "amount",
+              "label": "Amount",
+              "required": false,
+              "type_ref": "money",
+              "schema": {
+                "type": "string",
+                "pattern": "^\\d+(\\.\\d{1,6})?$",
+                "semantic": "nonnegative input, XAF posted values integer; FX/calculation precision retained"
+              },
+              "widget": "money"
+            },
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "nextContactOn",
+              "label": "Next contact on",
+              "required": false,
+              "type_ref": "date",
+              "schema": {
+                "type": "string",
+                "format": "date"
+              },
+              "widget": "date"
+            },
+            {
+              "name": "evidence",
+              "label": "Evidence",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "No automatic debt erasure; write-off dual independent approval and GL mapping; no coercive messaging"
+          ],
+          "offline_capture": "Encrypted local draft/evidence only; no authoritative state or stock effect before sync, except separately signed grant commands under activated bounded policy."
+        },
+        {
+          "action": "submit",
+          "label": "Submit",
+          "allowed_from": [
+            "OPEN"
+          ],
+          "next_state": "REVIEW",
+          "actors": [
+            "Finance"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Propose resolution",
+          "input_fields": [
+            {
+              "name": "notes",
+              "label": "Notes",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "No automatic debt erasure; write-off dual independent approval and GL mapping; no coercive messaging"
+          ]
+        },
+        {
+          "action": "approve",
+          "label": "Approve",
+          "allowed_from": [
+            "REVIEW"
+          ],
+          "next_state": "CLOSED",
+          "actors": [
+            "Owner",
+            "Accountant"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Record approved decision and write-off if applicable",
+          "input_fields": [
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "evidence",
+              "label": "Evidence",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "independent_review": true,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "No automatic debt erasure; write-off dual independent approval and GL mapping; no coercive messaging"
+          ]
+        }
+      ],
+      "business_guards": [
+        "No automatic debt erasure",
+        "write-off dual independent approval and GL mapping",
+        "no coercive messaging"
+      ],
+      "screen_ids": [
+        "M13-F04-L",
+        "M13-F04-D",
+        "M13-F04-A"
+      ],
+      "mobile": {
+        "mode": "draft",
+        "route": "/(app)/customers/collections",
+        "detail_route": "/(app)/customers/collections/[id]",
+        "behavior": "Encrypted local draft where permitted; server rechecks current policy on submit; never posted offline."
+      },
+      "data_contract": {
+        "ownership": "M13",
+        "storage": "Versioned domain aggregate or source-linked command record; persist only owning domain data; reuse baseline entity tables and migrations where already defined",
+        "common_columns": [
+          "id UUID",
+          "version BIGINT",
+          "business_id UUID",
+          "branch_id UUID where scoped",
+          "location_id UUID where scoped",
+          "created_by UUID",
+          "created_at TIMESTAMPTZ",
+          "updated_at TIMESTAMPTZ",
+          "state",
+          "correlation_id UUID"
+        ],
+        "fields": [
+          {
+            "name": "customerId",
+            "label": "Customer id",
+            "required": true,
+            "type_ref": "ref",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "widget": "reference-picker"
+          },
+          {
+            "name": "invoiceId",
+            "label": "Invoice id",
+            "required": true,
+            "type_ref": "ref",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "widget": "reference-picker"
+          },
+          {
+            "name": "kind",
+            "label": "Kind",
+            "required": true,
+            "type_ref": "enum(FOLLOW_UP/DISPUTE/WRITE_OFF)",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "FOLLOW_UP",
+                "DISPUTE",
+                "WRITE_OFF"
+              ]
+            },
+            "widget": "select"
+          },
+          {
+            "name": "amount",
+            "label": "Amount",
+            "required": false,
+            "type_ref": "money",
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d+(\\.\\d{1,6})?$",
+              "semantic": "nonnegative input, XAF posted values integer; FX/calculation precision retained"
+            },
+            "widget": "money"
+          },
+          {
+            "name": "reason",
+            "label": "Reason",
+            "required": true,
+            "type_ref": "s",
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            },
+            "widget": "text"
+          },
+          {
+            "name": "nextContactOn",
+            "label": "Next contact on",
+            "required": false,
+            "type_ref": "date",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "widget": "date"
+          },
+          {
+            "name": "evidence",
+            "label": "Evidence",
+            "required": false,
+            "type_ref": "attachment",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "semantic": "server-issued scanned attachment ID"
+            },
+            "widget": "secure-file-upload",
+            "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+          }
+        ],
+        "constraints": [
+          "FKs for referenced domain IDs; validate same legal entity and authorized location",
+          "NOT NULL required fields (draft exceptions only as explicitly permitted)",
+          "UNIQUE business key per applicable domain; idempotency record unique on actor/device + key",
+          "Separate child line table for lines, indexed FK, exact decimal numeric; no arbitrary floating point",
+          "Posted facts append-only; projection rebuilt from source; versioned master data effective-dated",
+          "No automatic debt erasure; write-off dual independent approval and GL mapping; no coercive messaging"
+        ]
+      },
+      "reports_and_links": [
+        "Aged receivables",
+        "statements",
+        "overdue accounts",
+        "credit exposure",
+        "collections"
+      ],
+      "dependencies": [
+        "M02",
+        "M12",
+        "M15",
+        "M17"
+      ],
+      "baseline_features_retained": [
+        "Customer/contact record",
+        "company and fleet details",
+        "credit limit/terms",
+        "outstanding balances",
+        "aging",
+        "partial settlement",
+        "deposit",
+        "statement",
+        "debt collection",
+        "dispute",
+        "credit hold",
+        "approved write-off",
+        "credit override"
+      ]
+    }
+  ],
+  "screens": [
+    {
+      "module_id": "M13",
+      "feature_id": "M13-F01",
+      "title": "Customer fleet profile and credit terms",
+      "icon": "Users",
+      "roles": [
+        "Salesperson",
+        "Finance",
+        "Owner"
+      ],
+      "scope": "company/branch/location/self plus field ACL and server permittedActions",
+      "state_contract": "UX-STATE-01",
+      "accessibility": "UX-A11Y-01",
+      "mobile_mode": "read",
+      "id": "M13-F01-L",
+      "type": "list_or_inquiry",
+      "route": "/customers/customers",
+      "layout": "UX-LIST-01",
+      "columns": [
+        {
+          "field": "code",
+          "label": "Code",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "name",
+          "label": "Name",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "kind",
+          "label": "Kind",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "creditLimit",
+          "label": "Credit limit",
+          "align": "right",
+          "sortable": true,
+          "mobile_priority": false,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "status",
+          "label": "Status",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        }
+      ],
+      "filters": [
+        {
+          "field": "kind",
+          "control": "typed picker from domain schema",
+          "server_side": true
+        },
+        {
+          "field": "status",
+          "control": "typed picker from domain schema",
+          "server_side": true
+        }
+      ],
+      "primary_action": "create",
+      "row_action": "Open detail if allowed",
+      "empty_copy": "No records match your filters. Clear filters or start an authorized action.",
+      "default_page_size": 25,
+      "sort": "stable domain timestamp desc then ID; master data label asc then ID"
+    },
+    {
+      "module_id": "M13",
+      "feature_id": "M13-F01",
+      "title": "Customer fleet profile and credit terms",
+      "icon": "Users",
+      "roles": [
+        "Salesperson",
+        "Finance",
+        "Owner"
+      ],
+      "scope": "company/branch/location/self plus field ACL and server permittedActions",
+      "state_contract": "UX-STATE-01",
+      "accessibility": "UX-A11Y-01",
+      "mobile_mode": "read",
+      "id": "M13-F01-D",
+      "type": "detail",
+      "route": "/customers/customers/:id",
+      "layout": "UX-DETAIL-01",
+      "header_fields": [
+        "code",
+        "name",
+        "kind",
+        "status"
+      ],
+      "tabs": [
+        {
+          "label": "Overview",
+          "fields": [
+            "code",
+            "name",
+            "kind",
+            "contact",
+            "niu",
+            "address",
+            "fleetNotes",
+            "termsDays",
+            "creditLimit",
+            "code",
+            "name",
+            "kind",
+            "creditLimit",
+            "status"
+          ]
+        },
+        {
+          "label": "History",
+          "content": "Scoped audit and state timeline; before/after redacted"
+        },
+        {
+          "label": "Related records",
+          "content": "Authorized linked source documents, approvals, postings and exceptions"
+        }
+      ],
+      "actions": [
+        "edit-draft",
+        "submit",
+        "approve",
+        "hold",
+        "retire"
+      ],
+      "read_only": false
+    },
+    {
+      "module_id": "M13",
+      "feature_id": "M13-F01",
+      "title": "Customer fleet profile and credit terms",
+      "icon": "Users",
+      "roles": [
+        "Salesperson",
+        "Finance",
+        "Owner"
+      ],
+      "scope": "company/branch/location/self plus field ACL and server permittedActions",
+      "state_contract": "UX-STATE-01",
+      "accessibility": "UX-A11Y-01",
+      "mobile_mode": "read",
+      "id": "M13-F01-A",
+      "type": "action_form",
+      "route": "/customers/customers/:id/actions/:action",
+      "create_route": "/customers/customers/new",
+      "layout": "UX-FORM-01",
+      "forms": [
+        {
+          "action": "create",
+          "fields": [
+            {
+              "name": "code",
+              "label": "Code",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "name",
+              "label": "Name",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "kind",
+              "label": "Kind",
+              "required": true,
+              "type_ref": "enum(PERSON/COMPANY/FLEET)",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "PERSON",
+                  "COMPANY",
+                  "FLEET"
+                ]
+              },
+              "widget": "select"
+            },
+            {
+              "name": "contact",
+              "label": "Contact",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            },
+            {
+              "name": "niu",
+              "label": "Niu",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "address",
+              "label": "Address",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "fleetNotes",
+              "label": "Fleet notes",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "termsDays",
+              "label": "Terms days",
+              "required": false,
+              "type_ref": "int",
+              "schema": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "widget": "integer"
+            },
+            {
+              "name": "creditLimit",
+              "label": "Credit limit",
+              "required": false,
+              "type_ref": "money",
+              "schema": {
+                "type": "string",
+                "pattern": "^\\d+(\\.\\d{1,6})?$",
+                "semantic": "nonnegative input, XAF posted values integer; FX/calculation precision retained"
+              },
+              "widget": "money"
+            }
+          ],
+          "confirmation": "inline preview and validation"
+        },
+        {
+          "action": "edit-draft",
+          "fields": [
+            {
+              "name": "code",
+              "label": "Code",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "name",
+              "label": "Name",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "kind",
+              "label": "Kind",
+              "required": true,
+              "type_ref": "enum(PERSON/COMPANY/FLEET)",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "PERSON",
+                  "COMPANY",
+                  "FLEET"
+                ]
+              },
+              "widget": "select"
+            },
+            {
+              "name": "contact",
+              "label": "Contact",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            },
+            {
+              "name": "niu",
+              "label": "Niu",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "address",
+              "label": "Address",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "fleetNotes",
+              "label": "Fleet notes",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "termsDays",
+              "label": "Terms days",
+              "required": false,
+              "type_ref": "int",
+              "schema": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "widget": "integer"
+            },
+            {
+              "name": "creditLimit",
+              "label": "Credit limit",
+              "required": false,
+              "type_ref": "money",
+              "schema": {
+                "type": "string",
+                "pattern": "^\\d+(\\.\\d{1,6})?$",
+                "semantic": "nonnegative input, XAF posted values integer; FX/calculation precision retained"
+              },
+              "widget": "money"
+            }
+          ],
+          "confirmation": "inline preview and validation"
+        },
+        {
+          "action": "submit",
+          "fields": [
+            {
+              "name": "notes",
+              "label": "Notes",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "confirmation": "inline preview and validation"
+        },
+        {
+          "action": "approve",
+          "fields": [
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "evidence",
+              "label": "Evidence",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "confirmation": "UX-CONFIRM-01"
+        },
+        {
+          "action": "hold",
+          "fields": [
+            {
+              "name": "notes",
+              "label": "Notes",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "confirmation": "inline preview and validation"
+        },
+        {
+          "action": "retire",
+          "fields": [
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "evidence",
+              "label": "Evidence",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "confirmation": "UX-CONFIRM-01"
+        }
+      ],
+      "footer": [
+        "Cancel",
+        "Save draft where allowed",
+        "Submit named action"
+      ],
+      "no_optimistic_success": true
+    },
+    {
+      "module_id": "M13",
+      "feature_id": "M13-F02",
+      "title": "Credit authorization and override",
+      "icon": "Users",
+      "roles": [
+        "Salesperson",
+        "Cashier",
+        "Finance",
+        "Owner"
+      ],
+      "scope": "company/branch/location/self plus field ACL and server permittedActions",
+      "state_contract": "UX-STATE-01",
+      "accessibility": "UX-A11Y-01",
+      "mobile_mode": "read",
+      "id": "M13-F02-L",
+      "type": "list_or_inquiry",
+      "route": "/customers/credit-requests",
+      "layout": "UX-LIST-01",
+      "columns": [
+        {
+          "field": "customerId",
+          "label": "Customer id",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "saleId",
+          "label": "Sale id",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "amount",
+          "label": "Amount",
+          "align": "right",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "dueOn",
+          "label": "Due on",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": false,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "status",
+          "label": "Status",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        }
+      ],
+      "filters": [
+        {
+          "field": "customerId",
+          "control": "typed picker from domain schema",
+          "server_side": true
+        },
+        {
+          "field": "status",
+          "control": "typed picker from domain schema",
+          "server_side": true
+        }
+      ],
+      "primary_action": "create",
+      "row_action": "Open detail if allowed",
+      "empty_copy": "No records match your filters. Clear filters or start an authorized action.",
+      "default_page_size": 25,
+      "sort": "stable domain timestamp desc then ID; master data label asc then ID"
+    },
+    {
+      "module_id": "M13",
+      "feature_id": "M13-F02",
+      "title": "Credit authorization and override",
+      "icon": "Users",
+      "roles": [
+        "Salesperson",
+        "Cashier",
+        "Finance",
+        "Owner"
+      ],
+      "scope": "company/branch/location/self plus field ACL and server permittedActions",
+      "state_contract": "UX-STATE-01",
+      "accessibility": "UX-A11Y-01",
+      "mobile_mode": "read",
+      "id": "M13-F02-D",
+      "type": "detail",
+      "route": "/customers/credit-requests/:id",
+      "layout": "UX-DETAIL-01",
+      "header_fields": [
+        "customerId",
+        "saleId",
+        "amount",
+        "status"
+      ],
+      "tabs": [
+        {
+          "label": "Overview",
+          "fields": [
+            "customerId",
+            "saleId",
+            "amount",
+            "reason",
+            "dueOn",
+            "customerId",
+            "saleId",
+            "amount",
+            "dueOn",
+            "status"
+          ]
+        },
+        {
+          "label": "History",
+          "content": "Scoped audit and state timeline; before/after redacted"
+        },
+        {
+          "label": "Related records",
+          "content": "Authorized linked source documents, approvals, postings and exceptions"
+        }
+      ],
+      "actions": [
+        "edit-draft",
+        "submit",
+        "approve",
+        "reject"
+      ],
+      "read_only": false
+    },
+    {
+      "module_id": "M13",
+      "feature_id": "M13-F02",
+      "title": "Credit authorization and override",
+      "icon": "Users",
+      "roles": [
+        "Salesperson",
+        "Cashier",
+        "Finance",
+        "Owner"
+      ],
+      "scope": "company/branch/location/self plus field ACL and server permittedActions",
+      "state_contract": "UX-STATE-01",
+      "accessibility": "UX-A11Y-01",
+      "mobile_mode": "read",
+      "id": "M13-F02-A",
+      "type": "action_form",
+      "route": "/customers/credit-requests/:id/actions/:action",
+      "create_route": "/customers/credit-requests/new",
+      "layout": "UX-FORM-01",
+      "forms": [
+        {
+          "action": "create",
+          "fields": [
+            {
+              "name": "customerId",
+              "label": "Customer id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "saleId",
+              "label": "Sale id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "amount",
+              "label": "Amount",
+              "required": true,
+              "type_ref": "money",
+              "schema": {
+                "type": "string",
+                "pattern": "^\\d+(\\.\\d{1,6})?$",
+                "semantic": "nonnegative input, XAF posted values integer; FX/calculation precision retained"
+              },
+              "widget": "money"
+            },
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "dueOn",
+              "label": "Due on",
+              "required": true,
+              "type_ref": "date",
+              "schema": {
+                "type": "string",
+                "format": "date"
+              },
+              "widget": "date"
+            }
+          ],
+          "confirmation": "inline preview and validation"
+        },
+        {
+          "action": "edit-draft",
+          "fields": [
+            {
+              "name": "customerId",
+              "label": "Customer id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "saleId",
+              "label": "Sale id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "amount",
+              "label": "Amount",
+              "required": true,
+              "type_ref": "money",
+              "schema": {
+                "type": "string",
+                "pattern": "^\\d+(\\.\\d{1,6})?$",
+                "semantic": "nonnegative input, XAF posted values integer; FX/calculation precision retained"
+              },
+              "widget": "money"
+            },
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "dueOn",
+              "label": "Due on",
+              "required": true,
+              "type_ref": "date",
+              "schema": {
+                "type": "string",
+                "format": "date"
+              },
+              "widget": "date"
+            }
+          ],
+          "confirmation": "inline preview and validation"
+        },
+        {
+          "action": "submit",
+          "fields": [
+            {
+              "name": "notes",
+              "label": "Notes",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "confirmation": "inline preview and validation"
+        },
+        {
+          "action": "approve",
+          "fields": [
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "evidence",
+              "label": "Evidence",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "confirmation": "UX-CONFIRM-01"
+        },
+        {
+          "action": "reject",
+          "fields": [
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "evidence",
+              "label": "Evidence",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "confirmation": "UX-CONFIRM-01"
+        }
+      ],
+      "footer": [
+        "Cancel",
+        "Save draft where allowed",
+        "Submit named action"
+      ],
+      "no_optimistic_success": true
+    },
+    {
+      "module_id": "M13",
+      "feature_id": "M13-F03",
+      "title": "Customer receipts deposits and allocation",
+      "icon": "Users",
+      "roles": [
+        "Cashier",
+        "Finance"
+      ],
+      "scope": "company/branch/location/self plus field ACL and server permittedActions",
+      "state_contract": "UX-STATE-01",
+      "accessibility": "UX-A11Y-01",
+      "mobile_mode": "read",
+      "id": "M13-F03-L",
+      "type": "list_or_inquiry",
+      "route": "/customers/customer-settlements",
+      "layout": "UX-LIST-01",
+      "columns": [
+        {
+          "field": "reference",
+          "label": "Reference",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "customerId",
+          "label": "Customer id",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "amount",
+          "label": "Amount",
+          "align": "right",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "status",
+          "label": "Status",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        }
+      ],
+      "filters": [
+        {
+          "field": "customerId",
+          "control": "typed picker from domain schema",
+          "server_side": true
+        },
+        {
+          "field": "status",
+          "control": "typed picker from domain schema",
+          "server_side": true
+        }
+      ],
+      "primary_action": "create",
+      "row_action": "Open detail if allowed",
+      "empty_copy": "No records match your filters. Clear filters or start an authorized action.",
+      "default_page_size": 25,
+      "sort": "stable domain timestamp desc then ID; master data label asc then ID"
+    },
+    {
+      "module_id": "M13",
+      "feature_id": "M13-F03",
+      "title": "Customer receipts deposits and allocation",
+      "icon": "Users",
+      "roles": [
+        "Cashier",
+        "Finance"
+      ],
+      "scope": "company/branch/location/self plus field ACL and server permittedActions",
+      "state_contract": "UX-STATE-01",
+      "accessibility": "UX-A11Y-01",
+      "mobile_mode": "read",
+      "id": "M13-F03-D",
+      "type": "detail",
+      "route": "/customers/customer-settlements/:id",
+      "layout": "UX-DETAIL-01",
+      "header_fields": [
+        "reference",
+        "customerId",
+        "amount",
+        "status"
+      ],
+      "tabs": [
+        {
+          "label": "Overview",
+          "fields": [
+            "customerId",
+            "method",
+            "amount",
+            "externalRef",
+            "allocations",
+            "proof",
+            "reference",
+            "customerId",
+            "amount",
+            "status"
+          ]
+        },
+        {
+          "label": "History",
+          "content": "Scoped audit and state timeline; before/after redacted"
+        },
+        {
+          "label": "Related records",
+          "content": "Authorized linked source documents, approvals, postings and exceptions"
+        }
+      ],
+      "actions": [
+        "edit-draft",
+        "submit",
+        "confirm",
+        "reverse"
+      ],
+      "read_only": false
+    },
+    {
+      "module_id": "M13",
+      "feature_id": "M13-F03",
+      "title": "Customer receipts deposits and allocation",
+      "icon": "Users",
+      "roles": [
+        "Cashier",
+        "Finance"
+      ],
+      "scope": "company/branch/location/self plus field ACL and server permittedActions",
+      "state_contract": "UX-STATE-01",
+      "accessibility": "UX-A11Y-01",
+      "mobile_mode": "read",
+      "id": "M13-F03-A",
+      "type": "action_form",
+      "route": "/customers/customer-settlements/:id/actions/:action",
+      "create_route": "/customers/customer-settlements/new",
+      "layout": "UX-FORM-01",
+      "forms": [
+        {
+          "action": "create",
+          "fields": [
+            {
+              "name": "customerId",
+              "label": "Customer id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "method",
+              "label": "Method",
+              "required": true,
+              "type_ref": "enum(CASH/BANK/CARD/MOBILE_MONEY)",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "CASH",
+                  "BANK",
+                  "CARD",
+                  "MOBILE_MONEY"
+                ]
+              },
+              "widget": "select"
+            },
+            {
+              "name": "amount",
+              "label": "Amount",
+              "required": true,
+              "type_ref": "money",
+              "schema": {
+                "type": "string",
+                "pattern": "^\\d+(\\.\\d{1,6})?$",
+                "semantic": "nonnegative input, XAF posted values integer; FX/calculation precision retained"
+              },
+              "widget": "money"
+            },
+            {
+              "name": "externalRef",
+              "label": "External ref",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "allocations",
+              "label": "Allocations",
+              "required": false,
+              "type_ref": "lines(invoiceId:ref!,amount:money)",
+              "schema": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "invoiceId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "amount": {
+                      "type": "string",
+                      "pattern": "^\\d+(\\.\\d{1,6})?$",
+                      "semantic": "nonnegative input, XAF posted values integer; FX/calculation precision retained"
+                    }
+                  },
+                  "required": [
+                    "invoiceId"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "widget": "line-editor",
+              "line_fields": [
+                {
+                  "name": "invoiceId",
+                  "label": "Invoice id",
+                  "required": true,
+                  "type_ref": "ref",
+                  "schema": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "widget": "reference-picker"
+                },
+                {
+                  "name": "amount",
+                  "label": "Amount",
+                  "required": false,
+                  "type_ref": "money",
+                  "schema": {
+                    "type": "string",
+                    "pattern": "^\\d+(\\.\\d{1,6})?$",
+                    "semantic": "nonnegative input, XAF posted values integer; FX/calculation precision retained"
+                  },
+                  "widget": "money"
+                }
+              ]
+            },
+            {
+              "name": "proof",
+              "label": "Proof",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "confirmation": "inline preview and validation"
+        },
+        {
+          "action": "edit-draft",
+          "fields": [
+            {
+              "name": "customerId",
+              "label": "Customer id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "method",
+              "label": "Method",
+              "required": true,
+              "type_ref": "enum(CASH/BANK/CARD/MOBILE_MONEY)",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "CASH",
+                  "BANK",
+                  "CARD",
+                  "MOBILE_MONEY"
+                ]
+              },
+              "widget": "select"
+            },
+            {
+              "name": "amount",
+              "label": "Amount",
+              "required": true,
+              "type_ref": "money",
+              "schema": {
+                "type": "string",
+                "pattern": "^\\d+(\\.\\d{1,6})?$",
+                "semantic": "nonnegative input, XAF posted values integer; FX/calculation precision retained"
+              },
+              "widget": "money"
+            },
+            {
+              "name": "externalRef",
+              "label": "External ref",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "allocations",
+              "label": "Allocations",
+              "required": false,
+              "type_ref": "lines(invoiceId:ref!,amount:money)",
+              "schema": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "invoiceId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "amount": {
+                      "type": "string",
+                      "pattern": "^\\d+(\\.\\d{1,6})?$",
+                      "semantic": "nonnegative input, XAF posted values integer; FX/calculation precision retained"
+                    }
+                  },
+                  "required": [
+                    "invoiceId"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "widget": "line-editor",
+              "line_fields": [
+                {
+                  "name": "invoiceId",
+                  "label": "Invoice id",
+                  "required": true,
+                  "type_ref": "ref",
+                  "schema": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "widget": "reference-picker"
+                },
+                {
+                  "name": "amount",
+                  "label": "Amount",
+                  "required": false,
+                  "type_ref": "money",
+                  "schema": {
+                    "type": "string",
+                    "pattern": "^\\d+(\\.\\d{1,6})?$",
+                    "semantic": "nonnegative input, XAF posted values integer; FX/calculation precision retained"
+                  },
+                  "widget": "money"
+                }
+              ]
+            },
+            {
+              "name": "proof",
+              "label": "Proof",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "confirmation": "inline preview and validation"
+        },
+        {
+          "action": "submit",
+          "fields": [
+            {
+              "name": "notes",
+              "label": "Notes",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "confirmation": "inline preview and validation"
+        },
+        {
+          "action": "confirm",
+          "fields": [
+            {
+              "name": "verifiedReference",
+              "label": "Verified reference",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "proof",
+              "label": "Proof",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "confirmation": "UX-CONFIRM-01"
+        },
+        {
+          "action": "reverse",
+          "fields": [
+            {
+              "name": "notes",
+              "label": "Notes",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "confirmation": "inline preview and validation"
+        }
+      ],
+      "footer": [
+        "Cancel",
+        "Save draft where allowed",
+        "Submit named action"
+      ],
+      "no_optimistic_success": true
+    },
+    {
+      "module_id": "M13",
+      "feature_id": "M13-F04",
+      "title": "Debt collection disputes and write-offs",
+      "icon": "Users",
+      "roles": [
+        "Finance",
+        "Owner",
+        "Accountant"
+      ],
+      "scope": "company/branch/location/self plus field ACL and server permittedActions",
+      "state_contract": "UX-STATE-01",
+      "accessibility": "UX-A11Y-01",
+      "mobile_mode": "draft",
+      "id": "M13-F04-L",
+      "type": "list_or_inquiry",
+      "route": "/customers/collections",
+      "layout": "UX-LIST-01",
+      "columns": [
+        {
+          "field": "customerId",
+          "label": "Customer id",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "invoiceId",
+          "label": "Invoice id",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "kind",
+          "label": "Kind",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "status",
+          "label": "Status",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        }
+      ],
+      "filters": [
+        {
+          "field": "customerId",
+          "control": "typed picker from domain schema",
+          "server_side": true
+        },
+        {
+          "field": "kind",
+          "control": "typed picker from domain schema",
+          "server_side": true
+        },
+        {
+          "field": "status",
+          "control": "typed picker from domain schema",
+          "server_side": true
+        }
+      ],
+      "primary_action": "create",
+      "row_action": "Open detail if allowed",
+      "empty_copy": "No records match your filters. Clear filters or start an authorized action.",
+      "default_page_size": 25,
+      "sort": "stable domain timestamp desc then ID; master data label asc then ID"
+    },
+    {
+      "module_id": "M13",
+      "feature_id": "M13-F04",
+      "title": "Debt collection disputes and write-offs",
+      "icon": "Users",
+      "roles": [
+        "Finance",
+        "Owner",
+        "Accountant"
+      ],
+      "scope": "company/branch/location/self plus field ACL and server permittedActions",
+      "state_contract": "UX-STATE-01",
+      "accessibility": "UX-A11Y-01",
+      "mobile_mode": "draft",
+      "id": "M13-F04-D",
+      "type": "detail",
+      "route": "/customers/collections/:id",
+      "layout": "UX-DETAIL-01",
+      "header_fields": [
+        "customerId",
+        "invoiceId",
+        "kind",
+        "status"
+      ],
+      "tabs": [
+        {
+          "label": "Overview",
+          "fields": [
+            "customerId",
+            "invoiceId",
+            "kind",
+            "amount",
+            "reason",
+            "nextContactOn",
+            "evidence",
+            "customerId",
+            "invoiceId",
+            "kind",
+            "status"
+          ]
+        },
+        {
+          "label": "History",
+          "content": "Scoped audit and state timeline; before/after redacted"
+        },
+        {
+          "label": "Related records",
+          "content": "Authorized linked source documents, approvals, postings and exceptions"
+        }
+      ],
+      "actions": [
+        "submit",
+        "approve"
+      ],
+      "read_only": false
+    },
+    {
+      "module_id": "M13",
+      "feature_id": "M13-F04",
+      "title": "Debt collection disputes and write-offs",
+      "icon": "Users",
+      "roles": [
+        "Finance",
+        "Owner",
+        "Accountant"
+      ],
+      "scope": "company/branch/location/self plus field ACL and server permittedActions",
+      "state_contract": "UX-STATE-01",
+      "accessibility": "UX-A11Y-01",
+      "mobile_mode": "draft",
+      "id": "M13-F04-A",
+      "type": "action_form",
+      "route": "/customers/collections/:id/actions/:action",
+      "create_route": "/customers/collections/new",
+      "layout": "UX-FORM-01",
+      "forms": [
+        {
+          "action": "create",
+          "fields": [
+            {
+              "name": "customerId",
+              "label": "Customer id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "invoiceId",
+              "label": "Invoice id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "kind",
+              "label": "Kind",
+              "required": true,
+              "type_ref": "enum(FOLLOW_UP/DISPUTE/WRITE_OFF)",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "FOLLOW_UP",
+                  "DISPUTE",
+                  "WRITE_OFF"
+                ]
+              },
+              "widget": "select"
+            },
+            {
+              "name": "amount",
+              "label": "Amount",
+              "required": false,
+              "type_ref": "money",
+              "schema": {
+                "type": "string",
+                "pattern": "^\\d+(\\.\\d{1,6})?$",
+                "semantic": "nonnegative input, XAF posted values integer; FX/calculation precision retained"
+              },
+              "widget": "money"
+            },
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "nextContactOn",
+              "label": "Next contact on",
+              "required": false,
+              "type_ref": "date",
+              "schema": {
+                "type": "string",
+                "format": "date"
+              },
+              "widget": "date"
+            },
+            {
+              "name": "evidence",
+              "label": "Evidence",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "confirmation": "inline preview and validation"
+        },
+        {
+          "action": "submit",
+          "fields": [
+            {
+              "name": "notes",
+              "label": "Notes",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "confirmation": "inline preview and validation"
+        },
+        {
+          "action": "approve",
+          "fields": [
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "evidence",
+              "label": "Evidence",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "confirmation": "UX-CONFIRM-01"
+        }
+      ],
+      "footer": [
+        "Cancel",
+        "Save draft where allowed",
+        "Submit named action"
+      ],
+      "no_optimistic_success": true
+    }
+  ],
+  "api_operations": [
+    {
+      "feature_id": "M13-F01",
+      "method": "GET",
+      "path": "/api/v1/customers/customers",
+      "permission": "customers:read",
+      "roles": [
+        "Salesperson",
+        "Finance",
+        "Owner"
+      ],
+      "query": [
+        "kind",
+        "status",
+        "q",
+        "cursor",
+        "limit",
+        "sort",
+        "asOf"
+      ],
+      "response": "Page<ScopedSummary>; items, nextCursor, asOf, scope, freshness, allowedActions",
+      "errors": [
+        401,
+        403,
+        422,
+        429,
+        503
+      ]
+    },
+    {
+      "feature_id": "M13-F01",
+      "method": "GET",
+      "path": "/api/v1/customers/customers/{id}",
+      "permission": "customers:read",
+      "roles": [
+        "Salesperson",
+        "Finance",
+        "Owner"
+      ],
+      "response": "ScopedDetail; id, version, state, authorized fields, links, allowedActions, freshness",
+      "errors": [
+        401,
+        403,
+        404,
+        429,
+        503
+      ]
+    },
+    {
+      "feature_id": "M13-F01",
+      "method": "POST",
+      "path": "/api/v1/customers/customers",
+      "action": "create",
+      "permission": "customers:create",
+      "roles": [
+        "Salesperson",
+        "Finance"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "PERSON",
+              "COMPANY",
+              "FLEET"
+            ]
+          },
+          "contact": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "niu": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "address": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "fleetNotes": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "termsDays": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "creditLimit": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,6})?$",
+            "semantic": "nonnegative input, XAF posted values integer; FX/calculation precision retained"
+          }
+        },
+        "required": [
+          "code",
+          "name",
+          "kind"
+        ],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "NEW"
+        ],
+        "to": "DRAFT"
+      },
+      "preconditions": [
+        "Walk-in cash permitted without unnecessary personal data; salesperson cannot approve credit; retain debt history"
+      ],
+      "independent_review": false
+    },
+    {
+      "feature_id": "M13-F01",
+      "method": "POST",
+      "path": "/api/v1/customers/customers/{id}/actions/edit-draft",
+      "action": "edit-draft",
+      "permission": "customers:edit-draft",
+      "roles": [
+        "Salesperson",
+        "Finance"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "PERSON",
+              "COMPANY",
+              "FLEET"
+            ]
+          },
+          "contact": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "niu": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "address": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "fleetNotes": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "termsDays": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "creditLimit": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,6})?$",
+            "semantic": "nonnegative input, XAF posted values integer; FX/calculation precision retained"
+          }
+        },
+        "required": [
+          "code",
+          "name",
+          "kind"
+        ],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "DRAFT"
+        ],
+        "to": "DRAFT"
+      },
+      "preconditions": [
+        "Walk-in cash permitted without unnecessary personal data; salesperson cannot approve credit; retain debt history"
+      ],
+      "independent_review": false
+    },
+    {
+      "feature_id": "M13-F01",
+      "method": "POST",
+      "path": "/api/v1/customers/customers/{id}/actions/submit",
+      "action": "submit",
+      "permission": "customers:submit",
+      "roles": [
+        "Salesperson",
+        "Finance"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "notes": {
+            "type": "string",
+            "maxLength": 255
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "DRAFT"
+        ],
+        "to": "REVIEW"
+      },
+      "preconditions": [
+        "Walk-in cash permitted without unnecessary personal data; salesperson cannot approve credit; retain debt history"
+      ],
+      "independent_review": false
+    },
+    {
+      "feature_id": "M13-F01",
+      "method": "POST",
+      "path": "/api/v1/customers/customers/{id}/actions/approve",
+      "action": "approve",
+      "permission": "customers:approve",
+      "roles": [
+        "Finance",
+        "Owner"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "evidence": {
+            "type": "string",
+            "format": "uuid",
+            "semantic": "server-issued scanned attachment ID"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "REVIEW"
+        ],
+        "to": "ACTIVE"
+      },
+      "preconditions": [
+        "Walk-in cash permitted without unnecessary personal data; salesperson cannot approve credit; retain debt history"
+      ],
+      "independent_review": true
+    },
+    {
+      "feature_id": "M13-F01",
+      "method": "POST",
+      "path": "/api/v1/customers/customers/{id}/actions/hold",
+      "action": "hold",
+      "permission": "customers:hold",
+      "roles": [
+        "Salesperson",
+        "Finance"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "notes": {
+            "type": "string",
+            "maxLength": 255
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "ACTIVE"
+        ],
+        "to": "ON_HOLD"
+      },
+      "preconditions": [
+        "Walk-in cash permitted without unnecessary personal data; salesperson cannot approve credit; retain debt history"
+      ],
+      "independent_review": false
+    },
+    {
+      "feature_id": "M13-F01",
+      "method": "POST",
+      "path": "/api/v1/customers/customers/{id}/actions/retire",
+      "action": "retire",
+      "permission": "customers:retire",
+      "roles": [
+        "Salesperson",
+        "Finance"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "evidence": {
+            "type": "string",
+            "format": "uuid",
+            "semantic": "server-issued scanned attachment ID"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "ACTIVE",
+          "ON_HOLD"
+        ],
+        "to": "RETIRED"
+      },
+      "preconditions": [
+        "Walk-in cash permitted without unnecessary personal data; salesperson cannot approve credit; retain debt history"
+      ],
+      "independent_review": false
+    },
+    {
+      "feature_id": "M13-F02",
+      "method": "GET",
+      "path": "/api/v1/customers/credit-requests",
+      "permission": "credit-requests:read",
+      "roles": [
+        "Salesperson",
+        "Cashier",
+        "Finance",
+        "Owner"
+      ],
+      "query": [
+        "customerId",
+        "status",
+        "q",
+        "cursor",
+        "limit",
+        "sort",
+        "asOf"
+      ],
+      "response": "Page<ScopedSummary>; items, nextCursor, asOf, scope, freshness, allowedActions",
+      "errors": [
+        401,
+        403,
+        422,
+        429,
+        503
+      ]
+    },
+    {
+      "feature_id": "M13-F02",
+      "method": "GET",
+      "path": "/api/v1/customers/credit-requests/{id}",
+      "permission": "credit-requests:read",
+      "roles": [
+        "Salesperson",
+        "Cashier",
+        "Finance",
+        "Owner"
+      ],
+      "response": "ScopedDetail; id, version, state, authorized fields, links, allowedActions, freshness",
+      "errors": [
+        401,
+        403,
+        404,
+        429,
+        503
+      ]
+    },
+    {
+      "feature_id": "M13-F02",
+      "method": "POST",
+      "path": "/api/v1/customers/credit-requests",
+      "action": "create",
+      "permission": "credit-requests:create",
+      "roles": [
+        "Salesperson",
+        "Cashier",
+        "Finance"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "customerId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "saleId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "amount": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,6})?$",
+            "semantic": "nonnegative input, XAF posted values integer; FX/calculation precision retained"
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "dueOn": {
+            "type": "string",
+            "format": "date"
+          }
+        },
+        "required": [
+          "customerId",
+          "saleId",
+          "amount",
+          "reason",
+          "dueOn"
+        ],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "NEW"
+        ],
+        "to": "DRAFT"
+      },
+      "preconditions": [
+        "Lock exposure; account hold or delinquency requires owner policy; approval cannot be reused; no offline new credit"
+      ],
+      "independent_review": false
+    },
+    {
+      "feature_id": "M13-F02",
+      "method": "POST",
+      "path": "/api/v1/customers/credit-requests/{id}/actions/edit-draft",
+      "action": "edit-draft",
+      "permission": "credit-requests:edit-draft",
+      "roles": [
+        "Salesperson",
+        "Cashier",
+        "Finance"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "customerId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "saleId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "amount": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,6})?$",
+            "semantic": "nonnegative input, XAF posted values integer; FX/calculation precision retained"
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "dueOn": {
+            "type": "string",
+            "format": "date"
+          }
+        },
+        "required": [
+          "customerId",
+          "saleId",
+          "amount",
+          "reason",
+          "dueOn"
+        ],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "DRAFT"
+        ],
+        "to": "DRAFT"
+      },
+      "preconditions": [
+        "Lock exposure; account hold or delinquency requires owner policy; approval cannot be reused; no offline new credit"
+      ],
+      "independent_review": false
+    },
+    {
+      "feature_id": "M13-F02",
+      "method": "POST",
+      "path": "/api/v1/customers/credit-requests/{id}/actions/submit",
+      "action": "submit",
+      "permission": "credit-requests:submit",
+      "roles": [
+        "Salesperson",
+        "Cashier",
+        "Finance"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "notes": {
+            "type": "string",
+            "maxLength": 255
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "DRAFT"
+        ],
+        "to": "REVIEW"
+      },
+      "preconditions": [
+        "Lock exposure; account hold or delinquency requires owner policy; approval cannot be reused; no offline new credit"
+      ],
+      "independent_review": false
+    },
+    {
+      "feature_id": "M13-F02",
+      "method": "POST",
+      "path": "/api/v1/customers/credit-requests/{id}/actions/approve",
+      "action": "approve",
+      "permission": "credit-requests:approve",
+      "roles": [
+        "Finance",
+        "Owner"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "evidence": {
+            "type": "string",
+            "format": "uuid",
+            "semantic": "server-issued scanned attachment ID"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "REVIEW"
+        ],
+        "to": "APPROVED"
+      },
+      "preconditions": [
+        "Lock exposure; account hold or delinquency requires owner policy; approval cannot be reused; no offline new credit"
+      ],
+      "independent_review": true
+    },
+    {
+      "feature_id": "M13-F02",
+      "method": "POST",
+      "path": "/api/v1/customers/credit-requests/{id}/actions/reject",
+      "action": "reject",
+      "permission": "credit-requests:reject",
+      "roles": [
+        "Finance",
+        "Owner"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "evidence": {
+            "type": "string",
+            "format": "uuid",
+            "semantic": "server-issued scanned attachment ID"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "REVIEW"
+        ],
+        "to": "REJECTED"
+      },
+      "preconditions": [
+        "Lock exposure; account hold or delinquency requires owner policy; approval cannot be reused; no offline new credit"
+      ],
+      "independent_review": true
+    },
+    {
+      "feature_id": "M13-F03",
+      "method": "GET",
+      "path": "/api/v1/customers/customer-settlements",
+      "permission": "customer-settlements:read",
+      "roles": [
+        "Cashier",
+        "Finance"
+      ],
+      "query": [
+        "customerId",
+        "status",
+        "q",
+        "cursor",
+        "limit",
+        "sort",
+        "asOf"
+      ],
+      "response": "Page<ScopedSummary>; items, nextCursor, asOf, scope, freshness, allowedActions",
+      "errors": [
+        401,
+        403,
+        422,
+        429,
+        503
+      ]
+    },
+    {
+      "feature_id": "M13-F03",
+      "method": "GET",
+      "path": "/api/v1/customers/customer-settlements/{id}",
+      "permission": "customer-settlements:read",
+      "roles": [
+        "Cashier",
+        "Finance"
+      ],
+      "response": "ScopedDetail; id, version, state, authorized fields, links, allowedActions, freshness",
+      "errors": [
+        401,
+        403,
+        404,
+        429,
+        503
+      ]
+    },
+    {
+      "feature_id": "M13-F03",
+      "method": "POST",
+      "path": "/api/v1/customers/customer-settlements",
+      "action": "create",
+      "permission": "customer-settlements:create",
+      "roles": [
+        "Cashier",
+        "Finance"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "customerId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "method": {
+            "type": "string",
+            "enum": [
+              "CASH",
+              "BANK",
+              "CARD",
+              "MOBILE_MONEY"
+            ]
+          },
+          "amount": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,6})?$",
+            "semantic": "nonnegative input, XAF posted values integer; FX/calculation precision retained"
+          },
+          "externalRef": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "allocations": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "properties": {
+                "invoiceId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "amount": {
+                  "type": "string",
+                  "pattern": "^\\d+(\\.\\d{1,6})?$",
+                  "semantic": "nonnegative input, XAF posted values integer; FX/calculation precision retained"
+                }
+              },
+              "required": [
+                "invoiceId"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "proof": {
+            "type": "string",
+            "format": "uuid",
+            "semantic": "server-issued scanned attachment ID"
+          }
+        },
+        "required": [
+          "customerId",
+          "method",
+          "amount"
+        ],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "NEW"
+        ],
+        "to": "DRAFT"
+      },
+      "preconditions": [
+        "No overallocate invoice; unallocated deposits remain liability/credit per mapping; settlement confirmation separate from initiation"
+      ],
+      "independent_review": false
+    },
+    {
+      "feature_id": "M13-F03",
+      "method": "POST",
+      "path": "/api/v1/customers/customer-settlements/{id}/actions/edit-draft",
+      "action": "edit-draft",
+      "permission": "customer-settlements:edit-draft",
+      "roles": [
+        "Cashier",
+        "Finance"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "customerId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "method": {
+            "type": "string",
+            "enum": [
+              "CASH",
+              "BANK",
+              "CARD",
+              "MOBILE_MONEY"
+            ]
+          },
+          "amount": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,6})?$",
+            "semantic": "nonnegative input, XAF posted values integer; FX/calculation precision retained"
+          },
+          "externalRef": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "allocations": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "properties": {
+                "invoiceId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "amount": {
+                  "type": "string",
+                  "pattern": "^\\d+(\\.\\d{1,6})?$",
+                  "semantic": "nonnegative input, XAF posted values integer; FX/calculation precision retained"
+                }
+              },
+              "required": [
+                "invoiceId"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "proof": {
+            "type": "string",
+            "format": "uuid",
+            "semantic": "server-issued scanned attachment ID"
+          }
+        },
+        "required": [
+          "customerId",
+          "method",
+          "amount"
+        ],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "DRAFT"
+        ],
+        "to": "DRAFT"
+      },
+      "preconditions": [
+        "No overallocate invoice; unallocated deposits remain liability/credit per mapping; settlement confirmation separate from initiation"
+      ],
+      "independent_review": false
+    },
+    {
+      "feature_id": "M13-F03",
+      "method": "POST",
+      "path": "/api/v1/customers/customer-settlements/{id}/actions/submit",
+      "action": "submit",
+      "permission": "customer-settlements:submit",
+      "roles": [
+        "Cashier",
+        "Finance"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "notes": {
+            "type": "string",
+            "maxLength": 255
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "DRAFT"
+        ],
+        "to": "PENDING"
+      },
+      "preconditions": [
+        "No overallocate invoice; unallocated deposits remain liability/credit per mapping; settlement confirmation separate from initiation"
+      ],
+      "independent_review": false
+    },
+    {
+      "feature_id": "M13-F03",
+      "method": "POST",
+      "path": "/api/v1/customers/customer-settlements/{id}/actions/confirm",
+      "action": "confirm",
+      "permission": "customer-settlements:confirm",
+      "roles": [
+        "Cashier",
+        "Finance"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "verifiedReference": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "proof": {
+            "type": "string",
+            "format": "uuid",
+            "semantic": "server-issued scanned attachment ID"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "PENDING"
+        ],
+        "to": "POSTED"
+      },
+      "preconditions": [
+        "No overallocate invoice; unallocated deposits remain liability/credit per mapping; settlement confirmation separate from initiation"
+      ],
+      "independent_review": false
+    },
+    {
+      "feature_id": "M13-F03",
+      "method": "POST",
+      "path": "/api/v1/customers/customer-settlements/{id}/actions/reverse",
+      "action": "reverse",
+      "permission": "customer-settlements:reverse",
+      "roles": [
+        "Cashier",
+        "Finance"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "notes": {
+            "type": "string",
+            "maxLength": 255
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "POSTED"
+        ],
+        "to": "REVERSAL_REVIEW"
+      },
+      "preconditions": [
+        "No overallocate invoice; unallocated deposits remain liability/credit per mapping; settlement confirmation separate from initiation"
+      ],
+      "independent_review": false
+    },
+    {
+      "feature_id": "M13-F04",
+      "method": "GET",
+      "path": "/api/v1/customers/collections",
+      "permission": "collections:read",
+      "roles": [
+        "Finance",
+        "Owner",
+        "Accountant"
+      ],
+      "query": [
+        "customerId",
+        "kind",
+        "status",
+        "q",
+        "cursor",
+        "limit",
+        "sort",
+        "asOf"
+      ],
+      "response": "Page<ScopedSummary>; items, nextCursor, asOf, scope, freshness, allowedActions",
+      "errors": [
+        401,
+        403,
+        422,
+        429,
+        503
+      ]
+    },
+    {
+      "feature_id": "M13-F04",
+      "method": "GET",
+      "path": "/api/v1/customers/collections/{id}",
+      "permission": "collections:read",
+      "roles": [
+        "Finance",
+        "Owner",
+        "Accountant"
+      ],
+      "response": "ScopedDetail; id, version, state, authorized fields, links, allowedActions, freshness",
+      "errors": [
+        401,
+        403,
+        404,
+        429,
+        503
+      ]
+    },
+    {
+      "feature_id": "M13-F04",
+      "method": "POST",
+      "path": "/api/v1/customers/collections",
+      "action": "create",
+      "permission": "collections:create",
+      "roles": [
+        "Finance"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "customerId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "invoiceId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "FOLLOW_UP",
+              "DISPUTE",
+              "WRITE_OFF"
+            ]
+          },
+          "amount": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,6})?$",
+            "semantic": "nonnegative input, XAF posted values integer; FX/calculation precision retained"
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "nextContactOn": {
+            "type": "string",
+            "format": "date"
+          },
+          "evidence": {
+            "type": "string",
+            "format": "uuid",
+            "semantic": "server-issued scanned attachment ID"
+          }
+        },
+        "required": [
+          "customerId",
+          "invoiceId",
+          "kind",
+          "reason"
+        ],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "NEW"
+        ],
+        "to": "OPEN"
+      },
+      "preconditions": [
+        "No automatic debt erasure; write-off dual independent approval and GL mapping; no coercive messaging"
+      ],
+      "independent_review": false
+    },
+    {
+      "feature_id": "M13-F04",
+      "method": "POST",
+      "path": "/api/v1/customers/collections/{id}/actions/submit",
+      "action": "submit",
+      "permission": "collections:submit",
+      "roles": [
+        "Finance"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "notes": {
+            "type": "string",
+            "maxLength": 255
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "OPEN"
+        ],
+        "to": "REVIEW"
+      },
+      "preconditions": [
+        "No automatic debt erasure; write-off dual independent approval and GL mapping; no coercive messaging"
+      ],
+      "independent_review": false
+    },
+    {
+      "feature_id": "M13-F04",
+      "method": "POST",
+      "path": "/api/v1/customers/collections/{id}/actions/approve",
+      "action": "approve",
+      "permission": "collections:approve",
+      "roles": [
+        "Owner",
+        "Accountant"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "evidence": {
+            "type": "string",
+            "format": "uuid",
+            "semantic": "server-issued scanned attachment ID"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "REVIEW"
+        ],
+        "to": "CLOSED"
+      },
+      "preconditions": [
+        "No automatic debt erasure; write-off dual independent approval and GL mapping; no coercive messaging"
+      ],
+      "independent_review": true
+    }
+  ],
+  "feature_tests": [
+    {
+      "id": "M13-F01-T01",
+      "feature_id": "M13-F01",
+      "type": "happy_path",
+      "given": "Authorized Salesperson with in-scope data and valid inputs, required reviewer independent",
+      "when": "Execute declared workflow through allowed transitions or query with scope and cutoff",
+      "then": "Stop new sales on account; read detail and audit agree, no unrelated state changes.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M13-F01-T02",
+      "feature_id": "M13-F01",
+      "type": "negative_authorization",
+      "given": "Authenticated user without action permission or with another branch/self ID",
+      "when": "Call direct API, guessed detail URL and export, bypassing UI",
+      "then": "403 or concealed 404, no mutation, no restricted field leakage; security event recorded without sensitive data.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M13-F01-T03",
+      "feature_id": "M13-F01",
+      "type": "validation_and_integrity",
+      "given": "Invalid field, invalid state, stale version or violation of domain guard",
+      "when": "Attempt action or inquiry through server contract",
+      "then": "Walk-in cash permitted without unnecessary personal data; salesperson cannot approve credit; retain debt history; reject unsafe request with field/problem details and no partial posting.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M13-F01-T04",
+      "feature_id": "M13-F01",
+      "type": "client_contract",
+      "given": "Desktop 1440, tablet 768, web 320, native Android/iOS representative device; English and French",
+      "when": "Open list/detail and permitted action; simulate slow network, error and offline",
+      "then": "Correct columns, responsive form, visible freshness, accessible labels, no overflow, no false confirmation, no prohibited action.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M13-F01-T05",
+      "feature_id": "M13-F01",
+      "type": "transaction_and_replay",
+      "given": "Two concurrent commands target same version; same command ID repeated after timeout",
+      "when": "Execute concurrently, then retry identical and altered payloads",
+      "then": "At most one committed effect, same result on exact retry, 409 on altered reuse or stale version; audit and financial/inventory effects reconcile.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M13-F01-T-APPROVE",
+      "feature_id": "M13-F01",
+      "type": "maker_checker",
+      "given": "Maker also has reviewer role",
+      "when": "Maker attempts approve directly",
+      "then": "Denied where independent approval required; no approval/posting change; different authorized reviewer required.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M13-F02-T01",
+      "feature_id": "M13-F02",
+      "type": "happy_path",
+      "given": "Authorized Salesperson with in-scope data and valid inputs, required reviewer independent",
+      "when": "Execute declared workflow through allowed transitions or query with scope and cutoff",
+      "then": "Require other payment; read detail and audit agree, no unrelated state changes.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M13-F02-T02",
+      "feature_id": "M13-F02",
+      "type": "negative_authorization",
+      "given": "Authenticated user without action permission or with another branch/self ID",
+      "when": "Call direct API, guessed detail URL and export, bypassing UI",
+      "then": "403 or concealed 404, no mutation, no restricted field leakage; security event recorded without sensitive data.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M13-F02-T03",
+      "feature_id": "M13-F02",
+      "type": "validation_and_integrity",
+      "given": "Invalid field, invalid state, stale version or violation of domain guard",
+      "when": "Attempt action or inquiry through server contract",
+      "then": "Lock exposure; account hold or delinquency requires owner policy; approval cannot be reused; no offline new credit; reject unsafe request with field/problem details and no partial posting.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M13-F02-T04",
+      "feature_id": "M13-F02",
+      "type": "client_contract",
+      "given": "Desktop 1440, tablet 768, web 320, native Android/iOS representative device; English and French",
+      "when": "Open list/detail and permitted action; simulate slow network, error and offline",
+      "then": "Correct columns, responsive form, visible freshness, accessible labels, no overflow, no false confirmation, no prohibited action.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M13-F02-T05",
+      "feature_id": "M13-F02",
+      "type": "transaction_and_replay",
+      "given": "Two concurrent commands target same version; same command ID repeated after timeout",
+      "when": "Execute concurrently, then retry identical and altered payloads",
+      "then": "At most one committed effect, same result on exact retry, 409 on altered reuse or stale version; audit and financial/inventory effects reconcile.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M13-F02-T-APPROVE",
+      "feature_id": "M13-F02",
+      "type": "maker_checker",
+      "given": "Maker also has reviewer role",
+      "when": "Maker attempts approve directly",
+      "then": "Denied where independent approval required; no approval/posting change; different authorized reviewer required.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M13-F02-T-REJECT",
+      "feature_id": "M13-F02",
+      "type": "maker_checker",
+      "given": "Maker also has reviewer role",
+      "when": "Maker attempts reject directly",
+      "then": "Denied where independent approval required; no approval/posting change; different authorized reviewer required.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M13-F03-T01",
+      "feature_id": "M13-F03",
+      "type": "happy_path",
+      "given": "Authorized Cashier with in-scope data and valid inputs, required reviewer independent",
+      "when": "Execute declared workflow through allowed transitions or query with scope and cutoff",
+      "then": "Request linked correction; read detail and audit agree, no unrelated state changes.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M13-F03-T02",
+      "feature_id": "M13-F03",
+      "type": "negative_authorization",
+      "given": "Authenticated user without action permission or with another branch/self ID",
+      "when": "Call direct API, guessed detail URL and export, bypassing UI",
+      "then": "403 or concealed 404, no mutation, no restricted field leakage; security event recorded without sensitive data.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M13-F03-T03",
+      "feature_id": "M13-F03",
+      "type": "validation_and_integrity",
+      "given": "Invalid field, invalid state, stale version or violation of domain guard",
+      "when": "Attempt action or inquiry through server contract",
+      "then": "No overallocate invoice; unallocated deposits remain liability/credit per mapping; settlement confirmation separate from initiation; reject unsafe request with field/problem details and no partial posting.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M13-F03-T04",
+      "feature_id": "M13-F03",
+      "type": "client_contract",
+      "given": "Desktop 1440, tablet 768, web 320, native Android/iOS representative device; English and French",
+      "when": "Open list/detail and permitted action; simulate slow network, error and offline",
+      "then": "Correct columns, responsive form, visible freshness, accessible labels, no overflow, no false confirmation, no prohibited action.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M13-F03-T05",
+      "feature_id": "M13-F03",
+      "type": "transaction_and_replay",
+      "given": "Two concurrent commands target same version; same command ID repeated after timeout",
+      "when": "Execute concurrently, then retry identical and altered payloads",
+      "then": "At most one committed effect, same result on exact retry, 409 on altered reuse or stale version; audit and financial/inventory effects reconcile.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M13-F04-T01",
+      "feature_id": "M13-F04",
+      "type": "happy_path",
+      "given": "Authorized Finance with in-scope data and valid inputs, required reviewer independent",
+      "when": "Execute declared workflow through allowed transitions or query with scope and cutoff",
+      "then": "Record approved decision and write-off if applicable; read detail and audit agree, no unrelated state changes.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M13-F04-T02",
+      "feature_id": "M13-F04",
+      "type": "negative_authorization",
+      "given": "Authenticated user without action permission or with another branch/self ID",
+      "when": "Call direct API, guessed detail URL and export, bypassing UI",
+      "then": "403 or concealed 404, no mutation, no restricted field leakage; security event recorded without sensitive data.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M13-F04-T03",
+      "feature_id": "M13-F04",
+      "type": "validation_and_integrity",
+      "given": "Invalid field, invalid state, stale version or violation of domain guard",
+      "when": "Attempt action or inquiry through server contract",
+      "then": "No automatic debt erasure; write-off dual independent approval and GL mapping; no coercive messaging; reject unsafe request with field/problem details and no partial posting.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M13-F04-T04",
+      "feature_id": "M13-F04",
+      "type": "client_contract",
+      "given": "Desktop 1440, tablet 768, web 320, native Android/iOS representative device; English and French",
+      "when": "Open list/detail and permitted action; simulate slow network, error and offline",
+      "then": "Correct columns, responsive form, visible freshness, accessible labels, no overflow, no false confirmation, no prohibited action.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M13-F04-T05",
+      "feature_id": "M13-F04",
+      "type": "transaction_and_replay",
+      "given": "Two concurrent commands target same version; same command ID repeated after timeout",
+      "when": "Execute concurrently, then retry identical and altered payloads",
+      "then": "At most one committed effect, same result on exact retry, 409 on altered reuse or stale version; audit and financial/inventory effects reconcile.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M13-F04-T-APPROVE",
+      "feature_id": "M13-F04",
+      "type": "maker_checker",
+      "given": "Maker also has reviewer role",
+      "when": "Maker attempts approve directly",
+      "then": "Denied where independent approval required; no approval/posting change; different authorized reviewer required.",
+      "status": "NOT_RUN"
+    }
+  ]
+}

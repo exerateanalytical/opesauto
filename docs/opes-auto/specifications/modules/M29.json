@@ -1,0 +1,4418 @@
+{
+  "document": {
+    "id": "OPES-AUTO-SRS-001",
+    "version": "1.2.0",
+    "date": "2026-12-05",
+    "status": "Expanded engineering and UI/UX master specification; proposed baseline, not implemented or certified; supersedes v1.1.0",
+    "product": "OPES AUTO",
+    "subtitle": "Multi-branch Automotive Spare Parts ERP, HR, Payroll & SYSCOHADA Accounting",
+    "owner": "Opesware Technologies",
+    "normative_language": "MUST denotes an engineering requirement; SHOULD denotes a recommended default. Every production gate must have evidence.",
+    "parent_version": "1.1.0"
+  },
+  "module": {
+    "id": "M29",
+    "name": "Fixed Assets Management",
+    "route": "/finance/assets",
+    "roles": [
+      "Finance",
+      "Accountant",
+      "Owner",
+      "Branch Manager"
+    ],
+    "features": [
+      "Asset registry, tagging, acquisition, capitalization, class, custodian, branch, component, useful life, residual value, depreciation methods and schedules",
+      "Asset transfers, assignment to employee, maintenance/condition, physical verification, impairment, revaluation only where applicable, disposal/sale and gain/loss",
+      "Accounting link to supplier invoice, capital expenditure, assets under construction, depreciation and accumulated depreciation; maker/checker and period lock"
+    ],
+    "workflow": "Approve acquisition → register asset and capitalization basis → assign custodian/branch → review depreciation proposal → post approved schedule → verify or transfer → approve disposal and post gain/loss.",
+    "reports": [
+      "Asset register",
+      "Depreciation schedule",
+      "Movement and custodianship",
+      "Asset physical reconciliation",
+      "Disposal gain/loss",
+      "Capital expenditure"
+    ],
+    "collaborates_with": [
+      "M17",
+      "M18",
+      "M25",
+      "M30"
+    ],
+    "feature_contract_ids": [
+      "M29-F01",
+      "M29-F02",
+      "M29-F03"
+    ],
+    "screen_contract_ids": [
+      "M29-F01-L",
+      "M29-F01-D",
+      "M29-F01-A",
+      "M29-F02-L",
+      "M29-F02-D",
+      "M29-F02-A",
+      "M29-F03-L",
+      "M29-F03-D",
+      "M29-F03-A"
+    ],
+    "feature_traceability": [
+      {
+        "baseline_feature": "Asset registry, tagging, acquisition, capitalization, class, custodian, branch, component, useful life, residual value, depreciation methods and schedules",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M29-F01",
+          "M29-F02",
+          "M29-F03"
+        ]
+      },
+      {
+        "baseline_feature": "Asset transfers, assignment to employee, maintenance/condition, physical verification, impairment, revaluation only where applicable, disposal/sale and gain/loss",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M29-F01",
+          "M29-F02",
+          "M29-F03"
+        ]
+      },
+      {
+        "baseline_feature": "Accounting link to supplier invoice, capital expenditure, assets under construction, depreciation and accumulated depreciation; maker/checker and period lock",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M29-F01",
+          "M29-F02",
+          "M29-F03"
+        ]
+      }
+    ]
+  },
+  "features": [
+    {
+      "id": "M29-F01",
+      "module_id": "M29",
+      "resource": "assets",
+      "name": "Asset acquisition register and capitalization",
+      "primary_actors": [
+        "Finance",
+        "Accountant"
+      ],
+      "reviewers": [
+        "Accountant",
+        "Owner"
+      ],
+      "purpose": "Asset acquisition register and capitalization",
+      "web_route": "/assets/assets",
+      "api_base": "/api/v1/assets/assets",
+      "fields": [
+        {
+          "name": "assetCode",
+          "label": "Asset code",
+          "required": true,
+          "type_ref": "s",
+          "schema": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "widget": "text"
+        },
+        {
+          "name": "description",
+          "label": "Description",
+          "required": true,
+          "type_ref": "s",
+          "schema": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "widget": "text"
+        },
+        {
+          "name": "assetClassId",
+          "label": "Asset class id",
+          "required": true,
+          "type_ref": "ref",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "widget": "reference-picker"
+        },
+        {
+          "name": "branchId",
+          "label": "Branch id",
+          "required": true,
+          "type_ref": "ref",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "widget": "reference-picker"
+        },
+        {
+          "name": "costCentreId",
+          "label": "Cost centre id",
+          "required": true,
+          "type_ref": "ref",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "widget": "reference-picker"
+        },
+        {
+          "name": "custodianId",
+          "label": "Custodian id",
+          "required": false,
+          "type_ref": "ref",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "widget": "reference-picker"
+        },
+        {
+          "name": "acquiredOn",
+          "label": "Acquired on",
+          "required": true,
+          "type_ref": "date",
+          "schema": {
+            "type": "string",
+            "format": "date"
+          },
+          "widget": "date"
+        },
+        {
+          "name": "cost",
+          "label": "Cost",
+          "required": true,
+          "type_ref": "money",
+          "schema": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,6})?$",
+            "semantic": "nonnegative input, XAF posted values integer; FX/calculation precision retained"
+          },
+          "widget": "money"
+        },
+        {
+          "name": "residualValue",
+          "label": "Residual value",
+          "required": true,
+          "type_ref": "money",
+          "schema": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,6})?$",
+            "semantic": "nonnegative input, XAF posted values integer; FX/calculation precision retained"
+          },
+          "widget": "money"
+        },
+        {
+          "name": "usefulLifeMonths",
+          "label": "Useful life months",
+          "required": true,
+          "type_ref": "int",
+          "schema": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "widget": "integer"
+        },
+        {
+          "name": "method",
+          "label": "Method",
+          "required": true,
+          "type_ref": "enum(STRAIGHT_LINE/OTHER_APPROVED)",
+          "schema": {
+            "type": "string",
+            "enum": [
+              "STRAIGHT_LINE",
+              "OTHER_APPROVED"
+            ]
+          },
+          "widget": "select"
+        },
+        {
+          "name": "supplierInvoiceId",
+          "label": "Supplier invoice id",
+          "required": false,
+          "type_ref": "ref",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "widget": "reference-picker"
+        }
+      ],
+      "states": [
+        "DRAFT",
+        "REVIEW",
+        "ACTIVE"
+      ],
+      "actions": [
+        {
+          "action": "create",
+          "label": "Create",
+          "allowed_from": [
+            "NEW"
+          ],
+          "next_state": "DRAFT",
+          "actors": [
+            "Finance",
+            "Accountant"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Register tagged asset and source",
+          "input_fields": [
+            {
+              "name": "assetCode",
+              "label": "Asset code",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "description",
+              "label": "Description",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "assetClassId",
+              "label": "Asset class id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "branchId",
+              "label": "Branch id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "costCentreId",
+              "label": "Cost centre id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "custodianId",
+              "label": "Custodian id",
+              "required": false,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "acquiredOn",
+              "label": "Acquired on",
+              "required": true,
+              "type_ref": "date",
+              "schema": {
+                "type": "string",
+                "format": "date"
+              },
+              "widget": "date"
+            },
+            {
+              "name": "cost",
+              "label": "Cost",
+              "required": true,
+              "type_ref": "money",
+              "schema": {
+                "type": "string",
+                "pattern": "^\\d+(\\.\\d{1,6})?$",
+                "semantic": "nonnegative input, XAF posted values integer; FX/calculation precision retained"
+              },
+              "widget": "money"
+            },
+            {
+              "name": "residualValue",
+              "label": "Residual value",
+              "required": true,
+              "type_ref": "money",
+              "schema": {
+                "type": "string",
+                "pattern": "^\\d+(\\.\\d{1,6})?$",
+                "semantic": "nonnegative input, XAF posted values integer; FX/calculation precision retained"
+              },
+              "widget": "money"
+            },
+            {
+              "name": "usefulLifeMonths",
+              "label": "Useful life months",
+              "required": true,
+              "type_ref": "int",
+              "schema": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "widget": "integer"
+            },
+            {
+              "name": "method",
+              "label": "Method",
+              "required": true,
+              "type_ref": "enum(STRAIGHT_LINE/OTHER_APPROVED)",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "STRAIGHT_LINE",
+                  "OTHER_APPROVED"
+                ]
+              },
+              "widget": "select"
+            },
+            {
+              "name": "supplierInvoiceId",
+              "label": "Supplier invoice id",
+              "required": false,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "Asset code unique; residual <= cost; assets under construction not depreciated until available; no duplicate supplier posting"
+          ]
+        },
+        {
+          "action": "edit-draft",
+          "label": "Save draft",
+          "allowed_from": [
+            "DRAFT"
+          ],
+          "next_state": "DRAFT",
+          "actors": [
+            "Finance",
+            "Accountant"
+          ],
+          "executor": "authenticated human",
+          "effect": "Update only draft fields with optimistic version; record change history; no posting.",
+          "input_fields": [
+            {
+              "name": "assetCode",
+              "label": "Asset code",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "description",
+              "label": "Description",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "assetClassId",
+              "label": "Asset class id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "branchId",
+              "label": "Branch id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "costCentreId",
+              "label": "Cost centre id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "custodianId",
+              "label": "Custodian id",
+              "required": false,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "acquiredOn",
+              "label": "Acquired on",
+              "required": true,
+              "type_ref": "date",
+              "schema": {
+                "type": "string",
+                "format": "date"
+              },
+              "widget": "date"
+            },
+            {
+              "name": "cost",
+              "label": "Cost",
+              "required": true,
+              "type_ref": "money",
+              "schema": {
+                "type": "string",
+                "pattern": "^\\d+(\\.\\d{1,6})?$",
+                "semantic": "nonnegative input, XAF posted values integer; FX/calculation precision retained"
+              },
+              "widget": "money"
+            },
+            {
+              "name": "residualValue",
+              "label": "Residual value",
+              "required": true,
+              "type_ref": "money",
+              "schema": {
+                "type": "string",
+                "pattern": "^\\d+(\\.\\d{1,6})?$",
+                "semantic": "nonnegative input, XAF posted values integer; FX/calculation precision retained"
+              },
+              "widget": "money"
+            },
+            {
+              "name": "usefulLifeMonths",
+              "label": "Useful life months",
+              "required": true,
+              "type_ref": "int",
+              "schema": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "widget": "integer"
+            },
+            {
+              "name": "method",
+              "label": "Method",
+              "required": true,
+              "type_ref": "enum(STRAIGHT_LINE/OTHER_APPROVED)",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "STRAIGHT_LINE",
+                  "OTHER_APPROVED"
+                ]
+              },
+              "widget": "select"
+            },
+            {
+              "name": "supplierInvoiceId",
+              "label": "Supplier invoice id",
+              "required": false,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key, payload hash and expected version",
+          "guards": [
+            "Asset code unique; residual <= cost; assets under construction not depreciated until available; no duplicate supplier posting"
+          ]
+        },
+        {
+          "action": "submit",
+          "label": "Submit",
+          "allowed_from": [
+            "DRAFT"
+          ],
+          "next_state": "REVIEW",
+          "actors": [
+            "Finance",
+            "Accountant"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Validate capitalizable cost policy and useful life",
+          "input_fields": [
+            {
+              "name": "notes",
+              "label": "Notes",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "Asset code unique; residual <= cost; assets under construction not depreciated until available; no duplicate supplier posting"
+          ]
+        },
+        {
+          "action": "approve",
+          "label": "Approve",
+          "allowed_from": [
+            "REVIEW"
+          ],
+          "next_state": "ACTIVE",
+          "actors": [
+            "Accountant",
+            "Owner"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Capitalize with linked GL mapping",
+          "input_fields": [
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "evidence",
+              "label": "Evidence",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "independent_review": true,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "Asset code unique; residual <= cost; assets under construction not depreciated until available; no duplicate supplier posting"
+          ]
+        },
+        {
+          "action": "assign",
+          "label": "Assign",
+          "allowed_from": [
+            "ACTIVE"
+          ],
+          "next_state": "ACTIVE",
+          "actors": [
+            "Finance",
+            "Accountant"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Record effective custodian assignment",
+          "input_fields": [
+            {
+              "name": "custodianId",
+              "label": "Custodian id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "effectiveDate",
+              "label": "Effective date",
+              "required": true,
+              "type_ref": "date",
+              "schema": {
+                "type": "string",
+                "format": "date"
+              },
+              "widget": "date"
+            },
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "Asset code unique; residual <= cost; assets under construction not depreciated until available; no duplicate supplier posting"
+          ]
+        }
+      ],
+      "business_guards": [
+        "Asset code unique",
+        "residual <= cost",
+        "assets under construction not depreciated until available",
+        "no duplicate supplier posting"
+      ],
+      "screen_ids": [
+        "M29-F01-L",
+        "M29-F01-D",
+        "M29-F01-A"
+      ],
+      "mobile": {
+        "mode": "read",
+        "route": "/(app)/assets/assets",
+        "detail_route": "/(app)/assets/assets/[id]",
+        "behavior": "Online scoped inquiry; heavy management edits on web; operational approvals online where authorized."
+      },
+      "data_contract": {
+        "ownership": "M29",
+        "storage": "Versioned domain aggregate or source-linked command record; persist only owning domain data; reuse baseline entity tables and migrations where already defined",
+        "common_columns": [
+          "id UUID",
+          "version BIGINT",
+          "business_id UUID",
+          "branch_id UUID where scoped",
+          "location_id UUID where scoped",
+          "created_by UUID",
+          "created_at TIMESTAMPTZ",
+          "updated_at TIMESTAMPTZ",
+          "state",
+          "correlation_id UUID"
+        ],
+        "fields": [
+          {
+            "name": "assetCode",
+            "label": "Asset code",
+            "required": true,
+            "type_ref": "s",
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            },
+            "widget": "text"
+          },
+          {
+            "name": "description",
+            "label": "Description",
+            "required": true,
+            "type_ref": "s",
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            },
+            "widget": "text"
+          },
+          {
+            "name": "assetClassId",
+            "label": "Asset class id",
+            "required": true,
+            "type_ref": "ref",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "widget": "reference-picker"
+          },
+          {
+            "name": "branchId",
+            "label": "Branch id",
+            "required": true,
+            "type_ref": "ref",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "widget": "reference-picker"
+          },
+          {
+            "name": "costCentreId",
+            "label": "Cost centre id",
+            "required": true,
+            "type_ref": "ref",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "widget": "reference-picker"
+          },
+          {
+            "name": "custodianId",
+            "label": "Custodian id",
+            "required": false,
+            "type_ref": "ref",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "widget": "reference-picker"
+          },
+          {
+            "name": "acquiredOn",
+            "label": "Acquired on",
+            "required": true,
+            "type_ref": "date",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "widget": "date"
+          },
+          {
+            "name": "cost",
+            "label": "Cost",
+            "required": true,
+            "type_ref": "money",
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d+(\\.\\d{1,6})?$",
+              "semantic": "nonnegative input, XAF posted values integer; FX/calculation precision retained"
+            },
+            "widget": "money"
+          },
+          {
+            "name": "residualValue",
+            "label": "Residual value",
+            "required": true,
+            "type_ref": "money",
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d+(\\.\\d{1,6})?$",
+              "semantic": "nonnegative input, XAF posted values integer; FX/calculation precision retained"
+            },
+            "widget": "money"
+          },
+          {
+            "name": "usefulLifeMonths",
+            "label": "Useful life months",
+            "required": true,
+            "type_ref": "int",
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "widget": "integer"
+          },
+          {
+            "name": "method",
+            "label": "Method",
+            "required": true,
+            "type_ref": "enum(STRAIGHT_LINE/OTHER_APPROVED)",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "STRAIGHT_LINE",
+                "OTHER_APPROVED"
+              ]
+            },
+            "widget": "select"
+          },
+          {
+            "name": "supplierInvoiceId",
+            "label": "Supplier invoice id",
+            "required": false,
+            "type_ref": "ref",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "widget": "reference-picker"
+          }
+        ],
+        "constraints": [
+          "FKs for referenced domain IDs; validate same legal entity and authorized location",
+          "NOT NULL required fields (draft exceptions only as explicitly permitted)",
+          "UNIQUE business key per applicable domain; idempotency record unique on actor/device + key",
+          "Separate child line table for lines, indexed FK, exact decimal numeric; no arbitrary floating point",
+          "Posted facts append-only; projection rebuilt from source; versioned master data effective-dated",
+          "Asset code unique; residual <= cost; assets under construction not depreciated until available; no duplicate supplier posting"
+        ]
+      },
+      "reports_and_links": [
+        "Asset register",
+        "Depreciation schedule",
+        "Movement and custodianship",
+        "Asset physical reconciliation",
+        "Disposal gain/loss",
+        "Capital expenditure"
+      ],
+      "dependencies": [
+        "M17",
+        "M18",
+        "M25",
+        "M30"
+      ],
+      "baseline_features_retained": [
+        "Asset registry, tagging, acquisition, capitalization, class, custodian, branch, component, useful life, residual value, depreciation methods and schedules",
+        "Asset transfers, assignment to employee, maintenance/condition, physical verification, impairment, revaluation only where applicable, disposal/sale and gain/loss",
+        "Accounting link to supplier invoice, capital expenditure, assets under construction, depreciation and accumulated depreciation; maker/checker and period lock"
+      ]
+    },
+    {
+      "id": "M29-F02",
+      "module_id": "M29",
+      "resource": "depreciation-runs",
+      "name": "Depreciation calculation review and posting",
+      "primary_actors": [
+        "Accountant"
+      ],
+      "reviewers": [
+        "Accountant",
+        "Owner"
+      ],
+      "purpose": "Depreciation calculation review and posting",
+      "web_route": "/assets/depreciation-runs",
+      "api_base": "/api/v1/assets/depreciation-runs",
+      "fields": [
+        {
+          "name": "periodId",
+          "label": "Period id",
+          "required": true,
+          "type_ref": "ref",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "widget": "reference-picker"
+        },
+        {
+          "name": "branchIds",
+          "label": "Branch ids",
+          "required": false,
+          "type_ref": "ref[]",
+          "schema": {
+            "type": "array",
+            "minItems": 0,
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "widget": "multi-reference-picker"
+        },
+        {
+          "name": "methodVersionId",
+          "label": "Method version id",
+          "required": true,
+          "type_ref": "ref",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "widget": "reference-picker"
+        },
+        {
+          "name": "reason",
+          "label": "Reason",
+          "required": false,
+          "type_ref": "s",
+          "schema": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "widget": "text"
+        }
+      ],
+      "states": [
+        "DRAFT",
+        "CALCULATED",
+        "REVIEW",
+        "POSTED"
+      ],
+      "actions": [
+        {
+          "action": "create",
+          "label": "Create",
+          "allowed_from": [
+            "NEW"
+          ],
+          "next_state": "DRAFT",
+          "actors": [
+            "Accountant"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Select eligible available assets",
+          "input_fields": [
+            {
+              "name": "periodId",
+              "label": "Period id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "branchIds",
+              "label": "Branch ids",
+              "required": false,
+              "type_ref": "ref[]",
+              "schema": {
+                "type": "array",
+                "minItems": 0,
+                "items": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              },
+              "widget": "multi-reference-picker"
+            },
+            {
+              "name": "methodVersionId",
+              "label": "Method version id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "Unique asset/period/valuation version; no below residual value unless approved impairment; no closed period; corrections linked"
+          ]
+        },
+        {
+          "action": "edit-draft",
+          "label": "Save draft",
+          "allowed_from": [
+            "DRAFT"
+          ],
+          "next_state": "DRAFT",
+          "actors": [
+            "Accountant"
+          ],
+          "executor": "authenticated human",
+          "effect": "Update only draft fields with optimistic version; record change history; no posting.",
+          "input_fields": [
+            {
+              "name": "periodId",
+              "label": "Period id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "branchIds",
+              "label": "Branch ids",
+              "required": false,
+              "type_ref": "ref[]",
+              "schema": {
+                "type": "array",
+                "minItems": 0,
+                "items": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              },
+              "widget": "multi-reference-picker"
+            },
+            {
+              "name": "methodVersionId",
+              "label": "Method version id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key, payload hash and expected version",
+          "guards": [
+            "Unique asset/period/valuation version; no below residual value unless approved impairment; no closed period; corrections linked"
+          ]
+        },
+        {
+          "action": "calculate",
+          "label": "Calculate",
+          "allowed_from": [
+            "DRAFT"
+          ],
+          "next_state": "CALCULATED",
+          "actors": [
+            "Accountant"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Compute period depreciation and residual bounds",
+          "input_fields": [
+            {
+              "name": "notes",
+              "label": "Notes",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "Unique asset/period/valuation version; no below residual value unless approved impairment; no closed period; corrections linked"
+          ]
+        },
+        {
+          "action": "submit",
+          "label": "Submit",
+          "allowed_from": [
+            "CALCULATED"
+          ],
+          "next_state": "REVIEW",
+          "actors": [
+            "Accountant"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Reconcile register and GL",
+          "input_fields": [
+            {
+              "name": "notes",
+              "label": "Notes",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "Unique asset/period/valuation version; no below residual value unless approved impairment; no closed period; corrections linked"
+          ]
+        },
+        {
+          "action": "approve",
+          "label": "Approve",
+          "allowed_from": [
+            "REVIEW"
+          ],
+          "next_state": "POSTED",
+          "actors": [
+            "Accountant",
+            "Owner"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Post balanced depreciation once",
+          "input_fields": [
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "evidence",
+              "label": "Evidence",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "independent_review": true,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "Unique asset/period/valuation version; no below residual value unless approved impairment; no closed period; corrections linked"
+          ]
+        }
+      ],
+      "business_guards": [
+        "Unique asset/period/valuation version",
+        "no below residual value unless approved impairment",
+        "no closed period",
+        "corrections linked"
+      ],
+      "screen_ids": [
+        "M29-F02-L",
+        "M29-F02-D",
+        "M29-F02-A"
+      ],
+      "mobile": {
+        "mode": "read",
+        "route": "/(app)/assets/depreciation-runs",
+        "detail_route": "/(app)/assets/depreciation-runs/[id]",
+        "behavior": "Online scoped inquiry; heavy management edits on web; operational approvals online where authorized."
+      },
+      "data_contract": {
+        "ownership": "M29",
+        "storage": "Versioned domain aggregate or source-linked command record; persist only owning domain data; reuse baseline entity tables and migrations where already defined",
+        "common_columns": [
+          "id UUID",
+          "version BIGINT",
+          "business_id UUID",
+          "branch_id UUID where scoped",
+          "location_id UUID where scoped",
+          "created_by UUID",
+          "created_at TIMESTAMPTZ",
+          "updated_at TIMESTAMPTZ",
+          "state",
+          "correlation_id UUID"
+        ],
+        "fields": [
+          {
+            "name": "periodId",
+            "label": "Period id",
+            "required": true,
+            "type_ref": "ref",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "widget": "reference-picker"
+          },
+          {
+            "name": "branchIds",
+            "label": "Branch ids",
+            "required": false,
+            "type_ref": "ref[]",
+            "schema": {
+              "type": "array",
+              "minItems": 0,
+              "items": {
+                "type": "string",
+                "format": "uuid"
+              }
+            },
+            "widget": "multi-reference-picker"
+          },
+          {
+            "name": "methodVersionId",
+            "label": "Method version id",
+            "required": true,
+            "type_ref": "ref",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "widget": "reference-picker"
+          },
+          {
+            "name": "reason",
+            "label": "Reason",
+            "required": false,
+            "type_ref": "s",
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            },
+            "widget": "text"
+          }
+        ],
+        "constraints": [
+          "FKs for referenced domain IDs; validate same legal entity and authorized location",
+          "NOT NULL required fields (draft exceptions only as explicitly permitted)",
+          "UNIQUE business key per applicable domain; idempotency record unique on actor/device + key",
+          "Separate child line table for lines, indexed FK, exact decimal numeric; no arbitrary floating point",
+          "Posted facts append-only; projection rebuilt from source; versioned master data effective-dated",
+          "Unique asset/period/valuation version; no below residual value unless approved impairment; no closed period; corrections linked"
+        ]
+      },
+      "reports_and_links": [
+        "Asset register",
+        "Depreciation schedule",
+        "Movement and custodianship",
+        "Asset physical reconciliation",
+        "Disposal gain/loss",
+        "Capital expenditure"
+      ],
+      "dependencies": [
+        "M17",
+        "M18",
+        "M25",
+        "M30"
+      ],
+      "baseline_features_retained": [
+        "Asset registry, tagging, acquisition, capitalization, class, custodian, branch, component, useful life, residual value, depreciation methods and schedules",
+        "Asset transfers, assignment to employee, maintenance/condition, physical verification, impairment, revaluation only where applicable, disposal/sale and gain/loss",
+        "Accounting link to supplier invoice, capital expenditure, assets under construction, depreciation and accumulated depreciation; maker/checker and period lock"
+      ]
+    },
+    {
+      "id": "M29-F03",
+      "module_id": "M29",
+      "resource": "asset-events",
+      "name": "Asset transfers inspections impairment and disposal",
+      "primary_actors": [
+        "Finance",
+        "Branch Manager",
+        "Accountant"
+      ],
+      "reviewers": [
+        "Accountant",
+        "Owner"
+      ],
+      "purpose": "Asset transfers inspections impairment and disposal",
+      "web_route": "/assets/asset-events",
+      "api_base": "/api/v1/assets/asset-events",
+      "fields": [
+        {
+          "name": "assetId",
+          "label": "Asset id",
+          "required": true,
+          "type_ref": "ref",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "widget": "reference-picker"
+        },
+        {
+          "name": "kind",
+          "label": "Kind",
+          "required": true,
+          "type_ref": "enum(TRANSFER/INSPECTION/IMPAIRMENT/REVALUATION/DISPOSAL/MAINTENANCE)",
+          "schema": {
+            "type": "string",
+            "enum": [
+              "TRANSFER",
+              "INSPECTION",
+              "IMPAIRMENT",
+              "REVALUATION",
+              "DISPOSAL",
+              "MAINTENANCE"
+            ]
+          },
+          "widget": "select"
+        },
+        {
+          "name": "effectiveDate",
+          "label": "Effective date",
+          "required": true,
+          "type_ref": "date",
+          "schema": {
+            "type": "string",
+            "format": "date"
+          },
+          "widget": "date"
+        },
+        {
+          "name": "destinationBranchId",
+          "label": "Destination branch id",
+          "required": false,
+          "type_ref": "ref",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "widget": "reference-picker"
+        },
+        {
+          "name": "amount",
+          "label": "Amount",
+          "required": false,
+          "type_ref": "money",
+          "schema": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,6})?$",
+            "semantic": "nonnegative input, XAF posted values integer; FX/calculation precision retained"
+          },
+          "widget": "money"
+        },
+        {
+          "name": "reason",
+          "label": "Reason",
+          "required": true,
+          "type_ref": "s",
+          "schema": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "widget": "text"
+        },
+        {
+          "name": "evidence",
+          "label": "Evidence",
+          "required": false,
+          "type_ref": "attachment",
+          "schema": {
+            "type": "string",
+            "format": "uuid",
+            "semantic": "server-issued scanned attachment ID"
+          },
+          "widget": "secure-file-upload",
+          "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+        }
+      ],
+      "states": [
+        "DRAFT",
+        "REVIEW",
+        "POSTED"
+      ],
+      "actions": [
+        {
+          "action": "create",
+          "label": "Create",
+          "allowed_from": [
+            "NEW"
+          ],
+          "next_state": "DRAFT",
+          "actors": [
+            "Finance",
+            "Branch Manager",
+            "Accountant"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Capture asset event",
+          "input_fields": [
+            {
+              "name": "assetId",
+              "label": "Asset id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "kind",
+              "label": "Kind",
+              "required": true,
+              "type_ref": "enum(TRANSFER/INSPECTION/IMPAIRMENT/REVALUATION/DISPOSAL/MAINTENANCE)",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "TRANSFER",
+                  "INSPECTION",
+                  "IMPAIRMENT",
+                  "REVALUATION",
+                  "DISPOSAL",
+                  "MAINTENANCE"
+                ]
+              },
+              "widget": "select"
+            },
+            {
+              "name": "effectiveDate",
+              "label": "Effective date",
+              "required": true,
+              "type_ref": "date",
+              "schema": {
+                "type": "string",
+                "format": "date"
+              },
+              "widget": "date"
+            },
+            {
+              "name": "destinationBranchId",
+              "label": "Destination branch id",
+              "required": false,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "amount",
+              "label": "Amount",
+              "required": false,
+              "type_ref": "money",
+              "schema": {
+                "type": "string",
+                "pattern": "^\\d+(\\.\\d{1,6})?$",
+                "semantic": "nonnegative input, XAF posted values integer; FX/calculation precision retained"
+              },
+              "widget": "money"
+            },
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "evidence",
+              "label": "Evidence",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "Revaluation only where verified policy allows; disposal gain/loss and proceeds separate; no negative book value; employee assignment history preserved"
+          ],
+          "offline_capture": "Encrypted local draft/evidence only; no authoritative state or stock effect before sync, except separately signed grant commands under activated bounded policy."
+        },
+        {
+          "action": "edit-draft",
+          "label": "Save draft",
+          "allowed_from": [
+            "DRAFT"
+          ],
+          "next_state": "DRAFT",
+          "actors": [
+            "Finance",
+            "Branch Manager",
+            "Accountant"
+          ],
+          "executor": "authenticated human",
+          "effect": "Update only draft fields with optimistic version; record change history; no posting.",
+          "input_fields": [
+            {
+              "name": "assetId",
+              "label": "Asset id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "kind",
+              "label": "Kind",
+              "required": true,
+              "type_ref": "enum(TRANSFER/INSPECTION/IMPAIRMENT/REVALUATION/DISPOSAL/MAINTENANCE)",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "TRANSFER",
+                  "INSPECTION",
+                  "IMPAIRMENT",
+                  "REVALUATION",
+                  "DISPOSAL",
+                  "MAINTENANCE"
+                ]
+              },
+              "widget": "select"
+            },
+            {
+              "name": "effectiveDate",
+              "label": "Effective date",
+              "required": true,
+              "type_ref": "date",
+              "schema": {
+                "type": "string",
+                "format": "date"
+              },
+              "widget": "date"
+            },
+            {
+              "name": "destinationBranchId",
+              "label": "Destination branch id",
+              "required": false,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "amount",
+              "label": "Amount",
+              "required": false,
+              "type_ref": "money",
+              "schema": {
+                "type": "string",
+                "pattern": "^\\d+(\\.\\d{1,6})?$",
+                "semantic": "nonnegative input, XAF posted values integer; FX/calculation precision retained"
+              },
+              "widget": "money"
+            },
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "evidence",
+              "label": "Evidence",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key, payload hash and expected version",
+          "guards": [
+            "Revaluation only where verified policy allows; disposal gain/loss and proceeds separate; no negative book value; employee assignment history preserved"
+          ]
+        },
+        {
+          "action": "submit",
+          "label": "Submit",
+          "allowed_from": [
+            "DRAFT"
+          ],
+          "next_state": "REVIEW",
+          "actors": [
+            "Finance",
+            "Branch Manager",
+            "Accountant"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Validate custody valuation and accounting policy",
+          "input_fields": [
+            {
+              "name": "notes",
+              "label": "Notes",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "Revaluation only where verified policy allows; disposal gain/loss and proceeds separate; no negative book value; employee assignment history preserved"
+          ]
+        },
+        {
+          "action": "approve",
+          "label": "Approve",
+          "allowed_from": [
+            "REVIEW"
+          ],
+          "next_state": "POSTED",
+          "actors": [
+            "Accountant",
+            "Owner"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Record authorized event and GL effects where applicable",
+          "input_fields": [
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "evidence",
+              "label": "Evidence",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "independent_review": true,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "Revaluation only where verified policy allows; disposal gain/loss and proceeds separate; no negative book value; employee assignment history preserved"
+          ]
+        }
+      ],
+      "business_guards": [
+        "Revaluation only where verified policy allows",
+        "disposal gain/loss and proceeds separate",
+        "no negative book value",
+        "employee assignment history preserved"
+      ],
+      "screen_ids": [
+        "M29-F03-L",
+        "M29-F03-D",
+        "M29-F03-A"
+      ],
+      "mobile": {
+        "mode": "draft",
+        "route": "/(app)/assets/asset-events",
+        "detail_route": "/(app)/assets/asset-events/[id]",
+        "behavior": "Encrypted local draft where permitted; server rechecks current policy on submit; never posted offline."
+      },
+      "data_contract": {
+        "ownership": "M29",
+        "storage": "Versioned domain aggregate or source-linked command record; persist only owning domain data; reuse baseline entity tables and migrations where already defined",
+        "common_columns": [
+          "id UUID",
+          "version BIGINT",
+          "business_id UUID",
+          "branch_id UUID where scoped",
+          "location_id UUID where scoped",
+          "created_by UUID",
+          "created_at TIMESTAMPTZ",
+          "updated_at TIMESTAMPTZ",
+          "state",
+          "correlation_id UUID"
+        ],
+        "fields": [
+          {
+            "name": "assetId",
+            "label": "Asset id",
+            "required": true,
+            "type_ref": "ref",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "widget": "reference-picker"
+          },
+          {
+            "name": "kind",
+            "label": "Kind",
+            "required": true,
+            "type_ref": "enum(TRANSFER/INSPECTION/IMPAIRMENT/REVALUATION/DISPOSAL/MAINTENANCE)",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "TRANSFER",
+                "INSPECTION",
+                "IMPAIRMENT",
+                "REVALUATION",
+                "DISPOSAL",
+                "MAINTENANCE"
+              ]
+            },
+            "widget": "select"
+          },
+          {
+            "name": "effectiveDate",
+            "label": "Effective date",
+            "required": true,
+            "type_ref": "date",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "widget": "date"
+          },
+          {
+            "name": "destinationBranchId",
+            "label": "Destination branch id",
+            "required": false,
+            "type_ref": "ref",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "widget": "reference-picker"
+          },
+          {
+            "name": "amount",
+            "label": "Amount",
+            "required": false,
+            "type_ref": "money",
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d+(\\.\\d{1,6})?$",
+              "semantic": "nonnegative input, XAF posted values integer; FX/calculation precision retained"
+            },
+            "widget": "money"
+          },
+          {
+            "name": "reason",
+            "label": "Reason",
+            "required": true,
+            "type_ref": "s",
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            },
+            "widget": "text"
+          },
+          {
+            "name": "evidence",
+            "label": "Evidence",
+            "required": false,
+            "type_ref": "attachment",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "semantic": "server-issued scanned attachment ID"
+            },
+            "widget": "secure-file-upload",
+            "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+          }
+        ],
+        "constraints": [
+          "FKs for referenced domain IDs; validate same legal entity and authorized location",
+          "NOT NULL required fields (draft exceptions only as explicitly permitted)",
+          "UNIQUE business key per applicable domain; idempotency record unique on actor/device + key",
+          "Separate child line table for lines, indexed FK, exact decimal numeric; no arbitrary floating point",
+          "Posted facts append-only; projection rebuilt from source; versioned master data effective-dated",
+          "Revaluation only where verified policy allows; disposal gain/loss and proceeds separate; no negative book value; employee assignment history preserved"
+        ]
+      },
+      "reports_and_links": [
+        "Asset register",
+        "Depreciation schedule",
+        "Movement and custodianship",
+        "Asset physical reconciliation",
+        "Disposal gain/loss",
+        "Capital expenditure"
+      ],
+      "dependencies": [
+        "M17",
+        "M18",
+        "M25",
+        "M30"
+      ],
+      "baseline_features_retained": [
+        "Asset registry, tagging, acquisition, capitalization, class, custodian, branch, component, useful life, residual value, depreciation methods and schedules",
+        "Asset transfers, assignment to employee, maintenance/condition, physical verification, impairment, revaluation only where applicable, disposal/sale and gain/loss",
+        "Accounting link to supplier invoice, capital expenditure, assets under construction, depreciation and accumulated depreciation; maker/checker and period lock"
+      ]
+    }
+  ],
+  "screens": [
+    {
+      "module_id": "M29",
+      "feature_id": "M29-F01",
+      "title": "Asset acquisition register and capitalization",
+      "icon": "Landmark",
+      "roles": [
+        "Finance",
+        "Accountant",
+        "Owner"
+      ],
+      "scope": "company/branch/location/self plus field ACL and server permittedActions",
+      "state_contract": "UX-STATE-01",
+      "accessibility": "UX-A11Y-01",
+      "mobile_mode": "read",
+      "id": "M29-F01-L",
+      "type": "list_or_inquiry",
+      "route": "/assets/assets",
+      "layout": "UX-LIST-01",
+      "columns": [
+        {
+          "field": "assetCode",
+          "label": "Asset code",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "description",
+          "label": "Description",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "branchId",
+          "label": "Branch id",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "cost",
+          "label": "Cost",
+          "align": "right",
+          "sortable": true,
+          "mobile_priority": false,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "netBookValue",
+          "label": "Net book value",
+          "align": "right",
+          "sortable": true,
+          "mobile_priority": false,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "status",
+          "label": "Status",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        }
+      ],
+      "filters": [
+        {
+          "field": "branchId",
+          "control": "typed picker from domain schema",
+          "server_side": true
+        },
+        {
+          "field": "assetClassId",
+          "control": "typed picker from domain schema",
+          "server_side": true
+        },
+        {
+          "field": "status",
+          "control": "typed picker from domain schema",
+          "server_side": true
+        }
+      ],
+      "primary_action": "create",
+      "row_action": "Open detail if allowed",
+      "empty_copy": "No records match your filters. Clear filters or start an authorized action.",
+      "default_page_size": 25,
+      "sort": "stable domain timestamp desc then ID; master data label asc then ID"
+    },
+    {
+      "module_id": "M29",
+      "feature_id": "M29-F01",
+      "title": "Asset acquisition register and capitalization",
+      "icon": "Landmark",
+      "roles": [
+        "Finance",
+        "Accountant",
+        "Owner"
+      ],
+      "scope": "company/branch/location/self plus field ACL and server permittedActions",
+      "state_contract": "UX-STATE-01",
+      "accessibility": "UX-A11Y-01",
+      "mobile_mode": "read",
+      "id": "M29-F01-D",
+      "type": "detail",
+      "route": "/assets/assets/:id",
+      "layout": "UX-DETAIL-01",
+      "header_fields": [
+        "assetCode",
+        "description",
+        "branchId",
+        "status"
+      ],
+      "tabs": [
+        {
+          "label": "Overview",
+          "fields": [
+            "assetCode",
+            "description",
+            "assetClassId",
+            "branchId",
+            "costCentreId",
+            "custodianId",
+            "acquiredOn",
+            "cost",
+            "residualValue",
+            "usefulLifeMonths",
+            "method",
+            "supplierInvoiceId",
+            "assetCode",
+            "description",
+            "branchId",
+            "cost",
+            "netBookValue",
+            "status"
+          ]
+        },
+        {
+          "label": "History",
+          "content": "Scoped audit and state timeline; before/after redacted"
+        },
+        {
+          "label": "Related records",
+          "content": "Authorized linked source documents, approvals, postings and exceptions"
+        }
+      ],
+      "actions": [
+        "edit-draft",
+        "submit",
+        "approve",
+        "assign"
+      ],
+      "read_only": false
+    },
+    {
+      "module_id": "M29",
+      "feature_id": "M29-F01",
+      "title": "Asset acquisition register and capitalization",
+      "icon": "Landmark",
+      "roles": [
+        "Finance",
+        "Accountant",
+        "Owner"
+      ],
+      "scope": "company/branch/location/self plus field ACL and server permittedActions",
+      "state_contract": "UX-STATE-01",
+      "accessibility": "UX-A11Y-01",
+      "mobile_mode": "read",
+      "id": "M29-F01-A",
+      "type": "action_form",
+      "route": "/assets/assets/:id/actions/:action",
+      "create_route": "/assets/assets/new",
+      "layout": "UX-FORM-01",
+      "forms": [
+        {
+          "action": "create",
+          "fields": [
+            {
+              "name": "assetCode",
+              "label": "Asset code",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "description",
+              "label": "Description",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "assetClassId",
+              "label": "Asset class id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "branchId",
+              "label": "Branch id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "costCentreId",
+              "label": "Cost centre id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "custodianId",
+              "label": "Custodian id",
+              "required": false,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "acquiredOn",
+              "label": "Acquired on",
+              "required": true,
+              "type_ref": "date",
+              "schema": {
+                "type": "string",
+                "format": "date"
+              },
+              "widget": "date"
+            },
+            {
+              "name": "cost",
+              "label": "Cost",
+              "required": true,
+              "type_ref": "money",
+              "schema": {
+                "type": "string",
+                "pattern": "^\\d+(\\.\\d{1,6})?$",
+                "semantic": "nonnegative input, XAF posted values integer; FX/calculation precision retained"
+              },
+              "widget": "money"
+            },
+            {
+              "name": "residualValue",
+              "label": "Residual value",
+              "required": true,
+              "type_ref": "money",
+              "schema": {
+                "type": "string",
+                "pattern": "^\\d+(\\.\\d{1,6})?$",
+                "semantic": "nonnegative input, XAF posted values integer; FX/calculation precision retained"
+              },
+              "widget": "money"
+            },
+            {
+              "name": "usefulLifeMonths",
+              "label": "Useful life months",
+              "required": true,
+              "type_ref": "int",
+              "schema": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "widget": "integer"
+            },
+            {
+              "name": "method",
+              "label": "Method",
+              "required": true,
+              "type_ref": "enum(STRAIGHT_LINE/OTHER_APPROVED)",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "STRAIGHT_LINE",
+                  "OTHER_APPROVED"
+                ]
+              },
+              "widget": "select"
+            },
+            {
+              "name": "supplierInvoiceId",
+              "label": "Supplier invoice id",
+              "required": false,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            }
+          ],
+          "confirmation": "inline preview and validation"
+        },
+        {
+          "action": "edit-draft",
+          "fields": [
+            {
+              "name": "assetCode",
+              "label": "Asset code",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "description",
+              "label": "Description",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "assetClassId",
+              "label": "Asset class id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "branchId",
+              "label": "Branch id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "costCentreId",
+              "label": "Cost centre id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "custodianId",
+              "label": "Custodian id",
+              "required": false,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "acquiredOn",
+              "label": "Acquired on",
+              "required": true,
+              "type_ref": "date",
+              "schema": {
+                "type": "string",
+                "format": "date"
+              },
+              "widget": "date"
+            },
+            {
+              "name": "cost",
+              "label": "Cost",
+              "required": true,
+              "type_ref": "money",
+              "schema": {
+                "type": "string",
+                "pattern": "^\\d+(\\.\\d{1,6})?$",
+                "semantic": "nonnegative input, XAF posted values integer; FX/calculation precision retained"
+              },
+              "widget": "money"
+            },
+            {
+              "name": "residualValue",
+              "label": "Residual value",
+              "required": true,
+              "type_ref": "money",
+              "schema": {
+                "type": "string",
+                "pattern": "^\\d+(\\.\\d{1,6})?$",
+                "semantic": "nonnegative input, XAF posted values integer; FX/calculation precision retained"
+              },
+              "widget": "money"
+            },
+            {
+              "name": "usefulLifeMonths",
+              "label": "Useful life months",
+              "required": true,
+              "type_ref": "int",
+              "schema": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "widget": "integer"
+            },
+            {
+              "name": "method",
+              "label": "Method",
+              "required": true,
+              "type_ref": "enum(STRAIGHT_LINE/OTHER_APPROVED)",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "STRAIGHT_LINE",
+                  "OTHER_APPROVED"
+                ]
+              },
+              "widget": "select"
+            },
+            {
+              "name": "supplierInvoiceId",
+              "label": "Supplier invoice id",
+              "required": false,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            }
+          ],
+          "confirmation": "inline preview and validation"
+        },
+        {
+          "action": "submit",
+          "fields": [
+            {
+              "name": "notes",
+              "label": "Notes",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "confirmation": "inline preview and validation"
+        },
+        {
+          "action": "approve",
+          "fields": [
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "evidence",
+              "label": "Evidence",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "confirmation": "UX-CONFIRM-01"
+        },
+        {
+          "action": "assign",
+          "fields": [
+            {
+              "name": "custodianId",
+              "label": "Custodian id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "effectiveDate",
+              "label": "Effective date",
+              "required": true,
+              "type_ref": "date",
+              "schema": {
+                "type": "string",
+                "format": "date"
+              },
+              "widget": "date"
+            },
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "confirmation": "inline preview and validation"
+        }
+      ],
+      "footer": [
+        "Cancel",
+        "Save draft where allowed",
+        "Submit named action"
+      ],
+      "no_optimistic_success": true
+    },
+    {
+      "module_id": "M29",
+      "feature_id": "M29-F02",
+      "title": "Depreciation calculation review and posting",
+      "icon": "Landmark",
+      "roles": [
+        "Accountant",
+        "Owner"
+      ],
+      "scope": "company/branch/location/self plus field ACL and server permittedActions",
+      "state_contract": "UX-STATE-01",
+      "accessibility": "UX-A11Y-01",
+      "mobile_mode": "read",
+      "id": "M29-F02-L",
+      "type": "list_or_inquiry",
+      "route": "/assets/depreciation-runs",
+      "layout": "UX-LIST-01",
+      "columns": [
+        {
+          "field": "periodId",
+          "label": "Period id",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "assetCount",
+          "label": "Asset count",
+          "align": "right",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "depreciationTotal",
+          "label": "Depreciation total",
+          "align": "right",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "status",
+          "label": "Status",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        }
+      ],
+      "filters": [
+        {
+          "field": "periodId",
+          "control": "typed picker from domain schema",
+          "server_side": true
+        },
+        {
+          "field": "status",
+          "control": "typed picker from domain schema",
+          "server_side": true
+        }
+      ],
+      "primary_action": "create",
+      "row_action": "Open detail if allowed",
+      "empty_copy": "No records match your filters. Clear filters or start an authorized action.",
+      "default_page_size": 25,
+      "sort": "stable domain timestamp desc then ID; master data label asc then ID"
+    },
+    {
+      "module_id": "M29",
+      "feature_id": "M29-F02",
+      "title": "Depreciation calculation review and posting",
+      "icon": "Landmark",
+      "roles": [
+        "Accountant",
+        "Owner"
+      ],
+      "scope": "company/branch/location/self plus field ACL and server permittedActions",
+      "state_contract": "UX-STATE-01",
+      "accessibility": "UX-A11Y-01",
+      "mobile_mode": "read",
+      "id": "M29-F02-D",
+      "type": "detail",
+      "route": "/assets/depreciation-runs/:id",
+      "layout": "UX-DETAIL-01",
+      "header_fields": [
+        "periodId",
+        "assetCount",
+        "depreciationTotal",
+        "status"
+      ],
+      "tabs": [
+        {
+          "label": "Overview",
+          "fields": [
+            "periodId",
+            "branchIds",
+            "methodVersionId",
+            "reason",
+            "periodId",
+            "assetCount",
+            "depreciationTotal",
+            "status"
+          ]
+        },
+        {
+          "label": "History",
+          "content": "Scoped audit and state timeline; before/after redacted"
+        },
+        {
+          "label": "Related records",
+          "content": "Authorized linked source documents, approvals, postings and exceptions"
+        }
+      ],
+      "actions": [
+        "edit-draft",
+        "calculate",
+        "submit",
+        "approve"
+      ],
+      "read_only": false
+    },
+    {
+      "module_id": "M29",
+      "feature_id": "M29-F02",
+      "title": "Depreciation calculation review and posting",
+      "icon": "Landmark",
+      "roles": [
+        "Accountant",
+        "Owner"
+      ],
+      "scope": "company/branch/location/self plus field ACL and server permittedActions",
+      "state_contract": "UX-STATE-01",
+      "accessibility": "UX-A11Y-01",
+      "mobile_mode": "read",
+      "id": "M29-F02-A",
+      "type": "action_form",
+      "route": "/assets/depreciation-runs/:id/actions/:action",
+      "create_route": "/assets/depreciation-runs/new",
+      "layout": "UX-FORM-01",
+      "forms": [
+        {
+          "action": "create",
+          "fields": [
+            {
+              "name": "periodId",
+              "label": "Period id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "branchIds",
+              "label": "Branch ids",
+              "required": false,
+              "type_ref": "ref[]",
+              "schema": {
+                "type": "array",
+                "minItems": 0,
+                "items": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              },
+              "widget": "multi-reference-picker"
+            },
+            {
+              "name": "methodVersionId",
+              "label": "Method version id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "confirmation": "inline preview and validation"
+        },
+        {
+          "action": "edit-draft",
+          "fields": [
+            {
+              "name": "periodId",
+              "label": "Period id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "branchIds",
+              "label": "Branch ids",
+              "required": false,
+              "type_ref": "ref[]",
+              "schema": {
+                "type": "array",
+                "minItems": 0,
+                "items": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              },
+              "widget": "multi-reference-picker"
+            },
+            {
+              "name": "methodVersionId",
+              "label": "Method version id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "confirmation": "inline preview and validation"
+        },
+        {
+          "action": "calculate",
+          "fields": [
+            {
+              "name": "notes",
+              "label": "Notes",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "confirmation": "inline preview and validation"
+        },
+        {
+          "action": "submit",
+          "fields": [
+            {
+              "name": "notes",
+              "label": "Notes",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "confirmation": "inline preview and validation"
+        },
+        {
+          "action": "approve",
+          "fields": [
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "evidence",
+              "label": "Evidence",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "confirmation": "UX-CONFIRM-01"
+        }
+      ],
+      "footer": [
+        "Cancel",
+        "Save draft where allowed",
+        "Submit named action"
+      ],
+      "no_optimistic_success": true
+    },
+    {
+      "module_id": "M29",
+      "feature_id": "M29-F03",
+      "title": "Asset transfers inspections impairment and disposal",
+      "icon": "Landmark",
+      "roles": [
+        "Finance",
+        "Branch Manager",
+        "Accountant",
+        "Owner"
+      ],
+      "scope": "company/branch/location/self plus field ACL and server permittedActions",
+      "state_contract": "UX-STATE-01",
+      "accessibility": "UX-A11Y-01",
+      "mobile_mode": "draft",
+      "id": "M29-F03-L",
+      "type": "list_or_inquiry",
+      "route": "/assets/asset-events",
+      "layout": "UX-LIST-01",
+      "columns": [
+        {
+          "field": "assetId",
+          "label": "Asset id",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "kind",
+          "label": "Kind",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "effectiveDate",
+          "label": "Effective date",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "status",
+          "label": "Status",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        }
+      ],
+      "filters": [
+        {
+          "field": "kind",
+          "control": "typed picker from domain schema",
+          "server_side": true
+        },
+        {
+          "field": "status",
+          "control": "typed picker from domain schema",
+          "server_side": true
+        }
+      ],
+      "primary_action": "create",
+      "row_action": "Open detail if allowed",
+      "empty_copy": "No records match your filters. Clear filters or start an authorized action.",
+      "default_page_size": 25,
+      "sort": "stable domain timestamp desc then ID; master data label asc then ID"
+    },
+    {
+      "module_id": "M29",
+      "feature_id": "M29-F03",
+      "title": "Asset transfers inspections impairment and disposal",
+      "icon": "Landmark",
+      "roles": [
+        "Finance",
+        "Branch Manager",
+        "Accountant",
+        "Owner"
+      ],
+      "scope": "company/branch/location/self plus field ACL and server permittedActions",
+      "state_contract": "UX-STATE-01",
+      "accessibility": "UX-A11Y-01",
+      "mobile_mode": "draft",
+      "id": "M29-F03-D",
+      "type": "detail",
+      "route": "/assets/asset-events/:id",
+      "layout": "UX-DETAIL-01",
+      "header_fields": [
+        "assetId",
+        "kind",
+        "effectiveDate",
+        "status"
+      ],
+      "tabs": [
+        {
+          "label": "Overview",
+          "fields": [
+            "assetId",
+            "kind",
+            "effectiveDate",
+            "destinationBranchId",
+            "amount",
+            "reason",
+            "evidence",
+            "assetId",
+            "kind",
+            "effectiveDate",
+            "status"
+          ]
+        },
+        {
+          "label": "History",
+          "content": "Scoped audit and state timeline; before/after redacted"
+        },
+        {
+          "label": "Related records",
+          "content": "Authorized linked source documents, approvals, postings and exceptions"
+        }
+      ],
+      "actions": [
+        "edit-draft",
+        "submit",
+        "approve"
+      ],
+      "read_only": false
+    },
+    {
+      "module_id": "M29",
+      "feature_id": "M29-F03",
+      "title": "Asset transfers inspections impairment and disposal",
+      "icon": "Landmark",
+      "roles": [
+        "Finance",
+        "Branch Manager",
+        "Accountant",
+        "Owner"
+      ],
+      "scope": "company/branch/location/self plus field ACL and server permittedActions",
+      "state_contract": "UX-STATE-01",
+      "accessibility": "UX-A11Y-01",
+      "mobile_mode": "draft",
+      "id": "M29-F03-A",
+      "type": "action_form",
+      "route": "/assets/asset-events/:id/actions/:action",
+      "create_route": "/assets/asset-events/new",
+      "layout": "UX-FORM-01",
+      "forms": [
+        {
+          "action": "create",
+          "fields": [
+            {
+              "name": "assetId",
+              "label": "Asset id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "kind",
+              "label": "Kind",
+              "required": true,
+              "type_ref": "enum(TRANSFER/INSPECTION/IMPAIRMENT/REVALUATION/DISPOSAL/MAINTENANCE)",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "TRANSFER",
+                  "INSPECTION",
+                  "IMPAIRMENT",
+                  "REVALUATION",
+                  "DISPOSAL",
+                  "MAINTENANCE"
+                ]
+              },
+              "widget": "select"
+            },
+            {
+              "name": "effectiveDate",
+              "label": "Effective date",
+              "required": true,
+              "type_ref": "date",
+              "schema": {
+                "type": "string",
+                "format": "date"
+              },
+              "widget": "date"
+            },
+            {
+              "name": "destinationBranchId",
+              "label": "Destination branch id",
+              "required": false,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "amount",
+              "label": "Amount",
+              "required": false,
+              "type_ref": "money",
+              "schema": {
+                "type": "string",
+                "pattern": "^\\d+(\\.\\d{1,6})?$",
+                "semantic": "nonnegative input, XAF posted values integer; FX/calculation precision retained"
+              },
+              "widget": "money"
+            },
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "evidence",
+              "label": "Evidence",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "confirmation": "inline preview and validation"
+        },
+        {
+          "action": "edit-draft",
+          "fields": [
+            {
+              "name": "assetId",
+              "label": "Asset id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "kind",
+              "label": "Kind",
+              "required": true,
+              "type_ref": "enum(TRANSFER/INSPECTION/IMPAIRMENT/REVALUATION/DISPOSAL/MAINTENANCE)",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "TRANSFER",
+                  "INSPECTION",
+                  "IMPAIRMENT",
+                  "REVALUATION",
+                  "DISPOSAL",
+                  "MAINTENANCE"
+                ]
+              },
+              "widget": "select"
+            },
+            {
+              "name": "effectiveDate",
+              "label": "Effective date",
+              "required": true,
+              "type_ref": "date",
+              "schema": {
+                "type": "string",
+                "format": "date"
+              },
+              "widget": "date"
+            },
+            {
+              "name": "destinationBranchId",
+              "label": "Destination branch id",
+              "required": false,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "amount",
+              "label": "Amount",
+              "required": false,
+              "type_ref": "money",
+              "schema": {
+                "type": "string",
+                "pattern": "^\\d+(\\.\\d{1,6})?$",
+                "semantic": "nonnegative input, XAF posted values integer; FX/calculation precision retained"
+              },
+              "widget": "money"
+            },
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "evidence",
+              "label": "Evidence",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "confirmation": "inline preview and validation"
+        },
+        {
+          "action": "submit",
+          "fields": [
+            {
+              "name": "notes",
+              "label": "Notes",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "confirmation": "inline preview and validation"
+        },
+        {
+          "action": "approve",
+          "fields": [
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "evidence",
+              "label": "Evidence",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "confirmation": "UX-CONFIRM-01"
+        }
+      ],
+      "footer": [
+        "Cancel",
+        "Save draft where allowed",
+        "Submit named action"
+      ],
+      "no_optimistic_success": true
+    }
+  ],
+  "api_operations": [
+    {
+      "feature_id": "M29-F01",
+      "method": "GET",
+      "path": "/api/v1/assets/assets",
+      "permission": "assets:read",
+      "roles": [
+        "Finance",
+        "Accountant",
+        "Owner"
+      ],
+      "query": [
+        "branchId",
+        "assetClassId",
+        "status",
+        "q",
+        "cursor",
+        "limit",
+        "sort",
+        "asOf"
+      ],
+      "response": "Page<ScopedSummary>; items, nextCursor, asOf, scope, freshness, allowedActions",
+      "errors": [
+        401,
+        403,
+        422,
+        429,
+        503
+      ]
+    },
+    {
+      "feature_id": "M29-F01",
+      "method": "GET",
+      "path": "/api/v1/assets/assets/{id}",
+      "permission": "assets:read",
+      "roles": [
+        "Finance",
+        "Accountant",
+        "Owner"
+      ],
+      "response": "ScopedDetail; id, version, state, authorized fields, links, allowedActions, freshness",
+      "errors": [
+        401,
+        403,
+        404,
+        429,
+        503
+      ]
+    },
+    {
+      "feature_id": "M29-F01",
+      "method": "POST",
+      "path": "/api/v1/assets/assets",
+      "action": "create",
+      "permission": "assets:create",
+      "roles": [
+        "Finance",
+        "Accountant"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "assetCode": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "assetClassId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "branchId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "costCentreId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "custodianId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "acquiredOn": {
+            "type": "string",
+            "format": "date"
+          },
+          "cost": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,6})?$",
+            "semantic": "nonnegative input, XAF posted values integer; FX/calculation precision retained"
+          },
+          "residualValue": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,6})?$",
+            "semantic": "nonnegative input, XAF posted values integer; FX/calculation precision retained"
+          },
+          "usefulLifeMonths": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "method": {
+            "type": "string",
+            "enum": [
+              "STRAIGHT_LINE",
+              "OTHER_APPROVED"
+            ]
+          },
+          "supplierInvoiceId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "assetCode",
+          "description",
+          "assetClassId",
+          "branchId",
+          "costCentreId",
+          "acquiredOn",
+          "cost",
+          "residualValue",
+          "usefulLifeMonths",
+          "method"
+        ],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "NEW"
+        ],
+        "to": "DRAFT"
+      },
+      "preconditions": [
+        "Asset code unique; residual <= cost; assets under construction not depreciated until available; no duplicate supplier posting"
+      ],
+      "independent_review": false
+    },
+    {
+      "feature_id": "M29-F01",
+      "method": "POST",
+      "path": "/api/v1/assets/assets/{id}/actions/edit-draft",
+      "action": "edit-draft",
+      "permission": "assets:edit-draft",
+      "roles": [
+        "Finance",
+        "Accountant"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "assetCode": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "assetClassId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "branchId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "costCentreId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "custodianId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "acquiredOn": {
+            "type": "string",
+            "format": "date"
+          },
+          "cost": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,6})?$",
+            "semantic": "nonnegative input, XAF posted values integer; FX/calculation precision retained"
+          },
+          "residualValue": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,6})?$",
+            "semantic": "nonnegative input, XAF posted values integer; FX/calculation precision retained"
+          },
+          "usefulLifeMonths": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "method": {
+            "type": "string",
+            "enum": [
+              "STRAIGHT_LINE",
+              "OTHER_APPROVED"
+            ]
+          },
+          "supplierInvoiceId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "assetCode",
+          "description",
+          "assetClassId",
+          "branchId",
+          "costCentreId",
+          "acquiredOn",
+          "cost",
+          "residualValue",
+          "usefulLifeMonths",
+          "method"
+        ],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "DRAFT"
+        ],
+        "to": "DRAFT"
+      },
+      "preconditions": [
+        "Asset code unique; residual <= cost; assets under construction not depreciated until available; no duplicate supplier posting"
+      ],
+      "independent_review": false
+    },
+    {
+      "feature_id": "M29-F01",
+      "method": "POST",
+      "path": "/api/v1/assets/assets/{id}/actions/submit",
+      "action": "submit",
+      "permission": "assets:submit",
+      "roles": [
+        "Finance",
+        "Accountant"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "notes": {
+            "type": "string",
+            "maxLength": 255
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "DRAFT"
+        ],
+        "to": "REVIEW"
+      },
+      "preconditions": [
+        "Asset code unique; residual <= cost; assets under construction not depreciated until available; no duplicate supplier posting"
+      ],
+      "independent_review": false
+    },
+    {
+      "feature_id": "M29-F01",
+      "method": "POST",
+      "path": "/api/v1/assets/assets/{id}/actions/approve",
+      "action": "approve",
+      "permission": "assets:approve",
+      "roles": [
+        "Accountant",
+        "Owner"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "evidence": {
+            "type": "string",
+            "format": "uuid",
+            "semantic": "server-issued scanned attachment ID"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "REVIEW"
+        ],
+        "to": "ACTIVE"
+      },
+      "preconditions": [
+        "Asset code unique; residual <= cost; assets under construction not depreciated until available; no duplicate supplier posting"
+      ],
+      "independent_review": true
+    },
+    {
+      "feature_id": "M29-F01",
+      "method": "POST",
+      "path": "/api/v1/assets/assets/{id}/actions/assign",
+      "action": "assign",
+      "permission": "assets:assign",
+      "roles": [
+        "Finance",
+        "Accountant"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "custodianId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "effectiveDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 255
+          }
+        },
+        "required": [
+          "custodianId",
+          "effectiveDate",
+          "reason"
+        ],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "ACTIVE"
+        ],
+        "to": "ACTIVE"
+      },
+      "preconditions": [
+        "Asset code unique; residual <= cost; assets under construction not depreciated until available; no duplicate supplier posting"
+      ],
+      "independent_review": false
+    },
+    {
+      "feature_id": "M29-F02",
+      "method": "GET",
+      "path": "/api/v1/assets/depreciation-runs",
+      "permission": "depreciation-runs:read",
+      "roles": [
+        "Accountant",
+        "Owner"
+      ],
+      "query": [
+        "periodId",
+        "status",
+        "q",
+        "cursor",
+        "limit",
+        "sort",
+        "asOf"
+      ],
+      "response": "Page<ScopedSummary>; items, nextCursor, asOf, scope, freshness, allowedActions",
+      "errors": [
+        401,
+        403,
+        422,
+        429,
+        503
+      ]
+    },
+    {
+      "feature_id": "M29-F02",
+      "method": "GET",
+      "path": "/api/v1/assets/depreciation-runs/{id}",
+      "permission": "depreciation-runs:read",
+      "roles": [
+        "Accountant",
+        "Owner"
+      ],
+      "response": "ScopedDetail; id, version, state, authorized fields, links, allowedActions, freshness",
+      "errors": [
+        401,
+        403,
+        404,
+        429,
+        503
+      ]
+    },
+    {
+      "feature_id": "M29-F02",
+      "method": "POST",
+      "path": "/api/v1/assets/depreciation-runs",
+      "action": "create",
+      "permission": "depreciation-runs:create",
+      "roles": [
+        "Accountant"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "periodId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "branchIds": {
+            "type": "array",
+            "minItems": 0,
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "methodVersionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 255
+          }
+        },
+        "required": [
+          "periodId",
+          "methodVersionId"
+        ],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "NEW"
+        ],
+        "to": "DRAFT"
+      },
+      "preconditions": [
+        "Unique asset/period/valuation version; no below residual value unless approved impairment; no closed period; corrections linked"
+      ],
+      "independent_review": false
+    },
+    {
+      "feature_id": "M29-F02",
+      "method": "POST",
+      "path": "/api/v1/assets/depreciation-runs/{id}/actions/edit-draft",
+      "action": "edit-draft",
+      "permission": "depreciation-runs:edit-draft",
+      "roles": [
+        "Accountant"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "periodId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "branchIds": {
+            "type": "array",
+            "minItems": 0,
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "methodVersionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 255
+          }
+        },
+        "required": [
+          "periodId",
+          "methodVersionId"
+        ],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "DRAFT"
+        ],
+        "to": "DRAFT"
+      },
+      "preconditions": [
+        "Unique asset/period/valuation version; no below residual value unless approved impairment; no closed period; corrections linked"
+      ],
+      "independent_review": false
+    },
+    {
+      "feature_id": "M29-F02",
+      "method": "POST",
+      "path": "/api/v1/assets/depreciation-runs/{id}/actions/calculate",
+      "action": "calculate",
+      "permission": "depreciation-runs:calculate",
+      "roles": [
+        "Accountant"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "notes": {
+            "type": "string",
+            "maxLength": 255
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "DRAFT"
+        ],
+        "to": "CALCULATED"
+      },
+      "preconditions": [
+        "Unique asset/period/valuation version; no below residual value unless approved impairment; no closed period; corrections linked"
+      ],
+      "independent_review": false
+    },
+    {
+      "feature_id": "M29-F02",
+      "method": "POST",
+      "path": "/api/v1/assets/depreciation-runs/{id}/actions/submit",
+      "action": "submit",
+      "permission": "depreciation-runs:submit",
+      "roles": [
+        "Accountant"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "notes": {
+            "type": "string",
+            "maxLength": 255
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "CALCULATED"
+        ],
+        "to": "REVIEW"
+      },
+      "preconditions": [
+        "Unique asset/period/valuation version; no below residual value unless approved impairment; no closed period; corrections linked"
+      ],
+      "independent_review": false
+    },
+    {
+      "feature_id": "M29-F02",
+      "method": "POST",
+      "path": "/api/v1/assets/depreciation-runs/{id}/actions/approve",
+      "action": "approve",
+      "permission": "depreciation-runs:approve",
+      "roles": [
+        "Accountant",
+        "Owner"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "evidence": {
+            "type": "string",
+            "format": "uuid",
+            "semantic": "server-issued scanned attachment ID"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "REVIEW"
+        ],
+        "to": "POSTED"
+      },
+      "preconditions": [
+        "Unique asset/period/valuation version; no below residual value unless approved impairment; no closed period; corrections linked"
+      ],
+      "independent_review": true
+    },
+    {
+      "feature_id": "M29-F03",
+      "method": "GET",
+      "path": "/api/v1/assets/asset-events",
+      "permission": "asset-events:read",
+      "roles": [
+        "Finance",
+        "Branch Manager",
+        "Accountant",
+        "Owner"
+      ],
+      "query": [
+        "kind",
+        "status",
+        "q",
+        "cursor",
+        "limit",
+        "sort",
+        "asOf"
+      ],
+      "response": "Page<ScopedSummary>; items, nextCursor, asOf, scope, freshness, allowedActions",
+      "errors": [
+        401,
+        403,
+        422,
+        429,
+        503
+      ]
+    },
+    {
+      "feature_id": "M29-F03",
+      "method": "GET",
+      "path": "/api/v1/assets/asset-events/{id}",
+      "permission": "asset-events:read",
+      "roles": [
+        "Finance",
+        "Branch Manager",
+        "Accountant",
+        "Owner"
+      ],
+      "response": "ScopedDetail; id, version, state, authorized fields, links, allowedActions, freshness",
+      "errors": [
+        401,
+        403,
+        404,
+        429,
+        503
+      ]
+    },
+    {
+      "feature_id": "M29-F03",
+      "method": "POST",
+      "path": "/api/v1/assets/asset-events",
+      "action": "create",
+      "permission": "asset-events:create",
+      "roles": [
+        "Finance",
+        "Branch Manager",
+        "Accountant"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "assetId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "TRANSFER",
+              "INSPECTION",
+              "IMPAIRMENT",
+              "REVALUATION",
+              "DISPOSAL",
+              "MAINTENANCE"
+            ]
+          },
+          "effectiveDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "destinationBranchId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "amount": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,6})?$",
+            "semantic": "nonnegative input, XAF posted values integer; FX/calculation precision retained"
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "evidence": {
+            "type": "string",
+            "format": "uuid",
+            "semantic": "server-issued scanned attachment ID"
+          }
+        },
+        "required": [
+          "assetId",
+          "kind",
+          "effectiveDate",
+          "reason"
+        ],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "NEW"
+        ],
+        "to": "DRAFT"
+      },
+      "preconditions": [
+        "Revaluation only where verified policy allows; disposal gain/loss and proceeds separate; no negative book value; employee assignment history preserved"
+      ],
+      "independent_review": false
+    },
+    {
+      "feature_id": "M29-F03",
+      "method": "POST",
+      "path": "/api/v1/assets/asset-events/{id}/actions/edit-draft",
+      "action": "edit-draft",
+      "permission": "asset-events:edit-draft",
+      "roles": [
+        "Finance",
+        "Branch Manager",
+        "Accountant"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "assetId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "TRANSFER",
+              "INSPECTION",
+              "IMPAIRMENT",
+              "REVALUATION",
+              "DISPOSAL",
+              "MAINTENANCE"
+            ]
+          },
+          "effectiveDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "destinationBranchId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "amount": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,6})?$",
+            "semantic": "nonnegative input, XAF posted values integer; FX/calculation precision retained"
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "evidence": {
+            "type": "string",
+            "format": "uuid",
+            "semantic": "server-issued scanned attachment ID"
+          }
+        },
+        "required": [
+          "assetId",
+          "kind",
+          "effectiveDate",
+          "reason"
+        ],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "DRAFT"
+        ],
+        "to": "DRAFT"
+      },
+      "preconditions": [
+        "Revaluation only where verified policy allows; disposal gain/loss and proceeds separate; no negative book value; employee assignment history preserved"
+      ],
+      "independent_review": false
+    },
+    {
+      "feature_id": "M29-F03",
+      "method": "POST",
+      "path": "/api/v1/assets/asset-events/{id}/actions/submit",
+      "action": "submit",
+      "permission": "asset-events:submit",
+      "roles": [
+        "Finance",
+        "Branch Manager",
+        "Accountant"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "notes": {
+            "type": "string",
+            "maxLength": 255
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "DRAFT"
+        ],
+        "to": "REVIEW"
+      },
+      "preconditions": [
+        "Revaluation only where verified policy allows; disposal gain/loss and proceeds separate; no negative book value; employee assignment history preserved"
+      ],
+      "independent_review": false
+    },
+    {
+      "feature_id": "M29-F03",
+      "method": "POST",
+      "path": "/api/v1/assets/asset-events/{id}/actions/approve",
+      "action": "approve",
+      "permission": "asset-events:approve",
+      "roles": [
+        "Accountant",
+        "Owner"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "evidence": {
+            "type": "string",
+            "format": "uuid",
+            "semantic": "server-issued scanned attachment ID"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "REVIEW"
+        ],
+        "to": "POSTED"
+      },
+      "preconditions": [
+        "Revaluation only where verified policy allows; disposal gain/loss and proceeds separate; no negative book value; employee assignment history preserved"
+      ],
+      "independent_review": true
+    }
+  ],
+  "feature_tests": [
+    {
+      "id": "M29-F01-T01",
+      "feature_id": "M29-F01",
+      "type": "happy_path",
+      "given": "Authorized Finance with in-scope data and valid inputs, required reviewer independent",
+      "when": "Execute declared workflow through allowed transitions or query with scope and cutoff",
+      "then": "Record effective custodian assignment; read detail and audit agree, no unrelated state changes.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M29-F01-T02",
+      "feature_id": "M29-F01",
+      "type": "negative_authorization",
+      "given": "Authenticated user without action permission or with another branch/self ID",
+      "when": "Call direct API, guessed detail URL and export, bypassing UI",
+      "then": "403 or concealed 404, no mutation, no restricted field leakage; security event recorded without sensitive data.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M29-F01-T03",
+      "feature_id": "M29-F01",
+      "type": "validation_and_integrity",
+      "given": "Invalid field, invalid state, stale version or violation of domain guard",
+      "when": "Attempt action or inquiry through server contract",
+      "then": "Asset code unique; residual <= cost; assets under construction not depreciated until available; no duplicate supplier posting; reject unsafe request with field/problem details and no partial posting.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M29-F01-T04",
+      "feature_id": "M29-F01",
+      "type": "client_contract",
+      "given": "Desktop 1440, tablet 768, web 320, native Android/iOS representative device; English and French",
+      "when": "Open list/detail and permitted action; simulate slow network, error and offline",
+      "then": "Correct columns, responsive form, visible freshness, accessible labels, no overflow, no false confirmation, no prohibited action.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M29-F01-T05",
+      "feature_id": "M29-F01",
+      "type": "transaction_and_replay",
+      "given": "Two concurrent commands target same version; same command ID repeated after timeout",
+      "when": "Execute concurrently, then retry identical and altered payloads",
+      "then": "At most one committed effect, same result on exact retry, 409 on altered reuse or stale version; audit and financial/inventory effects reconcile.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M29-F01-T-APPROVE",
+      "feature_id": "M29-F01",
+      "type": "maker_checker",
+      "given": "Maker also has reviewer role",
+      "when": "Maker attempts approve directly",
+      "then": "Denied where independent approval required; no approval/posting change; different authorized reviewer required.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M29-F02-T01",
+      "feature_id": "M29-F02",
+      "type": "happy_path",
+      "given": "Authorized Accountant with in-scope data and valid inputs, required reviewer independent",
+      "when": "Execute declared workflow through allowed transitions or query with scope and cutoff",
+      "then": "Post balanced depreciation once; read detail and audit agree, no unrelated state changes.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M29-F02-T02",
+      "feature_id": "M29-F02",
+      "type": "negative_authorization",
+      "given": "Authenticated user without action permission or with another branch/self ID",
+      "when": "Call direct API, guessed detail URL and export, bypassing UI",
+      "then": "403 or concealed 404, no mutation, no restricted field leakage; security event recorded without sensitive data.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M29-F02-T03",
+      "feature_id": "M29-F02",
+      "type": "validation_and_integrity",
+      "given": "Invalid field, invalid state, stale version or violation of domain guard",
+      "when": "Attempt action or inquiry through server contract",
+      "then": "Unique asset/period/valuation version; no below residual value unless approved impairment; no closed period; corrections linked; reject unsafe request with field/problem details and no partial posting.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M29-F02-T04",
+      "feature_id": "M29-F02",
+      "type": "client_contract",
+      "given": "Desktop 1440, tablet 768, web 320, native Android/iOS representative device; English and French",
+      "when": "Open list/detail and permitted action; simulate slow network, error and offline",
+      "then": "Correct columns, responsive form, visible freshness, accessible labels, no overflow, no false confirmation, no prohibited action.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M29-F02-T05",
+      "feature_id": "M29-F02",
+      "type": "transaction_and_replay",
+      "given": "Two concurrent commands target same version; same command ID repeated after timeout",
+      "when": "Execute concurrently, then retry identical and altered payloads",
+      "then": "At most one committed effect, same result on exact retry, 409 on altered reuse or stale version; audit and financial/inventory effects reconcile.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M29-F02-T-APPROVE",
+      "feature_id": "M29-F02",
+      "type": "maker_checker",
+      "given": "Maker also has reviewer role",
+      "when": "Maker attempts approve directly",
+      "then": "Denied where independent approval required; no approval/posting change; different authorized reviewer required.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M29-F03-T01",
+      "feature_id": "M29-F03",
+      "type": "happy_path",
+      "given": "Authorized Finance with in-scope data and valid inputs, required reviewer independent",
+      "when": "Execute declared workflow through allowed transitions or query with scope and cutoff",
+      "then": "Record authorized event and GL effects where applicable; read detail and audit agree, no unrelated state changes.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M29-F03-T02",
+      "feature_id": "M29-F03",
+      "type": "negative_authorization",
+      "given": "Authenticated user without action permission or with another branch/self ID",
+      "when": "Call direct API, guessed detail URL and export, bypassing UI",
+      "then": "403 or concealed 404, no mutation, no restricted field leakage; security event recorded without sensitive data.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M29-F03-T03",
+      "feature_id": "M29-F03",
+      "type": "validation_and_integrity",
+      "given": "Invalid field, invalid state, stale version or violation of domain guard",
+      "when": "Attempt action or inquiry through server contract",
+      "then": "Revaluation only where verified policy allows; disposal gain/loss and proceeds separate; no negative book value; employee assignment history preserved; reject unsafe request with field/problem details and no partial posting.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M29-F03-T04",
+      "feature_id": "M29-F03",
+      "type": "client_contract",
+      "given": "Desktop 1440, tablet 768, web 320, native Android/iOS representative device; English and French",
+      "when": "Open list/detail and permitted action; simulate slow network, error and offline",
+      "then": "Correct columns, responsive form, visible freshness, accessible labels, no overflow, no false confirmation, no prohibited action.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M29-F03-T05",
+      "feature_id": "M29-F03",
+      "type": "transaction_and_replay",
+      "given": "Two concurrent commands target same version; same command ID repeated after timeout",
+      "when": "Execute concurrently, then retry identical and altered payloads",
+      "then": "At most one committed effect, same result on exact retry, 409 on altered reuse or stale version; audit and financial/inventory effects reconcile.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M29-F03-T-APPROVE",
+      "feature_id": "M29-F03",
+      "type": "maker_checker",
+      "given": "Maker also has reviewer role",
+      "when": "Maker attempts approve directly",
+      "then": "Denied where independent approval required; no approval/posting change; different authorized reviewer required.",
+      "status": "NOT_RUN"
+    }
+  ]
+}

@@ -1,0 +1,5747 @@
+{
+  "document": {
+    "id": "OPES-AUTO-SRS-001",
+    "version": "1.2.0",
+    "date": "2026-12-05",
+    "status": "Expanded engineering and UI/UX master specification; proposed baseline, not implemented or certified; supersedes v1.1.0",
+    "product": "OPES AUTO",
+    "subtitle": "Multi-branch Automotive Spare Parts ERP, HR, Payroll & SYSCOHADA Accounting",
+    "owner": "Opesware Technologies",
+    "normative_language": "MUST denotes an engineering requirement; SHOULD denotes a recommended default. Every production gate must have evidence.",
+    "parent_version": "1.1.0"
+  },
+  "module": {
+    "id": "M01",
+    "name": "Organization, Branches & Locations",
+    "route": "/settings/branches",
+    "roles": [
+      "Owner",
+      "Administrator"
+    ],
+    "features": [
+      "Business legal profile",
+      "NIU and registration fields",
+      "warehouses, shops, zones, aisles, racks, bins",
+      "operating hours",
+      "numbering series",
+      "location hierarchy",
+      "active/closed locations",
+      "document settings",
+      "Branch code, legal establishment details, NIU/tax office where applicable, manager, region, cost/profit centre and branch budget",
+      "Branch hierarchy and departments, branch-specific pricing/numbering/approval defaults, active status, effective-dated physical site assignment",
+      "Company-wide versus branch/location reports, cross-branch transfers, branch onboarding/closure, assigned cash registers"
+    ],
+    "workflow": "Create branch → assign authorized manager/cost centre → create and attach physical locations → configure policy/numbering/cash desks → assign personnel and access → validate opening balances → activate. Close only after stock, transit, cash, payroll, GL and open work reconcile.",
+    "reports": [
+      "Location directory",
+      "staff assignment",
+      "location status",
+      "Branch directory and hierarchy",
+      "Branch operating and reconciliation status"
+    ],
+    "collaborates_with": [
+      "M02"
+    ],
+    "feature_contract_ids": [
+      "M01-F01",
+      "M01-F02",
+      "M01-F03",
+      "M01-F04"
+    ],
+    "screen_contract_ids": [
+      "M01-F01-L",
+      "M01-F01-D",
+      "M01-F01-A",
+      "M01-F02-L",
+      "M01-F02-D",
+      "M01-F02-A",
+      "M01-F03-L",
+      "M01-F03-D",
+      "M01-F03-A",
+      "M01-F04-L",
+      "M01-F04-D",
+      "M01-F04-A"
+    ],
+    "feature_traceability": [
+      {
+        "baseline_feature": "Business legal profile",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M01-F01",
+          "M01-F02",
+          "M01-F03",
+          "M01-F04"
+        ]
+      },
+      {
+        "baseline_feature": "NIU and registration fields",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M01-F01",
+          "M01-F02",
+          "M01-F03",
+          "M01-F04"
+        ]
+      },
+      {
+        "baseline_feature": "warehouses, shops, zones, aisles, racks, bins",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M01-F01",
+          "M01-F02",
+          "M01-F03",
+          "M01-F04"
+        ]
+      },
+      {
+        "baseline_feature": "operating hours",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M01-F01",
+          "M01-F02",
+          "M01-F03",
+          "M01-F04"
+        ]
+      },
+      {
+        "baseline_feature": "numbering series",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M01-F01",
+          "M01-F02",
+          "M01-F03",
+          "M01-F04"
+        ]
+      },
+      {
+        "baseline_feature": "location hierarchy",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M01-F01",
+          "M01-F02",
+          "M01-F03",
+          "M01-F04"
+        ]
+      },
+      {
+        "baseline_feature": "active/closed locations",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M01-F01",
+          "M01-F02",
+          "M01-F03",
+          "M01-F04"
+        ]
+      },
+      {
+        "baseline_feature": "document settings",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M01-F01",
+          "M01-F02",
+          "M01-F03",
+          "M01-F04"
+        ]
+      },
+      {
+        "baseline_feature": "Branch code, legal establishment details, NIU/tax office where applicable, manager, region, cost/profit centre and branch budget",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M01-F01",
+          "M01-F02",
+          "M01-F03",
+          "M01-F04"
+        ]
+      },
+      {
+        "baseline_feature": "Branch hierarchy and departments, branch-specific pricing/numbering/approval defaults, active status, effective-dated physical site assignment",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M01-F01",
+          "M01-F02",
+          "M01-F03",
+          "M01-F04"
+        ]
+      },
+      {
+        "baseline_feature": "Company-wide versus branch/location reports, cross-branch transfers, branch onboarding/closure, assigned cash registers",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M01-F01",
+          "M01-F02",
+          "M01-F03",
+          "M01-F04"
+        ]
+      }
+    ]
+  },
+  "features": [
+    {
+      "id": "M01-F01",
+      "module_id": "M01",
+      "resource": "business-profile",
+      "name": "Legal business profile",
+      "primary_actors": [
+        "Owner",
+        "Administrator"
+      ],
+      "reviewers": [
+        "Owner"
+      ],
+      "purpose": "Legal business profile",
+      "web_route": "/administration/business-profile",
+      "api_base": "/api/v1/administration/business-profile",
+      "fields": [
+        {
+          "name": "legalName",
+          "label": "Legal name",
+          "required": true,
+          "type_ref": "s",
+          "schema": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "widget": "text"
+        },
+        {
+          "name": "tradeName",
+          "label": "Trade name",
+          "required": false,
+          "type_ref": "s",
+          "schema": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "widget": "text"
+        },
+        {
+          "name": "niu",
+          "label": "Niu",
+          "required": true,
+          "type_ref": "s",
+          "schema": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "widget": "text"
+        },
+        {
+          "name": "registration",
+          "label": "Registration",
+          "required": false,
+          "type_ref": "s",
+          "schema": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "widget": "text"
+        },
+        {
+          "name": "registeredAddress",
+          "label": "Registered address",
+          "required": true,
+          "type_ref": "s",
+          "schema": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "widget": "text"
+        },
+        {
+          "name": "currency",
+          "label": "Currency",
+          "required": true,
+          "type_ref": "enum(XAF)",
+          "schema": {
+            "type": "string",
+            "enum": [
+              "XAF"
+            ]
+          },
+          "widget": "select"
+        },
+        {
+          "name": "timezone",
+          "label": "Timezone",
+          "required": true,
+          "type_ref": "enum(Africa/Douala)",
+          "schema": {
+            "type": "string",
+            "enum": [
+              "Africa",
+              "Douala"
+            ]
+          },
+          "widget": "select"
+        },
+        {
+          "name": "language",
+          "label": "Language",
+          "required": true,
+          "type_ref": "enum(en/fr)",
+          "schema": {
+            "type": "string",
+            "enum": [
+              "en",
+              "fr"
+            ]
+          },
+          "widget": "select"
+        }
+      ],
+      "states": [
+        "DRAFT",
+        "REVIEW",
+        "ACTIVE"
+      ],
+      "actions": [
+        {
+          "action": "create",
+          "label": "Create",
+          "allowed_from": [
+            "NEW"
+          ],
+          "next_state": "DRAFT",
+          "actors": [
+            "Owner",
+            "Administrator"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Prepare legal profile",
+          "input_fields": [
+            {
+              "name": "legalName",
+              "label": "Legal name",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "tradeName",
+              "label": "Trade name",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "niu",
+              "label": "Niu",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "registration",
+              "label": "Registration",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "registeredAddress",
+              "label": "Registered address",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "currency",
+              "label": "Currency",
+              "required": true,
+              "type_ref": "enum(XAF)",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "XAF"
+                ]
+              },
+              "widget": "select"
+            },
+            {
+              "name": "timezone",
+              "label": "Timezone",
+              "required": true,
+              "type_ref": "enum(Africa/Douala)",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "Africa",
+                  "Douala"
+                ]
+              },
+              "widget": "select"
+            },
+            {
+              "name": "language",
+              "label": "Language",
+              "required": true,
+              "type_ref": "enum(en/fr)",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "en",
+                  "fr"
+                ]
+              },
+              "widget": "select"
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "Only one legal entity; currency fixed XAF after posting; historical fiscal snapshots immutable"
+          ]
+        },
+        {
+          "action": "edit-draft",
+          "label": "Save draft",
+          "allowed_from": [
+            "DRAFT"
+          ],
+          "next_state": "DRAFT",
+          "actors": [
+            "Owner",
+            "Administrator"
+          ],
+          "executor": "authenticated human",
+          "effect": "Update only draft fields with optimistic version; record change history; no posting.",
+          "input_fields": [
+            {
+              "name": "legalName",
+              "label": "Legal name",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "tradeName",
+              "label": "Trade name",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "niu",
+              "label": "Niu",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "registration",
+              "label": "Registration",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "registeredAddress",
+              "label": "Registered address",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "currency",
+              "label": "Currency",
+              "required": true,
+              "type_ref": "enum(XAF)",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "XAF"
+                ]
+              },
+              "widget": "select"
+            },
+            {
+              "name": "timezone",
+              "label": "Timezone",
+              "required": true,
+              "type_ref": "enum(Africa/Douala)",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "Africa",
+                  "Douala"
+                ]
+              },
+              "widget": "select"
+            },
+            {
+              "name": "language",
+              "label": "Language",
+              "required": true,
+              "type_ref": "enum(en/fr)",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "en",
+                  "fr"
+                ]
+              },
+              "widget": "select"
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key, payload hash and expected version",
+          "guards": [
+            "Only one legal entity; currency fixed XAF after posting; historical fiscal snapshots immutable"
+          ]
+        },
+        {
+          "action": "submit",
+          "label": "Submit",
+          "allowed_from": [
+            "DRAFT"
+          ],
+          "next_state": "REVIEW",
+          "actors": [
+            "Owner",
+            "Administrator"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Validate registration and fiscal attributes",
+          "input_fields": [
+            {
+              "name": "notes",
+              "label": "Notes",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "Only one legal entity; currency fixed XAF after posting; historical fiscal snapshots immutable"
+          ]
+        },
+        {
+          "action": "approve",
+          "label": "Approve",
+          "allowed_from": [
+            "REVIEW"
+          ],
+          "next_state": "ACTIVE",
+          "actors": [
+            "Owner"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Activate version for new documents",
+          "input_fields": [
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "evidence",
+              "label": "Evidence",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "independent_review": true,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "Only one legal entity; currency fixed XAF after posting; historical fiscal snapshots immutable"
+          ]
+        }
+      ],
+      "business_guards": [
+        "Only one legal entity",
+        "currency fixed XAF after posting",
+        "historical fiscal snapshots immutable"
+      ],
+      "screen_ids": [
+        "M01-F01-L",
+        "M01-F01-D",
+        "M01-F01-A"
+      ],
+      "mobile": {
+        "mode": "read",
+        "route": "/(app)/administration/business-profile",
+        "detail_route": "/(app)/administration/business-profile/[id]",
+        "behavior": "Online scoped inquiry; heavy management edits on web; operational approvals online where authorized."
+      },
+      "data_contract": {
+        "ownership": "M01",
+        "storage": "Versioned domain aggregate or source-linked command record; persist only owning domain data; reuse baseline entity tables and migrations where already defined",
+        "common_columns": [
+          "id UUID",
+          "version BIGINT",
+          "business_id UUID",
+          "branch_id UUID where scoped",
+          "location_id UUID where scoped",
+          "created_by UUID",
+          "created_at TIMESTAMPTZ",
+          "updated_at TIMESTAMPTZ",
+          "state",
+          "correlation_id UUID"
+        ],
+        "fields": [
+          {
+            "name": "legalName",
+            "label": "Legal name",
+            "required": true,
+            "type_ref": "s",
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            },
+            "widget": "text"
+          },
+          {
+            "name": "tradeName",
+            "label": "Trade name",
+            "required": false,
+            "type_ref": "s",
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            },
+            "widget": "text"
+          },
+          {
+            "name": "niu",
+            "label": "Niu",
+            "required": true,
+            "type_ref": "s",
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            },
+            "widget": "text"
+          },
+          {
+            "name": "registration",
+            "label": "Registration",
+            "required": false,
+            "type_ref": "s",
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            },
+            "widget": "text"
+          },
+          {
+            "name": "registeredAddress",
+            "label": "Registered address",
+            "required": true,
+            "type_ref": "s",
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            },
+            "widget": "text"
+          },
+          {
+            "name": "currency",
+            "label": "Currency",
+            "required": true,
+            "type_ref": "enum(XAF)",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "XAF"
+              ]
+            },
+            "widget": "select"
+          },
+          {
+            "name": "timezone",
+            "label": "Timezone",
+            "required": true,
+            "type_ref": "enum(Africa/Douala)",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "Africa",
+                "Douala"
+              ]
+            },
+            "widget": "select"
+          },
+          {
+            "name": "language",
+            "label": "Language",
+            "required": true,
+            "type_ref": "enum(en/fr)",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "en",
+                "fr"
+              ]
+            },
+            "widget": "select"
+          }
+        ],
+        "constraints": [
+          "FKs for referenced domain IDs; validate same legal entity and authorized location",
+          "NOT NULL required fields (draft exceptions only as explicitly permitted)",
+          "UNIQUE business key per applicable domain; idempotency record unique on actor/device + key",
+          "Separate child line table for lines, indexed FK, exact decimal numeric; no arbitrary floating point",
+          "Posted facts append-only; projection rebuilt from source; versioned master data effective-dated",
+          "Only one legal entity; currency fixed XAF after posting; historical fiscal snapshots immutable"
+        ]
+      },
+      "reports_and_links": [
+        "Location directory",
+        "staff assignment",
+        "location status",
+        "Branch directory and hierarchy",
+        "Branch operating and reconciliation status"
+      ],
+      "dependencies": [
+        "M02"
+      ],
+      "baseline_features_retained": [
+        "Business legal profile",
+        "NIU and registration fields",
+        "warehouses, shops, zones, aisles, racks, bins",
+        "operating hours",
+        "numbering series",
+        "location hierarchy",
+        "active/closed locations",
+        "document settings",
+        "Branch code, legal establishment details, NIU/tax office where applicable, manager, region, cost/profit centre and branch budget",
+        "Branch hierarchy and departments, branch-specific pricing/numbering/approval defaults, active status, effective-dated physical site assignment",
+        "Company-wide versus branch/location reports, cross-branch transfers, branch onboarding/closure, assigned cash registers"
+      ]
+    },
+    {
+      "id": "M01-F02",
+      "module_id": "M01",
+      "resource": "branches",
+      "name": "Branch setup and closure",
+      "primary_actors": [
+        "Owner",
+        "Administrator"
+      ],
+      "reviewers": [
+        "Owner"
+      ],
+      "purpose": "Branch setup and closure",
+      "web_route": "/administration/branches",
+      "api_base": "/api/v1/administration/branches",
+      "fields": [
+        {
+          "name": "code",
+          "label": "Code",
+          "required": true,
+          "type_ref": "s",
+          "schema": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "widget": "text"
+        },
+        {
+          "name": "name",
+          "label": "Name",
+          "required": true,
+          "type_ref": "s",
+          "schema": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "widget": "text"
+        },
+        {
+          "name": "parentId",
+          "label": "Parent id",
+          "required": false,
+          "type_ref": "ref",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "widget": "reference-picker"
+        },
+        {
+          "name": "managerId",
+          "label": "Manager id",
+          "required": false,
+          "type_ref": "ref",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "widget": "reference-picker"
+        },
+        {
+          "name": "establishmentId",
+          "label": "Establishment id",
+          "required": false,
+          "type_ref": "s",
+          "schema": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "widget": "text"
+        },
+        {
+          "name": "taxOffice",
+          "label": "Tax office",
+          "required": false,
+          "type_ref": "s",
+          "schema": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "widget": "text"
+        },
+        {
+          "name": "region",
+          "label": "Region",
+          "required": true,
+          "type_ref": "s",
+          "schema": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "widget": "text"
+        },
+        {
+          "name": "costCentreId",
+          "label": "Cost centre id",
+          "required": true,
+          "type_ref": "ref",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "widget": "reference-picker"
+        },
+        {
+          "name": "effectiveDate",
+          "label": "Effective date",
+          "required": true,
+          "type_ref": "date",
+          "schema": {
+            "type": "string",
+            "format": "date"
+          },
+          "widget": "date"
+        }
+      ],
+      "states": [
+        "DRAFT",
+        "REVIEW",
+        "ACTIVE",
+        "CLOSURE_REVIEW",
+        "CLOSED"
+      ],
+      "actions": [
+        {
+          "action": "create",
+          "label": "Create",
+          "allowed_from": [
+            "NEW"
+          ],
+          "next_state": "DRAFT",
+          "actors": [
+            "Owner",
+            "Administrator"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Prepare branch and assign cost centre",
+          "input_fields": [
+            {
+              "name": "code",
+              "label": "Code",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "name",
+              "label": "Name",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "parentId",
+              "label": "Parent id",
+              "required": false,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "managerId",
+              "label": "Manager id",
+              "required": false,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "establishmentId",
+              "label": "Establishment id",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "taxOffice",
+              "label": "Tax office",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "region",
+              "label": "Region",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "costCentreId",
+              "label": "Cost centre id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "effectiveDate",
+              "label": "Effective date",
+              "required": true,
+              "type_ref": "date",
+              "schema": {
+                "type": "string",
+                "format": "date"
+              },
+              "widget": "date"
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "Unique branch code; no hierarchy cycle; closing requires zero unresolved stock cash transit GL and payroll; effective dates cannot rewrite history"
+          ]
+        },
+        {
+          "action": "edit-draft",
+          "label": "Save draft",
+          "allowed_from": [
+            "DRAFT"
+          ],
+          "next_state": "DRAFT",
+          "actors": [
+            "Owner",
+            "Administrator"
+          ],
+          "executor": "authenticated human",
+          "effect": "Update only draft fields with optimistic version; record change history; no posting.",
+          "input_fields": [
+            {
+              "name": "code",
+              "label": "Code",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "name",
+              "label": "Name",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "parentId",
+              "label": "Parent id",
+              "required": false,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "managerId",
+              "label": "Manager id",
+              "required": false,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "establishmentId",
+              "label": "Establishment id",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "taxOffice",
+              "label": "Tax office",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "region",
+              "label": "Region",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "costCentreId",
+              "label": "Cost centre id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "effectiveDate",
+              "label": "Effective date",
+              "required": true,
+              "type_ref": "date",
+              "schema": {
+                "type": "string",
+                "format": "date"
+              },
+              "widget": "date"
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key, payload hash and expected version",
+          "guards": [
+            "Unique branch code; no hierarchy cycle; closing requires zero unresolved stock cash transit GL and payroll; effective dates cannot rewrite history"
+          ]
+        },
+        {
+          "action": "submit",
+          "label": "Submit",
+          "allowed_from": [
+            "DRAFT"
+          ],
+          "next_state": "REVIEW",
+          "actors": [
+            "Owner",
+            "Administrator"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Check location and reporting hierarchy",
+          "input_fields": [
+            {
+              "name": "notes",
+              "label": "Notes",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "Unique branch code; no hierarchy cycle; closing requires zero unresolved stock cash transit GL and payroll; effective dates cannot rewrite history"
+          ]
+        },
+        {
+          "action": "approve",
+          "label": "Approve",
+          "allowed_from": [
+            "REVIEW"
+          ],
+          "next_state": "ACTIVE",
+          "actors": [
+            "Owner"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Enable branch operations",
+          "input_fields": [
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "evidence",
+              "label": "Evidence",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "independent_review": true,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "Unique branch code; no hierarchy cycle; closing requires zero unresolved stock cash transit GL and payroll; effective dates cannot rewrite history"
+          ]
+        },
+        {
+          "action": "request-close",
+          "label": "Request close",
+          "allowed_from": [
+            "ACTIVE"
+          ],
+          "next_state": "CLOSURE_REVIEW",
+          "actors": [
+            "Owner",
+            "Administrator"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Freeze new commitments",
+          "input_fields": [
+            {
+              "name": "notes",
+              "label": "Notes",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "Unique branch code; no hierarchy cycle; closing requires zero unresolved stock cash transit GL and payroll; effective dates cannot rewrite history"
+          ]
+        },
+        {
+          "action": "close",
+          "label": "Close",
+          "allowed_from": [
+            "CLOSURE_REVIEW"
+          ],
+          "next_state": "CLOSED",
+          "actors": [
+            "Owner"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Close after reconciliation",
+          "input_fields": [
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "evidence",
+              "label": "Evidence",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "independent_review": true,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "Unique branch code; no hierarchy cycle; closing requires zero unresolved stock cash transit GL and payroll; effective dates cannot rewrite history"
+          ]
+        }
+      ],
+      "business_guards": [
+        "Unique branch code",
+        "no hierarchy cycle",
+        "closing requires zero unresolved stock cash transit GL and payroll",
+        "effective dates cannot rewrite history"
+      ],
+      "screen_ids": [
+        "M01-F02-L",
+        "M01-F02-D",
+        "M01-F02-A"
+      ],
+      "mobile": {
+        "mode": "read",
+        "route": "/(app)/administration/branches",
+        "detail_route": "/(app)/administration/branches/[id]",
+        "behavior": "Online scoped inquiry; heavy management edits on web; operational approvals online where authorized."
+      },
+      "data_contract": {
+        "ownership": "M01",
+        "storage": "Versioned domain aggregate or source-linked command record; persist only owning domain data; reuse baseline entity tables and migrations where already defined",
+        "common_columns": [
+          "id UUID",
+          "version BIGINT",
+          "business_id UUID",
+          "branch_id UUID where scoped",
+          "location_id UUID where scoped",
+          "created_by UUID",
+          "created_at TIMESTAMPTZ",
+          "updated_at TIMESTAMPTZ",
+          "state",
+          "correlation_id UUID"
+        ],
+        "fields": [
+          {
+            "name": "code",
+            "label": "Code",
+            "required": true,
+            "type_ref": "s",
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            },
+            "widget": "text"
+          },
+          {
+            "name": "name",
+            "label": "Name",
+            "required": true,
+            "type_ref": "s",
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            },
+            "widget": "text"
+          },
+          {
+            "name": "parentId",
+            "label": "Parent id",
+            "required": false,
+            "type_ref": "ref",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "widget": "reference-picker"
+          },
+          {
+            "name": "managerId",
+            "label": "Manager id",
+            "required": false,
+            "type_ref": "ref",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "widget": "reference-picker"
+          },
+          {
+            "name": "establishmentId",
+            "label": "Establishment id",
+            "required": false,
+            "type_ref": "s",
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            },
+            "widget": "text"
+          },
+          {
+            "name": "taxOffice",
+            "label": "Tax office",
+            "required": false,
+            "type_ref": "s",
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            },
+            "widget": "text"
+          },
+          {
+            "name": "region",
+            "label": "Region",
+            "required": true,
+            "type_ref": "s",
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            },
+            "widget": "text"
+          },
+          {
+            "name": "costCentreId",
+            "label": "Cost centre id",
+            "required": true,
+            "type_ref": "ref",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "widget": "reference-picker"
+          },
+          {
+            "name": "effectiveDate",
+            "label": "Effective date",
+            "required": true,
+            "type_ref": "date",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "widget": "date"
+          }
+        ],
+        "constraints": [
+          "FKs for referenced domain IDs; validate same legal entity and authorized location",
+          "NOT NULL required fields (draft exceptions only as explicitly permitted)",
+          "UNIQUE business key per applicable domain; idempotency record unique on actor/device + key",
+          "Separate child line table for lines, indexed FK, exact decimal numeric; no arbitrary floating point",
+          "Posted facts append-only; projection rebuilt from source; versioned master data effective-dated",
+          "Unique branch code; no hierarchy cycle; closing requires zero unresolved stock cash transit GL and payroll; effective dates cannot rewrite history"
+        ]
+      },
+      "reports_and_links": [
+        "Location directory",
+        "staff assignment",
+        "location status",
+        "Branch directory and hierarchy",
+        "Branch operating and reconciliation status"
+      ],
+      "dependencies": [
+        "M02"
+      ],
+      "baseline_features_retained": [
+        "Business legal profile",
+        "NIU and registration fields",
+        "warehouses, shops, zones, aisles, racks, bins",
+        "operating hours",
+        "numbering series",
+        "location hierarchy",
+        "active/closed locations",
+        "document settings",
+        "Branch code, legal establishment details, NIU/tax office where applicable, manager, region, cost/profit centre and branch budget",
+        "Branch hierarchy and departments, branch-specific pricing/numbering/approval defaults, active status, effective-dated physical site assignment",
+        "Company-wide versus branch/location reports, cross-branch transfers, branch onboarding/closure, assigned cash registers"
+      ]
+    },
+    {
+      "id": "M01-F03",
+      "module_id": "M01",
+      "resource": "locations",
+      "name": "Warehouse shop bin structure",
+      "primary_actors": [
+        "Administrator",
+        "Stock Manager"
+      ],
+      "reviewers": [
+        "Owner",
+        "Stock Manager"
+      ],
+      "purpose": "Warehouse shop bin structure",
+      "web_route": "/administration/locations",
+      "api_base": "/api/v1/administration/locations",
+      "fields": [
+        {
+          "name": "branchId",
+          "label": "Branch id",
+          "required": true,
+          "type_ref": "ref",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "widget": "reference-picker"
+        },
+        {
+          "name": "parentId",
+          "label": "Parent id",
+          "required": false,
+          "type_ref": "ref",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "widget": "reference-picker"
+        },
+        {
+          "name": "code",
+          "label": "Code",
+          "required": true,
+          "type_ref": "s",
+          "schema": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "widget": "text"
+        },
+        {
+          "name": "name",
+          "label": "Name",
+          "required": true,
+          "type_ref": "s",
+          "schema": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "widget": "text"
+        },
+        {
+          "name": "kind",
+          "label": "Kind",
+          "required": true,
+          "type_ref": "enum(WAREHOUSE/SHOP/ZONE/AISLE/RACK/BIN)",
+          "schema": {
+            "type": "string",
+            "enum": [
+              "WAREHOUSE",
+              "SHOP",
+              "ZONE",
+              "AISLE",
+              "RACK",
+              "BIN"
+            ]
+          },
+          "widget": "select"
+        },
+        {
+          "name": "address",
+          "label": "Address",
+          "required": false,
+          "type_ref": "s",
+          "schema": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "widget": "text"
+        },
+        {
+          "name": "operatingHours",
+          "label": "Operating hours",
+          "required": false,
+          "type_ref": "json",
+          "schema": {
+            "type": "object",
+            "semantic": "versioned typed domain object; never arbitrary executable code"
+          },
+          "widget": "structured-editor",
+          "implementation_gate": "Define and validate closed typed sub-schema (properties, required fields and additionalProperties=false) in domain code/OpenAPI before enabling; no generic JSON text editor in production."
+        }
+      ],
+      "states": [
+        "DRAFT",
+        "REVIEW",
+        "ACTIVE",
+        "RETIRED"
+      ],
+      "actions": [
+        {
+          "action": "create",
+          "label": "Create",
+          "allowed_from": [
+            "NEW"
+          ],
+          "next_state": "DRAFT",
+          "actors": [
+            "Administrator",
+            "Stock Manager"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Define physical site or bin",
+          "input_fields": [
+            {
+              "name": "branchId",
+              "label": "Branch id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "parentId",
+              "label": "Parent id",
+              "required": false,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "code",
+              "label": "Code",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "name",
+              "label": "Name",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "kind",
+              "label": "Kind",
+              "required": true,
+              "type_ref": "enum(WAREHOUSE/SHOP/ZONE/AISLE/RACK/BIN)",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "WAREHOUSE",
+                  "SHOP",
+                  "ZONE",
+                  "AISLE",
+                  "RACK",
+                  "BIN"
+                ]
+              },
+              "widget": "select"
+            },
+            {
+              "name": "address",
+              "label": "Address",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "operatingHours",
+              "label": "Operating hours",
+              "required": false,
+              "type_ref": "json",
+              "schema": {
+                "type": "object",
+                "semantic": "versioned typed domain object; never arbitrary executable code"
+              },
+              "widget": "structured-editor",
+              "implementation_gate": "Define and validate closed typed sub-schema (properties, required fields and additionalProperties=false) in domain code/OpenAPI before enabling; no generic JSON text editor in production."
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "Unique code under parent; parent type compatible; no relocation of nonzero stock by master data edit; retire only with zero open obligations"
+          ]
+        },
+        {
+          "action": "edit-draft",
+          "label": "Save draft",
+          "allowed_from": [
+            "DRAFT"
+          ],
+          "next_state": "DRAFT",
+          "actors": [
+            "Administrator",
+            "Stock Manager"
+          ],
+          "executor": "authenticated human",
+          "effect": "Update only draft fields with optimistic version; record change history; no posting.",
+          "input_fields": [
+            {
+              "name": "branchId",
+              "label": "Branch id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "parentId",
+              "label": "Parent id",
+              "required": false,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "code",
+              "label": "Code",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "name",
+              "label": "Name",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "kind",
+              "label": "Kind",
+              "required": true,
+              "type_ref": "enum(WAREHOUSE/SHOP/ZONE/AISLE/RACK/BIN)",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "WAREHOUSE",
+                  "SHOP",
+                  "ZONE",
+                  "AISLE",
+                  "RACK",
+                  "BIN"
+                ]
+              },
+              "widget": "select"
+            },
+            {
+              "name": "address",
+              "label": "Address",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "operatingHours",
+              "label": "Operating hours",
+              "required": false,
+              "type_ref": "json",
+              "schema": {
+                "type": "object",
+                "semantic": "versioned typed domain object; never arbitrary executable code"
+              },
+              "widget": "structured-editor",
+              "implementation_gate": "Define and validate closed typed sub-schema (properties, required fields and additionalProperties=false) in domain code/OpenAPI before enabling; no generic JSON text editor in production."
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key, payload hash and expected version",
+          "guards": [
+            "Unique code under parent; parent type compatible; no relocation of nonzero stock by master data edit; retire only with zero open obligations"
+          ]
+        },
+        {
+          "action": "submit",
+          "label": "Submit",
+          "allowed_from": [
+            "DRAFT"
+          ],
+          "next_state": "REVIEW",
+          "actors": [
+            "Administrator",
+            "Stock Manager"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Validate branch and parent",
+          "input_fields": [
+            {
+              "name": "notes",
+              "label": "Notes",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "Unique code under parent; parent type compatible; no relocation of nonzero stock by master data edit; retire only with zero open obligations"
+          ]
+        },
+        {
+          "action": "approve",
+          "label": "Approve",
+          "allowed_from": [
+            "REVIEW"
+          ],
+          "next_state": "ACTIVE",
+          "actors": [
+            "Owner",
+            "Stock Manager"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Enable authorized postings",
+          "input_fields": [
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "evidence",
+              "label": "Evidence",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "independent_review": true,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "Unique code under parent; parent type compatible; no relocation of nonzero stock by master data edit; retire only with zero open obligations"
+          ]
+        },
+        {
+          "action": "retire",
+          "label": "Retire",
+          "allowed_from": [
+            "ACTIVE"
+          ],
+          "next_state": "RETIRED",
+          "actors": [
+            "Administrator",
+            "Stock Manager"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Disable new postings",
+          "input_fields": [
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "evidence",
+              "label": "Evidence",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "Unique code under parent; parent type compatible; no relocation of nonzero stock by master data edit; retire only with zero open obligations"
+          ]
+        }
+      ],
+      "business_guards": [
+        "Unique code under parent",
+        "parent type compatible",
+        "no relocation of nonzero stock by master data edit",
+        "retire only with zero open obligations"
+      ],
+      "screen_ids": [
+        "M01-F03-L",
+        "M01-F03-D",
+        "M01-F03-A"
+      ],
+      "mobile": {
+        "mode": "read",
+        "route": "/(app)/administration/locations",
+        "detail_route": "/(app)/administration/locations/[id]",
+        "behavior": "Online scoped inquiry; heavy management edits on web; operational approvals online where authorized."
+      },
+      "data_contract": {
+        "ownership": "M01",
+        "storage": "Versioned domain aggregate or source-linked command record; persist only owning domain data; reuse baseline entity tables and migrations where already defined",
+        "common_columns": [
+          "id UUID",
+          "version BIGINT",
+          "business_id UUID",
+          "branch_id UUID where scoped",
+          "location_id UUID where scoped",
+          "created_by UUID",
+          "created_at TIMESTAMPTZ",
+          "updated_at TIMESTAMPTZ",
+          "state",
+          "correlation_id UUID"
+        ],
+        "fields": [
+          {
+            "name": "branchId",
+            "label": "Branch id",
+            "required": true,
+            "type_ref": "ref",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "widget": "reference-picker"
+          },
+          {
+            "name": "parentId",
+            "label": "Parent id",
+            "required": false,
+            "type_ref": "ref",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "widget": "reference-picker"
+          },
+          {
+            "name": "code",
+            "label": "Code",
+            "required": true,
+            "type_ref": "s",
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            },
+            "widget": "text"
+          },
+          {
+            "name": "name",
+            "label": "Name",
+            "required": true,
+            "type_ref": "s",
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            },
+            "widget": "text"
+          },
+          {
+            "name": "kind",
+            "label": "Kind",
+            "required": true,
+            "type_ref": "enum(WAREHOUSE/SHOP/ZONE/AISLE/RACK/BIN)",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "WAREHOUSE",
+                "SHOP",
+                "ZONE",
+                "AISLE",
+                "RACK",
+                "BIN"
+              ]
+            },
+            "widget": "select"
+          },
+          {
+            "name": "address",
+            "label": "Address",
+            "required": false,
+            "type_ref": "s",
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            },
+            "widget": "text"
+          },
+          {
+            "name": "operatingHours",
+            "label": "Operating hours",
+            "required": false,
+            "type_ref": "json",
+            "schema": {
+              "type": "object",
+              "semantic": "versioned typed domain object; never arbitrary executable code"
+            },
+            "widget": "structured-editor",
+            "implementation_gate": "Define and validate closed typed sub-schema (properties, required fields and additionalProperties=false) in domain code/OpenAPI before enabling; no generic JSON text editor in production."
+          }
+        ],
+        "constraints": [
+          "FKs for referenced domain IDs; validate same legal entity and authorized location",
+          "NOT NULL required fields (draft exceptions only as explicitly permitted)",
+          "UNIQUE business key per applicable domain; idempotency record unique on actor/device + key",
+          "Separate child line table for lines, indexed FK, exact decimal numeric; no arbitrary floating point",
+          "Posted facts append-only; projection rebuilt from source; versioned master data effective-dated",
+          "Unique code under parent; parent type compatible; no relocation of nonzero stock by master data edit; retire only with zero open obligations"
+        ]
+      },
+      "reports_and_links": [
+        "Location directory",
+        "staff assignment",
+        "location status",
+        "Branch directory and hierarchy",
+        "Branch operating and reconciliation status"
+      ],
+      "dependencies": [
+        "M02"
+      ],
+      "baseline_features_retained": [
+        "Business legal profile",
+        "NIU and registration fields",
+        "warehouses, shops, zones, aisles, racks, bins",
+        "operating hours",
+        "numbering series",
+        "location hierarchy",
+        "active/closed locations",
+        "document settings",
+        "Branch code, legal establishment details, NIU/tax office where applicable, manager, region, cost/profit centre and branch budget",
+        "Branch hierarchy and departments, branch-specific pricing/numbering/approval defaults, active status, effective-dated physical site assignment",
+        "Company-wide versus branch/location reports, cross-branch transfers, branch onboarding/closure, assigned cash registers"
+      ]
+    },
+    {
+      "id": "M01-F04",
+      "module_id": "M01",
+      "resource": "site-policies",
+      "name": "Branch policies and numbering",
+      "primary_actors": [
+        "Administrator",
+        "Owner"
+      ],
+      "reviewers": [
+        "Owner",
+        "Accountant"
+      ],
+      "purpose": "Branch policies and numbering",
+      "web_route": "/administration/site-policies",
+      "api_base": "/api/v1/administration/site-policies",
+      "fields": [
+        {
+          "name": "branchId",
+          "label": "Branch id",
+          "required": true,
+          "type_ref": "ref",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "widget": "reference-picker"
+        },
+        {
+          "name": "policyType",
+          "label": "Policy type",
+          "required": true,
+          "type_ref": "enum(NUMBERING/PRICING/APPROVAL/HOURS/PRINT)",
+          "schema": {
+            "type": "string",
+            "enum": [
+              "NUMBERING",
+              "PRICING",
+              "APPROVAL",
+              "HOURS",
+              "PRINT"
+            ]
+          },
+          "widget": "select"
+        },
+        {
+          "name": "effectiveDate",
+          "label": "Effective date",
+          "required": true,
+          "type_ref": "date",
+          "schema": {
+            "type": "string",
+            "format": "date"
+          },
+          "widget": "date"
+        },
+        {
+          "name": "settings",
+          "label": "Settings",
+          "required": true,
+          "type_ref": "json",
+          "schema": {
+            "type": "object",
+            "semantic": "versioned typed domain object; never arbitrary executable code"
+          },
+          "widget": "structured-editor",
+          "implementation_gate": "Define and validate closed typed sub-schema (properties, required fields and additionalProperties=false) in domain code/OpenAPI before enabling; no generic JSON text editor in production."
+        }
+      ],
+      "states": [
+        "DRAFT",
+        "REVIEW",
+        "ACTIVE"
+      ],
+      "actions": [
+        {
+          "action": "create",
+          "label": "Create",
+          "allowed_from": [
+            "NEW"
+          ],
+          "next_state": "DRAFT",
+          "actors": [
+            "Administrator",
+            "Owner"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Prepare version",
+          "input_fields": [
+            {
+              "name": "branchId",
+              "label": "Branch id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "policyType",
+              "label": "Policy type",
+              "required": true,
+              "type_ref": "enum(NUMBERING/PRICING/APPROVAL/HOURS/PRINT)",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "NUMBERING",
+                  "PRICING",
+                  "APPROVAL",
+                  "HOURS",
+                  "PRINT"
+                ]
+              },
+              "widget": "select"
+            },
+            {
+              "name": "effectiveDate",
+              "label": "Effective date",
+              "required": true,
+              "type_ref": "date",
+              "schema": {
+                "type": "string",
+                "format": "date"
+              },
+              "widget": "date"
+            },
+            {
+              "name": "settings",
+              "label": "Settings",
+              "required": true,
+              "type_ref": "json",
+              "schema": {
+                "type": "object",
+                "semantic": "versioned typed domain object; never arbitrary executable code"
+              },
+              "widget": "structured-editor",
+              "implementation_gate": "Define and validate closed typed sub-schema (properties, required fields and additionalProperties=false) in domain code/OpenAPI before enabling; no generic JSON text editor in production."
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "No overlapping active versions; fiscal sequence gaps explainable; default deny if policy missing; no backdating posted data"
+          ]
+        },
+        {
+          "action": "edit-draft",
+          "label": "Save draft",
+          "allowed_from": [
+            "DRAFT"
+          ],
+          "next_state": "DRAFT",
+          "actors": [
+            "Administrator",
+            "Owner"
+          ],
+          "executor": "authenticated human",
+          "effect": "Update only draft fields with optimistic version; record change history; no posting.",
+          "input_fields": [
+            {
+              "name": "branchId",
+              "label": "Branch id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "policyType",
+              "label": "Policy type",
+              "required": true,
+              "type_ref": "enum(NUMBERING/PRICING/APPROVAL/HOURS/PRINT)",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "NUMBERING",
+                  "PRICING",
+                  "APPROVAL",
+                  "HOURS",
+                  "PRINT"
+                ]
+              },
+              "widget": "select"
+            },
+            {
+              "name": "effectiveDate",
+              "label": "Effective date",
+              "required": true,
+              "type_ref": "date",
+              "schema": {
+                "type": "string",
+                "format": "date"
+              },
+              "widget": "date"
+            },
+            {
+              "name": "settings",
+              "label": "Settings",
+              "required": true,
+              "type_ref": "json",
+              "schema": {
+                "type": "object",
+                "semantic": "versioned typed domain object; never arbitrary executable code"
+              },
+              "widget": "structured-editor",
+              "implementation_gate": "Define and validate closed typed sub-schema (properties, required fields and additionalProperties=false) in domain code/OpenAPI before enabling; no generic JSON text editor in production."
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key, payload hash and expected version",
+          "guards": [
+            "No overlapping active versions; fiscal sequence gaps explainable; default deny if policy missing; no backdating posted data"
+          ]
+        },
+        {
+          "action": "submit",
+          "label": "Submit",
+          "allowed_from": [
+            "DRAFT"
+          ],
+          "next_state": "REVIEW",
+          "actors": [
+            "Administrator",
+            "Owner"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Validate policy schema",
+          "input_fields": [
+            {
+              "name": "notes",
+              "label": "Notes",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "No overlapping active versions; fiscal sequence gaps explainable; default deny if policy missing; no backdating posted data"
+          ]
+        },
+        {
+          "action": "approve",
+          "label": "Approve",
+          "allowed_from": [
+            "REVIEW"
+          ],
+          "next_state": "ACTIVE",
+          "actors": [
+            "Owner",
+            "Accountant"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Activate new effective version",
+          "input_fields": [
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "evidence",
+              "label": "Evidence",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "independent_review": true,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "No overlapping active versions; fiscal sequence gaps explainable; default deny if policy missing; no backdating posted data"
+          ]
+        }
+      ],
+      "business_guards": [
+        "No overlapping active versions",
+        "fiscal sequence gaps explainable",
+        "default deny if policy missing",
+        "no backdating posted data"
+      ],
+      "screen_ids": [
+        "M01-F04-L",
+        "M01-F04-D",
+        "M01-F04-A"
+      ],
+      "mobile": {
+        "mode": "read",
+        "route": "/(app)/administration/site-policies",
+        "detail_route": "/(app)/administration/site-policies/[id]",
+        "behavior": "Online scoped inquiry; heavy management edits on web; operational approvals online where authorized."
+      },
+      "data_contract": {
+        "ownership": "M01",
+        "storage": "Versioned domain aggregate or source-linked command record; persist only owning domain data; reuse baseline entity tables and migrations where already defined",
+        "common_columns": [
+          "id UUID",
+          "version BIGINT",
+          "business_id UUID",
+          "branch_id UUID where scoped",
+          "location_id UUID where scoped",
+          "created_by UUID",
+          "created_at TIMESTAMPTZ",
+          "updated_at TIMESTAMPTZ",
+          "state",
+          "correlation_id UUID"
+        ],
+        "fields": [
+          {
+            "name": "branchId",
+            "label": "Branch id",
+            "required": true,
+            "type_ref": "ref",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "widget": "reference-picker"
+          },
+          {
+            "name": "policyType",
+            "label": "Policy type",
+            "required": true,
+            "type_ref": "enum(NUMBERING/PRICING/APPROVAL/HOURS/PRINT)",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "NUMBERING",
+                "PRICING",
+                "APPROVAL",
+                "HOURS",
+                "PRINT"
+              ]
+            },
+            "widget": "select"
+          },
+          {
+            "name": "effectiveDate",
+            "label": "Effective date",
+            "required": true,
+            "type_ref": "date",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "widget": "date"
+          },
+          {
+            "name": "settings",
+            "label": "Settings",
+            "required": true,
+            "type_ref": "json",
+            "schema": {
+              "type": "object",
+              "semantic": "versioned typed domain object; never arbitrary executable code"
+            },
+            "widget": "structured-editor",
+            "implementation_gate": "Define and validate closed typed sub-schema (properties, required fields and additionalProperties=false) in domain code/OpenAPI before enabling; no generic JSON text editor in production."
+          }
+        ],
+        "constraints": [
+          "FKs for referenced domain IDs; validate same legal entity and authorized location",
+          "NOT NULL required fields (draft exceptions only as explicitly permitted)",
+          "UNIQUE business key per applicable domain; idempotency record unique on actor/device + key",
+          "Separate child line table for lines, indexed FK, exact decimal numeric; no arbitrary floating point",
+          "Posted facts append-only; projection rebuilt from source; versioned master data effective-dated",
+          "No overlapping active versions; fiscal sequence gaps explainable; default deny if policy missing; no backdating posted data"
+        ]
+      },
+      "reports_and_links": [
+        "Location directory",
+        "staff assignment",
+        "location status",
+        "Branch directory and hierarchy",
+        "Branch operating and reconciliation status"
+      ],
+      "dependencies": [
+        "M02"
+      ],
+      "baseline_features_retained": [
+        "Business legal profile",
+        "NIU and registration fields",
+        "warehouses, shops, zones, aisles, racks, bins",
+        "operating hours",
+        "numbering series",
+        "location hierarchy",
+        "active/closed locations",
+        "document settings",
+        "Branch code, legal establishment details, NIU/tax office where applicable, manager, region, cost/profit centre and branch budget",
+        "Branch hierarchy and departments, branch-specific pricing/numbering/approval defaults, active status, effective-dated physical site assignment",
+        "Company-wide versus branch/location reports, cross-branch transfers, branch onboarding/closure, assigned cash registers"
+      ]
+    }
+  ],
+  "screens": [
+    {
+      "module_id": "M01",
+      "feature_id": "M01-F01",
+      "title": "Legal business profile",
+      "icon": "Building2",
+      "roles": [
+        "Owner",
+        "Administrator"
+      ],
+      "scope": "company/branch/location/self plus field ACL and server permittedActions",
+      "state_contract": "UX-STATE-01",
+      "accessibility": "UX-A11Y-01",
+      "mobile_mode": "read",
+      "id": "M01-F01-L",
+      "type": "list_or_inquiry",
+      "route": "/administration/business-profile",
+      "layout": "UX-LIST-01",
+      "columns": [
+        {
+          "field": "legalName",
+          "label": "Legal name",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "niu",
+          "label": "Niu",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "status",
+          "label": "Status",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "version",
+          "label": "Version",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": false,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        }
+      ],
+      "filters": [
+        {
+          "field": "status",
+          "control": "typed picker from domain schema",
+          "server_side": true
+        }
+      ],
+      "primary_action": "create",
+      "row_action": "Open detail if allowed",
+      "empty_copy": "No records match your filters. Clear filters or start an authorized action.",
+      "default_page_size": 25,
+      "sort": "stable domain timestamp desc then ID; master data label asc then ID"
+    },
+    {
+      "module_id": "M01",
+      "feature_id": "M01-F01",
+      "title": "Legal business profile",
+      "icon": "Building2",
+      "roles": [
+        "Owner",
+        "Administrator"
+      ],
+      "scope": "company/branch/location/self plus field ACL and server permittedActions",
+      "state_contract": "UX-STATE-01",
+      "accessibility": "UX-A11Y-01",
+      "mobile_mode": "read",
+      "id": "M01-F01-D",
+      "type": "detail",
+      "route": "/administration/business-profile/:id",
+      "layout": "UX-DETAIL-01",
+      "header_fields": [
+        "legalName",
+        "niu",
+        "status",
+        "status"
+      ],
+      "tabs": [
+        {
+          "label": "Overview",
+          "fields": [
+            "legalName",
+            "tradeName",
+            "niu",
+            "registration",
+            "registeredAddress",
+            "currency",
+            "timezone",
+            "language",
+            "legalName",
+            "niu",
+            "status",
+            "version"
+          ]
+        },
+        {
+          "label": "History",
+          "content": "Scoped audit and state timeline; before/after redacted"
+        },
+        {
+          "label": "Related records",
+          "content": "Authorized linked source documents, approvals, postings and exceptions"
+        }
+      ],
+      "actions": [
+        "edit-draft",
+        "submit",
+        "approve"
+      ],
+      "read_only": false
+    },
+    {
+      "module_id": "M01",
+      "feature_id": "M01-F01",
+      "title": "Legal business profile",
+      "icon": "Building2",
+      "roles": [
+        "Owner",
+        "Administrator"
+      ],
+      "scope": "company/branch/location/self plus field ACL and server permittedActions",
+      "state_contract": "UX-STATE-01",
+      "accessibility": "UX-A11Y-01",
+      "mobile_mode": "read",
+      "id": "M01-F01-A",
+      "type": "action_form",
+      "route": "/administration/business-profile/:id/actions/:action",
+      "create_route": "/administration/business-profile/new",
+      "layout": "UX-FORM-01",
+      "forms": [
+        {
+          "action": "create",
+          "fields": [
+            {
+              "name": "legalName",
+              "label": "Legal name",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "tradeName",
+              "label": "Trade name",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "niu",
+              "label": "Niu",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "registration",
+              "label": "Registration",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "registeredAddress",
+              "label": "Registered address",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "currency",
+              "label": "Currency",
+              "required": true,
+              "type_ref": "enum(XAF)",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "XAF"
+                ]
+              },
+              "widget": "select"
+            },
+            {
+              "name": "timezone",
+              "label": "Timezone",
+              "required": true,
+              "type_ref": "enum(Africa/Douala)",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "Africa",
+                  "Douala"
+                ]
+              },
+              "widget": "select"
+            },
+            {
+              "name": "language",
+              "label": "Language",
+              "required": true,
+              "type_ref": "enum(en/fr)",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "en",
+                  "fr"
+                ]
+              },
+              "widget": "select"
+            }
+          ],
+          "confirmation": "inline preview and validation"
+        },
+        {
+          "action": "edit-draft",
+          "fields": [
+            {
+              "name": "legalName",
+              "label": "Legal name",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "tradeName",
+              "label": "Trade name",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "niu",
+              "label": "Niu",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "registration",
+              "label": "Registration",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "registeredAddress",
+              "label": "Registered address",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "currency",
+              "label": "Currency",
+              "required": true,
+              "type_ref": "enum(XAF)",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "XAF"
+                ]
+              },
+              "widget": "select"
+            },
+            {
+              "name": "timezone",
+              "label": "Timezone",
+              "required": true,
+              "type_ref": "enum(Africa/Douala)",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "Africa",
+                  "Douala"
+                ]
+              },
+              "widget": "select"
+            },
+            {
+              "name": "language",
+              "label": "Language",
+              "required": true,
+              "type_ref": "enum(en/fr)",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "en",
+                  "fr"
+                ]
+              },
+              "widget": "select"
+            }
+          ],
+          "confirmation": "inline preview and validation"
+        },
+        {
+          "action": "submit",
+          "fields": [
+            {
+              "name": "notes",
+              "label": "Notes",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "confirmation": "inline preview and validation"
+        },
+        {
+          "action": "approve",
+          "fields": [
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "evidence",
+              "label": "Evidence",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "confirmation": "UX-CONFIRM-01"
+        }
+      ],
+      "footer": [
+        "Cancel",
+        "Save draft where allowed",
+        "Submit named action"
+      ],
+      "no_optimistic_success": true
+    },
+    {
+      "module_id": "M01",
+      "feature_id": "M01-F02",
+      "title": "Branch setup and closure",
+      "icon": "Building2",
+      "roles": [
+        "Owner",
+        "Administrator"
+      ],
+      "scope": "company/branch/location/self plus field ACL and server permittedActions",
+      "state_contract": "UX-STATE-01",
+      "accessibility": "UX-A11Y-01",
+      "mobile_mode": "read",
+      "id": "M01-F02-L",
+      "type": "list_or_inquiry",
+      "route": "/administration/branches",
+      "layout": "UX-LIST-01",
+      "columns": [
+        {
+          "field": "code",
+          "label": "Code",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "name",
+          "label": "Name",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "region",
+          "label": "Region",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "managerId",
+          "label": "Manager id",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": false,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "status",
+          "label": "Status",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        }
+      ],
+      "filters": [
+        {
+          "field": "region",
+          "control": "typed picker from domain schema",
+          "server_side": true
+        },
+        {
+          "field": "status",
+          "control": "typed picker from domain schema",
+          "server_side": true
+        }
+      ],
+      "primary_action": "create",
+      "row_action": "Open detail if allowed",
+      "empty_copy": "No records match your filters. Clear filters or start an authorized action.",
+      "default_page_size": 25,
+      "sort": "stable domain timestamp desc then ID; master data label asc then ID"
+    },
+    {
+      "module_id": "M01",
+      "feature_id": "M01-F02",
+      "title": "Branch setup and closure",
+      "icon": "Building2",
+      "roles": [
+        "Owner",
+        "Administrator"
+      ],
+      "scope": "company/branch/location/self plus field ACL and server permittedActions",
+      "state_contract": "UX-STATE-01",
+      "accessibility": "UX-A11Y-01",
+      "mobile_mode": "read",
+      "id": "M01-F02-D",
+      "type": "detail",
+      "route": "/administration/branches/:id",
+      "layout": "UX-DETAIL-01",
+      "header_fields": [
+        "code",
+        "name",
+        "region",
+        "status"
+      ],
+      "tabs": [
+        {
+          "label": "Overview",
+          "fields": [
+            "code",
+            "name",
+            "parentId",
+            "managerId",
+            "establishmentId",
+            "taxOffice",
+            "region",
+            "costCentreId",
+            "effectiveDate",
+            "code",
+            "name",
+            "region",
+            "managerId",
+            "status"
+          ]
+        },
+        {
+          "label": "History",
+          "content": "Scoped audit and state timeline; before/after redacted"
+        },
+        {
+          "label": "Related records",
+          "content": "Authorized linked source documents, approvals, postings and exceptions"
+        }
+      ],
+      "actions": [
+        "edit-draft",
+        "submit",
+        "approve",
+        "request-close",
+        "close"
+      ],
+      "read_only": false
+    },
+    {
+      "module_id": "M01",
+      "feature_id": "M01-F02",
+      "title": "Branch setup and closure",
+      "icon": "Building2",
+      "roles": [
+        "Owner",
+        "Administrator"
+      ],
+      "scope": "company/branch/location/self plus field ACL and server permittedActions",
+      "state_contract": "UX-STATE-01",
+      "accessibility": "UX-A11Y-01",
+      "mobile_mode": "read",
+      "id": "M01-F02-A",
+      "type": "action_form",
+      "route": "/administration/branches/:id/actions/:action",
+      "create_route": "/administration/branches/new",
+      "layout": "UX-FORM-01",
+      "forms": [
+        {
+          "action": "create",
+          "fields": [
+            {
+              "name": "code",
+              "label": "Code",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "name",
+              "label": "Name",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "parentId",
+              "label": "Parent id",
+              "required": false,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "managerId",
+              "label": "Manager id",
+              "required": false,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "establishmentId",
+              "label": "Establishment id",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "taxOffice",
+              "label": "Tax office",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "region",
+              "label": "Region",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "costCentreId",
+              "label": "Cost centre id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "effectiveDate",
+              "label": "Effective date",
+              "required": true,
+              "type_ref": "date",
+              "schema": {
+                "type": "string",
+                "format": "date"
+              },
+              "widget": "date"
+            }
+          ],
+          "confirmation": "inline preview and validation"
+        },
+        {
+          "action": "edit-draft",
+          "fields": [
+            {
+              "name": "code",
+              "label": "Code",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "name",
+              "label": "Name",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "parentId",
+              "label": "Parent id",
+              "required": false,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "managerId",
+              "label": "Manager id",
+              "required": false,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "establishmentId",
+              "label": "Establishment id",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "taxOffice",
+              "label": "Tax office",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "region",
+              "label": "Region",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "costCentreId",
+              "label": "Cost centre id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "effectiveDate",
+              "label": "Effective date",
+              "required": true,
+              "type_ref": "date",
+              "schema": {
+                "type": "string",
+                "format": "date"
+              },
+              "widget": "date"
+            }
+          ],
+          "confirmation": "inline preview and validation"
+        },
+        {
+          "action": "submit",
+          "fields": [
+            {
+              "name": "notes",
+              "label": "Notes",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "confirmation": "inline preview and validation"
+        },
+        {
+          "action": "approve",
+          "fields": [
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "evidence",
+              "label": "Evidence",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "confirmation": "UX-CONFIRM-01"
+        },
+        {
+          "action": "request-close",
+          "fields": [
+            {
+              "name": "notes",
+              "label": "Notes",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "confirmation": "inline preview and validation"
+        },
+        {
+          "action": "close",
+          "fields": [
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "evidence",
+              "label": "Evidence",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "confirmation": "UX-CONFIRM-01"
+        }
+      ],
+      "footer": [
+        "Cancel",
+        "Save draft where allowed",
+        "Submit named action"
+      ],
+      "no_optimistic_success": true
+    },
+    {
+      "module_id": "M01",
+      "feature_id": "M01-F03",
+      "title": "Warehouse shop bin structure",
+      "icon": "Building2",
+      "roles": [
+        "Administrator",
+        "Stock Manager",
+        "Owner"
+      ],
+      "scope": "company/branch/location/self plus field ACL and server permittedActions",
+      "state_contract": "UX-STATE-01",
+      "accessibility": "UX-A11Y-01",
+      "mobile_mode": "read",
+      "id": "M01-F03-L",
+      "type": "list_or_inquiry",
+      "route": "/administration/locations",
+      "layout": "UX-LIST-01",
+      "columns": [
+        {
+          "field": "code",
+          "label": "Code",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "name",
+          "label": "Name",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "kind",
+          "label": "Kind",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "branchId",
+          "label": "Branch id",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": false,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "status",
+          "label": "Status",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        }
+      ],
+      "filters": [
+        {
+          "field": "branchId",
+          "control": "typed picker from domain schema",
+          "server_side": true
+        },
+        {
+          "field": "kind",
+          "control": "typed picker from domain schema",
+          "server_side": true
+        },
+        {
+          "field": "status",
+          "control": "typed picker from domain schema",
+          "server_side": true
+        }
+      ],
+      "primary_action": "create",
+      "row_action": "Open detail if allowed",
+      "empty_copy": "No records match your filters. Clear filters or start an authorized action.",
+      "default_page_size": 25,
+      "sort": "stable domain timestamp desc then ID; master data label asc then ID"
+    },
+    {
+      "module_id": "M01",
+      "feature_id": "M01-F03",
+      "title": "Warehouse shop bin structure",
+      "icon": "Building2",
+      "roles": [
+        "Administrator",
+        "Stock Manager",
+        "Owner"
+      ],
+      "scope": "company/branch/location/self plus field ACL and server permittedActions",
+      "state_contract": "UX-STATE-01",
+      "accessibility": "UX-A11Y-01",
+      "mobile_mode": "read",
+      "id": "M01-F03-D",
+      "type": "detail",
+      "route": "/administration/locations/:id",
+      "layout": "UX-DETAIL-01",
+      "header_fields": [
+        "code",
+        "name",
+        "kind",
+        "status"
+      ],
+      "tabs": [
+        {
+          "label": "Overview",
+          "fields": [
+            "branchId",
+            "parentId",
+            "code",
+            "name",
+            "kind",
+            "address",
+            "operatingHours",
+            "code",
+            "name",
+            "kind",
+            "branchId",
+            "status"
+          ]
+        },
+        {
+          "label": "History",
+          "content": "Scoped audit and state timeline; before/after redacted"
+        },
+        {
+          "label": "Related records",
+          "content": "Authorized linked source documents, approvals, postings and exceptions"
+        }
+      ],
+      "actions": [
+        "edit-draft",
+        "submit",
+        "approve",
+        "retire"
+      ],
+      "read_only": false
+    },
+    {
+      "module_id": "M01",
+      "feature_id": "M01-F03",
+      "title": "Warehouse shop bin structure",
+      "icon": "Building2",
+      "roles": [
+        "Administrator",
+        "Stock Manager",
+        "Owner"
+      ],
+      "scope": "company/branch/location/self plus field ACL and server permittedActions",
+      "state_contract": "UX-STATE-01",
+      "accessibility": "UX-A11Y-01",
+      "mobile_mode": "read",
+      "id": "M01-F03-A",
+      "type": "action_form",
+      "route": "/administration/locations/:id/actions/:action",
+      "create_route": "/administration/locations/new",
+      "layout": "UX-FORM-01",
+      "forms": [
+        {
+          "action": "create",
+          "fields": [
+            {
+              "name": "branchId",
+              "label": "Branch id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "parentId",
+              "label": "Parent id",
+              "required": false,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "code",
+              "label": "Code",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "name",
+              "label": "Name",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "kind",
+              "label": "Kind",
+              "required": true,
+              "type_ref": "enum(WAREHOUSE/SHOP/ZONE/AISLE/RACK/BIN)",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "WAREHOUSE",
+                  "SHOP",
+                  "ZONE",
+                  "AISLE",
+                  "RACK",
+                  "BIN"
+                ]
+              },
+              "widget": "select"
+            },
+            {
+              "name": "address",
+              "label": "Address",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "operatingHours",
+              "label": "Operating hours",
+              "required": false,
+              "type_ref": "json",
+              "schema": {
+                "type": "object",
+                "semantic": "versioned typed domain object; never arbitrary executable code"
+              },
+              "widget": "structured-editor",
+              "implementation_gate": "Define and validate closed typed sub-schema (properties, required fields and additionalProperties=false) in domain code/OpenAPI before enabling; no generic JSON text editor in production."
+            }
+          ],
+          "confirmation": "inline preview and validation"
+        },
+        {
+          "action": "edit-draft",
+          "fields": [
+            {
+              "name": "branchId",
+              "label": "Branch id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "parentId",
+              "label": "Parent id",
+              "required": false,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "code",
+              "label": "Code",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "name",
+              "label": "Name",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "kind",
+              "label": "Kind",
+              "required": true,
+              "type_ref": "enum(WAREHOUSE/SHOP/ZONE/AISLE/RACK/BIN)",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "WAREHOUSE",
+                  "SHOP",
+                  "ZONE",
+                  "AISLE",
+                  "RACK",
+                  "BIN"
+                ]
+              },
+              "widget": "select"
+            },
+            {
+              "name": "address",
+              "label": "Address",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "operatingHours",
+              "label": "Operating hours",
+              "required": false,
+              "type_ref": "json",
+              "schema": {
+                "type": "object",
+                "semantic": "versioned typed domain object; never arbitrary executable code"
+              },
+              "widget": "structured-editor",
+              "implementation_gate": "Define and validate closed typed sub-schema (properties, required fields and additionalProperties=false) in domain code/OpenAPI before enabling; no generic JSON text editor in production."
+            }
+          ],
+          "confirmation": "inline preview and validation"
+        },
+        {
+          "action": "submit",
+          "fields": [
+            {
+              "name": "notes",
+              "label": "Notes",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "confirmation": "inline preview and validation"
+        },
+        {
+          "action": "approve",
+          "fields": [
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "evidence",
+              "label": "Evidence",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "confirmation": "UX-CONFIRM-01"
+        },
+        {
+          "action": "retire",
+          "fields": [
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "evidence",
+              "label": "Evidence",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "confirmation": "UX-CONFIRM-01"
+        }
+      ],
+      "footer": [
+        "Cancel",
+        "Save draft where allowed",
+        "Submit named action"
+      ],
+      "no_optimistic_success": true
+    },
+    {
+      "module_id": "M01",
+      "feature_id": "M01-F04",
+      "title": "Branch policies and numbering",
+      "icon": "Building2",
+      "roles": [
+        "Administrator",
+        "Owner",
+        "Accountant"
+      ],
+      "scope": "company/branch/location/self plus field ACL and server permittedActions",
+      "state_contract": "UX-STATE-01",
+      "accessibility": "UX-A11Y-01",
+      "mobile_mode": "read",
+      "id": "M01-F04-L",
+      "type": "list_or_inquiry",
+      "route": "/administration/site-policies",
+      "layout": "UX-LIST-01",
+      "columns": [
+        {
+          "field": "branchId",
+          "label": "Branch id",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "policyType",
+          "label": "Policy type",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "effectiveDate",
+          "label": "Effective date",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "status",
+          "label": "Status",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        }
+      ],
+      "filters": [
+        {
+          "field": "branchId",
+          "control": "typed picker from domain schema",
+          "server_side": true
+        },
+        {
+          "field": "policyType",
+          "control": "typed picker from domain schema",
+          "server_side": true
+        },
+        {
+          "field": "status",
+          "control": "typed picker from domain schema",
+          "server_side": true
+        }
+      ],
+      "primary_action": "create",
+      "row_action": "Open detail if allowed",
+      "empty_copy": "No records match your filters. Clear filters or start an authorized action.",
+      "default_page_size": 25,
+      "sort": "stable domain timestamp desc then ID; master data label asc then ID"
+    },
+    {
+      "module_id": "M01",
+      "feature_id": "M01-F04",
+      "title": "Branch policies and numbering",
+      "icon": "Building2",
+      "roles": [
+        "Administrator",
+        "Owner",
+        "Accountant"
+      ],
+      "scope": "company/branch/location/self plus field ACL and server permittedActions",
+      "state_contract": "UX-STATE-01",
+      "accessibility": "UX-A11Y-01",
+      "mobile_mode": "read",
+      "id": "M01-F04-D",
+      "type": "detail",
+      "route": "/administration/site-policies/:id",
+      "layout": "UX-DETAIL-01",
+      "header_fields": [
+        "branchId",
+        "policyType",
+        "effectiveDate",
+        "status"
+      ],
+      "tabs": [
+        {
+          "label": "Overview",
+          "fields": [
+            "branchId",
+            "policyType",
+            "effectiveDate",
+            "settings",
+            "branchId",
+            "policyType",
+            "effectiveDate",
+            "status"
+          ]
+        },
+        {
+          "label": "History",
+          "content": "Scoped audit and state timeline; before/after redacted"
+        },
+        {
+          "label": "Related records",
+          "content": "Authorized linked source documents, approvals, postings and exceptions"
+        }
+      ],
+      "actions": [
+        "edit-draft",
+        "submit",
+        "approve"
+      ],
+      "read_only": false
+    },
+    {
+      "module_id": "M01",
+      "feature_id": "M01-F04",
+      "title": "Branch policies and numbering",
+      "icon": "Building2",
+      "roles": [
+        "Administrator",
+        "Owner",
+        "Accountant"
+      ],
+      "scope": "company/branch/location/self plus field ACL and server permittedActions",
+      "state_contract": "UX-STATE-01",
+      "accessibility": "UX-A11Y-01",
+      "mobile_mode": "read",
+      "id": "M01-F04-A",
+      "type": "action_form",
+      "route": "/administration/site-policies/:id/actions/:action",
+      "create_route": "/administration/site-policies/new",
+      "layout": "UX-FORM-01",
+      "forms": [
+        {
+          "action": "create",
+          "fields": [
+            {
+              "name": "branchId",
+              "label": "Branch id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "policyType",
+              "label": "Policy type",
+              "required": true,
+              "type_ref": "enum(NUMBERING/PRICING/APPROVAL/HOURS/PRINT)",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "NUMBERING",
+                  "PRICING",
+                  "APPROVAL",
+                  "HOURS",
+                  "PRINT"
+                ]
+              },
+              "widget": "select"
+            },
+            {
+              "name": "effectiveDate",
+              "label": "Effective date",
+              "required": true,
+              "type_ref": "date",
+              "schema": {
+                "type": "string",
+                "format": "date"
+              },
+              "widget": "date"
+            },
+            {
+              "name": "settings",
+              "label": "Settings",
+              "required": true,
+              "type_ref": "json",
+              "schema": {
+                "type": "object",
+                "semantic": "versioned typed domain object; never arbitrary executable code"
+              },
+              "widget": "structured-editor",
+              "implementation_gate": "Define and validate closed typed sub-schema (properties, required fields and additionalProperties=false) in domain code/OpenAPI before enabling; no generic JSON text editor in production."
+            }
+          ],
+          "confirmation": "inline preview and validation"
+        },
+        {
+          "action": "edit-draft",
+          "fields": [
+            {
+              "name": "branchId",
+              "label": "Branch id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "policyType",
+              "label": "Policy type",
+              "required": true,
+              "type_ref": "enum(NUMBERING/PRICING/APPROVAL/HOURS/PRINT)",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "NUMBERING",
+                  "PRICING",
+                  "APPROVAL",
+                  "HOURS",
+                  "PRINT"
+                ]
+              },
+              "widget": "select"
+            },
+            {
+              "name": "effectiveDate",
+              "label": "Effective date",
+              "required": true,
+              "type_ref": "date",
+              "schema": {
+                "type": "string",
+                "format": "date"
+              },
+              "widget": "date"
+            },
+            {
+              "name": "settings",
+              "label": "Settings",
+              "required": true,
+              "type_ref": "json",
+              "schema": {
+                "type": "object",
+                "semantic": "versioned typed domain object; never arbitrary executable code"
+              },
+              "widget": "structured-editor",
+              "implementation_gate": "Define and validate closed typed sub-schema (properties, required fields and additionalProperties=false) in domain code/OpenAPI before enabling; no generic JSON text editor in production."
+            }
+          ],
+          "confirmation": "inline preview and validation"
+        },
+        {
+          "action": "submit",
+          "fields": [
+            {
+              "name": "notes",
+              "label": "Notes",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "confirmation": "inline preview and validation"
+        },
+        {
+          "action": "approve",
+          "fields": [
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "evidence",
+              "label": "Evidence",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "confirmation": "UX-CONFIRM-01"
+        }
+      ],
+      "footer": [
+        "Cancel",
+        "Save draft where allowed",
+        "Submit named action"
+      ],
+      "no_optimistic_success": true
+    }
+  ],
+  "api_operations": [
+    {
+      "feature_id": "M01-F01",
+      "method": "GET",
+      "path": "/api/v1/administration/business-profile",
+      "permission": "business-profile:read",
+      "roles": [
+        "Owner",
+        "Administrator"
+      ],
+      "query": [
+        "status",
+        "q",
+        "cursor",
+        "limit",
+        "sort",
+        "asOf"
+      ],
+      "response": "Page<ScopedSummary>; items, nextCursor, asOf, scope, freshness, allowedActions",
+      "errors": [
+        401,
+        403,
+        422,
+        429,
+        503
+      ]
+    },
+    {
+      "feature_id": "M01-F01",
+      "method": "GET",
+      "path": "/api/v1/administration/business-profile/{id}",
+      "permission": "business-profile:read",
+      "roles": [
+        "Owner",
+        "Administrator"
+      ],
+      "response": "ScopedDetail; id, version, state, authorized fields, links, allowedActions, freshness",
+      "errors": [
+        401,
+        403,
+        404,
+        429,
+        503
+      ]
+    },
+    {
+      "feature_id": "M01-F01",
+      "method": "POST",
+      "path": "/api/v1/administration/business-profile",
+      "action": "create",
+      "permission": "business-profile:create",
+      "roles": [
+        "Owner",
+        "Administrator"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "legalName": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "tradeName": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "niu": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "registration": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "registeredAddress": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "XAF"
+            ]
+          },
+          "timezone": {
+            "type": "string",
+            "enum": [
+              "Africa",
+              "Douala"
+            ]
+          },
+          "language": {
+            "type": "string",
+            "enum": [
+              "en",
+              "fr"
+            ]
+          }
+        },
+        "required": [
+          "legalName",
+          "niu",
+          "registeredAddress",
+          "currency",
+          "timezone",
+          "language"
+        ],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "NEW"
+        ],
+        "to": "DRAFT"
+      },
+      "preconditions": [
+        "Only one legal entity; currency fixed XAF after posting; historical fiscal snapshots immutable"
+      ],
+      "independent_review": false
+    },
+    {
+      "feature_id": "M01-F01",
+      "method": "POST",
+      "path": "/api/v1/administration/business-profile/{id}/actions/edit-draft",
+      "action": "edit-draft",
+      "permission": "business-profile:edit-draft",
+      "roles": [
+        "Owner",
+        "Administrator"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "legalName": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "tradeName": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "niu": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "registration": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "registeredAddress": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "XAF"
+            ]
+          },
+          "timezone": {
+            "type": "string",
+            "enum": [
+              "Africa",
+              "Douala"
+            ]
+          },
+          "language": {
+            "type": "string",
+            "enum": [
+              "en",
+              "fr"
+            ]
+          }
+        },
+        "required": [
+          "legalName",
+          "niu",
+          "registeredAddress",
+          "currency",
+          "timezone",
+          "language"
+        ],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "DRAFT"
+        ],
+        "to": "DRAFT"
+      },
+      "preconditions": [
+        "Only one legal entity; currency fixed XAF after posting; historical fiscal snapshots immutable"
+      ],
+      "independent_review": false
+    },
+    {
+      "feature_id": "M01-F01",
+      "method": "POST",
+      "path": "/api/v1/administration/business-profile/{id}/actions/submit",
+      "action": "submit",
+      "permission": "business-profile:submit",
+      "roles": [
+        "Owner",
+        "Administrator"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "notes": {
+            "type": "string",
+            "maxLength": 255
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "DRAFT"
+        ],
+        "to": "REVIEW"
+      },
+      "preconditions": [
+        "Only one legal entity; currency fixed XAF after posting; historical fiscal snapshots immutable"
+      ],
+      "independent_review": false
+    },
+    {
+      "feature_id": "M01-F01",
+      "method": "POST",
+      "path": "/api/v1/administration/business-profile/{id}/actions/approve",
+      "action": "approve",
+      "permission": "business-profile:approve",
+      "roles": [
+        "Owner"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "evidence": {
+            "type": "string",
+            "format": "uuid",
+            "semantic": "server-issued scanned attachment ID"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "REVIEW"
+        ],
+        "to": "ACTIVE"
+      },
+      "preconditions": [
+        "Only one legal entity; currency fixed XAF after posting; historical fiscal snapshots immutable"
+      ],
+      "independent_review": true
+    },
+    {
+      "feature_id": "M01-F02",
+      "method": "GET",
+      "path": "/api/v1/administration/branches",
+      "permission": "branches:read",
+      "roles": [
+        "Owner",
+        "Administrator"
+      ],
+      "query": [
+        "region",
+        "status",
+        "q",
+        "cursor",
+        "limit",
+        "sort",
+        "asOf"
+      ],
+      "response": "Page<ScopedSummary>; items, nextCursor, asOf, scope, freshness, allowedActions",
+      "errors": [
+        401,
+        403,
+        422,
+        429,
+        503
+      ]
+    },
+    {
+      "feature_id": "M01-F02",
+      "method": "GET",
+      "path": "/api/v1/administration/branches/{id}",
+      "permission": "branches:read",
+      "roles": [
+        "Owner",
+        "Administrator"
+      ],
+      "response": "ScopedDetail; id, version, state, authorized fields, links, allowedActions, freshness",
+      "errors": [
+        401,
+        403,
+        404,
+        429,
+        503
+      ]
+    },
+    {
+      "feature_id": "M01-F02",
+      "method": "POST",
+      "path": "/api/v1/administration/branches",
+      "action": "create",
+      "permission": "branches:create",
+      "roles": [
+        "Owner",
+        "Administrator"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "parentId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "managerId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "establishmentId": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "taxOffice": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "region": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "costCentreId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "effectiveDate": {
+            "type": "string",
+            "format": "date"
+          }
+        },
+        "required": [
+          "code",
+          "name",
+          "region",
+          "costCentreId",
+          "effectiveDate"
+        ],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "NEW"
+        ],
+        "to": "DRAFT"
+      },
+      "preconditions": [
+        "Unique branch code; no hierarchy cycle; closing requires zero unresolved stock cash transit GL and payroll; effective dates cannot rewrite history"
+      ],
+      "independent_review": false
+    },
+    {
+      "feature_id": "M01-F02",
+      "method": "POST",
+      "path": "/api/v1/administration/branches/{id}/actions/edit-draft",
+      "action": "edit-draft",
+      "permission": "branches:edit-draft",
+      "roles": [
+        "Owner",
+        "Administrator"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "parentId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "managerId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "establishmentId": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "taxOffice": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "region": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "costCentreId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "effectiveDate": {
+            "type": "string",
+            "format": "date"
+          }
+        },
+        "required": [
+          "code",
+          "name",
+          "region",
+          "costCentreId",
+          "effectiveDate"
+        ],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "DRAFT"
+        ],
+        "to": "DRAFT"
+      },
+      "preconditions": [
+        "Unique branch code; no hierarchy cycle; closing requires zero unresolved stock cash transit GL and payroll; effective dates cannot rewrite history"
+      ],
+      "independent_review": false
+    },
+    {
+      "feature_id": "M01-F02",
+      "method": "POST",
+      "path": "/api/v1/administration/branches/{id}/actions/submit",
+      "action": "submit",
+      "permission": "branches:submit",
+      "roles": [
+        "Owner",
+        "Administrator"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "notes": {
+            "type": "string",
+            "maxLength": 255
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "DRAFT"
+        ],
+        "to": "REVIEW"
+      },
+      "preconditions": [
+        "Unique branch code; no hierarchy cycle; closing requires zero unresolved stock cash transit GL and payroll; effective dates cannot rewrite history"
+      ],
+      "independent_review": false
+    },
+    {
+      "feature_id": "M01-F02",
+      "method": "POST",
+      "path": "/api/v1/administration/branches/{id}/actions/approve",
+      "action": "approve",
+      "permission": "branches:approve",
+      "roles": [
+        "Owner"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "evidence": {
+            "type": "string",
+            "format": "uuid",
+            "semantic": "server-issued scanned attachment ID"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "REVIEW"
+        ],
+        "to": "ACTIVE"
+      },
+      "preconditions": [
+        "Unique branch code; no hierarchy cycle; closing requires zero unresolved stock cash transit GL and payroll; effective dates cannot rewrite history"
+      ],
+      "independent_review": true
+    },
+    {
+      "feature_id": "M01-F02",
+      "method": "POST",
+      "path": "/api/v1/administration/branches/{id}/actions/request-close",
+      "action": "request-close",
+      "permission": "branches:request-close",
+      "roles": [
+        "Owner",
+        "Administrator"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "notes": {
+            "type": "string",
+            "maxLength": 255
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "ACTIVE"
+        ],
+        "to": "CLOSURE_REVIEW"
+      },
+      "preconditions": [
+        "Unique branch code; no hierarchy cycle; closing requires zero unresolved stock cash transit GL and payroll; effective dates cannot rewrite history"
+      ],
+      "independent_review": false
+    },
+    {
+      "feature_id": "M01-F02",
+      "method": "POST",
+      "path": "/api/v1/administration/branches/{id}/actions/close",
+      "action": "close",
+      "permission": "branches:close",
+      "roles": [
+        "Owner"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "evidence": {
+            "type": "string",
+            "format": "uuid",
+            "semantic": "server-issued scanned attachment ID"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "CLOSURE_REVIEW"
+        ],
+        "to": "CLOSED"
+      },
+      "preconditions": [
+        "Unique branch code; no hierarchy cycle; closing requires zero unresolved stock cash transit GL and payroll; effective dates cannot rewrite history"
+      ],
+      "independent_review": true
+    },
+    {
+      "feature_id": "M01-F03",
+      "method": "GET",
+      "path": "/api/v1/administration/locations",
+      "permission": "locations:read",
+      "roles": [
+        "Administrator",
+        "Stock Manager",
+        "Owner"
+      ],
+      "query": [
+        "branchId",
+        "kind",
+        "status",
+        "q",
+        "cursor",
+        "limit",
+        "sort",
+        "asOf"
+      ],
+      "response": "Page<ScopedSummary>; items, nextCursor, asOf, scope, freshness, allowedActions",
+      "errors": [
+        401,
+        403,
+        422,
+        429,
+        503
+      ]
+    },
+    {
+      "feature_id": "M01-F03",
+      "method": "GET",
+      "path": "/api/v1/administration/locations/{id}",
+      "permission": "locations:read",
+      "roles": [
+        "Administrator",
+        "Stock Manager",
+        "Owner"
+      ],
+      "response": "ScopedDetail; id, version, state, authorized fields, links, allowedActions, freshness",
+      "errors": [
+        401,
+        403,
+        404,
+        429,
+        503
+      ]
+    },
+    {
+      "feature_id": "M01-F03",
+      "method": "POST",
+      "path": "/api/v1/administration/locations",
+      "action": "create",
+      "permission": "locations:create",
+      "roles": [
+        "Administrator",
+        "Stock Manager"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "branchId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "parentId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "code": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "WAREHOUSE",
+              "SHOP",
+              "ZONE",
+              "AISLE",
+              "RACK",
+              "BIN"
+            ]
+          },
+          "address": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "operatingHours": {
+            "type": "object",
+            "semantic": "versioned typed domain object; never arbitrary executable code"
+          }
+        },
+        "required": [
+          "branchId",
+          "code",
+          "name",
+          "kind"
+        ],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "NEW"
+        ],
+        "to": "DRAFT"
+      },
+      "preconditions": [
+        "Unique code under parent; parent type compatible; no relocation of nonzero stock by master data edit; retire only with zero open obligations"
+      ],
+      "independent_review": false
+    },
+    {
+      "feature_id": "M01-F03",
+      "method": "POST",
+      "path": "/api/v1/administration/locations/{id}/actions/edit-draft",
+      "action": "edit-draft",
+      "permission": "locations:edit-draft",
+      "roles": [
+        "Administrator",
+        "Stock Manager"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "branchId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "parentId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "code": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "WAREHOUSE",
+              "SHOP",
+              "ZONE",
+              "AISLE",
+              "RACK",
+              "BIN"
+            ]
+          },
+          "address": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "operatingHours": {
+            "type": "object",
+            "semantic": "versioned typed domain object; never arbitrary executable code"
+          }
+        },
+        "required": [
+          "branchId",
+          "code",
+          "name",
+          "kind"
+        ],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "DRAFT"
+        ],
+        "to": "DRAFT"
+      },
+      "preconditions": [
+        "Unique code under parent; parent type compatible; no relocation of nonzero stock by master data edit; retire only with zero open obligations"
+      ],
+      "independent_review": false
+    },
+    {
+      "feature_id": "M01-F03",
+      "method": "POST",
+      "path": "/api/v1/administration/locations/{id}/actions/submit",
+      "action": "submit",
+      "permission": "locations:submit",
+      "roles": [
+        "Administrator",
+        "Stock Manager"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "notes": {
+            "type": "string",
+            "maxLength": 255
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "DRAFT"
+        ],
+        "to": "REVIEW"
+      },
+      "preconditions": [
+        "Unique code under parent; parent type compatible; no relocation of nonzero stock by master data edit; retire only with zero open obligations"
+      ],
+      "independent_review": false
+    },
+    {
+      "feature_id": "M01-F03",
+      "method": "POST",
+      "path": "/api/v1/administration/locations/{id}/actions/approve",
+      "action": "approve",
+      "permission": "locations:approve",
+      "roles": [
+        "Owner",
+        "Stock Manager"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "evidence": {
+            "type": "string",
+            "format": "uuid",
+            "semantic": "server-issued scanned attachment ID"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "REVIEW"
+        ],
+        "to": "ACTIVE"
+      },
+      "preconditions": [
+        "Unique code under parent; parent type compatible; no relocation of nonzero stock by master data edit; retire only with zero open obligations"
+      ],
+      "independent_review": true
+    },
+    {
+      "feature_id": "M01-F03",
+      "method": "POST",
+      "path": "/api/v1/administration/locations/{id}/actions/retire",
+      "action": "retire",
+      "permission": "locations:retire",
+      "roles": [
+        "Administrator",
+        "Stock Manager"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "evidence": {
+            "type": "string",
+            "format": "uuid",
+            "semantic": "server-issued scanned attachment ID"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "ACTIVE"
+        ],
+        "to": "RETIRED"
+      },
+      "preconditions": [
+        "Unique code under parent; parent type compatible; no relocation of nonzero stock by master data edit; retire only with zero open obligations"
+      ],
+      "independent_review": false
+    },
+    {
+      "feature_id": "M01-F04",
+      "method": "GET",
+      "path": "/api/v1/administration/site-policies",
+      "permission": "site-policies:read",
+      "roles": [
+        "Administrator",
+        "Owner",
+        "Accountant"
+      ],
+      "query": [
+        "branchId",
+        "policyType",
+        "status",
+        "q",
+        "cursor",
+        "limit",
+        "sort",
+        "asOf"
+      ],
+      "response": "Page<ScopedSummary>; items, nextCursor, asOf, scope, freshness, allowedActions",
+      "errors": [
+        401,
+        403,
+        422,
+        429,
+        503
+      ]
+    },
+    {
+      "feature_id": "M01-F04",
+      "method": "GET",
+      "path": "/api/v1/administration/site-policies/{id}",
+      "permission": "site-policies:read",
+      "roles": [
+        "Administrator",
+        "Owner",
+        "Accountant"
+      ],
+      "response": "ScopedDetail; id, version, state, authorized fields, links, allowedActions, freshness",
+      "errors": [
+        401,
+        403,
+        404,
+        429,
+        503
+      ]
+    },
+    {
+      "feature_id": "M01-F04",
+      "method": "POST",
+      "path": "/api/v1/administration/site-policies",
+      "action": "create",
+      "permission": "site-policies:create",
+      "roles": [
+        "Administrator",
+        "Owner"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "branchId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "policyType": {
+            "type": "string",
+            "enum": [
+              "NUMBERING",
+              "PRICING",
+              "APPROVAL",
+              "HOURS",
+              "PRINT"
+            ]
+          },
+          "effectiveDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "settings": {
+            "type": "object",
+            "semantic": "versioned typed domain object; never arbitrary executable code"
+          }
+        },
+        "required": [
+          "branchId",
+          "policyType",
+          "effectiveDate",
+          "settings"
+        ],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "NEW"
+        ],
+        "to": "DRAFT"
+      },
+      "preconditions": [
+        "No overlapping active versions; fiscal sequence gaps explainable; default deny if policy missing; no backdating posted data"
+      ],
+      "independent_review": false
+    },
+    {
+      "feature_id": "M01-F04",
+      "method": "POST",
+      "path": "/api/v1/administration/site-policies/{id}/actions/edit-draft",
+      "action": "edit-draft",
+      "permission": "site-policies:edit-draft",
+      "roles": [
+        "Administrator",
+        "Owner"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "branchId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "policyType": {
+            "type": "string",
+            "enum": [
+              "NUMBERING",
+              "PRICING",
+              "APPROVAL",
+              "HOURS",
+              "PRINT"
+            ]
+          },
+          "effectiveDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "settings": {
+            "type": "object",
+            "semantic": "versioned typed domain object; never arbitrary executable code"
+          }
+        },
+        "required": [
+          "branchId",
+          "policyType",
+          "effectiveDate",
+          "settings"
+        ],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "DRAFT"
+        ],
+        "to": "DRAFT"
+      },
+      "preconditions": [
+        "No overlapping active versions; fiscal sequence gaps explainable; default deny if policy missing; no backdating posted data"
+      ],
+      "independent_review": false
+    },
+    {
+      "feature_id": "M01-F04",
+      "method": "POST",
+      "path": "/api/v1/administration/site-policies/{id}/actions/submit",
+      "action": "submit",
+      "permission": "site-policies:submit",
+      "roles": [
+        "Administrator",
+        "Owner"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "notes": {
+            "type": "string",
+            "maxLength": 255
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "DRAFT"
+        ],
+        "to": "REVIEW"
+      },
+      "preconditions": [
+        "No overlapping active versions; fiscal sequence gaps explainable; default deny if policy missing; no backdating posted data"
+      ],
+      "independent_review": false
+    },
+    {
+      "feature_id": "M01-F04",
+      "method": "POST",
+      "path": "/api/v1/administration/site-policies/{id}/actions/approve",
+      "action": "approve",
+      "permission": "site-policies:approve",
+      "roles": [
+        "Owner",
+        "Accountant"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "evidence": {
+            "type": "string",
+            "format": "uuid",
+            "semantic": "server-issued scanned attachment ID"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "REVIEW"
+        ],
+        "to": "ACTIVE"
+      },
+      "preconditions": [
+        "No overlapping active versions; fiscal sequence gaps explainable; default deny if policy missing; no backdating posted data"
+      ],
+      "independent_review": true
+    }
+  ],
+  "feature_tests": [
+    {
+      "id": "M01-F01-T01",
+      "feature_id": "M01-F01",
+      "type": "happy_path",
+      "given": "Authorized Owner with in-scope data and valid inputs, required reviewer independent",
+      "when": "Execute declared workflow through allowed transitions or query with scope and cutoff",
+      "then": "Activate version for new documents; read detail and audit agree, no unrelated state changes.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M01-F01-T02",
+      "feature_id": "M01-F01",
+      "type": "negative_authorization",
+      "given": "Authenticated user without action permission or with another branch/self ID",
+      "when": "Call direct API, guessed detail URL and export, bypassing UI",
+      "then": "403 or concealed 404, no mutation, no restricted field leakage; security event recorded without sensitive data.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M01-F01-T03",
+      "feature_id": "M01-F01",
+      "type": "validation_and_integrity",
+      "given": "Invalid field, invalid state, stale version or violation of domain guard",
+      "when": "Attempt action or inquiry through server contract",
+      "then": "Only one legal entity; currency fixed XAF after posting; historical fiscal snapshots immutable; reject unsafe request with field/problem details and no partial posting.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M01-F01-T04",
+      "feature_id": "M01-F01",
+      "type": "client_contract",
+      "given": "Desktop 1440, tablet 768, web 320, native Android/iOS representative device; English and French",
+      "when": "Open list/detail and permitted action; simulate slow network, error and offline",
+      "then": "Correct columns, responsive form, visible freshness, accessible labels, no overflow, no false confirmation, no prohibited action.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M01-F01-T05",
+      "feature_id": "M01-F01",
+      "type": "transaction_and_replay",
+      "given": "Two concurrent commands target same version; same command ID repeated after timeout",
+      "when": "Execute concurrently, then retry identical and altered payloads",
+      "then": "At most one committed effect, same result on exact retry, 409 on altered reuse or stale version; audit and financial/inventory effects reconcile.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M01-F01-T-APPROVE",
+      "feature_id": "M01-F01",
+      "type": "maker_checker",
+      "given": "Maker also has reviewer role",
+      "when": "Maker attempts approve directly",
+      "then": "Denied where independent approval required; no approval/posting change; different authorized reviewer required.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M01-F02-T01",
+      "feature_id": "M01-F02",
+      "type": "happy_path",
+      "given": "Authorized Owner with in-scope data and valid inputs, required reviewer independent",
+      "when": "Execute declared workflow through allowed transitions or query with scope and cutoff",
+      "then": "Close after reconciliation; read detail and audit agree, no unrelated state changes.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M01-F02-T02",
+      "feature_id": "M01-F02",
+      "type": "negative_authorization",
+      "given": "Authenticated user without action permission or with another branch/self ID",
+      "when": "Call direct API, guessed detail URL and export, bypassing UI",
+      "then": "403 or concealed 404, no mutation, no restricted field leakage; security event recorded without sensitive data.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M01-F02-T03",
+      "feature_id": "M01-F02",
+      "type": "validation_and_integrity",
+      "given": "Invalid field, invalid state, stale version or violation of domain guard",
+      "when": "Attempt action or inquiry through server contract",
+      "then": "Unique branch code; no hierarchy cycle; closing requires zero unresolved stock cash transit GL and payroll; effective dates cannot rewrite history; reject unsafe request with field/problem details and no partial posting.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M01-F02-T04",
+      "feature_id": "M01-F02",
+      "type": "client_contract",
+      "given": "Desktop 1440, tablet 768, web 320, native Android/iOS representative device; English and French",
+      "when": "Open list/detail and permitted action; simulate slow network, error and offline",
+      "then": "Correct columns, responsive form, visible freshness, accessible labels, no overflow, no false confirmation, no prohibited action.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M01-F02-T05",
+      "feature_id": "M01-F02",
+      "type": "transaction_and_replay",
+      "given": "Two concurrent commands target same version; same command ID repeated after timeout",
+      "when": "Execute concurrently, then retry identical and altered payloads",
+      "then": "At most one committed effect, same result on exact retry, 409 on altered reuse or stale version; audit and financial/inventory effects reconcile.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M01-F02-T-APPROVE",
+      "feature_id": "M01-F02",
+      "type": "maker_checker",
+      "given": "Maker also has reviewer role",
+      "when": "Maker attempts approve directly",
+      "then": "Denied where independent approval required; no approval/posting change; different authorized reviewer required.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M01-F02-T-CLOSE",
+      "feature_id": "M01-F02",
+      "type": "maker_checker",
+      "given": "Maker also has reviewer role",
+      "when": "Maker attempts close directly",
+      "then": "Denied where independent approval required; no approval/posting change; different authorized reviewer required.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M01-F03-T01",
+      "feature_id": "M01-F03",
+      "type": "happy_path",
+      "given": "Authorized Administrator with in-scope data and valid inputs, required reviewer independent",
+      "when": "Execute declared workflow through allowed transitions or query with scope and cutoff",
+      "then": "Disable new postings; read detail and audit agree, no unrelated state changes.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M01-F03-T02",
+      "feature_id": "M01-F03",
+      "type": "negative_authorization",
+      "given": "Authenticated user without action permission or with another branch/self ID",
+      "when": "Call direct API, guessed detail URL and export, bypassing UI",
+      "then": "403 or concealed 404, no mutation, no restricted field leakage; security event recorded without sensitive data.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M01-F03-T03",
+      "feature_id": "M01-F03",
+      "type": "validation_and_integrity",
+      "given": "Invalid field, invalid state, stale version or violation of domain guard",
+      "when": "Attempt action or inquiry through server contract",
+      "then": "Unique code under parent; parent type compatible; no relocation of nonzero stock by master data edit; retire only with zero open obligations; reject unsafe request with field/problem details and no partial posting.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M01-F03-T04",
+      "feature_id": "M01-F03",
+      "type": "client_contract",
+      "given": "Desktop 1440, tablet 768, web 320, native Android/iOS representative device; English and French",
+      "when": "Open list/detail and permitted action; simulate slow network, error and offline",
+      "then": "Correct columns, responsive form, visible freshness, accessible labels, no overflow, no false confirmation, no prohibited action.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M01-F03-T05",
+      "feature_id": "M01-F03",
+      "type": "transaction_and_replay",
+      "given": "Two concurrent commands target same version; same command ID repeated after timeout",
+      "when": "Execute concurrently, then retry identical and altered payloads",
+      "then": "At most one committed effect, same result on exact retry, 409 on altered reuse or stale version; audit and financial/inventory effects reconcile.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M01-F03-T-APPROVE",
+      "feature_id": "M01-F03",
+      "type": "maker_checker",
+      "given": "Maker also has reviewer role",
+      "when": "Maker attempts approve directly",
+      "then": "Denied where independent approval required; no approval/posting change; different authorized reviewer required.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M01-F04-T01",
+      "feature_id": "M01-F04",
+      "type": "happy_path",
+      "given": "Authorized Administrator with in-scope data and valid inputs, required reviewer independent",
+      "when": "Execute declared workflow through allowed transitions or query with scope and cutoff",
+      "then": "Activate new effective version; read detail and audit agree, no unrelated state changes.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M01-F04-T02",
+      "feature_id": "M01-F04",
+      "type": "negative_authorization",
+      "given": "Authenticated user without action permission or with another branch/self ID",
+      "when": "Call direct API, guessed detail URL and export, bypassing UI",
+      "then": "403 or concealed 404, no mutation, no restricted field leakage; security event recorded without sensitive data.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M01-F04-T03",
+      "feature_id": "M01-F04",
+      "type": "validation_and_integrity",
+      "given": "Invalid field, invalid state, stale version or violation of domain guard",
+      "when": "Attempt action or inquiry through server contract",
+      "then": "No overlapping active versions; fiscal sequence gaps explainable; default deny if policy missing; no backdating posted data; reject unsafe request with field/problem details and no partial posting.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M01-F04-T04",
+      "feature_id": "M01-F04",
+      "type": "client_contract",
+      "given": "Desktop 1440, tablet 768, web 320, native Android/iOS representative device; English and French",
+      "when": "Open list/detail and permitted action; simulate slow network, error and offline",
+      "then": "Correct columns, responsive form, visible freshness, accessible labels, no overflow, no false confirmation, no prohibited action.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M01-F04-T05",
+      "feature_id": "M01-F04",
+      "type": "transaction_and_replay",
+      "given": "Two concurrent commands target same version; same command ID repeated after timeout",
+      "when": "Execute concurrently, then retry identical and altered payloads",
+      "then": "At most one committed effect, same result on exact retry, 409 on altered reuse or stale version; audit and financial/inventory effects reconcile.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M01-F04-T-APPROVE",
+      "feature_id": "M01-F04",
+      "type": "maker_checker",
+      "given": "Maker also has reviewer role",
+      "when": "Maker attempts approve directly",
+      "then": "Denied where independent approval required; no approval/posting change; different authorized reviewer required.",
+      "status": "NOT_RUN"
+    }
+  ]
+}

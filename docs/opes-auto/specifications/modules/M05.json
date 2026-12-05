@@ -1,0 +1,2298 @@
+{
+  "document": {
+    "id": "OPES-AUTO-SRS-001",
+    "version": "1.2.0",
+    "date": "2026-12-05",
+    "status": "Expanded engineering and UI/UX master specification; proposed baseline, not implemented or certified; supersedes v1.1.0",
+    "product": "OPES AUTO",
+    "subtitle": "Multi-branch Automotive Spare Parts ERP, HR, Payroll & SYSCOHADA Accounting",
+    "owner": "Opesware Technologies",
+    "normative_language": "MUST denotes an engineering requirement; SHOULD denotes a recommended default. Every production gate must have evidence.",
+    "parent_version": "1.1.0"
+  },
+  "module": {
+    "id": "M05",
+    "name": "Inventory Ledger & Availability",
+    "route": "/inventory/stock",
+    "roles": [
+      "Stock Manager",
+      "Warehouse Clerk",
+      "Owner",
+      "Auditor"
+    ],
+    "features": [
+      "Location/bin stock",
+      "lot/serial",
+      "saleable/quarantine/damaged/in-transit buckets",
+      "reservations",
+      "offline earmarks",
+      "cost history",
+      "movement history",
+      "as-of stock",
+      "barcode lookup",
+      "reorder points",
+      "immutable ledger",
+      "negative-stock block"
+    ],
+    "workflow": "Authorized source command → validate allocation and locks → append paired movement → update projection/journal → publish status",
+    "reports": [
+      "Stock by location",
+      "on-hand vs available",
+      "movements",
+      "valuation",
+      "aging",
+      "stockout",
+      "reconciliation"
+    ],
+    "collaborates_with": [
+      "M01",
+      "M02",
+      "M03"
+    ],
+    "feature_contract_ids": [
+      "M05-F01",
+      "M05-F02",
+      "M05-F03",
+      "M05-F04"
+    ],
+    "screen_contract_ids": [
+      "M05-F01-L",
+      "M05-F01-D",
+      "M05-F02-L",
+      "M05-F02-D",
+      "M05-F03-L",
+      "M05-F03-D",
+      "M05-F04-L",
+      "M05-F04-D"
+    ],
+    "feature_traceability": [
+      {
+        "baseline_feature": "Location/bin stock",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M05-F01",
+          "M05-F02",
+          "M05-F03",
+          "M05-F04"
+        ]
+      },
+      {
+        "baseline_feature": "lot/serial",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M05-F01",
+          "M05-F02",
+          "M05-F03",
+          "M05-F04"
+        ]
+      },
+      {
+        "baseline_feature": "saleable/quarantine/damaged/in-transit buckets",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M05-F01",
+          "M05-F02",
+          "M05-F03",
+          "M05-F04"
+        ]
+      },
+      {
+        "baseline_feature": "reservations",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M05-F01",
+          "M05-F02",
+          "M05-F03",
+          "M05-F04"
+        ]
+      },
+      {
+        "baseline_feature": "offline earmarks",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M05-F01",
+          "M05-F02",
+          "M05-F03",
+          "M05-F04"
+        ]
+      },
+      {
+        "baseline_feature": "cost history",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M05-F01",
+          "M05-F02",
+          "M05-F03",
+          "M05-F04"
+        ]
+      },
+      {
+        "baseline_feature": "movement history",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M05-F01",
+          "M05-F02",
+          "M05-F03",
+          "M05-F04"
+        ]
+      },
+      {
+        "baseline_feature": "as-of stock",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M05-F01",
+          "M05-F02",
+          "M05-F03",
+          "M05-F04"
+        ]
+      },
+      {
+        "baseline_feature": "barcode lookup",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M05-F01",
+          "M05-F02",
+          "M05-F03",
+          "M05-F04"
+        ]
+      },
+      {
+        "baseline_feature": "reorder points",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M05-F01",
+          "M05-F02",
+          "M05-F03",
+          "M05-F04"
+        ]
+      },
+      {
+        "baseline_feature": "immutable ledger",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M05-F01",
+          "M05-F02",
+          "M05-F03",
+          "M05-F04"
+        ]
+      },
+      {
+        "baseline_feature": "negative-stock block",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M05-F01",
+          "M05-F02",
+          "M05-F03",
+          "M05-F04"
+        ]
+      }
+    ]
+  },
+  "features": [
+    {
+      "id": "M05-F01",
+      "module_id": "M05",
+      "resource": "stock-positions",
+      "name": "Stock balance and as-of inquiry",
+      "primary_actors": [
+        "Stock Manager",
+        "Warehouse Clerk",
+        "Shop Employee",
+        "Owner",
+        "Auditor",
+        "Branch Manager",
+        "Salesperson",
+        "Cashier"
+      ],
+      "reviewers": [],
+      "purpose": "Stock balance and as-of inquiry",
+      "web_route": "/inventory/stock-positions",
+      "api_base": "/api/v1/inventory/stock-positions",
+      "fields": [
+        {
+          "name": "partId",
+          "label": "Part id",
+          "required": false,
+          "type_ref": "ref",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "widget": "reference-picker"
+        },
+        {
+          "name": "branchId",
+          "label": "Branch id",
+          "required": false,
+          "type_ref": "ref",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "widget": "reference-picker"
+        },
+        {
+          "name": "locationId",
+          "label": "Location id",
+          "required": false,
+          "type_ref": "ref",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "widget": "reference-picker"
+        },
+        {
+          "name": "binId",
+          "label": "Bin id",
+          "required": false,
+          "type_ref": "ref",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "widget": "reference-picker"
+        },
+        {
+          "name": "bucket",
+          "label": "Bucket",
+          "required": false,
+          "type_ref": "enum(SALEABLE/QUARANTINE/DAMAGED/HOLD/TRANSIT)",
+          "schema": {
+            "type": "string",
+            "enum": [
+              "SALEABLE",
+              "QUARANTINE",
+              "DAMAGED",
+              "HOLD",
+              "TRANSIT"
+            ]
+          },
+          "widget": "select"
+        },
+        {
+          "name": "asOf",
+          "label": "As of",
+          "required": false,
+          "type_ref": "dt",
+          "schema": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "widget": "datetime"
+        }
+      ],
+      "states": [
+        "VIEW"
+      ],
+      "actions": [
+        {
+          "action": "query",
+          "label": "Query",
+          "allowed_from": [
+            "ANY_AUTHORIZED"
+          ],
+          "next_state": "VIEW",
+          "actors": [
+            "Stock Manager",
+            "Warehouse Clerk",
+            "Shop Employee",
+            "Owner",
+            "Auditor",
+            "Branch Manager",
+            "Salesperson",
+            "Cashier"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Read authoritative scoped ledger projection and freshness",
+          "input_fields": [
+            {
+              "name": "partId",
+              "label": "Part id",
+              "required": false,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "branchId",
+              "label": "Branch id",
+              "required": false,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "locationId",
+              "label": "Location id",
+              "required": false,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "binId",
+              "label": "Bin id",
+              "required": false,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "bucket",
+              "label": "Bucket",
+              "required": false,
+              "type_ref": "enum(SALEABLE/QUARANTINE/DAMAGED/HOLD/TRANSIT)",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "SALEABLE",
+                  "QUARANTINE",
+                  "DAMAGED",
+                  "HOLD",
+                  "TRANSIT"
+                ]
+              },
+              "widget": "select"
+            },
+            {
+              "name": "asOf",
+              "label": "As of",
+              "required": false,
+              "type_ref": "dt",
+              "schema": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "widget": "datetime"
+            }
+          ],
+          "independent_review": false,
+          "online_required": false,
+          "idempotency": "Read only; stable cursor and as-of watermark",
+          "guards": [
+            "No update endpoint; availability excludes reservations and unreconciled grants; cost restricted; as-of time uses posting sequence and timezone"
+          ]
+        }
+      ],
+      "business_guards": [
+        "No update endpoint",
+        "availability excludes reservations and unreconciled grants",
+        "cost restricted",
+        "as-of time uses posting sequence and timezone"
+      ],
+      "screen_ids": [
+        "M05-F01-L",
+        "M05-F01-D"
+      ],
+      "mobile": {
+        "mode": "cache",
+        "route": "/(app)/inventory/stock-positions",
+        "detail_route": "/(app)/inventory/stock-positions/[id]",
+        "behavior": "Scoped cached read, timestamp visible; no cost/payroll cache unless explicitly approved; read-only while disconnected."
+      },
+      "data_contract": {
+        "ownership": "M05",
+        "storage": "Read projection from owning domain; no independent balance or transaction table",
+        "common_columns": [
+          "id UUID",
+          "version BIGINT",
+          "business_id UUID",
+          "branch_id UUID where scoped",
+          "location_id UUID where scoped",
+          "created_by UUID",
+          "created_at TIMESTAMPTZ",
+          "updated_at TIMESTAMPTZ",
+          "state",
+          "correlation_id UUID"
+        ],
+        "fields": [
+          {
+            "name": "partId",
+            "label": "Part id",
+            "required": false,
+            "type_ref": "ref",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "widget": "reference-picker"
+          },
+          {
+            "name": "branchId",
+            "label": "Branch id",
+            "required": false,
+            "type_ref": "ref",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "widget": "reference-picker"
+          },
+          {
+            "name": "locationId",
+            "label": "Location id",
+            "required": false,
+            "type_ref": "ref",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "widget": "reference-picker"
+          },
+          {
+            "name": "binId",
+            "label": "Bin id",
+            "required": false,
+            "type_ref": "ref",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "widget": "reference-picker"
+          },
+          {
+            "name": "bucket",
+            "label": "Bucket",
+            "required": false,
+            "type_ref": "enum(SALEABLE/QUARANTINE/DAMAGED/HOLD/TRANSIT)",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "SALEABLE",
+                "QUARANTINE",
+                "DAMAGED",
+                "HOLD",
+                "TRANSIT"
+              ]
+            },
+            "widget": "select"
+          },
+          {
+            "name": "asOf",
+            "label": "As of",
+            "required": false,
+            "type_ref": "dt",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "widget": "datetime"
+          }
+        ],
+        "constraints": [
+          "FKs for referenced domain IDs; validate same legal entity and authorized location",
+          "NOT NULL required fields (draft exceptions only as explicitly permitted)",
+          "UNIQUE business key per applicable domain; idempotency record unique on actor/device + key",
+          "Separate child line table for lines, indexed FK, exact decimal numeric; no arbitrary floating point",
+          "Posted facts append-only; projection rebuilt from source; versioned master data effective-dated",
+          "No update endpoint; availability excludes reservations and unreconciled grants; cost restricted; as-of time uses posting sequence and timezone"
+        ]
+      },
+      "reports_and_links": [
+        "Stock by location",
+        "on-hand vs available",
+        "movements",
+        "valuation",
+        "aging",
+        "stockout",
+        "reconciliation"
+      ],
+      "dependencies": [
+        "M01",
+        "M02",
+        "M03"
+      ],
+      "baseline_features_retained": [
+        "Location/bin stock",
+        "lot/serial",
+        "saleable/quarantine/damaged/in-transit buckets",
+        "reservations",
+        "offline earmarks",
+        "cost history",
+        "movement history",
+        "as-of stock",
+        "barcode lookup",
+        "reorder points",
+        "immutable ledger",
+        "negative-stock block"
+      ]
+    },
+    {
+      "id": "M05-F02",
+      "module_id": "M05",
+      "resource": "stock-movements",
+      "name": "Movement ledger and trace",
+      "primary_actors": [
+        "Stock Manager",
+        "Warehouse Clerk",
+        "Shop Employee",
+        "Owner",
+        "Auditor",
+        "Accountant"
+      ],
+      "reviewers": [],
+      "purpose": "Movement ledger and trace",
+      "web_route": "/inventory/stock-movements",
+      "api_base": "/api/v1/inventory/stock-movements",
+      "fields": [
+        {
+          "name": "partId",
+          "label": "Part id",
+          "required": false,
+          "type_ref": "ref",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "widget": "reference-picker"
+        },
+        {
+          "name": "locationId",
+          "label": "Location id",
+          "required": false,
+          "type_ref": "ref",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "widget": "reference-picker"
+        },
+        {
+          "name": "documentId",
+          "label": "Document id",
+          "required": false,
+          "type_ref": "ref",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "widget": "reference-picker"
+        },
+        {
+          "name": "fromDate",
+          "label": "From date",
+          "required": false,
+          "type_ref": "date",
+          "schema": {
+            "type": "string",
+            "format": "date"
+          },
+          "widget": "date"
+        },
+        {
+          "name": "toDate",
+          "label": "To date",
+          "required": false,
+          "type_ref": "date",
+          "schema": {
+            "type": "string",
+            "format": "date"
+          },
+          "widget": "date"
+        }
+      ],
+      "states": [
+        "VIEW"
+      ],
+      "actions": [
+        {
+          "action": "query",
+          "label": "Query",
+          "allowed_from": [
+            "ANY_AUTHORIZED"
+          ],
+          "next_state": "VIEW",
+          "actors": [
+            "Stock Manager",
+            "Warehouse Clerk",
+            "Shop Employee",
+            "Owner",
+            "Auditor",
+            "Accountant"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Show source destination actor approval quantities and posting references",
+          "input_fields": [
+            {
+              "name": "partId",
+              "label": "Part id",
+              "required": false,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "locationId",
+              "label": "Location id",
+              "required": false,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "documentId",
+              "label": "Document id",
+              "required": false,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "fromDate",
+              "label": "From date",
+              "required": false,
+              "type_ref": "date",
+              "schema": {
+                "type": "string",
+                "format": "date"
+              },
+              "widget": "date"
+            },
+            {
+              "name": "toDate",
+              "label": "To date",
+              "required": false,
+              "type_ref": "date",
+              "schema": {
+                "type": "string",
+                "format": "date"
+              },
+              "widget": "date"
+            }
+          ],
+          "independent_review": false,
+          "online_required": false,
+          "idempotency": "Read only; stable cursor and as-of watermark",
+          "guards": [
+            "Immutable; no create from this screen; source document scoped separately; costs permission gated"
+          ]
+        }
+      ],
+      "business_guards": [
+        "Immutable",
+        "no create from this screen",
+        "source document scoped separately",
+        "costs permission gated"
+      ],
+      "screen_ids": [
+        "M05-F02-L",
+        "M05-F02-D"
+      ],
+      "mobile": {
+        "mode": "cache",
+        "route": "/(app)/inventory/stock-movements",
+        "detail_route": "/(app)/inventory/stock-movements/[id]",
+        "behavior": "Scoped cached read, timestamp visible; no cost/payroll cache unless explicitly approved; read-only while disconnected."
+      },
+      "data_contract": {
+        "ownership": "M05",
+        "storage": "Read projection from owning domain; no independent balance or transaction table",
+        "common_columns": [
+          "id UUID",
+          "version BIGINT",
+          "business_id UUID",
+          "branch_id UUID where scoped",
+          "location_id UUID where scoped",
+          "created_by UUID",
+          "created_at TIMESTAMPTZ",
+          "updated_at TIMESTAMPTZ",
+          "state",
+          "correlation_id UUID"
+        ],
+        "fields": [
+          {
+            "name": "partId",
+            "label": "Part id",
+            "required": false,
+            "type_ref": "ref",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "widget": "reference-picker"
+          },
+          {
+            "name": "locationId",
+            "label": "Location id",
+            "required": false,
+            "type_ref": "ref",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "widget": "reference-picker"
+          },
+          {
+            "name": "documentId",
+            "label": "Document id",
+            "required": false,
+            "type_ref": "ref",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "widget": "reference-picker"
+          },
+          {
+            "name": "fromDate",
+            "label": "From date",
+            "required": false,
+            "type_ref": "date",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "widget": "date"
+          },
+          {
+            "name": "toDate",
+            "label": "To date",
+            "required": false,
+            "type_ref": "date",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "widget": "date"
+          }
+        ],
+        "constraints": [
+          "FKs for referenced domain IDs; validate same legal entity and authorized location",
+          "NOT NULL required fields (draft exceptions only as explicitly permitted)",
+          "UNIQUE business key per applicable domain; idempotency record unique on actor/device + key",
+          "Separate child line table for lines, indexed FK, exact decimal numeric; no arbitrary floating point",
+          "Posted facts append-only; projection rebuilt from source; versioned master data effective-dated",
+          "Immutable; no create from this screen; source document scoped separately; costs permission gated"
+        ]
+      },
+      "reports_and_links": [
+        "Stock by location",
+        "on-hand vs available",
+        "movements",
+        "valuation",
+        "aging",
+        "stockout",
+        "reconciliation"
+      ],
+      "dependencies": [
+        "M01",
+        "M02",
+        "M03"
+      ],
+      "baseline_features_retained": [
+        "Location/bin stock",
+        "lot/serial",
+        "saleable/quarantine/damaged/in-transit buckets",
+        "reservations",
+        "offline earmarks",
+        "cost history",
+        "movement history",
+        "as-of stock",
+        "barcode lookup",
+        "reorder points",
+        "immutable ledger",
+        "negative-stock block"
+      ]
+    },
+    {
+      "id": "M05-F03",
+      "module_id": "M05",
+      "resource": "stock-reservations",
+      "name": "Reservation inquiry and expiry",
+      "primary_actors": [
+        "Stock Manager",
+        "Warehouse Clerk",
+        "Shop Employee",
+        "Owner",
+        "Auditor"
+      ],
+      "reviewers": [],
+      "purpose": "Reservation inquiry and expiry",
+      "web_route": "/inventory/stock-reservations",
+      "api_base": "/api/v1/inventory/stock-reservations",
+      "fields": [
+        {
+          "name": "partId",
+          "label": "Part id",
+          "required": false,
+          "type_ref": "ref",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "widget": "reference-picker"
+        },
+        {
+          "name": "locationId",
+          "label": "Location id",
+          "required": false,
+          "type_ref": "ref",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "widget": "reference-picker"
+        },
+        {
+          "name": "sourceId",
+          "label": "Source id",
+          "required": false,
+          "type_ref": "ref",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "widget": "reference-picker"
+        }
+      ],
+      "states": [
+        "VIEW"
+      ],
+      "actions": [
+        {
+          "action": "query",
+          "label": "Query",
+          "allowed_from": [
+            "ANY_AUTHORIZED"
+          ],
+          "next_state": "VIEW",
+          "actors": [
+            "Stock Manager",
+            "Warehouse Clerk",
+            "Shop Employee",
+            "Owner",
+            "Auditor"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Show active and consumed reservations linked to originating documents",
+          "input_fields": [
+            {
+              "name": "partId",
+              "label": "Part id",
+              "required": false,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "locationId",
+              "label": "Location id",
+              "required": false,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "sourceId",
+              "label": "Source id",
+              "required": false,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            }
+          ],
+          "independent_review": false,
+          "online_required": false,
+          "idempotency": "Read only; stable cursor and as-of watermark",
+          "guards": [
+            "Expiry performed by originating module command/job under lock; grant allocations cannot be reclaimed by expiry alone"
+          ]
+        }
+      ],
+      "business_guards": [
+        "Expiry performed by originating module command/job under lock",
+        "grant allocations cannot be reclaimed by expiry alone"
+      ],
+      "screen_ids": [
+        "M05-F03-L",
+        "M05-F03-D"
+      ],
+      "mobile": {
+        "mode": "cache",
+        "route": "/(app)/inventory/stock-reservations",
+        "detail_route": "/(app)/inventory/stock-reservations/[id]",
+        "behavior": "Scoped cached read, timestamp visible; no cost/payroll cache unless explicitly approved; read-only while disconnected."
+      },
+      "data_contract": {
+        "ownership": "M05",
+        "storage": "Read projection from owning domain; no independent balance or transaction table",
+        "common_columns": [
+          "id UUID",
+          "version BIGINT",
+          "business_id UUID",
+          "branch_id UUID where scoped",
+          "location_id UUID where scoped",
+          "created_by UUID",
+          "created_at TIMESTAMPTZ",
+          "updated_at TIMESTAMPTZ",
+          "state",
+          "correlation_id UUID"
+        ],
+        "fields": [
+          {
+            "name": "partId",
+            "label": "Part id",
+            "required": false,
+            "type_ref": "ref",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "widget": "reference-picker"
+          },
+          {
+            "name": "locationId",
+            "label": "Location id",
+            "required": false,
+            "type_ref": "ref",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "widget": "reference-picker"
+          },
+          {
+            "name": "sourceId",
+            "label": "Source id",
+            "required": false,
+            "type_ref": "ref",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "widget": "reference-picker"
+          }
+        ],
+        "constraints": [
+          "FKs for referenced domain IDs; validate same legal entity and authorized location",
+          "NOT NULL required fields (draft exceptions only as explicitly permitted)",
+          "UNIQUE business key per applicable domain; idempotency record unique on actor/device + key",
+          "Separate child line table for lines, indexed FK, exact decimal numeric; no arbitrary floating point",
+          "Posted facts append-only; projection rebuilt from source; versioned master data effective-dated",
+          "Expiry performed by originating module command/job under lock; grant allocations cannot be reclaimed by expiry alone"
+        ]
+      },
+      "reports_and_links": [
+        "Stock by location",
+        "on-hand vs available",
+        "movements",
+        "valuation",
+        "aging",
+        "stockout",
+        "reconciliation"
+      ],
+      "dependencies": [
+        "M01",
+        "M02",
+        "M03"
+      ],
+      "baseline_features_retained": [
+        "Location/bin stock",
+        "lot/serial",
+        "saleable/quarantine/damaged/in-transit buckets",
+        "reservations",
+        "offline earmarks",
+        "cost history",
+        "movement history",
+        "as-of stock",
+        "barcode lookup",
+        "reorder points",
+        "immutable ledger",
+        "negative-stock block"
+      ]
+    },
+    {
+      "id": "M05-F04",
+      "module_id": "M05",
+      "resource": "traceability",
+      "name": "Lot serial and valuation inquiry",
+      "primary_actors": [
+        "Stock Manager",
+        "Warehouse Clerk",
+        "Owner",
+        "Auditor",
+        "Accountant"
+      ],
+      "reviewers": [],
+      "purpose": "Lot serial and valuation inquiry",
+      "web_route": "/inventory/traceability",
+      "api_base": "/api/v1/inventory/traceability",
+      "fields": [
+        {
+          "name": "partId",
+          "label": "Part id",
+          "required": false,
+          "type_ref": "ref",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "widget": "reference-picker"
+        },
+        {
+          "name": "lotNumber",
+          "label": "Lot number",
+          "required": false,
+          "type_ref": "s",
+          "schema": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "widget": "text"
+        },
+        {
+          "name": "serialNumber",
+          "label": "Serial number",
+          "required": false,
+          "type_ref": "s",
+          "schema": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "widget": "text"
+        },
+        {
+          "name": "asOf",
+          "label": "As of",
+          "required": false,
+          "type_ref": "dt",
+          "schema": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "widget": "datetime"
+        }
+      ],
+      "states": [
+        "VIEW"
+      ],
+      "actions": [
+        {
+          "action": "query",
+          "label": "Query",
+          "allowed_from": [
+            "ANY_AUTHORIZED"
+          ],
+          "next_state": "VIEW",
+          "actors": [
+            "Stock Manager",
+            "Warehouse Clerk",
+            "Owner",
+            "Auditor",
+            "Accountant"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Trace inbound to current bucket and outgoing documents; valuation restricted",
+          "input_fields": [
+            {
+              "name": "partId",
+              "label": "Part id",
+              "required": false,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "lotNumber",
+              "label": "Lot number",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "serialNumber",
+              "label": "Serial number",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "asOf",
+              "label": "As of",
+              "required": false,
+              "type_ref": "dt",
+              "schema": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "widget": "datetime"
+            }
+          ],
+          "independent_review": false,
+          "online_required": false,
+          "idempotency": "Read only; stable cursor and as-of watermark",
+          "guards": [
+            "Serial globally unique per product; not more than one live bucket; physical trace never altered by cost correction"
+          ]
+        }
+      ],
+      "business_guards": [
+        "Serial globally unique per product",
+        "not more than one live bucket",
+        "physical trace never altered by cost correction"
+      ],
+      "screen_ids": [
+        "M05-F04-L",
+        "M05-F04-D"
+      ],
+      "mobile": {
+        "mode": "cache",
+        "route": "/(app)/inventory/traceability",
+        "detail_route": "/(app)/inventory/traceability/[id]",
+        "behavior": "Scoped cached read, timestamp visible; no cost/payroll cache unless explicitly approved; read-only while disconnected."
+      },
+      "data_contract": {
+        "ownership": "M05",
+        "storage": "Read projection from owning domain; no independent balance or transaction table",
+        "common_columns": [
+          "id UUID",
+          "version BIGINT",
+          "business_id UUID",
+          "branch_id UUID where scoped",
+          "location_id UUID where scoped",
+          "created_by UUID",
+          "created_at TIMESTAMPTZ",
+          "updated_at TIMESTAMPTZ",
+          "state",
+          "correlation_id UUID"
+        ],
+        "fields": [
+          {
+            "name": "partId",
+            "label": "Part id",
+            "required": false,
+            "type_ref": "ref",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "widget": "reference-picker"
+          },
+          {
+            "name": "lotNumber",
+            "label": "Lot number",
+            "required": false,
+            "type_ref": "s",
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            },
+            "widget": "text"
+          },
+          {
+            "name": "serialNumber",
+            "label": "Serial number",
+            "required": false,
+            "type_ref": "s",
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            },
+            "widget": "text"
+          },
+          {
+            "name": "asOf",
+            "label": "As of",
+            "required": false,
+            "type_ref": "dt",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "widget": "datetime"
+          }
+        ],
+        "constraints": [
+          "FKs for referenced domain IDs; validate same legal entity and authorized location",
+          "NOT NULL required fields (draft exceptions only as explicitly permitted)",
+          "UNIQUE business key per applicable domain; idempotency record unique on actor/device + key",
+          "Separate child line table for lines, indexed FK, exact decimal numeric; no arbitrary floating point",
+          "Posted facts append-only; projection rebuilt from source; versioned master data effective-dated",
+          "Serial globally unique per product; not more than one live bucket; physical trace never altered by cost correction"
+        ]
+      },
+      "reports_and_links": [
+        "Stock by location",
+        "on-hand vs available",
+        "movements",
+        "valuation",
+        "aging",
+        "stockout",
+        "reconciliation"
+      ],
+      "dependencies": [
+        "M01",
+        "M02",
+        "M03"
+      ],
+      "baseline_features_retained": [
+        "Location/bin stock",
+        "lot/serial",
+        "saleable/quarantine/damaged/in-transit buckets",
+        "reservations",
+        "offline earmarks",
+        "cost history",
+        "movement history",
+        "as-of stock",
+        "barcode lookup",
+        "reorder points",
+        "immutable ledger",
+        "negative-stock block"
+      ]
+    }
+  ],
+  "screens": [
+    {
+      "module_id": "M05",
+      "feature_id": "M05-F01",
+      "title": "Stock balance and as-of inquiry",
+      "icon": "Boxes",
+      "roles": [
+        "Stock Manager",
+        "Warehouse Clerk",
+        "Shop Employee",
+        "Owner",
+        "Auditor",
+        "Branch Manager",
+        "Salesperson",
+        "Cashier"
+      ],
+      "scope": "company/branch/location/self plus field ACL and server permittedActions",
+      "state_contract": "UX-STATE-01",
+      "accessibility": "UX-A11Y-01",
+      "mobile_mode": "cache",
+      "id": "M05-F01-L",
+      "type": "list_or_inquiry",
+      "route": "/inventory/stock-positions",
+      "layout": "UX-LIST-01",
+      "columns": [
+        {
+          "field": "partId",
+          "label": "Part id",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "locationId",
+          "label": "Location id",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "binId",
+          "label": "Bin id",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "bucket",
+          "label": "Bucket",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": false,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "onHand",
+          "label": "On hand",
+          "align": "right",
+          "sortable": true,
+          "mobile_priority": false,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "reserved",
+          "label": "Reserved",
+          "align": "right",
+          "sortable": true,
+          "mobile_priority": false,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "available",
+          "label": "Available",
+          "align": "right",
+          "sortable": true,
+          "mobile_priority": false,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "lastSyncAt",
+          "label": "Last sync at",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": false,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        }
+      ],
+      "filters": [
+        {
+          "field": "branchId",
+          "control": "typed picker from domain schema",
+          "server_side": true
+        },
+        {
+          "field": "locationId",
+          "control": "typed picker from domain schema",
+          "server_side": true
+        },
+        {
+          "field": "partId",
+          "control": "typed picker from domain schema",
+          "server_side": true
+        },
+        {
+          "field": "bucket",
+          "control": "typed picker from domain schema",
+          "server_side": true
+        }
+      ],
+      "primary_action": null,
+      "row_action": "Open detail if allowed",
+      "empty_copy": "No records match your filters. Clear filters or start an authorized action.",
+      "default_page_size": 25,
+      "sort": "stable domain timestamp desc then ID; master data label asc then ID"
+    },
+    {
+      "module_id": "M05",
+      "feature_id": "M05-F01",
+      "title": "Stock balance and as-of inquiry",
+      "icon": "Boxes",
+      "roles": [
+        "Stock Manager",
+        "Warehouse Clerk",
+        "Shop Employee",
+        "Owner",
+        "Auditor",
+        "Branch Manager",
+        "Salesperson",
+        "Cashier"
+      ],
+      "scope": "company/branch/location/self plus field ACL and server permittedActions",
+      "state_contract": "UX-STATE-01",
+      "accessibility": "UX-A11Y-01",
+      "mobile_mode": "cache",
+      "id": "M05-F01-D",
+      "type": "detail",
+      "route": "/inventory/stock-positions/:id",
+      "layout": "UX-DETAIL-01",
+      "header_fields": [
+        "partId",
+        "locationId",
+        "binId"
+      ],
+      "tabs": [
+        {
+          "label": "Overview",
+          "fields": [
+            "partId",
+            "branchId",
+            "locationId",
+            "binId",
+            "bucket",
+            "asOf",
+            "partId",
+            "locationId",
+            "binId",
+            "bucket",
+            "onHand",
+            "reserved",
+            "available",
+            "lastSyncAt"
+          ]
+        },
+        {
+          "label": "History",
+          "content": "Scoped audit and state timeline; before/after redacted"
+        },
+        {
+          "label": "Related records",
+          "content": "Authorized linked source documents, approvals, postings and exceptions"
+        }
+      ],
+      "actions": [],
+      "read_only": true
+    },
+    {
+      "module_id": "M05",
+      "feature_id": "M05-F02",
+      "title": "Movement ledger and trace",
+      "icon": "Boxes",
+      "roles": [
+        "Stock Manager",
+        "Warehouse Clerk",
+        "Shop Employee",
+        "Owner",
+        "Auditor",
+        "Accountant"
+      ],
+      "scope": "company/branch/location/self plus field ACL and server permittedActions",
+      "state_contract": "UX-STATE-01",
+      "accessibility": "UX-A11Y-01",
+      "mobile_mode": "cache",
+      "id": "M05-F02-L",
+      "type": "list_or_inquiry",
+      "route": "/inventory/stock-movements",
+      "layout": "UX-LIST-01",
+      "columns": [
+        {
+          "field": "movementRef",
+          "label": "Movement ref",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "partId",
+          "label": "Part id",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "source",
+          "label": "Source",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "destination",
+          "label": "Destination",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": false,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "quantity",
+          "label": "Quantity",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": false,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "postedAt",
+          "label": "Posted at",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": false,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "actorId",
+          "label": "Actor id",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": false,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        }
+      ],
+      "filters": [
+        {
+          "field": "partId",
+          "control": "typed picker from domain schema",
+          "server_side": true
+        },
+        {
+          "field": "locationId",
+          "control": "typed picker from domain schema",
+          "server_side": true
+        },
+        {
+          "field": "fromDate",
+          "control": "typed picker from domain schema",
+          "server_side": true
+        },
+        {
+          "field": "toDate",
+          "control": "typed picker from domain schema",
+          "server_side": true
+        }
+      ],
+      "primary_action": null,
+      "row_action": "Open detail if allowed",
+      "empty_copy": "No records match your filters. Clear filters or start an authorized action.",
+      "default_page_size": 25,
+      "sort": "stable domain timestamp desc then ID; master data label asc then ID"
+    },
+    {
+      "module_id": "M05",
+      "feature_id": "M05-F02",
+      "title": "Movement ledger and trace",
+      "icon": "Boxes",
+      "roles": [
+        "Stock Manager",
+        "Warehouse Clerk",
+        "Shop Employee",
+        "Owner",
+        "Auditor",
+        "Accountant"
+      ],
+      "scope": "company/branch/location/self plus field ACL and server permittedActions",
+      "state_contract": "UX-STATE-01",
+      "accessibility": "UX-A11Y-01",
+      "mobile_mode": "cache",
+      "id": "M05-F02-D",
+      "type": "detail",
+      "route": "/inventory/stock-movements/:id",
+      "layout": "UX-DETAIL-01",
+      "header_fields": [
+        "movementRef",
+        "partId",
+        "source"
+      ],
+      "tabs": [
+        {
+          "label": "Overview",
+          "fields": [
+            "partId",
+            "locationId",
+            "documentId",
+            "fromDate",
+            "toDate",
+            "movementRef",
+            "partId",
+            "source",
+            "destination",
+            "quantity",
+            "postedAt",
+            "actorId"
+          ]
+        },
+        {
+          "label": "History",
+          "content": "Scoped audit and state timeline; before/after redacted"
+        },
+        {
+          "label": "Related records",
+          "content": "Authorized linked source documents, approvals, postings and exceptions"
+        }
+      ],
+      "actions": [],
+      "read_only": true
+    },
+    {
+      "module_id": "M05",
+      "feature_id": "M05-F03",
+      "title": "Reservation inquiry and expiry",
+      "icon": "Boxes",
+      "roles": [
+        "Stock Manager",
+        "Warehouse Clerk",
+        "Shop Employee",
+        "Owner",
+        "Auditor"
+      ],
+      "scope": "company/branch/location/self plus field ACL and server permittedActions",
+      "state_contract": "UX-STATE-01",
+      "accessibility": "UX-A11Y-01",
+      "mobile_mode": "cache",
+      "id": "M05-F03-L",
+      "type": "list_or_inquiry",
+      "route": "/inventory/stock-reservations",
+      "layout": "UX-LIST-01",
+      "columns": [
+        {
+          "field": "partId",
+          "label": "Part id",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "locationId",
+          "label": "Location id",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "sourceId",
+          "label": "Source id",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "reservedQty",
+          "label": "Reserved qty",
+          "align": "right",
+          "sortable": true,
+          "mobile_priority": false,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "expiresAt",
+          "label": "Expires at",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": false,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "status",
+          "label": "Status",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        }
+      ],
+      "filters": [
+        {
+          "field": "locationId",
+          "control": "typed picker from domain schema",
+          "server_side": true
+        },
+        {
+          "field": "status",
+          "control": "typed picker from domain schema",
+          "server_side": true
+        }
+      ],
+      "primary_action": null,
+      "row_action": "Open detail if allowed",
+      "empty_copy": "No records match your filters. Clear filters or start an authorized action.",
+      "default_page_size": 25,
+      "sort": "stable domain timestamp desc then ID; master data label asc then ID"
+    },
+    {
+      "module_id": "M05",
+      "feature_id": "M05-F03",
+      "title": "Reservation inquiry and expiry",
+      "icon": "Boxes",
+      "roles": [
+        "Stock Manager",
+        "Warehouse Clerk",
+        "Shop Employee",
+        "Owner",
+        "Auditor"
+      ],
+      "scope": "company/branch/location/self plus field ACL and server permittedActions",
+      "state_contract": "UX-STATE-01",
+      "accessibility": "UX-A11Y-01",
+      "mobile_mode": "cache",
+      "id": "M05-F03-D",
+      "type": "detail",
+      "route": "/inventory/stock-reservations/:id",
+      "layout": "UX-DETAIL-01",
+      "header_fields": [
+        "partId",
+        "locationId",
+        "sourceId",
+        "status"
+      ],
+      "tabs": [
+        {
+          "label": "Overview",
+          "fields": [
+            "partId",
+            "locationId",
+            "sourceId",
+            "partId",
+            "locationId",
+            "sourceId",
+            "reservedQty",
+            "expiresAt",
+            "status"
+          ]
+        },
+        {
+          "label": "History",
+          "content": "Scoped audit and state timeline; before/after redacted"
+        },
+        {
+          "label": "Related records",
+          "content": "Authorized linked source documents, approvals, postings and exceptions"
+        }
+      ],
+      "actions": [],
+      "read_only": true
+    },
+    {
+      "module_id": "M05",
+      "feature_id": "M05-F04",
+      "title": "Lot serial and valuation inquiry",
+      "icon": "Boxes",
+      "roles": [
+        "Stock Manager",
+        "Warehouse Clerk",
+        "Owner",
+        "Auditor",
+        "Accountant"
+      ],
+      "scope": "company/branch/location/self plus field ACL and server permittedActions",
+      "state_contract": "UX-STATE-01",
+      "accessibility": "UX-A11Y-01",
+      "mobile_mode": "cache",
+      "id": "M05-F04-L",
+      "type": "list_or_inquiry",
+      "route": "/inventory/traceability",
+      "layout": "UX-LIST-01",
+      "columns": [
+        {
+          "field": "partId",
+          "label": "Part id",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "lotNumber",
+          "label": "Lot number",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "serialNumber",
+          "label": "Serial number",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "locationId",
+          "label": "Location id",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": false,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "status",
+          "label": "Status",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        }
+      ],
+      "filters": [
+        {
+          "field": "partId",
+          "control": "typed picker from domain schema",
+          "server_side": true
+        },
+        {
+          "field": "locationId",
+          "control": "typed picker from domain schema",
+          "server_side": true
+        },
+        {
+          "field": "status",
+          "control": "typed picker from domain schema",
+          "server_side": true
+        }
+      ],
+      "primary_action": null,
+      "row_action": "Open detail if allowed",
+      "empty_copy": "No records match your filters. Clear filters or start an authorized action.",
+      "default_page_size": 25,
+      "sort": "stable domain timestamp desc then ID; master data label asc then ID"
+    },
+    {
+      "module_id": "M05",
+      "feature_id": "M05-F04",
+      "title": "Lot serial and valuation inquiry",
+      "icon": "Boxes",
+      "roles": [
+        "Stock Manager",
+        "Warehouse Clerk",
+        "Owner",
+        "Auditor",
+        "Accountant"
+      ],
+      "scope": "company/branch/location/self plus field ACL and server permittedActions",
+      "state_contract": "UX-STATE-01",
+      "accessibility": "UX-A11Y-01",
+      "mobile_mode": "cache",
+      "id": "M05-F04-D",
+      "type": "detail",
+      "route": "/inventory/traceability/:id",
+      "layout": "UX-DETAIL-01",
+      "header_fields": [
+        "partId",
+        "lotNumber",
+        "serialNumber",
+        "status"
+      ],
+      "tabs": [
+        {
+          "label": "Overview",
+          "fields": [
+            "partId",
+            "lotNumber",
+            "serialNumber",
+            "asOf",
+            "partId",
+            "lotNumber",
+            "serialNumber",
+            "locationId",
+            "status"
+          ]
+        },
+        {
+          "label": "History",
+          "content": "Scoped audit and state timeline; before/after redacted"
+        },
+        {
+          "label": "Related records",
+          "content": "Authorized linked source documents, approvals, postings and exceptions"
+        }
+      ],
+      "actions": [],
+      "read_only": true
+    }
+  ],
+  "api_operations": [
+    {
+      "feature_id": "M05-F01",
+      "method": "GET",
+      "path": "/api/v1/inventory/stock-positions",
+      "permission": "stock-positions:read",
+      "roles": [
+        "Stock Manager",
+        "Warehouse Clerk",
+        "Shop Employee",
+        "Owner",
+        "Auditor",
+        "Branch Manager",
+        "Salesperson",
+        "Cashier"
+      ],
+      "query": [
+        "branchId",
+        "locationId",
+        "partId",
+        "bucket",
+        "q",
+        "cursor",
+        "limit",
+        "sort",
+        "asOf"
+      ],
+      "response": "Page<ScopedSummary>; items, nextCursor, asOf, scope, freshness, allowedActions",
+      "errors": [
+        401,
+        403,
+        422,
+        429,
+        503
+      ]
+    },
+    {
+      "feature_id": "M05-F01",
+      "method": "GET",
+      "path": "/api/v1/inventory/stock-positions/{id}",
+      "permission": "stock-positions:read",
+      "roles": [
+        "Stock Manager",
+        "Warehouse Clerk",
+        "Shop Employee",
+        "Owner",
+        "Auditor",
+        "Branch Manager",
+        "Salesperson",
+        "Cashier"
+      ],
+      "response": "ScopedDetail; id, version, state, authorized fields, links, allowedActions, freshness",
+      "errors": [
+        401,
+        403,
+        404,
+        429,
+        503
+      ]
+    },
+    {
+      "feature_id": "M05-F02",
+      "method": "GET",
+      "path": "/api/v1/inventory/stock-movements",
+      "permission": "stock-movements:read",
+      "roles": [
+        "Stock Manager",
+        "Warehouse Clerk",
+        "Shop Employee",
+        "Owner",
+        "Auditor",
+        "Accountant"
+      ],
+      "query": [
+        "partId",
+        "locationId",
+        "fromDate",
+        "toDate",
+        "q",
+        "cursor",
+        "limit",
+        "sort",
+        "asOf"
+      ],
+      "response": "Page<ScopedSummary>; items, nextCursor, asOf, scope, freshness, allowedActions",
+      "errors": [
+        401,
+        403,
+        422,
+        429,
+        503
+      ]
+    },
+    {
+      "feature_id": "M05-F02",
+      "method": "GET",
+      "path": "/api/v1/inventory/stock-movements/{id}",
+      "permission": "stock-movements:read",
+      "roles": [
+        "Stock Manager",
+        "Warehouse Clerk",
+        "Shop Employee",
+        "Owner",
+        "Auditor",
+        "Accountant"
+      ],
+      "response": "ScopedDetail; id, version, state, authorized fields, links, allowedActions, freshness",
+      "errors": [
+        401,
+        403,
+        404,
+        429,
+        503
+      ]
+    },
+    {
+      "feature_id": "M05-F03",
+      "method": "GET",
+      "path": "/api/v1/inventory/stock-reservations",
+      "permission": "stock-reservations:read",
+      "roles": [
+        "Stock Manager",
+        "Warehouse Clerk",
+        "Shop Employee",
+        "Owner",
+        "Auditor"
+      ],
+      "query": [
+        "locationId",
+        "status",
+        "q",
+        "cursor",
+        "limit",
+        "sort",
+        "asOf"
+      ],
+      "response": "Page<ScopedSummary>; items, nextCursor, asOf, scope, freshness, allowedActions",
+      "errors": [
+        401,
+        403,
+        422,
+        429,
+        503
+      ]
+    },
+    {
+      "feature_id": "M05-F03",
+      "method": "GET",
+      "path": "/api/v1/inventory/stock-reservations/{id}",
+      "permission": "stock-reservations:read",
+      "roles": [
+        "Stock Manager",
+        "Warehouse Clerk",
+        "Shop Employee",
+        "Owner",
+        "Auditor"
+      ],
+      "response": "ScopedDetail; id, version, state, authorized fields, links, allowedActions, freshness",
+      "errors": [
+        401,
+        403,
+        404,
+        429,
+        503
+      ]
+    },
+    {
+      "feature_id": "M05-F04",
+      "method": "GET",
+      "path": "/api/v1/inventory/traceability",
+      "permission": "traceability:read",
+      "roles": [
+        "Stock Manager",
+        "Warehouse Clerk",
+        "Owner",
+        "Auditor",
+        "Accountant"
+      ],
+      "query": [
+        "partId",
+        "locationId",
+        "status",
+        "q",
+        "cursor",
+        "limit",
+        "sort",
+        "asOf"
+      ],
+      "response": "Page<ScopedSummary>; items, nextCursor, asOf, scope, freshness, allowedActions",
+      "errors": [
+        401,
+        403,
+        422,
+        429,
+        503
+      ]
+    },
+    {
+      "feature_id": "M05-F04",
+      "method": "GET",
+      "path": "/api/v1/inventory/traceability/{id}",
+      "permission": "traceability:read",
+      "roles": [
+        "Stock Manager",
+        "Warehouse Clerk",
+        "Owner",
+        "Auditor",
+        "Accountant"
+      ],
+      "response": "ScopedDetail; id, version, state, authorized fields, links, allowedActions, freshness",
+      "errors": [
+        401,
+        403,
+        404,
+        429,
+        503
+      ]
+    }
+  ],
+  "feature_tests": [
+    {
+      "id": "M05-F01-T01",
+      "feature_id": "M05-F01",
+      "type": "happy_path",
+      "given": "Authorized Stock Manager with in-scope data and valid inputs, required reviewer independent",
+      "when": "Execute declared workflow through allowed transitions or query with scope and cutoff",
+      "then": "Read authoritative scoped ledger projection and freshness; read detail and audit agree, no unrelated state changes.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M05-F01-T02",
+      "feature_id": "M05-F01",
+      "type": "negative_authorization",
+      "given": "Authenticated user without action permission or with another branch/self ID",
+      "when": "Call direct API, guessed detail URL and export, bypassing UI",
+      "then": "403 or concealed 404, no mutation, no restricted field leakage; security event recorded without sensitive data.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M05-F01-T03",
+      "feature_id": "M05-F01",
+      "type": "validation_and_integrity",
+      "given": "Invalid field, invalid state, stale version or violation of domain guard",
+      "when": "Attempt action or inquiry through server contract",
+      "then": "No update endpoint; availability excludes reservations and unreconciled grants; cost restricted; as-of time uses posting sequence and timezone; reject unsafe request with field/problem details and no partial posting.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M05-F01-T04",
+      "feature_id": "M05-F01",
+      "type": "client_contract",
+      "given": "Desktop 1440, tablet 768, web 320, native Android/iOS representative device; English and French",
+      "when": "Open list/detail and permitted action; simulate slow network, error and offline",
+      "then": "Correct columns, responsive form, visible freshness, accessible labels, no overflow, no false confirmation, no prohibited action.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M05-F02-T01",
+      "feature_id": "M05-F02",
+      "type": "happy_path",
+      "given": "Authorized Stock Manager with in-scope data and valid inputs, required reviewer independent",
+      "when": "Execute declared workflow through allowed transitions or query with scope and cutoff",
+      "then": "Show source destination actor approval quantities and posting references; read detail and audit agree, no unrelated state changes.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M05-F02-T02",
+      "feature_id": "M05-F02",
+      "type": "negative_authorization",
+      "given": "Authenticated user without action permission or with another branch/self ID",
+      "when": "Call direct API, guessed detail URL and export, bypassing UI",
+      "then": "403 or concealed 404, no mutation, no restricted field leakage; security event recorded without sensitive data.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M05-F02-T03",
+      "feature_id": "M05-F02",
+      "type": "validation_and_integrity",
+      "given": "Invalid field, invalid state, stale version or violation of domain guard",
+      "when": "Attempt action or inquiry through server contract",
+      "then": "Immutable; no create from this screen; source document scoped separately; costs permission gated; reject unsafe request with field/problem details and no partial posting.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M05-F02-T04",
+      "feature_id": "M05-F02",
+      "type": "client_contract",
+      "given": "Desktop 1440, tablet 768, web 320, native Android/iOS representative device; English and French",
+      "when": "Open list/detail and permitted action; simulate slow network, error and offline",
+      "then": "Correct columns, responsive form, visible freshness, accessible labels, no overflow, no false confirmation, no prohibited action.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M05-F03-T01",
+      "feature_id": "M05-F03",
+      "type": "happy_path",
+      "given": "Authorized Stock Manager with in-scope data and valid inputs, required reviewer independent",
+      "when": "Execute declared workflow through allowed transitions or query with scope and cutoff",
+      "then": "Show active and consumed reservations linked to originating documents; read detail and audit agree, no unrelated state changes.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M05-F03-T02",
+      "feature_id": "M05-F03",
+      "type": "negative_authorization",
+      "given": "Authenticated user without action permission or with another branch/self ID",
+      "when": "Call direct API, guessed detail URL and export, bypassing UI",
+      "then": "403 or concealed 404, no mutation, no restricted field leakage; security event recorded without sensitive data.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M05-F03-T03",
+      "feature_id": "M05-F03",
+      "type": "validation_and_integrity",
+      "given": "Invalid field, invalid state, stale version or violation of domain guard",
+      "when": "Attempt action or inquiry through server contract",
+      "then": "Expiry performed by originating module command/job under lock; grant allocations cannot be reclaimed by expiry alone; reject unsafe request with field/problem details and no partial posting.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M05-F03-T04",
+      "feature_id": "M05-F03",
+      "type": "client_contract",
+      "given": "Desktop 1440, tablet 768, web 320, native Android/iOS representative device; English and French",
+      "when": "Open list/detail and permitted action; simulate slow network, error and offline",
+      "then": "Correct columns, responsive form, visible freshness, accessible labels, no overflow, no false confirmation, no prohibited action.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M05-F04-T01",
+      "feature_id": "M05-F04",
+      "type": "happy_path",
+      "given": "Authorized Stock Manager with in-scope data and valid inputs, required reviewer independent",
+      "when": "Execute declared workflow through allowed transitions or query with scope and cutoff",
+      "then": "Trace inbound to current bucket and outgoing documents; valuation restricted; read detail and audit agree, no unrelated state changes.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M05-F04-T02",
+      "feature_id": "M05-F04",
+      "type": "negative_authorization",
+      "given": "Authenticated user without action permission or with another branch/self ID",
+      "when": "Call direct API, guessed detail URL and export, bypassing UI",
+      "then": "403 or concealed 404, no mutation, no restricted field leakage; security event recorded without sensitive data.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M05-F04-T03",
+      "feature_id": "M05-F04",
+      "type": "validation_and_integrity",
+      "given": "Invalid field, invalid state, stale version or violation of domain guard",
+      "when": "Attempt action or inquiry through server contract",
+      "then": "Serial globally unique per product; not more than one live bucket; physical trace never altered by cost correction; reject unsafe request with field/problem details and no partial posting.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M05-F04-T04",
+      "feature_id": "M05-F04",
+      "type": "client_contract",
+      "given": "Desktop 1440, tablet 768, web 320, native Android/iOS representative device; English and French",
+      "when": "Open list/detail and permitted action; simulate slow network, error and offline",
+      "then": "Correct columns, responsive form, visible freshness, accessible labels, no overflow, no false confirmation, no prohibited action.",
+      "status": "NOT_RUN"
+    }
+  ]
+}

@@ -1,0 +1,4009 @@
+{
+  "document": {
+    "id": "OPES-AUTO-SRS-001",
+    "version": "1.2.0",
+    "date": "2026-12-05",
+    "status": "Expanded engineering and UI/UX master specification; proposed baseline, not implemented or certified; supersedes v1.1.0",
+    "product": "OPES AUTO",
+    "subtitle": "Multi-branch Automotive Spare Parts ERP, HR, Payroll & SYSCOHADA Accounting",
+    "owner": "Opesware Technologies",
+    "normative_language": "MUST denotes an engineering requirement; SHOULD denotes a recommended default. Every production gate must have evidence.",
+    "parent_version": "1.1.0"
+  },
+  "module": {
+    "id": "M06",
+    "name": "Transfer Requests & Approvals",
+    "route": "/transfers",
+    "roles": [
+      "Shop Manager",
+      "Shop Employee",
+      "Stock Manager",
+      "Owner"
+    ],
+    "features": [
+      "Stock request",
+      "sourcing suggestions",
+      "quantity approval/partial approval",
+      "reservation",
+      "change invalidation",
+      "cancellation",
+      "multi-line approval",
+      "delegation",
+      "reason",
+      "linked documents",
+      "status timeline",
+      "notifications"
+    ],
+    "workflow": "Shop requests → stock manager approves or rejects → reserve source stock → dispatch and receive through M07 → resolve discrepancies",
+    "reports": [
+      "Pending approvals",
+      "transfer turnaround",
+      "transfer history",
+      "fill rates",
+      "approvals by employee"
+    ],
+    "collaborates_with": [
+      "M05",
+      "M02"
+    ],
+    "feature_contract_ids": [
+      "M06-F01",
+      "M06-F02",
+      "M06-F03"
+    ],
+    "screen_contract_ids": [
+      "M06-F01-L",
+      "M06-F01-D",
+      "M06-F01-A",
+      "M06-F02-L",
+      "M06-F02-D",
+      "M06-F03-L",
+      "M06-F03-D",
+      "M06-F03-A"
+    ],
+    "feature_traceability": [
+      {
+        "baseline_feature": "Stock request",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M06-F01",
+          "M06-F02",
+          "M06-F03"
+        ]
+      },
+      {
+        "baseline_feature": "sourcing suggestions",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M06-F01",
+          "M06-F02",
+          "M06-F03"
+        ]
+      },
+      {
+        "baseline_feature": "quantity approval/partial approval",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M06-F01",
+          "M06-F02",
+          "M06-F03"
+        ]
+      },
+      {
+        "baseline_feature": "reservation",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M06-F01",
+          "M06-F02",
+          "M06-F03"
+        ]
+      },
+      {
+        "baseline_feature": "change invalidation",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M06-F01",
+          "M06-F02",
+          "M06-F03"
+        ]
+      },
+      {
+        "baseline_feature": "cancellation",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M06-F01",
+          "M06-F02",
+          "M06-F03"
+        ]
+      },
+      {
+        "baseline_feature": "multi-line approval",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M06-F01",
+          "M06-F02",
+          "M06-F03"
+        ]
+      },
+      {
+        "baseline_feature": "delegation",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M06-F01",
+          "M06-F02",
+          "M06-F03"
+        ]
+      },
+      {
+        "baseline_feature": "reason",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M06-F01",
+          "M06-F02",
+          "M06-F03"
+        ]
+      },
+      {
+        "baseline_feature": "linked documents",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M06-F01",
+          "M06-F02",
+          "M06-F03"
+        ]
+      },
+      {
+        "baseline_feature": "status timeline",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M06-F01",
+          "M06-F02",
+          "M06-F03"
+        ]
+      },
+      {
+        "baseline_feature": "notifications",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M06-F01",
+          "M06-F02",
+          "M06-F03"
+        ]
+      }
+    ]
+  },
+  "features": [
+    {
+      "id": "M06-F01",
+      "module_id": "M06",
+      "resource": "transfers",
+      "name": "Transfer requests and approvals",
+      "primary_actors": [
+        "Shop Employee",
+        "Warehouse Clerk",
+        "Stock Manager",
+        "Branch Manager",
+        "Shop Manager"
+      ],
+      "reviewers": [
+        "Stock Manager",
+        "Deputy Stock Manager",
+        "Owner"
+      ],
+      "purpose": "Transfer requests and approvals",
+      "web_route": "/inventory/transfers",
+      "api_base": "/api/v1/inventory/transfers",
+      "fields": [
+        {
+          "name": "sourceLocationId",
+          "label": "Source location id",
+          "required": false,
+          "type_ref": "ref",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "widget": "reference-picker"
+        },
+        {
+          "name": "destinationLocationId",
+          "label": "Destination location id",
+          "required": true,
+          "type_ref": "ref",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "widget": "reference-picker"
+        },
+        {
+          "name": "lines",
+          "label": "Lines",
+          "required": true,
+          "type_ref": "lines(partId:ref!,requestedQty:qty!,uom:s!)",
+          "schema": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "properties": {
+                "partId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "requestedQty": {
+                  "type": "string",
+                  "pattern": "^\\d+(\\.\\d{1,6})?$",
+                  "semantic": "strictly positive"
+                },
+                "uom": {
+                  "type": "string",
+                  "maxLength": 255
+                }
+              },
+              "required": [
+                "partId",
+                "requestedQty",
+                "uom"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "widget": "line-editor",
+          "line_fields": [
+            {
+              "name": "partId",
+              "label": "Part id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "requestedQty",
+              "label": "Requested qty",
+              "required": true,
+              "type_ref": "qty",
+              "schema": {
+                "type": "string",
+                "pattern": "^\\d+(\\.\\d{1,6})?$",
+                "semantic": "strictly positive"
+              },
+              "widget": "decimal"
+            },
+            {
+              "name": "uom",
+              "label": "Uom",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ]
+        },
+        {
+          "name": "neededOn",
+          "label": "Needed on",
+          "required": false,
+          "type_ref": "date",
+          "schema": {
+            "type": "string",
+            "format": "date"
+          },
+          "widget": "date"
+        },
+        {
+          "name": "reason",
+          "label": "Reason",
+          "required": true,
+          "type_ref": "s",
+          "schema": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "widget": "text"
+        }
+      ],
+      "states": [
+        "DRAFT",
+        "SUBMITTED",
+        "APPROVED",
+        "REJECTED",
+        "CANCELLED",
+        "PARTIALLY_APPROVED"
+      ],
+      "actions": [
+        {
+          "action": "create",
+          "label": "Create",
+          "allowed_from": [
+            "NEW"
+          ],
+          "next_state": "DRAFT",
+          "actors": [
+            "Shop Employee",
+            "Warehouse Clerk",
+            "Stock Manager",
+            "Branch Manager",
+            "Shop Manager"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Prepare request without stock effect",
+          "input_fields": [
+            {
+              "name": "sourceLocationId",
+              "label": "Source location id",
+              "required": false,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "destinationLocationId",
+              "label": "Destination location id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "lines",
+              "label": "Lines",
+              "required": true,
+              "type_ref": "lines(partId:ref!,requestedQty:qty!,uom:s!)",
+              "schema": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "partId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "requestedQty": {
+                      "type": "string",
+                      "pattern": "^\\d+(\\.\\d{1,6})?$",
+                      "semantic": "strictly positive"
+                    },
+                    "uom": {
+                      "type": "string",
+                      "maxLength": 255
+                    }
+                  },
+                  "required": [
+                    "partId",
+                    "requestedQty",
+                    "uom"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "widget": "line-editor",
+              "line_fields": [
+                {
+                  "name": "partId",
+                  "label": "Part id",
+                  "required": true,
+                  "type_ref": "ref",
+                  "schema": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "widget": "reference-picker"
+                },
+                {
+                  "name": "requestedQty",
+                  "label": "Requested qty",
+                  "required": true,
+                  "type_ref": "qty",
+                  "schema": {
+                    "type": "string",
+                    "pattern": "^\\d+(\\.\\d{1,6})?$",
+                    "semantic": "strictly positive"
+                  },
+                  "widget": "decimal"
+                },
+                {
+                  "name": "uom",
+                  "label": "Uom",
+                  "required": true,
+                  "type_ref": "s",
+                  "schema": {
+                    "type": "string",
+                    "maxLength": 255
+                  },
+                  "widget": "text"
+                }
+              ]
+            },
+            {
+              "name": "neededOn",
+              "label": "Needed on",
+              "required": false,
+              "type_ref": "date",
+              "schema": {
+                "type": "string",
+                "format": "date"
+              },
+              "widget": "date"
+            },
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "Approval exact version and line quantities; source != destination; partial approval supported; cancel cannot undo dispatched quantity; requester != approver"
+          ],
+          "offline_capture": "Encrypted local draft/evidence only; no authoritative state or stock effect before sync, except separately signed grant commands under activated bounded policy."
+        },
+        {
+          "action": "edit-draft",
+          "label": "Save draft",
+          "allowed_from": [
+            "DRAFT"
+          ],
+          "next_state": "DRAFT",
+          "actors": [
+            "Shop Employee",
+            "Warehouse Clerk",
+            "Stock Manager",
+            "Branch Manager",
+            "Shop Manager"
+          ],
+          "executor": "authenticated human",
+          "effect": "Update only draft fields with optimistic version; record change history; no posting.",
+          "input_fields": [
+            {
+              "name": "sourceLocationId",
+              "label": "Source location id",
+              "required": false,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "destinationLocationId",
+              "label": "Destination location id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "lines",
+              "label": "Lines",
+              "required": true,
+              "type_ref": "lines(partId:ref!,requestedQty:qty!,uom:s!)",
+              "schema": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "partId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "requestedQty": {
+                      "type": "string",
+                      "pattern": "^\\d+(\\.\\d{1,6})?$",
+                      "semantic": "strictly positive"
+                    },
+                    "uom": {
+                      "type": "string",
+                      "maxLength": 255
+                    }
+                  },
+                  "required": [
+                    "partId",
+                    "requestedQty",
+                    "uom"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "widget": "line-editor",
+              "line_fields": [
+                {
+                  "name": "partId",
+                  "label": "Part id",
+                  "required": true,
+                  "type_ref": "ref",
+                  "schema": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "widget": "reference-picker"
+                },
+                {
+                  "name": "requestedQty",
+                  "label": "Requested qty",
+                  "required": true,
+                  "type_ref": "qty",
+                  "schema": {
+                    "type": "string",
+                    "pattern": "^\\d+(\\.\\d{1,6})?$",
+                    "semantic": "strictly positive"
+                  },
+                  "widget": "decimal"
+                },
+                {
+                  "name": "uom",
+                  "label": "Uom",
+                  "required": true,
+                  "type_ref": "s",
+                  "schema": {
+                    "type": "string",
+                    "maxLength": 255
+                  },
+                  "widget": "text"
+                }
+              ]
+            },
+            {
+              "name": "neededOn",
+              "label": "Needed on",
+              "required": false,
+              "type_ref": "date",
+              "schema": {
+                "type": "string",
+                "format": "date"
+              },
+              "widget": "date"
+            },
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key, payload hash and expected version",
+          "guards": [
+            "Approval exact version and line quantities; source != destination; partial approval supported; cancel cannot undo dispatched quantity; requester != approver"
+          ]
+        },
+        {
+          "action": "submit",
+          "label": "Submit",
+          "allowed_from": [
+            "DRAFT"
+          ],
+          "next_state": "SUBMITTED",
+          "actors": [
+            "Shop Employee",
+            "Warehouse Clerk",
+            "Stock Manager",
+            "Branch Manager",
+            "Shop Manager"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Route to independent stock approver",
+          "input_fields": [
+            {
+              "name": "notes",
+              "label": "Notes",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "Approval exact version and line quantities; source != destination; partial approval supported; cancel cannot undo dispatched quantity; requester != approver"
+          ]
+        },
+        {
+          "action": "approve",
+          "label": "Approve",
+          "allowed_from": [
+            "SUBMITTED"
+          ],
+          "next_state": "APPROVED",
+          "actors": [
+            "Stock Manager",
+            "Deputy Stock Manager"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Reserve approved quantities atomically and record rejected remainder",
+          "input_fields": [
+            {
+              "name": "sourceLocationId",
+              "label": "Source location id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "lines",
+              "label": "Lines",
+              "required": true,
+              "type_ref": "lines(lineId:ref!,approvedQty:qty0!,reason:s)",
+              "schema": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "lineId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "approvedQty": {
+                      "type": "string",
+                      "pattern": "^\\d+(\\.\\d{1,6})?$",
+                      "semantic": "nonnegative"
+                    },
+                    "reason": {
+                      "type": "string",
+                      "maxLength": 255
+                    }
+                  },
+                  "required": [
+                    "lineId",
+                    "approvedQty"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "widget": "line-editor",
+              "line_fields": [
+                {
+                  "name": "lineId",
+                  "label": "Line id",
+                  "required": true,
+                  "type_ref": "ref",
+                  "schema": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "widget": "reference-picker"
+                },
+                {
+                  "name": "approvedQty",
+                  "label": "Approved qty",
+                  "required": true,
+                  "type_ref": "qty0",
+                  "schema": {
+                    "type": "string",
+                    "pattern": "^\\d+(\\.\\d{1,6})?$",
+                    "semantic": "nonnegative"
+                  },
+                  "widget": "decimal"
+                },
+                {
+                  "name": "reason",
+                  "label": "Reason",
+                  "required": false,
+                  "type_ref": "s",
+                  "schema": {
+                    "type": "string",
+                    "maxLength": 255
+                  },
+                  "widget": "text"
+                }
+              ]
+            },
+            {
+              "name": "expiresAt",
+              "label": "Expires at",
+              "required": true,
+              "type_ref": "dt",
+              "schema": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "widget": "datetime"
+            }
+          ],
+          "independent_review": true,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "Approval exact version and line quantities; source != destination; partial approval supported; cancel cannot undo dispatched quantity; requester != approver"
+          ]
+        },
+        {
+          "action": "reject",
+          "label": "Reject",
+          "allowed_from": [
+            "SUBMITTED"
+          ],
+          "next_state": "REJECTED",
+          "actors": [
+            "Stock Manager",
+            "Deputy Stock Manager"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Record reason without movement",
+          "input_fields": [
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "evidence",
+              "label": "Evidence",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "independent_review": true,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "Approval exact version and line quantities; source != destination; partial approval supported; cancel cannot undo dispatched quantity; requester != approver"
+          ]
+        },
+        {
+          "action": "cancel",
+          "label": "Cancel",
+          "allowed_from": [
+            "DRAFT",
+            "SUBMITTED",
+            "APPROVED",
+            "PARTIALLY_APPROVED"
+          ],
+          "next_state": "CANCELLED",
+          "actors": [
+            "Stock Manager",
+            "Deputy Stock Manager"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Release only undisbursed reservations",
+          "input_fields": [
+            {
+              "name": "lines",
+              "label": "Lines",
+              "required": true,
+              "type_ref": "lines(lineId:ref!,qty:qty!)",
+              "schema": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "lineId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "qty": {
+                      "type": "string",
+                      "pattern": "^\\d+(\\.\\d{1,6})?$",
+                      "semantic": "strictly positive"
+                    }
+                  },
+                  "required": [
+                    "lineId",
+                    "qty"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "widget": "line-editor",
+              "line_fields": [
+                {
+                  "name": "lineId",
+                  "label": "Line id",
+                  "required": true,
+                  "type_ref": "ref",
+                  "schema": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "widget": "reference-picker"
+                },
+                {
+                  "name": "qty",
+                  "label": "Qty",
+                  "required": true,
+                  "type_ref": "qty",
+                  "schema": {
+                    "type": "string",
+                    "pattern": "^\\d+(\\.\\d{1,6})?$",
+                    "semantic": "strictly positive"
+                  },
+                  "widget": "decimal"
+                }
+              ]
+            },
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "Approval exact version and line quantities; source != destination; partial approval supported; cancel cannot undo dispatched quantity; requester != approver"
+          ]
+        }
+      ],
+      "business_guards": [
+        "Approval exact version and line quantities",
+        "source != destination",
+        "partial approval supported",
+        "cancel cannot undo dispatched quantity",
+        "requester != approver"
+      ],
+      "screen_ids": [
+        "M06-F01-L",
+        "M06-F01-D",
+        "M06-F01-A"
+      ],
+      "mobile": {
+        "mode": "draft",
+        "route": "/(app)/inventory/transfers",
+        "detail_route": "/(app)/inventory/transfers/[id]",
+        "behavior": "Encrypted local draft where permitted; server rechecks current policy on submit; never posted offline."
+      },
+      "data_contract": {
+        "ownership": "M06",
+        "storage": "Versioned domain aggregate or source-linked command record; persist only owning domain data; reuse baseline entity tables and migrations where already defined",
+        "common_columns": [
+          "id UUID",
+          "version BIGINT",
+          "business_id UUID",
+          "branch_id UUID where scoped",
+          "location_id UUID where scoped",
+          "created_by UUID",
+          "created_at TIMESTAMPTZ",
+          "updated_at TIMESTAMPTZ",
+          "state",
+          "correlation_id UUID"
+        ],
+        "fields": [
+          {
+            "name": "sourceLocationId",
+            "label": "Source location id",
+            "required": false,
+            "type_ref": "ref",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "widget": "reference-picker"
+          },
+          {
+            "name": "destinationLocationId",
+            "label": "Destination location id",
+            "required": true,
+            "type_ref": "ref",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "widget": "reference-picker"
+          },
+          {
+            "name": "lines",
+            "label": "Lines",
+            "required": true,
+            "type_ref": "lines(partId:ref!,requestedQty:qty!,uom:s!)",
+            "schema": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "properties": {
+                  "partId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "requestedQty": {
+                    "type": "string",
+                    "pattern": "^\\d+(\\.\\d{1,6})?$",
+                    "semantic": "strictly positive"
+                  },
+                  "uom": {
+                    "type": "string",
+                    "maxLength": 255
+                  }
+                },
+                "required": [
+                  "partId",
+                  "requestedQty",
+                  "uom"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "widget": "line-editor",
+            "line_fields": [
+              {
+                "name": "partId",
+                "label": "Part id",
+                "required": true,
+                "type_ref": "ref",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "widget": "reference-picker"
+              },
+              {
+                "name": "requestedQty",
+                "label": "Requested qty",
+                "required": true,
+                "type_ref": "qty",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^\\d+(\\.\\d{1,6})?$",
+                  "semantic": "strictly positive"
+                },
+                "widget": "decimal"
+              },
+              {
+                "name": "uom",
+                "label": "Uom",
+                "required": true,
+                "type_ref": "s",
+                "schema": {
+                  "type": "string",
+                  "maxLength": 255
+                },
+                "widget": "text"
+              }
+            ]
+          },
+          {
+            "name": "neededOn",
+            "label": "Needed on",
+            "required": false,
+            "type_ref": "date",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "widget": "date"
+          },
+          {
+            "name": "reason",
+            "label": "Reason",
+            "required": true,
+            "type_ref": "s",
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            },
+            "widget": "text"
+          }
+        ],
+        "constraints": [
+          "FKs for referenced domain IDs; validate same legal entity and authorized location",
+          "NOT NULL required fields (draft exceptions only as explicitly permitted)",
+          "UNIQUE business key per applicable domain; idempotency record unique on actor/device + key",
+          "Separate child line table for lines, indexed FK, exact decimal numeric; no arbitrary floating point",
+          "Posted facts append-only; projection rebuilt from source; versioned master data effective-dated",
+          "Approval exact version and line quantities; source != destination; partial approval supported; cancel cannot undo dispatched quantity; requester != approver"
+        ]
+      },
+      "reports_and_links": [
+        "Pending approvals",
+        "transfer turnaround",
+        "transfer history",
+        "fill rates",
+        "approvals by employee"
+      ],
+      "dependencies": [
+        "M05",
+        "M02"
+      ],
+      "baseline_features_retained": [
+        "Stock request",
+        "sourcing suggestions",
+        "quantity approval/partial approval",
+        "reservation",
+        "change invalidation",
+        "cancellation",
+        "multi-line approval",
+        "delegation",
+        "reason",
+        "linked documents",
+        "status timeline",
+        "notifications"
+      ]
+    },
+    {
+      "id": "M06-F02",
+      "module_id": "M06",
+      "resource": "transfer-sourcing",
+      "name": "Transfer sourcing and shortage suggestions",
+      "primary_actors": [
+        "Stock Manager",
+        "Branch Manager",
+        "Shop Manager"
+      ],
+      "reviewers": [],
+      "purpose": "Transfer sourcing and shortage suggestions",
+      "web_route": "/inventory/transfer-sourcing",
+      "api_base": "/api/v1/inventory/transfer-sourcing",
+      "fields": [
+        {
+          "name": "destinationLocationId",
+          "label": "Destination location id",
+          "required": true,
+          "type_ref": "ref",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "widget": "reference-picker"
+        },
+        {
+          "name": "partId",
+          "label": "Part id",
+          "required": true,
+          "type_ref": "ref",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "widget": "reference-picker"
+        },
+        {
+          "name": "quantity",
+          "label": "Quantity",
+          "required": true,
+          "type_ref": "qty",
+          "schema": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,6})?$",
+            "semantic": "strictly positive"
+          },
+          "widget": "decimal"
+        }
+      ],
+      "states": [
+        "VIEW"
+      ],
+      "actions": [
+        {
+          "action": "query",
+          "label": "Query",
+          "allowed_from": [
+            "ANY_AUTHORIZED"
+          ],
+          "next_state": "VIEW",
+          "actors": [
+            "Stock Manager",
+            "Branch Manager",
+            "Shop Manager"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Rank eligible sources by available quantity lead time and freshness",
+          "input_fields": [
+            {
+              "name": "destinationLocationId",
+              "label": "Destination location id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "partId",
+              "label": "Part id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "quantity",
+              "label": "Quantity",
+              "required": true,
+              "type_ref": "qty",
+              "schema": {
+                "type": "string",
+                "pattern": "^\\d+(\\.\\d{1,6})?$",
+                "semantic": "strictly positive"
+              },
+              "widget": "decimal"
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "Read only; stable cursor and as-of watermark",
+          "guards": [
+            "Suggestions never reserve; hide disallowed source details from shop staff; stale source excluded from automatic suggestions"
+          ]
+        }
+      ],
+      "business_guards": [
+        "Suggestions never reserve",
+        "hide disallowed source details from shop staff",
+        "stale source excluded from automatic suggestions"
+      ],
+      "screen_ids": [
+        "M06-F02-L",
+        "M06-F02-D"
+      ],
+      "mobile": {
+        "mode": "read",
+        "route": "/(app)/inventory/transfer-sourcing",
+        "detail_route": "/(app)/inventory/transfer-sourcing/[id]",
+        "behavior": "Online scoped inquiry; heavy management edits on web; operational approvals online where authorized."
+      },
+      "data_contract": {
+        "ownership": "M06",
+        "storage": "Read projection from owning domain; no independent balance or transaction table",
+        "common_columns": [
+          "id UUID",
+          "version BIGINT",
+          "business_id UUID",
+          "branch_id UUID where scoped",
+          "location_id UUID where scoped",
+          "created_by UUID",
+          "created_at TIMESTAMPTZ",
+          "updated_at TIMESTAMPTZ",
+          "state",
+          "correlation_id UUID"
+        ],
+        "fields": [
+          {
+            "name": "destinationLocationId",
+            "label": "Destination location id",
+            "required": true,
+            "type_ref": "ref",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "widget": "reference-picker"
+          },
+          {
+            "name": "partId",
+            "label": "Part id",
+            "required": true,
+            "type_ref": "ref",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "widget": "reference-picker"
+          },
+          {
+            "name": "quantity",
+            "label": "Quantity",
+            "required": true,
+            "type_ref": "qty",
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d+(\\.\\d{1,6})?$",
+              "semantic": "strictly positive"
+            },
+            "widget": "decimal"
+          }
+        ],
+        "constraints": [
+          "FKs for referenced domain IDs; validate same legal entity and authorized location",
+          "NOT NULL required fields (draft exceptions only as explicitly permitted)",
+          "UNIQUE business key per applicable domain; idempotency record unique on actor/device + key",
+          "Separate child line table for lines, indexed FK, exact decimal numeric; no arbitrary floating point",
+          "Posted facts append-only; projection rebuilt from source; versioned master data effective-dated",
+          "Suggestions never reserve; hide disallowed source details from shop staff; stale source excluded from automatic suggestions"
+        ]
+      },
+      "reports_and_links": [
+        "Pending approvals",
+        "transfer turnaround",
+        "transfer history",
+        "fill rates",
+        "approvals by employee"
+      ],
+      "dependencies": [
+        "M05",
+        "M02"
+      ],
+      "baseline_features_retained": [
+        "Stock request",
+        "sourcing suggestions",
+        "quantity approval/partial approval",
+        "reservation",
+        "change invalidation",
+        "cancellation",
+        "multi-line approval",
+        "delegation",
+        "reason",
+        "linked documents",
+        "status timeline",
+        "notifications"
+      ]
+    },
+    {
+      "id": "M06-F03",
+      "module_id": "M06",
+      "resource": "transfer-amendments",
+      "name": "Change cancellation and expiry review",
+      "primary_actors": [
+        "Shop Employee",
+        "Warehouse Clerk",
+        "Stock Manager",
+        "Branch Manager",
+        "Shop Manager"
+      ],
+      "reviewers": [
+        "Stock Manager",
+        "Deputy Stock Manager",
+        "Owner"
+      ],
+      "purpose": "Change cancellation and expiry review",
+      "web_route": "/inventory/transfer-amendments",
+      "api_base": "/api/v1/inventory/transfer-amendments",
+      "fields": [
+        {
+          "name": "transferId",
+          "label": "Transfer id",
+          "required": true,
+          "type_ref": "ref",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "widget": "reference-picker"
+        },
+        {
+          "name": "reason",
+          "label": "Reason",
+          "required": true,
+          "type_ref": "s",
+          "schema": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "widget": "text"
+        },
+        {
+          "name": "lines",
+          "label": "Lines",
+          "required": false,
+          "type_ref": "lines(lineId:ref!,revisedQty:qty!)",
+          "schema": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "properties": {
+                "lineId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "revisedQty": {
+                  "type": "string",
+                  "pattern": "^\\d+(\\.\\d{1,6})?$",
+                  "semantic": "strictly positive"
+                }
+              },
+              "required": [
+                "lineId",
+                "revisedQty"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "widget": "line-editor",
+          "line_fields": [
+            {
+              "name": "lineId",
+              "label": "Line id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "revisedQty",
+              "label": "Revised qty",
+              "required": true,
+              "type_ref": "qty",
+              "schema": {
+                "type": "string",
+                "pattern": "^\\d+(\\.\\d{1,6})?$",
+                "semantic": "strictly positive"
+              },
+              "widget": "decimal"
+            }
+          ]
+        }
+      ],
+      "states": [
+        "DRAFT",
+        "REVIEW",
+        "CLOSED"
+      ],
+      "actions": [
+        {
+          "action": "create",
+          "label": "Create",
+          "allowed_from": [
+            "NEW"
+          ],
+          "next_state": "DRAFT",
+          "actors": [
+            "Shop Employee",
+            "Warehouse Clerk",
+            "Stock Manager",
+            "Branch Manager",
+            "Shop Manager"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Request revision or undisbursed cancellation",
+          "input_fields": [
+            {
+              "name": "transferId",
+              "label": "Transfer id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "lines",
+              "label": "Lines",
+              "required": false,
+              "type_ref": "lines(lineId:ref!,revisedQty:qty!)",
+              "schema": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "lineId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "revisedQty": {
+                      "type": "string",
+                      "pattern": "^\\d+(\\.\\d{1,6})?$",
+                      "semantic": "strictly positive"
+                    }
+                  },
+                  "required": [
+                    "lineId",
+                    "revisedQty"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "widget": "line-editor",
+              "line_fields": [
+                {
+                  "name": "lineId",
+                  "label": "Line id",
+                  "required": true,
+                  "type_ref": "ref",
+                  "schema": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "widget": "reference-picker"
+                },
+                {
+                  "name": "revisedQty",
+                  "label": "Revised qty",
+                  "required": true,
+                  "type_ref": "qty",
+                  "schema": {
+                    "type": "string",
+                    "pattern": "^\\d+(\\.\\d{1,6})?$",
+                    "semantic": "strictly positive"
+                  },
+                  "widget": "decimal"
+                }
+              ]
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "Already dispatched lines immutable; no negative reservation; changes require new independent approval; expiry affects only unshipped quantity"
+          ],
+          "offline_capture": "Encrypted local draft/evidence only; no authoritative state or stock effect before sync, except separately signed grant commands under activated bounded policy."
+        },
+        {
+          "action": "edit-draft",
+          "label": "Save draft",
+          "allowed_from": [
+            "DRAFT"
+          ],
+          "next_state": "DRAFT",
+          "actors": [
+            "Shop Employee",
+            "Warehouse Clerk",
+            "Stock Manager",
+            "Branch Manager",
+            "Shop Manager"
+          ],
+          "executor": "authenticated human",
+          "effect": "Update only draft fields with optimistic version; record change history; no posting.",
+          "input_fields": [
+            {
+              "name": "transferId",
+              "label": "Transfer id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "lines",
+              "label": "Lines",
+              "required": false,
+              "type_ref": "lines(lineId:ref!,revisedQty:qty!)",
+              "schema": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "lineId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "revisedQty": {
+                      "type": "string",
+                      "pattern": "^\\d+(\\.\\d{1,6})?$",
+                      "semantic": "strictly positive"
+                    }
+                  },
+                  "required": [
+                    "lineId",
+                    "revisedQty"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "widget": "line-editor",
+              "line_fields": [
+                {
+                  "name": "lineId",
+                  "label": "Line id",
+                  "required": true,
+                  "type_ref": "ref",
+                  "schema": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "widget": "reference-picker"
+                },
+                {
+                  "name": "revisedQty",
+                  "label": "Revised qty",
+                  "required": true,
+                  "type_ref": "qty",
+                  "schema": {
+                    "type": "string",
+                    "pattern": "^\\d+(\\.\\d{1,6})?$",
+                    "semantic": "strictly positive"
+                  },
+                  "widget": "decimal"
+                }
+              ]
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key, payload hash and expected version",
+          "guards": [
+            "Already dispatched lines immutable; no negative reservation; changes require new independent approval; expiry affects only unshipped quantity"
+          ]
+        },
+        {
+          "action": "submit",
+          "label": "Submit",
+          "allowed_from": [
+            "DRAFT"
+          ],
+          "next_state": "REVIEW",
+          "actors": [
+            "Shop Employee",
+            "Warehouse Clerk",
+            "Stock Manager",
+            "Branch Manager",
+            "Shop Manager"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Invalidate old approval for changed unshipped lines",
+          "input_fields": [
+            {
+              "name": "notes",
+              "label": "Notes",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "Already dispatched lines immutable; no negative reservation; changes require new independent approval; expiry affects only unshipped quantity"
+          ]
+        },
+        {
+          "action": "approve",
+          "label": "Approve",
+          "allowed_from": [
+            "REVIEW"
+          ],
+          "next_state": "CLOSED",
+          "actors": [
+            "Stock Manager",
+            "Deputy Stock Manager",
+            "Owner"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Re-reserve under current stock or release remainder",
+          "input_fields": [
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "evidence",
+              "label": "Evidence",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "independent_review": true,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "Already dispatched lines immutable; no negative reservation; changes require new independent approval; expiry affects only unshipped quantity"
+          ]
+        }
+      ],
+      "business_guards": [
+        "Already dispatched lines immutable",
+        "no negative reservation",
+        "changes require new independent approval",
+        "expiry affects only unshipped quantity"
+      ],
+      "screen_ids": [
+        "M06-F03-L",
+        "M06-F03-D",
+        "M06-F03-A"
+      ],
+      "mobile": {
+        "mode": "draft",
+        "route": "/(app)/inventory/transfer-amendments",
+        "detail_route": "/(app)/inventory/transfer-amendments/[id]",
+        "behavior": "Encrypted local draft where permitted; server rechecks current policy on submit; never posted offline."
+      },
+      "data_contract": {
+        "ownership": "M06",
+        "storage": "Versioned domain aggregate or source-linked command record; persist only owning domain data; reuse baseline entity tables and migrations where already defined",
+        "common_columns": [
+          "id UUID",
+          "version BIGINT",
+          "business_id UUID",
+          "branch_id UUID where scoped",
+          "location_id UUID where scoped",
+          "created_by UUID",
+          "created_at TIMESTAMPTZ",
+          "updated_at TIMESTAMPTZ",
+          "state",
+          "correlation_id UUID"
+        ],
+        "fields": [
+          {
+            "name": "transferId",
+            "label": "Transfer id",
+            "required": true,
+            "type_ref": "ref",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "widget": "reference-picker"
+          },
+          {
+            "name": "reason",
+            "label": "Reason",
+            "required": true,
+            "type_ref": "s",
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            },
+            "widget": "text"
+          },
+          {
+            "name": "lines",
+            "label": "Lines",
+            "required": false,
+            "type_ref": "lines(lineId:ref!,revisedQty:qty!)",
+            "schema": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "properties": {
+                  "lineId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "revisedQty": {
+                    "type": "string",
+                    "pattern": "^\\d+(\\.\\d{1,6})?$",
+                    "semantic": "strictly positive"
+                  }
+                },
+                "required": [
+                  "lineId",
+                  "revisedQty"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "widget": "line-editor",
+            "line_fields": [
+              {
+                "name": "lineId",
+                "label": "Line id",
+                "required": true,
+                "type_ref": "ref",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "widget": "reference-picker"
+              },
+              {
+                "name": "revisedQty",
+                "label": "Revised qty",
+                "required": true,
+                "type_ref": "qty",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^\\d+(\\.\\d{1,6})?$",
+                  "semantic": "strictly positive"
+                },
+                "widget": "decimal"
+              }
+            ]
+          }
+        ],
+        "constraints": [
+          "FKs for referenced domain IDs; validate same legal entity and authorized location",
+          "NOT NULL required fields (draft exceptions only as explicitly permitted)",
+          "UNIQUE business key per applicable domain; idempotency record unique on actor/device + key",
+          "Separate child line table for lines, indexed FK, exact decimal numeric; no arbitrary floating point",
+          "Posted facts append-only; projection rebuilt from source; versioned master data effective-dated",
+          "Already dispatched lines immutable; no negative reservation; changes require new independent approval; expiry affects only unshipped quantity"
+        ]
+      },
+      "reports_and_links": [
+        "Pending approvals",
+        "transfer turnaround",
+        "transfer history",
+        "fill rates",
+        "approvals by employee"
+      ],
+      "dependencies": [
+        "M05",
+        "M02"
+      ],
+      "baseline_features_retained": [
+        "Stock request",
+        "sourcing suggestions",
+        "quantity approval/partial approval",
+        "reservation",
+        "change invalidation",
+        "cancellation",
+        "multi-line approval",
+        "delegation",
+        "reason",
+        "linked documents",
+        "status timeline",
+        "notifications"
+      ]
+    }
+  ],
+  "screens": [
+    {
+      "module_id": "M06",
+      "feature_id": "M06-F01",
+      "title": "Transfer requests and approvals",
+      "icon": "ArrowLeftRight",
+      "roles": [
+        "Shop Employee",
+        "Warehouse Clerk",
+        "Stock Manager",
+        "Branch Manager",
+        "Shop Manager",
+        "Deputy Stock Manager",
+        "Owner"
+      ],
+      "scope": "company/branch/location/self plus field ACL and server permittedActions",
+      "state_contract": "UX-STATE-01",
+      "accessibility": "UX-A11Y-01",
+      "mobile_mode": "draft",
+      "id": "M06-F01-L",
+      "type": "list_or_inquiry",
+      "route": "/inventory/transfers",
+      "layout": "UX-LIST-01",
+      "columns": [
+        {
+          "field": "reference",
+          "label": "Reference",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "sourceLocationId",
+          "label": "Source location id",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "destinationLocationId",
+          "label": "Destination location id",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "requestedBy",
+          "label": "Requested by",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": false,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "status",
+          "label": "Status",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        }
+      ],
+      "filters": [
+        {
+          "field": "branchId",
+          "control": "typed picker from domain schema",
+          "server_side": true
+        },
+        {
+          "field": "sourceLocationId",
+          "control": "typed picker from domain schema",
+          "server_side": true
+        },
+        {
+          "field": "destinationLocationId",
+          "control": "typed picker from domain schema",
+          "server_side": true
+        },
+        {
+          "field": "status",
+          "control": "typed picker from domain schema",
+          "server_side": true
+        }
+      ],
+      "primary_action": "create",
+      "row_action": "Open detail if allowed",
+      "empty_copy": "No records match your filters. Clear filters or start an authorized action.",
+      "default_page_size": 25,
+      "sort": "stable domain timestamp desc then ID; master data label asc then ID"
+    },
+    {
+      "module_id": "M06",
+      "feature_id": "M06-F01",
+      "title": "Transfer requests and approvals",
+      "icon": "ArrowLeftRight",
+      "roles": [
+        "Shop Employee",
+        "Warehouse Clerk",
+        "Stock Manager",
+        "Branch Manager",
+        "Shop Manager",
+        "Deputy Stock Manager",
+        "Owner"
+      ],
+      "scope": "company/branch/location/self plus field ACL and server permittedActions",
+      "state_contract": "UX-STATE-01",
+      "accessibility": "UX-A11Y-01",
+      "mobile_mode": "draft",
+      "id": "M06-F01-D",
+      "type": "detail",
+      "route": "/inventory/transfers/:id",
+      "layout": "UX-DETAIL-01",
+      "header_fields": [
+        "reference",
+        "sourceLocationId",
+        "destinationLocationId",
+        "status"
+      ],
+      "tabs": [
+        {
+          "label": "Overview",
+          "fields": [
+            "sourceLocationId",
+            "destinationLocationId",
+            "lines",
+            "neededOn",
+            "reason",
+            "reference",
+            "sourceLocationId",
+            "destinationLocationId",
+            "requestedBy",
+            "status"
+          ]
+        },
+        {
+          "label": "History",
+          "content": "Scoped audit and state timeline; before/after redacted"
+        },
+        {
+          "label": "Related records",
+          "content": "Authorized linked source documents, approvals, postings and exceptions"
+        }
+      ],
+      "actions": [
+        "edit-draft",
+        "submit",
+        "approve",
+        "reject",
+        "cancel"
+      ],
+      "read_only": false
+    },
+    {
+      "module_id": "M06",
+      "feature_id": "M06-F01",
+      "title": "Transfer requests and approvals",
+      "icon": "ArrowLeftRight",
+      "roles": [
+        "Shop Employee",
+        "Warehouse Clerk",
+        "Stock Manager",
+        "Branch Manager",
+        "Shop Manager",
+        "Deputy Stock Manager",
+        "Owner"
+      ],
+      "scope": "company/branch/location/self plus field ACL and server permittedActions",
+      "state_contract": "UX-STATE-01",
+      "accessibility": "UX-A11Y-01",
+      "mobile_mode": "draft",
+      "id": "M06-F01-A",
+      "type": "action_form",
+      "route": "/inventory/transfers/:id/actions/:action",
+      "create_route": "/inventory/transfers/new",
+      "layout": "UX-FORM-01",
+      "forms": [
+        {
+          "action": "create",
+          "fields": [
+            {
+              "name": "sourceLocationId",
+              "label": "Source location id",
+              "required": false,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "destinationLocationId",
+              "label": "Destination location id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "lines",
+              "label": "Lines",
+              "required": true,
+              "type_ref": "lines(partId:ref!,requestedQty:qty!,uom:s!)",
+              "schema": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "partId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "requestedQty": {
+                      "type": "string",
+                      "pattern": "^\\d+(\\.\\d{1,6})?$",
+                      "semantic": "strictly positive"
+                    },
+                    "uom": {
+                      "type": "string",
+                      "maxLength": 255
+                    }
+                  },
+                  "required": [
+                    "partId",
+                    "requestedQty",
+                    "uom"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "widget": "line-editor",
+              "line_fields": [
+                {
+                  "name": "partId",
+                  "label": "Part id",
+                  "required": true,
+                  "type_ref": "ref",
+                  "schema": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "widget": "reference-picker"
+                },
+                {
+                  "name": "requestedQty",
+                  "label": "Requested qty",
+                  "required": true,
+                  "type_ref": "qty",
+                  "schema": {
+                    "type": "string",
+                    "pattern": "^\\d+(\\.\\d{1,6})?$",
+                    "semantic": "strictly positive"
+                  },
+                  "widget": "decimal"
+                },
+                {
+                  "name": "uom",
+                  "label": "Uom",
+                  "required": true,
+                  "type_ref": "s",
+                  "schema": {
+                    "type": "string",
+                    "maxLength": 255
+                  },
+                  "widget": "text"
+                }
+              ]
+            },
+            {
+              "name": "neededOn",
+              "label": "Needed on",
+              "required": false,
+              "type_ref": "date",
+              "schema": {
+                "type": "string",
+                "format": "date"
+              },
+              "widget": "date"
+            },
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "confirmation": "inline preview and validation"
+        },
+        {
+          "action": "edit-draft",
+          "fields": [
+            {
+              "name": "sourceLocationId",
+              "label": "Source location id",
+              "required": false,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "destinationLocationId",
+              "label": "Destination location id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "lines",
+              "label": "Lines",
+              "required": true,
+              "type_ref": "lines(partId:ref!,requestedQty:qty!,uom:s!)",
+              "schema": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "partId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "requestedQty": {
+                      "type": "string",
+                      "pattern": "^\\d+(\\.\\d{1,6})?$",
+                      "semantic": "strictly positive"
+                    },
+                    "uom": {
+                      "type": "string",
+                      "maxLength": 255
+                    }
+                  },
+                  "required": [
+                    "partId",
+                    "requestedQty",
+                    "uom"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "widget": "line-editor",
+              "line_fields": [
+                {
+                  "name": "partId",
+                  "label": "Part id",
+                  "required": true,
+                  "type_ref": "ref",
+                  "schema": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "widget": "reference-picker"
+                },
+                {
+                  "name": "requestedQty",
+                  "label": "Requested qty",
+                  "required": true,
+                  "type_ref": "qty",
+                  "schema": {
+                    "type": "string",
+                    "pattern": "^\\d+(\\.\\d{1,6})?$",
+                    "semantic": "strictly positive"
+                  },
+                  "widget": "decimal"
+                },
+                {
+                  "name": "uom",
+                  "label": "Uom",
+                  "required": true,
+                  "type_ref": "s",
+                  "schema": {
+                    "type": "string",
+                    "maxLength": 255
+                  },
+                  "widget": "text"
+                }
+              ]
+            },
+            {
+              "name": "neededOn",
+              "label": "Needed on",
+              "required": false,
+              "type_ref": "date",
+              "schema": {
+                "type": "string",
+                "format": "date"
+              },
+              "widget": "date"
+            },
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "confirmation": "inline preview and validation"
+        },
+        {
+          "action": "submit",
+          "fields": [
+            {
+              "name": "notes",
+              "label": "Notes",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "confirmation": "inline preview and validation"
+        },
+        {
+          "action": "approve",
+          "fields": [
+            {
+              "name": "sourceLocationId",
+              "label": "Source location id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "lines",
+              "label": "Lines",
+              "required": true,
+              "type_ref": "lines(lineId:ref!,approvedQty:qty0!,reason:s)",
+              "schema": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "lineId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "approvedQty": {
+                      "type": "string",
+                      "pattern": "^\\d+(\\.\\d{1,6})?$",
+                      "semantic": "nonnegative"
+                    },
+                    "reason": {
+                      "type": "string",
+                      "maxLength": 255
+                    }
+                  },
+                  "required": [
+                    "lineId",
+                    "approvedQty"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "widget": "line-editor",
+              "line_fields": [
+                {
+                  "name": "lineId",
+                  "label": "Line id",
+                  "required": true,
+                  "type_ref": "ref",
+                  "schema": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "widget": "reference-picker"
+                },
+                {
+                  "name": "approvedQty",
+                  "label": "Approved qty",
+                  "required": true,
+                  "type_ref": "qty0",
+                  "schema": {
+                    "type": "string",
+                    "pattern": "^\\d+(\\.\\d{1,6})?$",
+                    "semantic": "nonnegative"
+                  },
+                  "widget": "decimal"
+                },
+                {
+                  "name": "reason",
+                  "label": "Reason",
+                  "required": false,
+                  "type_ref": "s",
+                  "schema": {
+                    "type": "string",
+                    "maxLength": 255
+                  },
+                  "widget": "text"
+                }
+              ]
+            },
+            {
+              "name": "expiresAt",
+              "label": "Expires at",
+              "required": true,
+              "type_ref": "dt",
+              "schema": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "widget": "datetime"
+            }
+          ],
+          "confirmation": "UX-CONFIRM-01"
+        },
+        {
+          "action": "reject",
+          "fields": [
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "evidence",
+              "label": "Evidence",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "confirmation": "UX-CONFIRM-01"
+        },
+        {
+          "action": "cancel",
+          "fields": [
+            {
+              "name": "lines",
+              "label": "Lines",
+              "required": true,
+              "type_ref": "lines(lineId:ref!,qty:qty!)",
+              "schema": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "lineId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "qty": {
+                      "type": "string",
+                      "pattern": "^\\d+(\\.\\d{1,6})?$",
+                      "semantic": "strictly positive"
+                    }
+                  },
+                  "required": [
+                    "lineId",
+                    "qty"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "widget": "line-editor",
+              "line_fields": [
+                {
+                  "name": "lineId",
+                  "label": "Line id",
+                  "required": true,
+                  "type_ref": "ref",
+                  "schema": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "widget": "reference-picker"
+                },
+                {
+                  "name": "qty",
+                  "label": "Qty",
+                  "required": true,
+                  "type_ref": "qty",
+                  "schema": {
+                    "type": "string",
+                    "pattern": "^\\d+(\\.\\d{1,6})?$",
+                    "semantic": "strictly positive"
+                  },
+                  "widget": "decimal"
+                }
+              ]
+            },
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "confirmation": "inline preview and validation"
+        }
+      ],
+      "footer": [
+        "Cancel",
+        "Save draft where allowed",
+        "Submit named action"
+      ],
+      "no_optimistic_success": true
+    },
+    {
+      "module_id": "M06",
+      "feature_id": "M06-F02",
+      "title": "Transfer sourcing and shortage suggestions",
+      "icon": "ArrowLeftRight",
+      "roles": [
+        "Stock Manager",
+        "Branch Manager",
+        "Shop Manager"
+      ],
+      "scope": "company/branch/location/self plus field ACL and server permittedActions",
+      "state_contract": "UX-STATE-01",
+      "accessibility": "UX-A11Y-01",
+      "mobile_mode": "read",
+      "id": "M06-F02-L",
+      "type": "list_or_inquiry",
+      "route": "/inventory/transfer-sourcing",
+      "layout": "UX-LIST-01",
+      "columns": [
+        {
+          "field": "partId",
+          "label": "Part id",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "locationId",
+          "label": "Location id",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "available",
+          "label": "Available",
+          "align": "right",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "leadTime",
+          "label": "Lead time",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": false,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "lastSyncAt",
+          "label": "Last sync at",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": false,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        }
+      ],
+      "filters": [
+        {
+          "field": "partId",
+          "control": "typed picker from domain schema",
+          "server_side": true
+        },
+        {
+          "field": "locationId",
+          "control": "typed picker from domain schema",
+          "server_side": true
+        }
+      ],
+      "primary_action": null,
+      "row_action": "Open detail if allowed",
+      "empty_copy": "No records match your filters. Clear filters or start an authorized action.",
+      "default_page_size": 25,
+      "sort": "stable domain timestamp desc then ID; master data label asc then ID"
+    },
+    {
+      "module_id": "M06",
+      "feature_id": "M06-F02",
+      "title": "Transfer sourcing and shortage suggestions",
+      "icon": "ArrowLeftRight",
+      "roles": [
+        "Stock Manager",
+        "Branch Manager",
+        "Shop Manager"
+      ],
+      "scope": "company/branch/location/self plus field ACL and server permittedActions",
+      "state_contract": "UX-STATE-01",
+      "accessibility": "UX-A11Y-01",
+      "mobile_mode": "read",
+      "id": "M06-F02-D",
+      "type": "detail",
+      "route": "/inventory/transfer-sourcing/:id",
+      "layout": "UX-DETAIL-01",
+      "header_fields": [
+        "partId",
+        "locationId",
+        "available"
+      ],
+      "tabs": [
+        {
+          "label": "Overview",
+          "fields": [
+            "destinationLocationId",
+            "partId",
+            "quantity",
+            "partId",
+            "locationId",
+            "available",
+            "leadTime",
+            "lastSyncAt"
+          ]
+        },
+        {
+          "label": "History",
+          "content": "Scoped audit and state timeline; before/after redacted"
+        },
+        {
+          "label": "Related records",
+          "content": "Authorized linked source documents, approvals, postings and exceptions"
+        }
+      ],
+      "actions": [],
+      "read_only": true
+    },
+    {
+      "module_id": "M06",
+      "feature_id": "M06-F03",
+      "title": "Change cancellation and expiry review",
+      "icon": "ArrowLeftRight",
+      "roles": [
+        "Shop Employee",
+        "Warehouse Clerk",
+        "Stock Manager",
+        "Branch Manager",
+        "Shop Manager",
+        "Deputy Stock Manager",
+        "Owner"
+      ],
+      "scope": "company/branch/location/self plus field ACL and server permittedActions",
+      "state_contract": "UX-STATE-01",
+      "accessibility": "UX-A11Y-01",
+      "mobile_mode": "draft",
+      "id": "M06-F03-L",
+      "type": "list_or_inquiry",
+      "route": "/inventory/transfer-amendments",
+      "layout": "UX-LIST-01",
+      "columns": [
+        {
+          "field": "transferId",
+          "label": "Transfer id",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "reason",
+          "label": "Reason",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "status",
+          "label": "Status",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        }
+      ],
+      "filters": [
+        {
+          "field": "status",
+          "control": "typed picker from domain schema",
+          "server_side": true
+        }
+      ],
+      "primary_action": "create",
+      "row_action": "Open detail if allowed",
+      "empty_copy": "No records match your filters. Clear filters or start an authorized action.",
+      "default_page_size": 25,
+      "sort": "stable domain timestamp desc then ID; master data label asc then ID"
+    },
+    {
+      "module_id": "M06",
+      "feature_id": "M06-F03",
+      "title": "Change cancellation and expiry review",
+      "icon": "ArrowLeftRight",
+      "roles": [
+        "Shop Employee",
+        "Warehouse Clerk",
+        "Stock Manager",
+        "Branch Manager",
+        "Shop Manager",
+        "Deputy Stock Manager",
+        "Owner"
+      ],
+      "scope": "company/branch/location/self plus field ACL and server permittedActions",
+      "state_contract": "UX-STATE-01",
+      "accessibility": "UX-A11Y-01",
+      "mobile_mode": "draft",
+      "id": "M06-F03-D",
+      "type": "detail",
+      "route": "/inventory/transfer-amendments/:id",
+      "layout": "UX-DETAIL-01",
+      "header_fields": [
+        "transferId",
+        "reason",
+        "status",
+        "status"
+      ],
+      "tabs": [
+        {
+          "label": "Overview",
+          "fields": [
+            "transferId",
+            "reason",
+            "lines",
+            "transferId",
+            "reason",
+            "status"
+          ]
+        },
+        {
+          "label": "History",
+          "content": "Scoped audit and state timeline; before/after redacted"
+        },
+        {
+          "label": "Related records",
+          "content": "Authorized linked source documents, approvals, postings and exceptions"
+        }
+      ],
+      "actions": [
+        "edit-draft",
+        "submit",
+        "approve"
+      ],
+      "read_only": false
+    },
+    {
+      "module_id": "M06",
+      "feature_id": "M06-F03",
+      "title": "Change cancellation and expiry review",
+      "icon": "ArrowLeftRight",
+      "roles": [
+        "Shop Employee",
+        "Warehouse Clerk",
+        "Stock Manager",
+        "Branch Manager",
+        "Shop Manager",
+        "Deputy Stock Manager",
+        "Owner"
+      ],
+      "scope": "company/branch/location/self plus field ACL and server permittedActions",
+      "state_contract": "UX-STATE-01",
+      "accessibility": "UX-A11Y-01",
+      "mobile_mode": "draft",
+      "id": "M06-F03-A",
+      "type": "action_form",
+      "route": "/inventory/transfer-amendments/:id/actions/:action",
+      "create_route": "/inventory/transfer-amendments/new",
+      "layout": "UX-FORM-01",
+      "forms": [
+        {
+          "action": "create",
+          "fields": [
+            {
+              "name": "transferId",
+              "label": "Transfer id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "lines",
+              "label": "Lines",
+              "required": false,
+              "type_ref": "lines(lineId:ref!,revisedQty:qty!)",
+              "schema": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "lineId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "revisedQty": {
+                      "type": "string",
+                      "pattern": "^\\d+(\\.\\d{1,6})?$",
+                      "semantic": "strictly positive"
+                    }
+                  },
+                  "required": [
+                    "lineId",
+                    "revisedQty"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "widget": "line-editor",
+              "line_fields": [
+                {
+                  "name": "lineId",
+                  "label": "Line id",
+                  "required": true,
+                  "type_ref": "ref",
+                  "schema": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "widget": "reference-picker"
+                },
+                {
+                  "name": "revisedQty",
+                  "label": "Revised qty",
+                  "required": true,
+                  "type_ref": "qty",
+                  "schema": {
+                    "type": "string",
+                    "pattern": "^\\d+(\\.\\d{1,6})?$",
+                    "semantic": "strictly positive"
+                  },
+                  "widget": "decimal"
+                }
+              ]
+            }
+          ],
+          "confirmation": "inline preview and validation"
+        },
+        {
+          "action": "edit-draft",
+          "fields": [
+            {
+              "name": "transferId",
+              "label": "Transfer id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "lines",
+              "label": "Lines",
+              "required": false,
+              "type_ref": "lines(lineId:ref!,revisedQty:qty!)",
+              "schema": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "lineId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "revisedQty": {
+                      "type": "string",
+                      "pattern": "^\\d+(\\.\\d{1,6})?$",
+                      "semantic": "strictly positive"
+                    }
+                  },
+                  "required": [
+                    "lineId",
+                    "revisedQty"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "widget": "line-editor",
+              "line_fields": [
+                {
+                  "name": "lineId",
+                  "label": "Line id",
+                  "required": true,
+                  "type_ref": "ref",
+                  "schema": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "widget": "reference-picker"
+                },
+                {
+                  "name": "revisedQty",
+                  "label": "Revised qty",
+                  "required": true,
+                  "type_ref": "qty",
+                  "schema": {
+                    "type": "string",
+                    "pattern": "^\\d+(\\.\\d{1,6})?$",
+                    "semantic": "strictly positive"
+                  },
+                  "widget": "decimal"
+                }
+              ]
+            }
+          ],
+          "confirmation": "inline preview and validation"
+        },
+        {
+          "action": "submit",
+          "fields": [
+            {
+              "name": "notes",
+              "label": "Notes",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "confirmation": "inline preview and validation"
+        },
+        {
+          "action": "approve",
+          "fields": [
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "evidence",
+              "label": "Evidence",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "confirmation": "UX-CONFIRM-01"
+        }
+      ],
+      "footer": [
+        "Cancel",
+        "Save draft where allowed",
+        "Submit named action"
+      ],
+      "no_optimistic_success": true
+    }
+  ],
+  "api_operations": [
+    {
+      "feature_id": "M06-F01",
+      "method": "GET",
+      "path": "/api/v1/inventory/transfers",
+      "permission": "transfers:read",
+      "roles": [
+        "Shop Employee",
+        "Warehouse Clerk",
+        "Stock Manager",
+        "Branch Manager",
+        "Shop Manager",
+        "Deputy Stock Manager",
+        "Owner"
+      ],
+      "query": [
+        "branchId",
+        "sourceLocationId",
+        "destinationLocationId",
+        "status",
+        "q",
+        "cursor",
+        "limit",
+        "sort",
+        "asOf"
+      ],
+      "response": "Page<ScopedSummary>; items, nextCursor, asOf, scope, freshness, allowedActions",
+      "errors": [
+        401,
+        403,
+        422,
+        429,
+        503
+      ]
+    },
+    {
+      "feature_id": "M06-F01",
+      "method": "GET",
+      "path": "/api/v1/inventory/transfers/{id}",
+      "permission": "transfers:read",
+      "roles": [
+        "Shop Employee",
+        "Warehouse Clerk",
+        "Stock Manager",
+        "Branch Manager",
+        "Shop Manager",
+        "Deputy Stock Manager",
+        "Owner"
+      ],
+      "response": "ScopedDetail; id, version, state, authorized fields, links, allowedActions, freshness",
+      "errors": [
+        401,
+        403,
+        404,
+        429,
+        503
+      ]
+    },
+    {
+      "feature_id": "M06-F01",
+      "method": "POST",
+      "path": "/api/v1/inventory/transfers",
+      "action": "create",
+      "permission": "transfers:create",
+      "roles": [
+        "Shop Employee",
+        "Warehouse Clerk",
+        "Stock Manager",
+        "Branch Manager",
+        "Shop Manager"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "sourceLocationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "destinationLocationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "lines": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "properties": {
+                "partId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "requestedQty": {
+                  "type": "string",
+                  "pattern": "^\\d+(\\.\\d{1,6})?$",
+                  "semantic": "strictly positive"
+                },
+                "uom": {
+                  "type": "string",
+                  "maxLength": 255
+                }
+              },
+              "required": [
+                "partId",
+                "requestedQty",
+                "uom"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "neededOn": {
+            "type": "string",
+            "format": "date"
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 255
+          }
+        },
+        "required": [
+          "destinationLocationId",
+          "lines",
+          "reason"
+        ],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "NEW"
+        ],
+        "to": "DRAFT"
+      },
+      "preconditions": [
+        "Approval exact version and line quantities; source != destination; partial approval supported; cancel cannot undo dispatched quantity; requester != approver"
+      ],
+      "independent_review": false
+    },
+    {
+      "feature_id": "M06-F01",
+      "method": "POST",
+      "path": "/api/v1/inventory/transfers/{id}/actions/edit-draft",
+      "action": "edit-draft",
+      "permission": "transfers:edit-draft",
+      "roles": [
+        "Shop Employee",
+        "Warehouse Clerk",
+        "Stock Manager",
+        "Branch Manager",
+        "Shop Manager"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "sourceLocationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "destinationLocationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "lines": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "properties": {
+                "partId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "requestedQty": {
+                  "type": "string",
+                  "pattern": "^\\d+(\\.\\d{1,6})?$",
+                  "semantic": "strictly positive"
+                },
+                "uom": {
+                  "type": "string",
+                  "maxLength": 255
+                }
+              },
+              "required": [
+                "partId",
+                "requestedQty",
+                "uom"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "neededOn": {
+            "type": "string",
+            "format": "date"
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 255
+          }
+        },
+        "required": [
+          "destinationLocationId",
+          "lines",
+          "reason"
+        ],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "DRAFT"
+        ],
+        "to": "DRAFT"
+      },
+      "preconditions": [
+        "Approval exact version and line quantities; source != destination; partial approval supported; cancel cannot undo dispatched quantity; requester != approver"
+      ],
+      "independent_review": false
+    },
+    {
+      "feature_id": "M06-F01",
+      "method": "POST",
+      "path": "/api/v1/inventory/transfers/{id}/actions/submit",
+      "action": "submit",
+      "permission": "transfers:submit",
+      "roles": [
+        "Shop Employee",
+        "Warehouse Clerk",
+        "Stock Manager",
+        "Branch Manager",
+        "Shop Manager"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "notes": {
+            "type": "string",
+            "maxLength": 255
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "DRAFT"
+        ],
+        "to": "SUBMITTED"
+      },
+      "preconditions": [
+        "Approval exact version and line quantities; source != destination; partial approval supported; cancel cannot undo dispatched quantity; requester != approver"
+      ],
+      "independent_review": false
+    },
+    {
+      "feature_id": "M06-F01",
+      "method": "POST",
+      "path": "/api/v1/inventory/transfers/{id}/actions/approve",
+      "action": "approve",
+      "permission": "transfers:approve",
+      "roles": [
+        "Stock Manager",
+        "Deputy Stock Manager"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "sourceLocationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "lines": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "properties": {
+                "lineId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "approvedQty": {
+                  "type": "string",
+                  "pattern": "^\\d+(\\.\\d{1,6})?$",
+                  "semantic": "nonnegative"
+                },
+                "reason": {
+                  "type": "string",
+                  "maxLength": 255
+                }
+              },
+              "required": [
+                "lineId",
+                "approvedQty"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "sourceLocationId",
+          "lines",
+          "expiresAt"
+        ],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "SUBMITTED"
+        ],
+        "to": "APPROVED"
+      },
+      "preconditions": [
+        "Approval exact version and line quantities; source != destination; partial approval supported; cancel cannot undo dispatched quantity; requester != approver"
+      ],
+      "independent_review": true
+    },
+    {
+      "feature_id": "M06-F01",
+      "method": "POST",
+      "path": "/api/v1/inventory/transfers/{id}/actions/reject",
+      "action": "reject",
+      "permission": "transfers:reject",
+      "roles": [
+        "Stock Manager",
+        "Deputy Stock Manager"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "evidence": {
+            "type": "string",
+            "format": "uuid",
+            "semantic": "server-issued scanned attachment ID"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "SUBMITTED"
+        ],
+        "to": "REJECTED"
+      },
+      "preconditions": [
+        "Approval exact version and line quantities; source != destination; partial approval supported; cancel cannot undo dispatched quantity; requester != approver"
+      ],
+      "independent_review": true
+    },
+    {
+      "feature_id": "M06-F01",
+      "method": "POST",
+      "path": "/api/v1/inventory/transfers/{id}/actions/cancel",
+      "action": "cancel",
+      "permission": "transfers:cancel",
+      "roles": [
+        "Stock Manager",
+        "Deputy Stock Manager"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "lines": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "properties": {
+                "lineId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "qty": {
+                  "type": "string",
+                  "pattern": "^\\d+(\\.\\d{1,6})?$",
+                  "semantic": "strictly positive"
+                }
+              },
+              "required": [
+                "lineId",
+                "qty"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 255
+          }
+        },
+        "required": [
+          "lines",
+          "reason"
+        ],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "DRAFT",
+          "SUBMITTED",
+          "APPROVED",
+          "PARTIALLY_APPROVED"
+        ],
+        "to": "CANCELLED"
+      },
+      "preconditions": [
+        "Approval exact version and line quantities; source != destination; partial approval supported; cancel cannot undo dispatched quantity; requester != approver"
+      ],
+      "independent_review": false
+    },
+    {
+      "feature_id": "M06-F02",
+      "method": "GET",
+      "path": "/api/v1/inventory/transfer-sourcing",
+      "permission": "transfer-sourcing:read",
+      "roles": [
+        "Stock Manager",
+        "Branch Manager",
+        "Shop Manager"
+      ],
+      "query": [
+        "partId",
+        "locationId",
+        "q",
+        "cursor",
+        "limit",
+        "sort",
+        "asOf"
+      ],
+      "response": "Page<ScopedSummary>; items, nextCursor, asOf, scope, freshness, allowedActions",
+      "errors": [
+        401,
+        403,
+        422,
+        429,
+        503
+      ]
+    },
+    {
+      "feature_id": "M06-F02",
+      "method": "GET",
+      "path": "/api/v1/inventory/transfer-sourcing/{id}",
+      "permission": "transfer-sourcing:read",
+      "roles": [
+        "Stock Manager",
+        "Branch Manager",
+        "Shop Manager"
+      ],
+      "response": "ScopedDetail; id, version, state, authorized fields, links, allowedActions, freshness",
+      "errors": [
+        401,
+        403,
+        404,
+        429,
+        503
+      ]
+    },
+    {
+      "feature_id": "M06-F03",
+      "method": "GET",
+      "path": "/api/v1/inventory/transfer-amendments",
+      "permission": "transfer-amendments:read",
+      "roles": [
+        "Shop Employee",
+        "Warehouse Clerk",
+        "Stock Manager",
+        "Branch Manager",
+        "Shop Manager",
+        "Deputy Stock Manager",
+        "Owner"
+      ],
+      "query": [
+        "status",
+        "q",
+        "cursor",
+        "limit",
+        "sort",
+        "asOf"
+      ],
+      "response": "Page<ScopedSummary>; items, nextCursor, asOf, scope, freshness, allowedActions",
+      "errors": [
+        401,
+        403,
+        422,
+        429,
+        503
+      ]
+    },
+    {
+      "feature_id": "M06-F03",
+      "method": "GET",
+      "path": "/api/v1/inventory/transfer-amendments/{id}",
+      "permission": "transfer-amendments:read",
+      "roles": [
+        "Shop Employee",
+        "Warehouse Clerk",
+        "Stock Manager",
+        "Branch Manager",
+        "Shop Manager",
+        "Deputy Stock Manager",
+        "Owner"
+      ],
+      "response": "ScopedDetail; id, version, state, authorized fields, links, allowedActions, freshness",
+      "errors": [
+        401,
+        403,
+        404,
+        429,
+        503
+      ]
+    },
+    {
+      "feature_id": "M06-F03",
+      "method": "POST",
+      "path": "/api/v1/inventory/transfer-amendments",
+      "action": "create",
+      "permission": "transfer-amendments:create",
+      "roles": [
+        "Shop Employee",
+        "Warehouse Clerk",
+        "Stock Manager",
+        "Branch Manager",
+        "Shop Manager"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "transferId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "lines": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "properties": {
+                "lineId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "revisedQty": {
+                  "type": "string",
+                  "pattern": "^\\d+(\\.\\d{1,6})?$",
+                  "semantic": "strictly positive"
+                }
+              },
+              "required": [
+                "lineId",
+                "revisedQty"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "transferId",
+          "reason"
+        ],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "NEW"
+        ],
+        "to": "DRAFT"
+      },
+      "preconditions": [
+        "Already dispatched lines immutable; no negative reservation; changes require new independent approval; expiry affects only unshipped quantity"
+      ],
+      "independent_review": false
+    },
+    {
+      "feature_id": "M06-F03",
+      "method": "POST",
+      "path": "/api/v1/inventory/transfer-amendments/{id}/actions/edit-draft",
+      "action": "edit-draft",
+      "permission": "transfer-amendments:edit-draft",
+      "roles": [
+        "Shop Employee",
+        "Warehouse Clerk",
+        "Stock Manager",
+        "Branch Manager",
+        "Shop Manager"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "transferId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "lines": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "properties": {
+                "lineId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "revisedQty": {
+                  "type": "string",
+                  "pattern": "^\\d+(\\.\\d{1,6})?$",
+                  "semantic": "strictly positive"
+                }
+              },
+              "required": [
+                "lineId",
+                "revisedQty"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "transferId",
+          "reason"
+        ],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "DRAFT"
+        ],
+        "to": "DRAFT"
+      },
+      "preconditions": [
+        "Already dispatched lines immutable; no negative reservation; changes require new independent approval; expiry affects only unshipped quantity"
+      ],
+      "independent_review": false
+    },
+    {
+      "feature_id": "M06-F03",
+      "method": "POST",
+      "path": "/api/v1/inventory/transfer-amendments/{id}/actions/submit",
+      "action": "submit",
+      "permission": "transfer-amendments:submit",
+      "roles": [
+        "Shop Employee",
+        "Warehouse Clerk",
+        "Stock Manager",
+        "Branch Manager",
+        "Shop Manager"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "notes": {
+            "type": "string",
+            "maxLength": 255
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "DRAFT"
+        ],
+        "to": "REVIEW"
+      },
+      "preconditions": [
+        "Already dispatched lines immutable; no negative reservation; changes require new independent approval; expiry affects only unshipped quantity"
+      ],
+      "independent_review": false
+    },
+    {
+      "feature_id": "M06-F03",
+      "method": "POST",
+      "path": "/api/v1/inventory/transfer-amendments/{id}/actions/approve",
+      "action": "approve",
+      "permission": "transfer-amendments:approve",
+      "roles": [
+        "Stock Manager",
+        "Deputy Stock Manager",
+        "Owner"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "evidence": {
+            "type": "string",
+            "format": "uuid",
+            "semantic": "server-issued scanned attachment ID"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "REVIEW"
+        ],
+        "to": "CLOSED"
+      },
+      "preconditions": [
+        "Already dispatched lines immutable; no negative reservation; changes require new independent approval; expiry affects only unshipped quantity"
+      ],
+      "independent_review": true
+    }
+  ],
+  "feature_tests": [
+    {
+      "id": "M06-F01-T01",
+      "feature_id": "M06-F01",
+      "type": "happy_path",
+      "given": "Authorized Shop Employee with in-scope data and valid inputs, required reviewer independent",
+      "when": "Execute declared workflow through allowed transitions or query with scope and cutoff",
+      "then": "Release only undisbursed reservations; read detail and audit agree, no unrelated state changes.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M06-F01-T02",
+      "feature_id": "M06-F01",
+      "type": "negative_authorization",
+      "given": "Authenticated user without action permission or with another branch/self ID",
+      "when": "Call direct API, guessed detail URL and export, bypassing UI",
+      "then": "403 or concealed 404, no mutation, no restricted field leakage; security event recorded without sensitive data.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M06-F01-T03",
+      "feature_id": "M06-F01",
+      "type": "validation_and_integrity",
+      "given": "Invalid field, invalid state, stale version or violation of domain guard",
+      "when": "Attempt action or inquiry through server contract",
+      "then": "Approval exact version and line quantities; source != destination; partial approval supported; cancel cannot undo dispatched quantity; requester != approver; reject unsafe request with field/problem details and no partial posting.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M06-F01-T04",
+      "feature_id": "M06-F01",
+      "type": "client_contract",
+      "given": "Desktop 1440, tablet 768, web 320, native Android/iOS representative device; English and French",
+      "when": "Open list/detail and permitted action; simulate slow network, error and offline",
+      "then": "Correct columns, responsive form, visible freshness, accessible labels, no overflow, no false confirmation, no prohibited action.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M06-F01-T05",
+      "feature_id": "M06-F01",
+      "type": "transaction_and_replay",
+      "given": "Two concurrent commands target same version; same command ID repeated after timeout",
+      "when": "Execute concurrently, then retry identical and altered payloads",
+      "then": "At most one committed effect, same result on exact retry, 409 on altered reuse or stale version; audit and financial/inventory effects reconcile.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M06-F01-T-APPROVE",
+      "feature_id": "M06-F01",
+      "type": "maker_checker",
+      "given": "Maker also has reviewer role",
+      "when": "Maker attempts approve directly",
+      "then": "Denied where independent approval required; no approval/posting change; different authorized reviewer required.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M06-F01-T-REJECT",
+      "feature_id": "M06-F01",
+      "type": "maker_checker",
+      "given": "Maker also has reviewer role",
+      "when": "Maker attempts reject directly",
+      "then": "Denied where independent approval required; no approval/posting change; different authorized reviewer required.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M06-F02-T01",
+      "feature_id": "M06-F02",
+      "type": "happy_path",
+      "given": "Authorized Stock Manager with in-scope data and valid inputs, required reviewer independent",
+      "when": "Execute declared workflow through allowed transitions or query with scope and cutoff",
+      "then": "Rank eligible sources by available quantity lead time and freshness; read detail and audit agree, no unrelated state changes.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M06-F02-T02",
+      "feature_id": "M06-F02",
+      "type": "negative_authorization",
+      "given": "Authenticated user without action permission or with another branch/self ID",
+      "when": "Call direct API, guessed detail URL and export, bypassing UI",
+      "then": "403 or concealed 404, no mutation, no restricted field leakage; security event recorded without sensitive data.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M06-F02-T03",
+      "feature_id": "M06-F02",
+      "type": "validation_and_integrity",
+      "given": "Invalid field, invalid state, stale version or violation of domain guard",
+      "when": "Attempt action or inquiry through server contract",
+      "then": "Suggestions never reserve; hide disallowed source details from shop staff; stale source excluded from automatic suggestions; reject unsafe request with field/problem details and no partial posting.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M06-F02-T04",
+      "feature_id": "M06-F02",
+      "type": "client_contract",
+      "given": "Desktop 1440, tablet 768, web 320, native Android/iOS representative device; English and French",
+      "when": "Open list/detail and permitted action; simulate slow network, error and offline",
+      "then": "Correct columns, responsive form, visible freshness, accessible labels, no overflow, no false confirmation, no prohibited action.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M06-F03-T01",
+      "feature_id": "M06-F03",
+      "type": "happy_path",
+      "given": "Authorized Shop Employee with in-scope data and valid inputs, required reviewer independent",
+      "when": "Execute declared workflow through allowed transitions or query with scope and cutoff",
+      "then": "Re-reserve under current stock or release remainder; read detail and audit agree, no unrelated state changes.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M06-F03-T02",
+      "feature_id": "M06-F03",
+      "type": "negative_authorization",
+      "given": "Authenticated user without action permission or with another branch/self ID",
+      "when": "Call direct API, guessed detail URL and export, bypassing UI",
+      "then": "403 or concealed 404, no mutation, no restricted field leakage; security event recorded without sensitive data.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M06-F03-T03",
+      "feature_id": "M06-F03",
+      "type": "validation_and_integrity",
+      "given": "Invalid field, invalid state, stale version or violation of domain guard",
+      "when": "Attempt action or inquiry through server contract",
+      "then": "Already dispatched lines immutable; no negative reservation; changes require new independent approval; expiry affects only unshipped quantity; reject unsafe request with field/problem details and no partial posting.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M06-F03-T04",
+      "feature_id": "M06-F03",
+      "type": "client_contract",
+      "given": "Desktop 1440, tablet 768, web 320, native Android/iOS representative device; English and French",
+      "when": "Open list/detail and permitted action; simulate slow network, error and offline",
+      "then": "Correct columns, responsive form, visible freshness, accessible labels, no overflow, no false confirmation, no prohibited action.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M06-F03-T05",
+      "feature_id": "M06-F03",
+      "type": "transaction_and_replay",
+      "given": "Two concurrent commands target same version; same command ID repeated after timeout",
+      "when": "Execute concurrently, then retry identical and altered payloads",
+      "then": "At most one committed effect, same result on exact retry, 409 on altered reuse or stale version; audit and financial/inventory effects reconcile.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M06-F03-T-APPROVE",
+      "feature_id": "M06-F03",
+      "type": "maker_checker",
+      "given": "Maker also has reviewer role",
+      "when": "Maker attempts approve directly",
+      "then": "Denied where independent approval required; no approval/posting change; different authorized reviewer required.",
+      "status": "NOT_RUN"
+    }
+  ]
+}

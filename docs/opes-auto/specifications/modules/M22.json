@@ -1,0 +1,4010 @@
+{
+  "document": {
+    "id": "OPES-AUTO-SRS-001",
+    "version": "1.2.0",
+    "date": "2026-12-05",
+    "status": "Expanded engineering and UI/UX master specification; proposed baseline, not implemented or certified; supersedes v1.1.0",
+    "product": "OPES AUTO",
+    "subtitle": "Multi-branch Automotive Spare Parts ERP, HR, Payroll & SYSCOHADA Accounting",
+    "owner": "Opesware Technologies",
+    "normative_language": "MUST denotes an engineering requirement; SHOULD denotes a recommended default. Every production gate must have evidence.",
+    "parent_version": "1.1.0"
+  },
+  "module": {
+    "id": "M22",
+    "name": "Offline & Synchronization",
+    "route": "/sync",
+    "roles": [
+      "Administrator",
+      "Stock Manager",
+      "Shop Manager",
+      "Owner"
+    ],
+    "features": [
+      "Device/gateway registry",
+      "encrypted local cache",
+      "signed grants",
+      "exclusive quota",
+      "durable outbox",
+      "sync status",
+      "retries",
+      "idempotent inbox",
+      "conflict quarantine",
+      "revocation",
+      "stale data",
+      "reconciliation",
+      "lost-device process"
+    ],
+    "workflow": "Allocate signed rights centrally → capture authorized offline operation → durable commit → sync ordered commands → reconcile → release unused rights only after proof",
+    "reports": [
+      "Pending commands",
+      "site freshness",
+      "grant balances",
+      "rejected events",
+      "reconciliation"
+    ],
+    "collaborates_with": [
+      "M02",
+      "M05",
+      "M12",
+      "M15"
+    ],
+    "feature_contract_ids": [
+      "M22-F01",
+      "M22-F02",
+      "M22-F03",
+      "M22-F04"
+    ],
+    "screen_contract_ids": [
+      "M22-F01-L",
+      "M22-F01-D",
+      "M22-F01-A",
+      "M22-F02-L",
+      "M22-F02-D",
+      "M22-F03-L",
+      "M22-F03-D",
+      "M22-F03-A",
+      "M22-F04-L",
+      "M22-F04-D"
+    ],
+    "feature_traceability": [
+      {
+        "baseline_feature": "Device/gateway registry",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M22-F01",
+          "M22-F02",
+          "M22-F03",
+          "M22-F04"
+        ]
+      },
+      {
+        "baseline_feature": "encrypted local cache",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M22-F01",
+          "M22-F02",
+          "M22-F03",
+          "M22-F04"
+        ]
+      },
+      {
+        "baseline_feature": "signed grants",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M22-F01",
+          "M22-F02",
+          "M22-F03",
+          "M22-F04"
+        ]
+      },
+      {
+        "baseline_feature": "exclusive quota",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M22-F01",
+          "M22-F02",
+          "M22-F03",
+          "M22-F04"
+        ]
+      },
+      {
+        "baseline_feature": "durable outbox",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M22-F01",
+          "M22-F02",
+          "M22-F03",
+          "M22-F04"
+        ]
+      },
+      {
+        "baseline_feature": "sync status",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M22-F01",
+          "M22-F02",
+          "M22-F03",
+          "M22-F04"
+        ]
+      },
+      {
+        "baseline_feature": "retries",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M22-F01",
+          "M22-F02",
+          "M22-F03",
+          "M22-F04"
+        ]
+      },
+      {
+        "baseline_feature": "idempotent inbox",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M22-F01",
+          "M22-F02",
+          "M22-F03",
+          "M22-F04"
+        ]
+      },
+      {
+        "baseline_feature": "conflict quarantine",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M22-F01",
+          "M22-F02",
+          "M22-F03",
+          "M22-F04"
+        ]
+      },
+      {
+        "baseline_feature": "revocation",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M22-F01",
+          "M22-F02",
+          "M22-F03",
+          "M22-F04"
+        ]
+      },
+      {
+        "baseline_feature": "stale data",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M22-F01",
+          "M22-F02",
+          "M22-F03",
+          "M22-F04"
+        ]
+      },
+      {
+        "baseline_feature": "reconciliation",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M22-F01",
+          "M22-F02",
+          "M22-F03",
+          "M22-F04"
+        ]
+      },
+      {
+        "baseline_feature": "lost-device process",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M22-F01",
+          "M22-F02",
+          "M22-F03",
+          "M22-F04"
+        ]
+      }
+    ]
+  },
+  "features": [
+    {
+      "id": "M22-F01",
+      "module_id": "M22",
+      "resource": "offline-grants",
+      "name": "Device quota issuance revocation and settlement",
+      "primary_actors": [
+        "Stock Manager",
+        "Administrator"
+      ],
+      "reviewers": [
+        "Owner",
+        "Deputy Stock Manager"
+      ],
+      "purpose": "Device quota issuance revocation and settlement",
+      "web_route": "/system/offline-grants",
+      "api_base": "/api/v1/system/offline-grants",
+      "fields": [
+        {
+          "name": "deviceId",
+          "label": "Device id",
+          "required": true,
+          "type_ref": "ref",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "widget": "reference-picker"
+        },
+        {
+          "name": "locationId",
+          "label": "Location id",
+          "required": true,
+          "type_ref": "ref",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "widget": "reference-picker"
+        },
+        {
+          "name": "lines",
+          "label": "Lines",
+          "required": true,
+          "type_ref": "lines(partId:ref!,qty:qty!)",
+          "schema": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "properties": {
+                "partId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "qty": {
+                  "type": "string",
+                  "pattern": "^\\d+(\\.\\d{1,6})?$",
+                  "semantic": "strictly positive"
+                }
+              },
+              "required": [
+                "partId",
+                "qty"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "widget": "line-editor",
+          "line_fields": [
+            {
+              "name": "partId",
+              "label": "Part id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "qty",
+              "label": "Qty",
+              "required": true,
+              "type_ref": "qty",
+              "schema": {
+                "type": "string",
+                "pattern": "^\\d+(\\.\\d{1,6})?$",
+                "semantic": "strictly positive"
+              },
+              "widget": "decimal"
+            }
+          ]
+        },
+        {
+          "name": "expiresAt",
+          "label": "Expires at",
+          "required": true,
+          "type_ref": "dt",
+          "schema": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "widget": "datetime"
+        },
+        {
+          "name": "maxValue",
+          "label": "Max value",
+          "required": true,
+          "type_ref": "money",
+          "schema": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,6})?$",
+            "semantic": "nonnegative input, XAF posted values integer; FX/calculation precision retained"
+          },
+          "widget": "money"
+        },
+        {
+          "name": "policyId",
+          "label": "Policy id",
+          "required": true,
+          "type_ref": "ref",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "widget": "reference-picker"
+        },
+        {
+          "name": "reason",
+          "label": "Reason",
+          "required": true,
+          "type_ref": "s",
+          "schema": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "widget": "text"
+        }
+      ],
+      "states": [
+        "DRAFT",
+        "REVIEW",
+        "ACTIVE",
+        "RECONCILING",
+        "CLOSED"
+      ],
+      "actions": [
+        {
+          "action": "create",
+          "label": "Create",
+          "allowed_from": [
+            "NEW"
+          ],
+          "next_state": "DRAFT",
+          "actors": [
+            "Stock Manager",
+            "Administrator"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Prepare exclusive allocation",
+          "input_fields": [
+            {
+              "name": "deviceId",
+              "label": "Device id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "locationId",
+              "label": "Location id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "lines",
+              "label": "Lines",
+              "required": true,
+              "type_ref": "lines(partId:ref!,qty:qty!)",
+              "schema": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "partId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "qty": {
+                      "type": "string",
+                      "pattern": "^\\d+(\\.\\d{1,6})?$",
+                      "semantic": "strictly positive"
+                    }
+                  },
+                  "required": [
+                    "partId",
+                    "qty"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "widget": "line-editor",
+              "line_fields": [
+                {
+                  "name": "partId",
+                  "label": "Part id",
+                  "required": true,
+                  "type_ref": "ref",
+                  "schema": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "widget": "reference-picker"
+                },
+                {
+                  "name": "qty",
+                  "label": "Qty",
+                  "required": true,
+                  "type_ref": "qty",
+                  "schema": {
+                    "type": "string",
+                    "pattern": "^\\d+(\\.\\d{1,6})?$",
+                    "semantic": "strictly positive"
+                  },
+                  "widget": "decimal"
+                }
+              ]
+            },
+            {
+              "name": "expiresAt",
+              "label": "Expires at",
+              "required": true,
+              "type_ref": "dt",
+              "schema": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "widget": "datetime"
+            },
+            {
+              "name": "maxValue",
+              "label": "Max value",
+              "required": true,
+              "type_ref": "money",
+              "schema": {
+                "type": "string",
+                "pattern": "^\\d+(\\.\\d{1,6})?$",
+                "semantic": "nonnegative input, XAF posted values integer; FX/calculation precision retained"
+              },
+              "widget": "money"
+            },
+            {
+              "name": "policyId",
+              "label": "Policy id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "Device-specific stock slice cannot be sold online; expiry alone does not prove unused; strict default no offline sale; fiscal rules and verified signed native device required"
+          ]
+        },
+        {
+          "action": "edit-draft",
+          "label": "Save draft",
+          "allowed_from": [
+            "DRAFT"
+          ],
+          "next_state": "DRAFT",
+          "actors": [
+            "Stock Manager",
+            "Administrator"
+          ],
+          "executor": "authenticated human",
+          "effect": "Update only draft fields with optimistic version; record change history; no posting.",
+          "input_fields": [
+            {
+              "name": "deviceId",
+              "label": "Device id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "locationId",
+              "label": "Location id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "lines",
+              "label": "Lines",
+              "required": true,
+              "type_ref": "lines(partId:ref!,qty:qty!)",
+              "schema": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "partId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "qty": {
+                      "type": "string",
+                      "pattern": "^\\d+(\\.\\d{1,6})?$",
+                      "semantic": "strictly positive"
+                    }
+                  },
+                  "required": [
+                    "partId",
+                    "qty"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "widget": "line-editor",
+              "line_fields": [
+                {
+                  "name": "partId",
+                  "label": "Part id",
+                  "required": true,
+                  "type_ref": "ref",
+                  "schema": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "widget": "reference-picker"
+                },
+                {
+                  "name": "qty",
+                  "label": "Qty",
+                  "required": true,
+                  "type_ref": "qty",
+                  "schema": {
+                    "type": "string",
+                    "pattern": "^\\d+(\\.\\d{1,6})?$",
+                    "semantic": "strictly positive"
+                  },
+                  "widget": "decimal"
+                }
+              ]
+            },
+            {
+              "name": "expiresAt",
+              "label": "Expires at",
+              "required": true,
+              "type_ref": "dt",
+              "schema": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "widget": "datetime"
+            },
+            {
+              "name": "maxValue",
+              "label": "Max value",
+              "required": true,
+              "type_ref": "money",
+              "schema": {
+                "type": "string",
+                "pattern": "^\\d+(\\.\\d{1,6})?$",
+                "semantic": "nonnegative input, XAF posted values integer; FX/calculation precision retained"
+              },
+              "widget": "money"
+            },
+            {
+              "name": "policyId",
+              "label": "Policy id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key, payload hash and expected version",
+          "guards": [
+            "Device-specific stock slice cannot be sold online; expiry alone does not prove unused; strict default no offline sale; fiscal rules and verified signed native device required"
+          ]
+        },
+        {
+          "action": "submit",
+          "label": "Submit",
+          "allowed_from": [
+            "DRAFT"
+          ],
+          "next_state": "REVIEW",
+          "actors": [
+            "Stock Manager",
+            "Administrator"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Validate device fiscal policy and stock",
+          "input_fields": [
+            {
+              "name": "notes",
+              "label": "Notes",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "Device-specific stock slice cannot be sold online; expiry alone does not prove unused; strict default no offline sale; fiscal rules and verified signed native device required"
+          ]
+        },
+        {
+          "action": "approve",
+          "label": "Approve",
+          "allowed_from": [
+            "REVIEW"
+          ],
+          "next_state": "ACTIVE",
+          "actors": [
+            "Owner",
+            "Deputy Stock Manager"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Reserve centrally and issue signed bounded grant",
+          "input_fields": [
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "evidence",
+              "label": "Evidence",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "independent_review": true,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "Device-specific stock slice cannot be sold online; expiry alone does not prove unused; strict default no offline sale; fiscal rules and verified signed native device required"
+          ]
+        },
+        {
+          "action": "revoke",
+          "label": "Revoke",
+          "allowed_from": [
+            "ACTIVE"
+          ],
+          "next_state": "RECONCILING",
+          "actors": [
+            "Administrator",
+            "Stock Manager"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Stop future grants and require device outcome",
+          "input_fields": [
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "evidence",
+              "label": "Evidence",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "Device-specific stock slice cannot be sold online; expiry alone does not prove unused; strict default no offline sale; fiscal rules and verified signed native device required"
+          ]
+        },
+        {
+          "action": "settle",
+          "label": "Settle",
+          "allowed_from": [
+            "ACTIVE",
+            "RECONCILING"
+          ],
+          "next_state": "CLOSED",
+          "actors": [
+            "Owner",
+            "Deputy Stock Manager"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Release unused allocation only after proof",
+          "input_fields": [
+            {
+              "name": "deviceReportId",
+              "label": "Device report id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "countEvidence",
+              "label": "Count evidence",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload"
+            },
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "independent_review": true,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "Device-specific stock slice cannot be sold online; expiry alone does not prove unused; strict default no offline sale; fiscal rules and verified signed native device required"
+          ]
+        }
+      ],
+      "business_guards": [
+        "Device-specific stock slice cannot be sold online",
+        "expiry alone does not prove unused",
+        "strict default no offline sale",
+        "fiscal rules and verified signed native device required"
+      ],
+      "screen_ids": [
+        "M22-F01-L",
+        "M22-F01-D",
+        "M22-F01-A"
+      ],
+      "mobile": {
+        "mode": "read",
+        "route": "/(app)/system/offline-grants",
+        "detail_route": "/(app)/system/offline-grants/[id]",
+        "behavior": "Online scoped inquiry; heavy management edits on web; operational approvals online where authorized."
+      },
+      "data_contract": {
+        "ownership": "M22",
+        "storage": "Versioned domain aggregate or source-linked command record; persist only owning domain data; reuse baseline entity tables and migrations where already defined",
+        "common_columns": [
+          "id UUID",
+          "version BIGINT",
+          "business_id UUID",
+          "branch_id UUID where scoped",
+          "location_id UUID where scoped",
+          "created_by UUID",
+          "created_at TIMESTAMPTZ",
+          "updated_at TIMESTAMPTZ",
+          "state",
+          "correlation_id UUID"
+        ],
+        "fields": [
+          {
+            "name": "deviceId",
+            "label": "Device id",
+            "required": true,
+            "type_ref": "ref",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "widget": "reference-picker"
+          },
+          {
+            "name": "locationId",
+            "label": "Location id",
+            "required": true,
+            "type_ref": "ref",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "widget": "reference-picker"
+          },
+          {
+            "name": "lines",
+            "label": "Lines",
+            "required": true,
+            "type_ref": "lines(partId:ref!,qty:qty!)",
+            "schema": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "properties": {
+                  "partId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "qty": {
+                    "type": "string",
+                    "pattern": "^\\d+(\\.\\d{1,6})?$",
+                    "semantic": "strictly positive"
+                  }
+                },
+                "required": [
+                  "partId",
+                  "qty"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "widget": "line-editor",
+            "line_fields": [
+              {
+                "name": "partId",
+                "label": "Part id",
+                "required": true,
+                "type_ref": "ref",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "widget": "reference-picker"
+              },
+              {
+                "name": "qty",
+                "label": "Qty",
+                "required": true,
+                "type_ref": "qty",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^\\d+(\\.\\d{1,6})?$",
+                  "semantic": "strictly positive"
+                },
+                "widget": "decimal"
+              }
+            ]
+          },
+          {
+            "name": "expiresAt",
+            "label": "Expires at",
+            "required": true,
+            "type_ref": "dt",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "widget": "datetime"
+          },
+          {
+            "name": "maxValue",
+            "label": "Max value",
+            "required": true,
+            "type_ref": "money",
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d+(\\.\\d{1,6})?$",
+              "semantic": "nonnegative input, XAF posted values integer; FX/calculation precision retained"
+            },
+            "widget": "money"
+          },
+          {
+            "name": "policyId",
+            "label": "Policy id",
+            "required": true,
+            "type_ref": "ref",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "widget": "reference-picker"
+          },
+          {
+            "name": "reason",
+            "label": "Reason",
+            "required": true,
+            "type_ref": "s",
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            },
+            "widget": "text"
+          }
+        ],
+        "constraints": [
+          "FKs for referenced domain IDs; validate same legal entity and authorized location",
+          "NOT NULL required fields (draft exceptions only as explicitly permitted)",
+          "UNIQUE business key per applicable domain; idempotency record unique on actor/device + key",
+          "Separate child line table for lines, indexed FK, exact decimal numeric; no arbitrary floating point",
+          "Posted facts append-only; projection rebuilt from source; versioned master data effective-dated",
+          "Device-specific stock slice cannot be sold online; expiry alone does not prove unused; strict default no offline sale; fiscal rules and verified signed native device required"
+        ]
+      },
+      "reports_and_links": [
+        "Pending commands",
+        "site freshness",
+        "grant balances",
+        "rejected events",
+        "reconciliation"
+      ],
+      "dependencies": [
+        "M02",
+        "M05",
+        "M12",
+        "M15"
+      ],
+      "baseline_features_retained": [
+        "Device/gateway registry",
+        "encrypted local cache",
+        "signed grants",
+        "exclusive quota",
+        "durable outbox",
+        "sync status",
+        "retries",
+        "idempotent inbox",
+        "conflict quarantine",
+        "revocation",
+        "stale data",
+        "reconciliation",
+        "lost-device process"
+      ]
+    },
+    {
+      "id": "M22-F02",
+      "module_id": "M22",
+      "resource": "sync-commands",
+      "name": "Durable queue and command outcomes",
+      "primary_actors": [
+        "Administrator",
+        "Stock Manager",
+        "Shop Manager",
+        "Owner",
+        "Auditor"
+      ],
+      "reviewers": [],
+      "purpose": "Durable queue and command outcomes",
+      "web_route": "/system/sync-commands",
+      "api_base": "/api/v1/system/sync-commands",
+      "fields": [
+        {
+          "name": "deviceId",
+          "label": "Device id",
+          "required": false,
+          "type_ref": "ref",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "widget": "reference-picker"
+        },
+        {
+          "name": "commandId",
+          "label": "Command id",
+          "required": false,
+          "type_ref": "uuid",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "widget": "hidden-generated"
+        },
+        {
+          "name": "state",
+          "label": "State",
+          "required": false,
+          "type_ref": "enum(PENDING/ACKNOWLEDGED/REJECTED/QUARANTINED)",
+          "schema": {
+            "type": "string",
+            "enum": [
+              "PENDING",
+              "ACKNOWLEDGED",
+              "REJECTED",
+              "QUARANTINED"
+            ]
+          },
+          "widget": "select"
+        },
+        {
+          "name": "fromDate",
+          "label": "From date",
+          "required": false,
+          "type_ref": "date",
+          "schema": {
+            "type": "string",
+            "format": "date"
+          },
+          "widget": "date"
+        }
+      ],
+      "states": [
+        "VIEW"
+      ],
+      "actions": [
+        {
+          "action": "query",
+          "label": "Query",
+          "allowed_from": [
+            "ANY_AUTHORIZED"
+          ],
+          "next_state": "VIEW",
+          "actors": [
+            "Administrator",
+            "Stock Manager",
+            "Shop Manager",
+            "Owner",
+            "Auditor"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Show client queue server inbox command result cursor and freshness",
+          "input_fields": [
+            {
+              "name": "deviceId",
+              "label": "Device id",
+              "required": false,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "commandId",
+              "label": "Command id",
+              "required": false,
+              "type_ref": "uuid",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "hidden-generated"
+            },
+            {
+              "name": "state",
+              "label": "State",
+              "required": false,
+              "type_ref": "enum(PENDING/ACKNOWLEDGED/REJECTED/QUARANTINED)",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "PENDING",
+                  "ACKNOWLEDGED",
+                  "REJECTED",
+                  "QUARANTINED"
+                ]
+              },
+              "widget": "select"
+            },
+            {
+              "name": "fromDate",
+              "label": "From date",
+              "required": false,
+              "type_ref": "date",
+              "schema": {
+                "type": "string",
+                "format": "date"
+              },
+              "widget": "date"
+            }
+          ],
+          "independent_review": false,
+          "online_required": false,
+          "idempotency": "Read only; stable cursor and as-of watermark",
+          "guards": [
+            "Never discard pending event silently; idempotent replay returns same result; payload mismatch on reused key conflict; details scoped and redacted"
+          ]
+        }
+      ],
+      "business_guards": [
+        "Never discard pending event silently",
+        "idempotent replay returns same result",
+        "payload mismatch on reused key conflict",
+        "details scoped and redacted"
+      ],
+      "screen_ids": [
+        "M22-F02-L",
+        "M22-F02-D"
+      ],
+      "mobile": {
+        "mode": "cache",
+        "route": "/(app)/system/sync-commands",
+        "detail_route": "/(app)/system/sync-commands/[id]",
+        "behavior": "Scoped cached read, timestamp visible; no cost/payroll cache unless explicitly approved; read-only while disconnected."
+      },
+      "data_contract": {
+        "ownership": "M22",
+        "storage": "Read projection from owning domain; no independent balance or transaction table",
+        "common_columns": [
+          "id UUID",
+          "version BIGINT",
+          "business_id UUID",
+          "branch_id UUID where scoped",
+          "location_id UUID where scoped",
+          "created_by UUID",
+          "created_at TIMESTAMPTZ",
+          "updated_at TIMESTAMPTZ",
+          "state",
+          "correlation_id UUID"
+        ],
+        "fields": [
+          {
+            "name": "deviceId",
+            "label": "Device id",
+            "required": false,
+            "type_ref": "ref",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "widget": "reference-picker"
+          },
+          {
+            "name": "commandId",
+            "label": "Command id",
+            "required": false,
+            "type_ref": "uuid",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "widget": "hidden-generated"
+          },
+          {
+            "name": "state",
+            "label": "State",
+            "required": false,
+            "type_ref": "enum(PENDING/ACKNOWLEDGED/REJECTED/QUARANTINED)",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "PENDING",
+                "ACKNOWLEDGED",
+                "REJECTED",
+                "QUARANTINED"
+              ]
+            },
+            "widget": "select"
+          },
+          {
+            "name": "fromDate",
+            "label": "From date",
+            "required": false,
+            "type_ref": "date",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "widget": "date"
+          }
+        ],
+        "constraints": [
+          "FKs for referenced domain IDs; validate same legal entity and authorized location",
+          "NOT NULL required fields (draft exceptions only as explicitly permitted)",
+          "UNIQUE business key per applicable domain; idempotency record unique on actor/device + key",
+          "Separate child line table for lines, indexed FK, exact decimal numeric; no arbitrary floating point",
+          "Posted facts append-only; projection rebuilt from source; versioned master data effective-dated",
+          "Never discard pending event silently; idempotent replay returns same result; payload mismatch on reused key conflict; details scoped and redacted"
+        ]
+      },
+      "reports_and_links": [
+        "Pending commands",
+        "site freshness",
+        "grant balances",
+        "rejected events",
+        "reconciliation"
+      ],
+      "dependencies": [
+        "M02",
+        "M05",
+        "M12",
+        "M15"
+      ],
+      "baseline_features_retained": [
+        "Device/gateway registry",
+        "encrypted local cache",
+        "signed grants",
+        "exclusive quota",
+        "durable outbox",
+        "sync status",
+        "retries",
+        "idempotent inbox",
+        "conflict quarantine",
+        "revocation",
+        "stale data",
+        "reconciliation",
+        "lost-device process"
+      ]
+    },
+    {
+      "id": "M22-F03",
+      "module_id": "M22",
+      "resource": "sync-conflicts",
+      "name": "Offline reconciliation and lost-device exceptions",
+      "primary_actors": [
+        "Administrator",
+        "Stock Manager",
+        "Shop Manager"
+      ],
+      "reviewers": [
+        "Stock Manager",
+        "Owner",
+        "Auditor"
+      ],
+      "purpose": "Offline reconciliation and lost-device exceptions",
+      "web_route": "/system/sync-conflicts",
+      "api_base": "/api/v1/system/sync-conflicts",
+      "fields": [
+        {
+          "name": "deviceId",
+          "label": "Device id",
+          "required": true,
+          "type_ref": "ref",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "widget": "reference-picker"
+        },
+        {
+          "name": "commandIds",
+          "label": "Command ids",
+          "required": false,
+          "type_ref": "ref[]",
+          "schema": {
+            "type": "array",
+            "minItems": 0,
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "widget": "multi-reference-picker"
+        },
+        {
+          "name": "kind",
+          "label": "Kind",
+          "required": true,
+          "type_ref": "enum(CONFLICT/LOST_DEVICE/EXPIRED_GRANT/CLOCK_SKEW)",
+          "schema": {
+            "type": "string",
+            "enum": [
+              "CONFLICT",
+              "LOST_DEVICE",
+              "EXPIRED_GRANT",
+              "CLOCK_SKEW"
+            ]
+          },
+          "widget": "select"
+        },
+        {
+          "name": "reason",
+          "label": "Reason",
+          "required": true,
+          "type_ref": "s",
+          "schema": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "widget": "text"
+        },
+        {
+          "name": "evidence",
+          "label": "Evidence",
+          "required": false,
+          "type_ref": "attachment",
+          "schema": {
+            "type": "string",
+            "format": "uuid",
+            "semantic": "server-issued scanned attachment ID"
+          },
+          "widget": "secure-file-upload",
+          "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+        }
+      ],
+      "states": [
+        "OPEN",
+        "REVIEW",
+        "RESOLVED"
+      ],
+      "actions": [
+        {
+          "action": "create",
+          "label": "Create",
+          "allowed_from": [
+            "NEW"
+          ],
+          "next_state": "OPEN",
+          "actors": [
+            "Administrator",
+            "Stock Manager",
+            "Shop Manager"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Quarantine disputed events and retain allocations",
+          "input_fields": [
+            {
+              "name": "deviceId",
+              "label": "Device id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "commandIds",
+              "label": "Command ids",
+              "required": false,
+              "type_ref": "ref[]",
+              "schema": {
+                "type": "array",
+                "minItems": 0,
+                "items": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              },
+              "widget": "multi-reference-picker"
+            },
+            {
+              "name": "kind",
+              "label": "Kind",
+              "required": true,
+              "type_ref": "enum(CONFLICT/LOST_DEVICE/EXPIRED_GRANT/CLOCK_SKEW)",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "CONFLICT",
+                  "LOST_DEVICE",
+                  "EXPIRED_GRANT",
+                  "CLOCK_SKEW"
+                ]
+              },
+              "widget": "select"
+            },
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "evidence",
+              "label": "Evidence",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "No last-write-wins stock; no manual replay with altered payload; lost device requires evidence and count; release grant only after independent resolution"
+          ]
+        },
+        {
+          "action": "submit",
+          "label": "Submit",
+          "allowed_from": [
+            "OPEN"
+          ],
+          "next_state": "REVIEW",
+          "actors": [
+            "Administrator",
+            "Stock Manager",
+            "Shop Manager"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Compare local receipt server result physical count and audit",
+          "input_fields": [
+            {
+              "name": "notes",
+              "label": "Notes",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "No last-write-wins stock; no manual replay with altered payload; lost device requires evidence and count; release grant only after independent resolution"
+          ]
+        },
+        {
+          "action": "approve",
+          "label": "Approve",
+          "allowed_from": [
+            "REVIEW"
+          ],
+          "next_state": "RESOLVED",
+          "actors": [
+            "Stock Manager",
+            "Owner"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Record approved reconciliation and domain correction",
+          "input_fields": [
+            {
+              "name": "resolution",
+              "label": "Resolution",
+              "required": true,
+              "type_ref": "enum(REPLAY_ORIGINAL/DOMAIN_CORRECTION/CONFIRMED_UNUSED/REJECTED_WITH_EVIDENCE)",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "REPLAY_ORIGINAL",
+                  "DOMAIN_CORRECTION",
+                  "CONFIRMED_UNUSED",
+                  "REJECTED_WITH_EVIDENCE"
+                ]
+              },
+              "widget": "select"
+            },
+            {
+              "name": "evidence",
+              "label": "Evidence",
+              "required": true,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            },
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "independent_review": true,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "No last-write-wins stock; no manual replay with altered payload; lost device requires evidence and count; release grant only after independent resolution"
+          ]
+        }
+      ],
+      "business_guards": [
+        "No last-write-wins stock",
+        "no manual replay with altered payload",
+        "lost device requires evidence and count",
+        "release grant only after independent resolution"
+      ],
+      "screen_ids": [
+        "M22-F03-L",
+        "M22-F03-D",
+        "M22-F03-A"
+      ],
+      "mobile": {
+        "mode": "read",
+        "route": "/(app)/system/sync-conflicts",
+        "detail_route": "/(app)/system/sync-conflicts/[id]",
+        "behavior": "Online scoped inquiry; heavy management edits on web; operational approvals online where authorized."
+      },
+      "data_contract": {
+        "ownership": "M22",
+        "storage": "Versioned domain aggregate or source-linked command record; persist only owning domain data; reuse baseline entity tables and migrations where already defined",
+        "common_columns": [
+          "id UUID",
+          "version BIGINT",
+          "business_id UUID",
+          "branch_id UUID where scoped",
+          "location_id UUID where scoped",
+          "created_by UUID",
+          "created_at TIMESTAMPTZ",
+          "updated_at TIMESTAMPTZ",
+          "state",
+          "correlation_id UUID"
+        ],
+        "fields": [
+          {
+            "name": "deviceId",
+            "label": "Device id",
+            "required": true,
+            "type_ref": "ref",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "widget": "reference-picker"
+          },
+          {
+            "name": "commandIds",
+            "label": "Command ids",
+            "required": false,
+            "type_ref": "ref[]",
+            "schema": {
+              "type": "array",
+              "minItems": 0,
+              "items": {
+                "type": "string",
+                "format": "uuid"
+              }
+            },
+            "widget": "multi-reference-picker"
+          },
+          {
+            "name": "kind",
+            "label": "Kind",
+            "required": true,
+            "type_ref": "enum(CONFLICT/LOST_DEVICE/EXPIRED_GRANT/CLOCK_SKEW)",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "CONFLICT",
+                "LOST_DEVICE",
+                "EXPIRED_GRANT",
+                "CLOCK_SKEW"
+              ]
+            },
+            "widget": "select"
+          },
+          {
+            "name": "reason",
+            "label": "Reason",
+            "required": true,
+            "type_ref": "s",
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            },
+            "widget": "text"
+          },
+          {
+            "name": "evidence",
+            "label": "Evidence",
+            "required": false,
+            "type_ref": "attachment",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "semantic": "server-issued scanned attachment ID"
+            },
+            "widget": "secure-file-upload",
+            "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+          }
+        ],
+        "constraints": [
+          "FKs for referenced domain IDs; validate same legal entity and authorized location",
+          "NOT NULL required fields (draft exceptions only as explicitly permitted)",
+          "UNIQUE business key per applicable domain; idempotency record unique on actor/device + key",
+          "Separate child line table for lines, indexed FK, exact decimal numeric; no arbitrary floating point",
+          "Posted facts append-only; projection rebuilt from source; versioned master data effective-dated",
+          "No last-write-wins stock; no manual replay with altered payload; lost device requires evidence and count; release grant only after independent resolution"
+        ]
+      },
+      "reports_and_links": [
+        "Pending commands",
+        "site freshness",
+        "grant balances",
+        "rejected events",
+        "reconciliation"
+      ],
+      "dependencies": [
+        "M02",
+        "M05",
+        "M12",
+        "M15"
+      ],
+      "baseline_features_retained": [
+        "Device/gateway registry",
+        "encrypted local cache",
+        "signed grants",
+        "exclusive quota",
+        "durable outbox",
+        "sync status",
+        "retries",
+        "idempotent inbox",
+        "conflict quarantine",
+        "revocation",
+        "stale data",
+        "reconciliation",
+        "lost-device process"
+      ]
+    },
+    {
+      "id": "M22-F04",
+      "module_id": "M22",
+      "resource": "site-connectivity",
+      "name": "Site freshness and managed gateway status",
+      "primary_actors": [
+        "Administrator",
+        "Owner",
+        "Stock Manager",
+        "Branch Manager"
+      ],
+      "reviewers": [],
+      "purpose": "Site freshness and managed gateway status",
+      "web_route": "/system/site-connectivity",
+      "api_base": "/api/v1/system/site-connectivity",
+      "fields": [
+        {
+          "name": "branchId",
+          "label": "Branch id",
+          "required": false,
+          "type_ref": "ref",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "widget": "reference-picker"
+        },
+        {
+          "name": "locationId",
+          "label": "Location id",
+          "required": false,
+          "type_ref": "ref",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "widget": "reference-picker"
+        },
+        {
+          "name": "deviceId",
+          "label": "Device id",
+          "required": false,
+          "type_ref": "ref",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "widget": "reference-picker"
+        }
+      ],
+      "states": [
+        "VIEW"
+      ],
+      "actions": [
+        {
+          "action": "query",
+          "label": "Query",
+          "allowed_from": [
+            "ANY_AUTHORIZED"
+          ],
+          "next_state": "VIEW",
+          "actors": [
+            "Administrator",
+            "Owner",
+            "Stock Manager",
+            "Branch Manager"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Show last successful push/pull schema version and queue age",
+          "input_fields": [
+            {
+              "name": "branchId",
+              "label": "Branch id",
+              "required": false,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "locationId",
+              "label": "Location id",
+              "required": false,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "deviceId",
+              "label": "Device id",
+              "required": false,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            }
+          ],
+          "independent_review": false,
+          "online_required": false,
+          "idempotency": "Read only; stable cursor and as-of watermark",
+          "guards": [
+            "Offline stale data labelled timestamp; gateway and mobile quotas disjoint; no raw central database exposure"
+          ]
+        }
+      ],
+      "business_guards": [
+        "Offline stale data labelled timestamp",
+        "gateway and mobile quotas disjoint",
+        "no raw central database exposure"
+      ],
+      "screen_ids": [
+        "M22-F04-L",
+        "M22-F04-D"
+      ],
+      "mobile": {
+        "mode": "cache",
+        "route": "/(app)/system/site-connectivity",
+        "detail_route": "/(app)/system/site-connectivity/[id]",
+        "behavior": "Scoped cached read, timestamp visible; no cost/payroll cache unless explicitly approved; read-only while disconnected."
+      },
+      "data_contract": {
+        "ownership": "M22",
+        "storage": "Read projection from owning domain; no independent balance or transaction table",
+        "common_columns": [
+          "id UUID",
+          "version BIGINT",
+          "business_id UUID",
+          "branch_id UUID where scoped",
+          "location_id UUID where scoped",
+          "created_by UUID",
+          "created_at TIMESTAMPTZ",
+          "updated_at TIMESTAMPTZ",
+          "state",
+          "correlation_id UUID"
+        ],
+        "fields": [
+          {
+            "name": "branchId",
+            "label": "Branch id",
+            "required": false,
+            "type_ref": "ref",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "widget": "reference-picker"
+          },
+          {
+            "name": "locationId",
+            "label": "Location id",
+            "required": false,
+            "type_ref": "ref",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "widget": "reference-picker"
+          },
+          {
+            "name": "deviceId",
+            "label": "Device id",
+            "required": false,
+            "type_ref": "ref",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "widget": "reference-picker"
+          }
+        ],
+        "constraints": [
+          "FKs for referenced domain IDs; validate same legal entity and authorized location",
+          "NOT NULL required fields (draft exceptions only as explicitly permitted)",
+          "UNIQUE business key per applicable domain; idempotency record unique on actor/device + key",
+          "Separate child line table for lines, indexed FK, exact decimal numeric; no arbitrary floating point",
+          "Posted facts append-only; projection rebuilt from source; versioned master data effective-dated",
+          "Offline stale data labelled timestamp; gateway and mobile quotas disjoint; no raw central database exposure"
+        ]
+      },
+      "reports_and_links": [
+        "Pending commands",
+        "site freshness",
+        "grant balances",
+        "rejected events",
+        "reconciliation"
+      ],
+      "dependencies": [
+        "M02",
+        "M05",
+        "M12",
+        "M15"
+      ],
+      "baseline_features_retained": [
+        "Device/gateway registry",
+        "encrypted local cache",
+        "signed grants",
+        "exclusive quota",
+        "durable outbox",
+        "sync status",
+        "retries",
+        "idempotent inbox",
+        "conflict quarantine",
+        "revocation",
+        "stale data",
+        "reconciliation",
+        "lost-device process"
+      ]
+    }
+  ],
+  "screens": [
+    {
+      "module_id": "M22",
+      "feature_id": "M22-F01",
+      "title": "Device quota issuance revocation and settlement",
+      "icon": "RefreshCw",
+      "roles": [
+        "Stock Manager",
+        "Administrator",
+        "Owner",
+        "Deputy Stock Manager"
+      ],
+      "scope": "company/branch/location/self plus field ACL and server permittedActions",
+      "state_contract": "UX-STATE-01",
+      "accessibility": "UX-A11Y-01",
+      "mobile_mode": "read",
+      "id": "M22-F01-L",
+      "type": "list_or_inquiry",
+      "route": "/system/offline-grants",
+      "layout": "UX-LIST-01",
+      "columns": [
+        {
+          "field": "deviceId",
+          "label": "Device id",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "locationId",
+          "label": "Location id",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "expiresAt",
+          "label": "Expires at",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "status",
+          "label": "Status",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        }
+      ],
+      "filters": [
+        {
+          "field": "locationId",
+          "control": "typed picker from domain schema",
+          "server_side": true
+        },
+        {
+          "field": "status",
+          "control": "typed picker from domain schema",
+          "server_side": true
+        }
+      ],
+      "primary_action": "create",
+      "row_action": "Open detail if allowed",
+      "empty_copy": "No records match your filters. Clear filters or start an authorized action.",
+      "default_page_size": 25,
+      "sort": "stable domain timestamp desc then ID; master data label asc then ID"
+    },
+    {
+      "module_id": "M22",
+      "feature_id": "M22-F01",
+      "title": "Device quota issuance revocation and settlement",
+      "icon": "RefreshCw",
+      "roles": [
+        "Stock Manager",
+        "Administrator",
+        "Owner",
+        "Deputy Stock Manager"
+      ],
+      "scope": "company/branch/location/self plus field ACL and server permittedActions",
+      "state_contract": "UX-STATE-01",
+      "accessibility": "UX-A11Y-01",
+      "mobile_mode": "read",
+      "id": "M22-F01-D",
+      "type": "detail",
+      "route": "/system/offline-grants/:id",
+      "layout": "UX-DETAIL-01",
+      "header_fields": [
+        "deviceId",
+        "locationId",
+        "expiresAt",
+        "status"
+      ],
+      "tabs": [
+        {
+          "label": "Overview",
+          "fields": [
+            "deviceId",
+            "locationId",
+            "lines",
+            "expiresAt",
+            "maxValue",
+            "policyId",
+            "reason",
+            "deviceId",
+            "locationId",
+            "expiresAt",
+            "status"
+          ]
+        },
+        {
+          "label": "History",
+          "content": "Scoped audit and state timeline; before/after redacted"
+        },
+        {
+          "label": "Related records",
+          "content": "Authorized linked source documents, approvals, postings and exceptions"
+        }
+      ],
+      "actions": [
+        "edit-draft",
+        "submit",
+        "approve",
+        "revoke",
+        "settle"
+      ],
+      "read_only": false
+    },
+    {
+      "module_id": "M22",
+      "feature_id": "M22-F01",
+      "title": "Device quota issuance revocation and settlement",
+      "icon": "RefreshCw",
+      "roles": [
+        "Stock Manager",
+        "Administrator",
+        "Owner",
+        "Deputy Stock Manager"
+      ],
+      "scope": "company/branch/location/self plus field ACL and server permittedActions",
+      "state_contract": "UX-STATE-01",
+      "accessibility": "UX-A11Y-01",
+      "mobile_mode": "read",
+      "id": "M22-F01-A",
+      "type": "action_form",
+      "route": "/system/offline-grants/:id/actions/:action",
+      "create_route": "/system/offline-grants/new",
+      "layout": "UX-FORM-01",
+      "forms": [
+        {
+          "action": "create",
+          "fields": [
+            {
+              "name": "deviceId",
+              "label": "Device id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "locationId",
+              "label": "Location id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "lines",
+              "label": "Lines",
+              "required": true,
+              "type_ref": "lines(partId:ref!,qty:qty!)",
+              "schema": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "partId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "qty": {
+                      "type": "string",
+                      "pattern": "^\\d+(\\.\\d{1,6})?$",
+                      "semantic": "strictly positive"
+                    }
+                  },
+                  "required": [
+                    "partId",
+                    "qty"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "widget": "line-editor",
+              "line_fields": [
+                {
+                  "name": "partId",
+                  "label": "Part id",
+                  "required": true,
+                  "type_ref": "ref",
+                  "schema": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "widget": "reference-picker"
+                },
+                {
+                  "name": "qty",
+                  "label": "Qty",
+                  "required": true,
+                  "type_ref": "qty",
+                  "schema": {
+                    "type": "string",
+                    "pattern": "^\\d+(\\.\\d{1,6})?$",
+                    "semantic": "strictly positive"
+                  },
+                  "widget": "decimal"
+                }
+              ]
+            },
+            {
+              "name": "expiresAt",
+              "label": "Expires at",
+              "required": true,
+              "type_ref": "dt",
+              "schema": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "widget": "datetime"
+            },
+            {
+              "name": "maxValue",
+              "label": "Max value",
+              "required": true,
+              "type_ref": "money",
+              "schema": {
+                "type": "string",
+                "pattern": "^\\d+(\\.\\d{1,6})?$",
+                "semantic": "nonnegative input, XAF posted values integer; FX/calculation precision retained"
+              },
+              "widget": "money"
+            },
+            {
+              "name": "policyId",
+              "label": "Policy id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "confirmation": "inline preview and validation"
+        },
+        {
+          "action": "edit-draft",
+          "fields": [
+            {
+              "name": "deviceId",
+              "label": "Device id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "locationId",
+              "label": "Location id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "lines",
+              "label": "Lines",
+              "required": true,
+              "type_ref": "lines(partId:ref!,qty:qty!)",
+              "schema": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "partId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "qty": {
+                      "type": "string",
+                      "pattern": "^\\d+(\\.\\d{1,6})?$",
+                      "semantic": "strictly positive"
+                    }
+                  },
+                  "required": [
+                    "partId",
+                    "qty"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "widget": "line-editor",
+              "line_fields": [
+                {
+                  "name": "partId",
+                  "label": "Part id",
+                  "required": true,
+                  "type_ref": "ref",
+                  "schema": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "widget": "reference-picker"
+                },
+                {
+                  "name": "qty",
+                  "label": "Qty",
+                  "required": true,
+                  "type_ref": "qty",
+                  "schema": {
+                    "type": "string",
+                    "pattern": "^\\d+(\\.\\d{1,6})?$",
+                    "semantic": "strictly positive"
+                  },
+                  "widget": "decimal"
+                }
+              ]
+            },
+            {
+              "name": "expiresAt",
+              "label": "Expires at",
+              "required": true,
+              "type_ref": "dt",
+              "schema": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "widget": "datetime"
+            },
+            {
+              "name": "maxValue",
+              "label": "Max value",
+              "required": true,
+              "type_ref": "money",
+              "schema": {
+                "type": "string",
+                "pattern": "^\\d+(\\.\\d{1,6})?$",
+                "semantic": "nonnegative input, XAF posted values integer; FX/calculation precision retained"
+              },
+              "widget": "money"
+            },
+            {
+              "name": "policyId",
+              "label": "Policy id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "confirmation": "inline preview and validation"
+        },
+        {
+          "action": "submit",
+          "fields": [
+            {
+              "name": "notes",
+              "label": "Notes",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "confirmation": "inline preview and validation"
+        },
+        {
+          "action": "approve",
+          "fields": [
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "evidence",
+              "label": "Evidence",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "confirmation": "UX-CONFIRM-01"
+        },
+        {
+          "action": "revoke",
+          "fields": [
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "evidence",
+              "label": "Evidence",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "confirmation": "UX-CONFIRM-01"
+        },
+        {
+          "action": "settle",
+          "fields": [
+            {
+              "name": "deviceReportId",
+              "label": "Device report id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "countEvidence",
+              "label": "Count evidence",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload"
+            },
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "confirmation": "UX-CONFIRM-01"
+        }
+      ],
+      "footer": [
+        "Cancel",
+        "Save draft where allowed",
+        "Submit named action"
+      ],
+      "no_optimistic_success": true
+    },
+    {
+      "module_id": "M22",
+      "feature_id": "M22-F02",
+      "title": "Durable queue and command outcomes",
+      "icon": "RefreshCw",
+      "roles": [
+        "Administrator",
+        "Stock Manager",
+        "Shop Manager",
+        "Owner",
+        "Auditor"
+      ],
+      "scope": "company/branch/location/self plus field ACL and server permittedActions",
+      "state_contract": "UX-STATE-01",
+      "accessibility": "UX-A11Y-01",
+      "mobile_mode": "cache",
+      "id": "M22-F02-L",
+      "type": "list_or_inquiry",
+      "route": "/system/sync-commands",
+      "layout": "UX-LIST-01",
+      "columns": [
+        {
+          "field": "commandId",
+          "label": "Command id",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "deviceId",
+          "label": "Device id",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "occurredAt",
+          "label": "Occurred at",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "receivedAt",
+          "label": "Received at",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": false,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "state",
+          "label": "State",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": false,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        }
+      ],
+      "filters": [
+        {
+          "field": "deviceId",
+          "control": "typed picker from domain schema",
+          "server_side": true
+        },
+        {
+          "field": "state",
+          "control": "typed picker from domain schema",
+          "server_side": true
+        }
+      ],
+      "primary_action": null,
+      "row_action": "Open detail if allowed",
+      "empty_copy": "No records match your filters. Clear filters or start an authorized action.",
+      "default_page_size": 25,
+      "sort": "stable domain timestamp desc then ID; master data label asc then ID"
+    },
+    {
+      "module_id": "M22",
+      "feature_id": "M22-F02",
+      "title": "Durable queue and command outcomes",
+      "icon": "RefreshCw",
+      "roles": [
+        "Administrator",
+        "Stock Manager",
+        "Shop Manager",
+        "Owner",
+        "Auditor"
+      ],
+      "scope": "company/branch/location/self plus field ACL and server permittedActions",
+      "state_contract": "UX-STATE-01",
+      "accessibility": "UX-A11Y-01",
+      "mobile_mode": "cache",
+      "id": "M22-F02-D",
+      "type": "detail",
+      "route": "/system/sync-commands/:id",
+      "layout": "UX-DETAIL-01",
+      "header_fields": [
+        "commandId",
+        "deviceId",
+        "occurredAt"
+      ],
+      "tabs": [
+        {
+          "label": "Overview",
+          "fields": [
+            "deviceId",
+            "commandId",
+            "state",
+            "fromDate",
+            "commandId",
+            "deviceId",
+            "occurredAt",
+            "receivedAt",
+            "state"
+          ]
+        },
+        {
+          "label": "History",
+          "content": "Scoped audit and state timeline; before/after redacted"
+        },
+        {
+          "label": "Related records",
+          "content": "Authorized linked source documents, approvals, postings and exceptions"
+        }
+      ],
+      "actions": [],
+      "read_only": true
+    },
+    {
+      "module_id": "M22",
+      "feature_id": "M22-F03",
+      "title": "Offline reconciliation and lost-device exceptions",
+      "icon": "RefreshCw",
+      "roles": [
+        "Administrator",
+        "Stock Manager",
+        "Shop Manager",
+        "Owner",
+        "Auditor"
+      ],
+      "scope": "company/branch/location/self plus field ACL and server permittedActions",
+      "state_contract": "UX-STATE-01",
+      "accessibility": "UX-A11Y-01",
+      "mobile_mode": "read",
+      "id": "M22-F03-L",
+      "type": "list_or_inquiry",
+      "route": "/system/sync-conflicts",
+      "layout": "UX-LIST-01",
+      "columns": [
+        {
+          "field": "deviceId",
+          "label": "Device id",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "kind",
+          "label": "Kind",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "status",
+          "label": "Status",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        }
+      ],
+      "filters": [
+        {
+          "field": "kind",
+          "control": "typed picker from domain schema",
+          "server_side": true
+        },
+        {
+          "field": "status",
+          "control": "typed picker from domain schema",
+          "server_side": true
+        }
+      ],
+      "primary_action": "create",
+      "row_action": "Open detail if allowed",
+      "empty_copy": "No records match your filters. Clear filters or start an authorized action.",
+      "default_page_size": 25,
+      "sort": "stable domain timestamp desc then ID; master data label asc then ID"
+    },
+    {
+      "module_id": "M22",
+      "feature_id": "M22-F03",
+      "title": "Offline reconciliation and lost-device exceptions",
+      "icon": "RefreshCw",
+      "roles": [
+        "Administrator",
+        "Stock Manager",
+        "Shop Manager",
+        "Owner",
+        "Auditor"
+      ],
+      "scope": "company/branch/location/self plus field ACL and server permittedActions",
+      "state_contract": "UX-STATE-01",
+      "accessibility": "UX-A11Y-01",
+      "mobile_mode": "read",
+      "id": "M22-F03-D",
+      "type": "detail",
+      "route": "/system/sync-conflicts/:id",
+      "layout": "UX-DETAIL-01",
+      "header_fields": [
+        "deviceId",
+        "kind",
+        "status",
+        "status"
+      ],
+      "tabs": [
+        {
+          "label": "Overview",
+          "fields": [
+            "deviceId",
+            "commandIds",
+            "kind",
+            "reason",
+            "evidence",
+            "deviceId",
+            "kind",
+            "status"
+          ]
+        },
+        {
+          "label": "History",
+          "content": "Scoped audit and state timeline; before/after redacted"
+        },
+        {
+          "label": "Related records",
+          "content": "Authorized linked source documents, approvals, postings and exceptions"
+        }
+      ],
+      "actions": [
+        "submit",
+        "approve"
+      ],
+      "read_only": false
+    },
+    {
+      "module_id": "M22",
+      "feature_id": "M22-F03",
+      "title": "Offline reconciliation and lost-device exceptions",
+      "icon": "RefreshCw",
+      "roles": [
+        "Administrator",
+        "Stock Manager",
+        "Shop Manager",
+        "Owner",
+        "Auditor"
+      ],
+      "scope": "company/branch/location/self plus field ACL and server permittedActions",
+      "state_contract": "UX-STATE-01",
+      "accessibility": "UX-A11Y-01",
+      "mobile_mode": "read",
+      "id": "M22-F03-A",
+      "type": "action_form",
+      "route": "/system/sync-conflicts/:id/actions/:action",
+      "create_route": "/system/sync-conflicts/new",
+      "layout": "UX-FORM-01",
+      "forms": [
+        {
+          "action": "create",
+          "fields": [
+            {
+              "name": "deviceId",
+              "label": "Device id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "commandIds",
+              "label": "Command ids",
+              "required": false,
+              "type_ref": "ref[]",
+              "schema": {
+                "type": "array",
+                "minItems": 0,
+                "items": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              },
+              "widget": "multi-reference-picker"
+            },
+            {
+              "name": "kind",
+              "label": "Kind",
+              "required": true,
+              "type_ref": "enum(CONFLICT/LOST_DEVICE/EXPIRED_GRANT/CLOCK_SKEW)",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "CONFLICT",
+                  "LOST_DEVICE",
+                  "EXPIRED_GRANT",
+                  "CLOCK_SKEW"
+                ]
+              },
+              "widget": "select"
+            },
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "evidence",
+              "label": "Evidence",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "confirmation": "inline preview and validation"
+        },
+        {
+          "action": "submit",
+          "fields": [
+            {
+              "name": "notes",
+              "label": "Notes",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "confirmation": "inline preview and validation"
+        },
+        {
+          "action": "approve",
+          "fields": [
+            {
+              "name": "resolution",
+              "label": "Resolution",
+              "required": true,
+              "type_ref": "enum(REPLAY_ORIGINAL/DOMAIN_CORRECTION/CONFIRMED_UNUSED/REJECTED_WITH_EVIDENCE)",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "REPLAY_ORIGINAL",
+                  "DOMAIN_CORRECTION",
+                  "CONFIRMED_UNUSED",
+                  "REJECTED_WITH_EVIDENCE"
+                ]
+              },
+              "widget": "select"
+            },
+            {
+              "name": "evidence",
+              "label": "Evidence",
+              "required": true,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            },
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "confirmation": "UX-CONFIRM-01"
+        }
+      ],
+      "footer": [
+        "Cancel",
+        "Save draft where allowed",
+        "Submit named action"
+      ],
+      "no_optimistic_success": true
+    },
+    {
+      "module_id": "M22",
+      "feature_id": "M22-F04",
+      "title": "Site freshness and managed gateway status",
+      "icon": "RefreshCw",
+      "roles": [
+        "Administrator",
+        "Owner",
+        "Stock Manager",
+        "Branch Manager"
+      ],
+      "scope": "company/branch/location/self plus field ACL and server permittedActions",
+      "state_contract": "UX-STATE-01",
+      "accessibility": "UX-A11Y-01",
+      "mobile_mode": "cache",
+      "id": "M22-F04-L",
+      "type": "list_or_inquiry",
+      "route": "/system/site-connectivity",
+      "layout": "UX-LIST-01",
+      "columns": [
+        {
+          "field": "locationId",
+          "label": "Location id",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "deviceId",
+          "label": "Device id",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "lastSyncAt",
+          "label": "Last sync at",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "queueDepth",
+          "label": "Queue depth",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": false,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "status",
+          "label": "Status",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        }
+      ],
+      "filters": [
+        {
+          "field": "branchId",
+          "control": "typed picker from domain schema",
+          "server_side": true
+        },
+        {
+          "field": "status",
+          "control": "typed picker from domain schema",
+          "server_side": true
+        }
+      ],
+      "primary_action": null,
+      "row_action": "Open detail if allowed",
+      "empty_copy": "No records match your filters. Clear filters or start an authorized action.",
+      "default_page_size": 25,
+      "sort": "stable domain timestamp desc then ID; master data label asc then ID"
+    },
+    {
+      "module_id": "M22",
+      "feature_id": "M22-F04",
+      "title": "Site freshness and managed gateway status",
+      "icon": "RefreshCw",
+      "roles": [
+        "Administrator",
+        "Owner",
+        "Stock Manager",
+        "Branch Manager"
+      ],
+      "scope": "company/branch/location/self plus field ACL and server permittedActions",
+      "state_contract": "UX-STATE-01",
+      "accessibility": "UX-A11Y-01",
+      "mobile_mode": "cache",
+      "id": "M22-F04-D",
+      "type": "detail",
+      "route": "/system/site-connectivity/:id",
+      "layout": "UX-DETAIL-01",
+      "header_fields": [
+        "locationId",
+        "deviceId",
+        "lastSyncAt",
+        "status"
+      ],
+      "tabs": [
+        {
+          "label": "Overview",
+          "fields": [
+            "branchId",
+            "locationId",
+            "deviceId",
+            "locationId",
+            "deviceId",
+            "lastSyncAt",
+            "queueDepth",
+            "status"
+          ]
+        },
+        {
+          "label": "History",
+          "content": "Scoped audit and state timeline; before/after redacted"
+        },
+        {
+          "label": "Related records",
+          "content": "Authorized linked source documents, approvals, postings and exceptions"
+        }
+      ],
+      "actions": [],
+      "read_only": true
+    }
+  ],
+  "api_operations": [
+    {
+      "feature_id": "M22-F01",
+      "method": "GET",
+      "path": "/api/v1/system/offline-grants",
+      "permission": "offline-grants:read",
+      "roles": [
+        "Stock Manager",
+        "Administrator",
+        "Owner",
+        "Deputy Stock Manager"
+      ],
+      "query": [
+        "locationId",
+        "status",
+        "q",
+        "cursor",
+        "limit",
+        "sort",
+        "asOf"
+      ],
+      "response": "Page<ScopedSummary>; items, nextCursor, asOf, scope, freshness, allowedActions",
+      "errors": [
+        401,
+        403,
+        422,
+        429,
+        503
+      ]
+    },
+    {
+      "feature_id": "M22-F01",
+      "method": "GET",
+      "path": "/api/v1/system/offline-grants/{id}",
+      "permission": "offline-grants:read",
+      "roles": [
+        "Stock Manager",
+        "Administrator",
+        "Owner",
+        "Deputy Stock Manager"
+      ],
+      "response": "ScopedDetail; id, version, state, authorized fields, links, allowedActions, freshness",
+      "errors": [
+        401,
+        403,
+        404,
+        429,
+        503
+      ]
+    },
+    {
+      "feature_id": "M22-F01",
+      "method": "POST",
+      "path": "/api/v1/system/offline-grants",
+      "action": "create",
+      "permission": "offline-grants:create",
+      "roles": [
+        "Stock Manager",
+        "Administrator"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "deviceId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "locationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "lines": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "properties": {
+                "partId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "qty": {
+                  "type": "string",
+                  "pattern": "^\\d+(\\.\\d{1,6})?$",
+                  "semantic": "strictly positive"
+                }
+              },
+              "required": [
+                "partId",
+                "qty"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "maxValue": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,6})?$",
+            "semantic": "nonnegative input, XAF posted values integer; FX/calculation precision retained"
+          },
+          "policyId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 255
+          }
+        },
+        "required": [
+          "deviceId",
+          "locationId",
+          "lines",
+          "expiresAt",
+          "maxValue",
+          "policyId",
+          "reason"
+        ],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "NEW"
+        ],
+        "to": "DRAFT"
+      },
+      "preconditions": [
+        "Device-specific stock slice cannot be sold online; expiry alone does not prove unused; strict default no offline sale; fiscal rules and verified signed native device required"
+      ],
+      "independent_review": false
+    },
+    {
+      "feature_id": "M22-F01",
+      "method": "POST",
+      "path": "/api/v1/system/offline-grants/{id}/actions/edit-draft",
+      "action": "edit-draft",
+      "permission": "offline-grants:edit-draft",
+      "roles": [
+        "Stock Manager",
+        "Administrator"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "deviceId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "locationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "lines": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "properties": {
+                "partId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "qty": {
+                  "type": "string",
+                  "pattern": "^\\d+(\\.\\d{1,6})?$",
+                  "semantic": "strictly positive"
+                }
+              },
+              "required": [
+                "partId",
+                "qty"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "maxValue": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,6})?$",
+            "semantic": "nonnegative input, XAF posted values integer; FX/calculation precision retained"
+          },
+          "policyId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 255
+          }
+        },
+        "required": [
+          "deviceId",
+          "locationId",
+          "lines",
+          "expiresAt",
+          "maxValue",
+          "policyId",
+          "reason"
+        ],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "DRAFT"
+        ],
+        "to": "DRAFT"
+      },
+      "preconditions": [
+        "Device-specific stock slice cannot be sold online; expiry alone does not prove unused; strict default no offline sale; fiscal rules and verified signed native device required"
+      ],
+      "independent_review": false
+    },
+    {
+      "feature_id": "M22-F01",
+      "method": "POST",
+      "path": "/api/v1/system/offline-grants/{id}/actions/submit",
+      "action": "submit",
+      "permission": "offline-grants:submit",
+      "roles": [
+        "Stock Manager",
+        "Administrator"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "notes": {
+            "type": "string",
+            "maxLength": 255
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "DRAFT"
+        ],
+        "to": "REVIEW"
+      },
+      "preconditions": [
+        "Device-specific stock slice cannot be sold online; expiry alone does not prove unused; strict default no offline sale; fiscal rules and verified signed native device required"
+      ],
+      "independent_review": false
+    },
+    {
+      "feature_id": "M22-F01",
+      "method": "POST",
+      "path": "/api/v1/system/offline-grants/{id}/actions/approve",
+      "action": "approve",
+      "permission": "offline-grants:approve",
+      "roles": [
+        "Owner",
+        "Deputy Stock Manager"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "evidence": {
+            "type": "string",
+            "format": "uuid",
+            "semantic": "server-issued scanned attachment ID"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "REVIEW"
+        ],
+        "to": "ACTIVE"
+      },
+      "preconditions": [
+        "Device-specific stock slice cannot be sold online; expiry alone does not prove unused; strict default no offline sale; fiscal rules and verified signed native device required"
+      ],
+      "independent_review": true
+    },
+    {
+      "feature_id": "M22-F01",
+      "method": "POST",
+      "path": "/api/v1/system/offline-grants/{id}/actions/revoke",
+      "action": "revoke",
+      "permission": "offline-grants:revoke",
+      "roles": [
+        "Administrator",
+        "Stock Manager"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "evidence": {
+            "type": "string",
+            "format": "uuid",
+            "semantic": "server-issued scanned attachment ID"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "ACTIVE"
+        ],
+        "to": "RECONCILING"
+      },
+      "preconditions": [
+        "Device-specific stock slice cannot be sold online; expiry alone does not prove unused; strict default no offline sale; fiscal rules and verified signed native device required"
+      ],
+      "independent_review": false
+    },
+    {
+      "feature_id": "M22-F01",
+      "method": "POST",
+      "path": "/api/v1/system/offline-grants/{id}/actions/settle",
+      "action": "settle",
+      "permission": "offline-grants:settle",
+      "roles": [
+        "Owner",
+        "Deputy Stock Manager"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "deviceReportId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "countEvidence": {
+            "type": "string",
+            "format": "uuid",
+            "semantic": "server-issued scanned attachment ID"
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 255
+          }
+        },
+        "required": [
+          "deviceReportId",
+          "reason"
+        ],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "ACTIVE",
+          "RECONCILING"
+        ],
+        "to": "CLOSED"
+      },
+      "preconditions": [
+        "Device-specific stock slice cannot be sold online; expiry alone does not prove unused; strict default no offline sale; fiscal rules and verified signed native device required"
+      ],
+      "independent_review": true
+    },
+    {
+      "feature_id": "M22-F02",
+      "method": "GET",
+      "path": "/api/v1/system/sync-commands",
+      "permission": "sync-commands:read",
+      "roles": [
+        "Administrator",
+        "Stock Manager",
+        "Shop Manager",
+        "Owner",
+        "Auditor"
+      ],
+      "query": [
+        "deviceId",
+        "state",
+        "q",
+        "cursor",
+        "limit",
+        "sort",
+        "asOf"
+      ],
+      "response": "Page<ScopedSummary>; items, nextCursor, asOf, scope, freshness, allowedActions",
+      "errors": [
+        401,
+        403,
+        422,
+        429,
+        503
+      ]
+    },
+    {
+      "feature_id": "M22-F02",
+      "method": "GET",
+      "path": "/api/v1/system/sync-commands/{id}",
+      "permission": "sync-commands:read",
+      "roles": [
+        "Administrator",
+        "Stock Manager",
+        "Shop Manager",
+        "Owner",
+        "Auditor"
+      ],
+      "response": "ScopedDetail; id, version, state, authorized fields, links, allowedActions, freshness",
+      "errors": [
+        401,
+        403,
+        404,
+        429,
+        503
+      ]
+    },
+    {
+      "feature_id": "M22-F03",
+      "method": "GET",
+      "path": "/api/v1/system/sync-conflicts",
+      "permission": "sync-conflicts:read",
+      "roles": [
+        "Administrator",
+        "Stock Manager",
+        "Shop Manager",
+        "Owner",
+        "Auditor"
+      ],
+      "query": [
+        "kind",
+        "status",
+        "q",
+        "cursor",
+        "limit",
+        "sort",
+        "asOf"
+      ],
+      "response": "Page<ScopedSummary>; items, nextCursor, asOf, scope, freshness, allowedActions",
+      "errors": [
+        401,
+        403,
+        422,
+        429,
+        503
+      ]
+    },
+    {
+      "feature_id": "M22-F03",
+      "method": "GET",
+      "path": "/api/v1/system/sync-conflicts/{id}",
+      "permission": "sync-conflicts:read",
+      "roles": [
+        "Administrator",
+        "Stock Manager",
+        "Shop Manager",
+        "Owner",
+        "Auditor"
+      ],
+      "response": "ScopedDetail; id, version, state, authorized fields, links, allowedActions, freshness",
+      "errors": [
+        401,
+        403,
+        404,
+        429,
+        503
+      ]
+    },
+    {
+      "feature_id": "M22-F03",
+      "method": "POST",
+      "path": "/api/v1/system/sync-conflicts",
+      "action": "create",
+      "permission": "sync-conflicts:create",
+      "roles": [
+        "Administrator",
+        "Stock Manager",
+        "Shop Manager"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "deviceId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "commandIds": {
+            "type": "array",
+            "minItems": 0,
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "CONFLICT",
+              "LOST_DEVICE",
+              "EXPIRED_GRANT",
+              "CLOCK_SKEW"
+            ]
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "evidence": {
+            "type": "string",
+            "format": "uuid",
+            "semantic": "server-issued scanned attachment ID"
+          }
+        },
+        "required": [
+          "deviceId",
+          "kind",
+          "reason"
+        ],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "NEW"
+        ],
+        "to": "OPEN"
+      },
+      "preconditions": [
+        "No last-write-wins stock; no manual replay with altered payload; lost device requires evidence and count; release grant only after independent resolution"
+      ],
+      "independent_review": false
+    },
+    {
+      "feature_id": "M22-F03",
+      "method": "POST",
+      "path": "/api/v1/system/sync-conflicts/{id}/actions/submit",
+      "action": "submit",
+      "permission": "sync-conflicts:submit",
+      "roles": [
+        "Administrator",
+        "Stock Manager",
+        "Shop Manager"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "notes": {
+            "type": "string",
+            "maxLength": 255
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "OPEN"
+        ],
+        "to": "REVIEW"
+      },
+      "preconditions": [
+        "No last-write-wins stock; no manual replay with altered payload; lost device requires evidence and count; release grant only after independent resolution"
+      ],
+      "independent_review": false
+    },
+    {
+      "feature_id": "M22-F03",
+      "method": "POST",
+      "path": "/api/v1/system/sync-conflicts/{id}/actions/approve",
+      "action": "approve",
+      "permission": "sync-conflicts:approve",
+      "roles": [
+        "Stock Manager",
+        "Owner"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "resolution": {
+            "type": "string",
+            "enum": [
+              "REPLAY_ORIGINAL",
+              "DOMAIN_CORRECTION",
+              "CONFIRMED_UNUSED",
+              "REJECTED_WITH_EVIDENCE"
+            ]
+          },
+          "evidence": {
+            "type": "string",
+            "format": "uuid",
+            "semantic": "server-issued scanned attachment ID"
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 255
+          }
+        },
+        "required": [
+          "resolution",
+          "evidence",
+          "reason"
+        ],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "REVIEW"
+        ],
+        "to": "RESOLVED"
+      },
+      "preconditions": [
+        "No last-write-wins stock; no manual replay with altered payload; lost device requires evidence and count; release grant only after independent resolution"
+      ],
+      "independent_review": true
+    },
+    {
+      "feature_id": "M22-F04",
+      "method": "GET",
+      "path": "/api/v1/system/site-connectivity",
+      "permission": "site-connectivity:read",
+      "roles": [
+        "Administrator",
+        "Owner",
+        "Stock Manager",
+        "Branch Manager"
+      ],
+      "query": [
+        "branchId",
+        "status",
+        "q",
+        "cursor",
+        "limit",
+        "sort",
+        "asOf"
+      ],
+      "response": "Page<ScopedSummary>; items, nextCursor, asOf, scope, freshness, allowedActions",
+      "errors": [
+        401,
+        403,
+        422,
+        429,
+        503
+      ]
+    },
+    {
+      "feature_id": "M22-F04",
+      "method": "GET",
+      "path": "/api/v1/system/site-connectivity/{id}",
+      "permission": "site-connectivity:read",
+      "roles": [
+        "Administrator",
+        "Owner",
+        "Stock Manager",
+        "Branch Manager"
+      ],
+      "response": "ScopedDetail; id, version, state, authorized fields, links, allowedActions, freshness",
+      "errors": [
+        401,
+        403,
+        404,
+        429,
+        503
+      ]
+    }
+  ],
+  "feature_tests": [
+    {
+      "id": "M22-F01-T01",
+      "feature_id": "M22-F01",
+      "type": "happy_path",
+      "given": "Authorized Stock Manager with in-scope data and valid inputs, required reviewer independent",
+      "when": "Execute declared workflow through allowed transitions or query with scope and cutoff",
+      "then": "Release unused allocation only after proof; read detail and audit agree, no unrelated state changes.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M22-F01-T02",
+      "feature_id": "M22-F01",
+      "type": "negative_authorization",
+      "given": "Authenticated user without action permission or with another branch/self ID",
+      "when": "Call direct API, guessed detail URL and export, bypassing UI",
+      "then": "403 or concealed 404, no mutation, no restricted field leakage; security event recorded without sensitive data.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M22-F01-T03",
+      "feature_id": "M22-F01",
+      "type": "validation_and_integrity",
+      "given": "Invalid field, invalid state, stale version or violation of domain guard",
+      "when": "Attempt action or inquiry through server contract",
+      "then": "Device-specific stock slice cannot be sold online; expiry alone does not prove unused; strict default no offline sale; fiscal rules and verified signed native device required; reject unsafe request with field/problem details and no partial posting.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M22-F01-T04",
+      "feature_id": "M22-F01",
+      "type": "client_contract",
+      "given": "Desktop 1440, tablet 768, web 320, native Android/iOS representative device; English and French",
+      "when": "Open list/detail and permitted action; simulate slow network, error and offline",
+      "then": "Correct columns, responsive form, visible freshness, accessible labels, no overflow, no false confirmation, no prohibited action.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M22-F01-T05",
+      "feature_id": "M22-F01",
+      "type": "transaction_and_replay",
+      "given": "Two concurrent commands target same version; same command ID repeated after timeout",
+      "when": "Execute concurrently, then retry identical and altered payloads",
+      "then": "At most one committed effect, same result on exact retry, 409 on altered reuse or stale version; audit and financial/inventory effects reconcile.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M22-F01-T-APPROVE",
+      "feature_id": "M22-F01",
+      "type": "maker_checker",
+      "given": "Maker also has reviewer role",
+      "when": "Maker attempts approve directly",
+      "then": "Denied where independent approval required; no approval/posting change; different authorized reviewer required.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M22-F01-T-SETTLE",
+      "feature_id": "M22-F01",
+      "type": "maker_checker",
+      "given": "Maker also has reviewer role",
+      "when": "Maker attempts settle directly",
+      "then": "Denied where independent approval required; no approval/posting change; different authorized reviewer required.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M22-F02-T01",
+      "feature_id": "M22-F02",
+      "type": "happy_path",
+      "given": "Authorized Administrator with in-scope data and valid inputs, required reviewer independent",
+      "when": "Execute declared workflow through allowed transitions or query with scope and cutoff",
+      "then": "Show client queue server inbox command result cursor and freshness; read detail and audit agree, no unrelated state changes.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M22-F02-T02",
+      "feature_id": "M22-F02",
+      "type": "negative_authorization",
+      "given": "Authenticated user without action permission or with another branch/self ID",
+      "when": "Call direct API, guessed detail URL and export, bypassing UI",
+      "then": "403 or concealed 404, no mutation, no restricted field leakage; security event recorded without sensitive data.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M22-F02-T03",
+      "feature_id": "M22-F02",
+      "type": "validation_and_integrity",
+      "given": "Invalid field, invalid state, stale version or violation of domain guard",
+      "when": "Attempt action or inquiry through server contract",
+      "then": "Never discard pending event silently; idempotent replay returns same result; payload mismatch on reused key conflict; details scoped and redacted; reject unsafe request with field/problem details and no partial posting.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M22-F02-T04",
+      "feature_id": "M22-F02",
+      "type": "client_contract",
+      "given": "Desktop 1440, tablet 768, web 320, native Android/iOS representative device; English and French",
+      "when": "Open list/detail and permitted action; simulate slow network, error and offline",
+      "then": "Correct columns, responsive form, visible freshness, accessible labels, no overflow, no false confirmation, no prohibited action.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M22-F03-T01",
+      "feature_id": "M22-F03",
+      "type": "happy_path",
+      "given": "Authorized Administrator with in-scope data and valid inputs, required reviewer independent",
+      "when": "Execute declared workflow through allowed transitions or query with scope and cutoff",
+      "then": "Record approved reconciliation and domain correction; read detail and audit agree, no unrelated state changes.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M22-F03-T02",
+      "feature_id": "M22-F03",
+      "type": "negative_authorization",
+      "given": "Authenticated user without action permission or with another branch/self ID",
+      "when": "Call direct API, guessed detail URL and export, bypassing UI",
+      "then": "403 or concealed 404, no mutation, no restricted field leakage; security event recorded without sensitive data.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M22-F03-T03",
+      "feature_id": "M22-F03",
+      "type": "validation_and_integrity",
+      "given": "Invalid field, invalid state, stale version or violation of domain guard",
+      "when": "Attempt action or inquiry through server contract",
+      "then": "No last-write-wins stock; no manual replay with altered payload; lost device requires evidence and count; release grant only after independent resolution; reject unsafe request with field/problem details and no partial posting.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M22-F03-T04",
+      "feature_id": "M22-F03",
+      "type": "client_contract",
+      "given": "Desktop 1440, tablet 768, web 320, native Android/iOS representative device; English and French",
+      "when": "Open list/detail and permitted action; simulate slow network, error and offline",
+      "then": "Correct columns, responsive form, visible freshness, accessible labels, no overflow, no false confirmation, no prohibited action.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M22-F03-T05",
+      "feature_id": "M22-F03",
+      "type": "transaction_and_replay",
+      "given": "Two concurrent commands target same version; same command ID repeated after timeout",
+      "when": "Execute concurrently, then retry identical and altered payloads",
+      "then": "At most one committed effect, same result on exact retry, 409 on altered reuse or stale version; audit and financial/inventory effects reconcile.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M22-F03-T-APPROVE",
+      "feature_id": "M22-F03",
+      "type": "maker_checker",
+      "given": "Maker also has reviewer role",
+      "when": "Maker attempts approve directly",
+      "then": "Denied where independent approval required; no approval/posting change; different authorized reviewer required.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M22-F04-T01",
+      "feature_id": "M22-F04",
+      "type": "happy_path",
+      "given": "Authorized Administrator with in-scope data and valid inputs, required reviewer independent",
+      "when": "Execute declared workflow through allowed transitions or query with scope and cutoff",
+      "then": "Show last successful push/pull schema version and queue age; read detail and audit agree, no unrelated state changes.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M22-F04-T02",
+      "feature_id": "M22-F04",
+      "type": "negative_authorization",
+      "given": "Authenticated user without action permission or with another branch/self ID",
+      "when": "Call direct API, guessed detail URL and export, bypassing UI",
+      "then": "403 or concealed 404, no mutation, no restricted field leakage; security event recorded without sensitive data.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M22-F04-T03",
+      "feature_id": "M22-F04",
+      "type": "validation_and_integrity",
+      "given": "Invalid field, invalid state, stale version or violation of domain guard",
+      "when": "Attempt action or inquiry through server contract",
+      "then": "Offline stale data labelled timestamp; gateway and mobile quotas disjoint; no raw central database exposure; reject unsafe request with field/problem details and no partial posting.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M22-F04-T04",
+      "feature_id": "M22-F04",
+      "type": "client_contract",
+      "given": "Desktop 1440, tablet 768, web 320, native Android/iOS representative device; English and French",
+      "when": "Open list/detail and permitted action; simulate slow network, error and offline",
+      "then": "Correct columns, responsive form, visible freshness, accessible labels, no overflow, no false confirmation, no prohibited action.",
+      "status": "NOT_RUN"
+    }
+  ]
+}

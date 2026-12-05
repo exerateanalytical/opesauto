@@ -1,0 +1,6058 @@
+{
+  "document": {
+    "id": "OPES-AUTO-SRS-001",
+    "version": "1.2.0",
+    "date": "2026-12-05",
+    "status": "Expanded engineering and UI/UX master specification; proposed baseline, not implemented or certified; supersedes v1.1.0",
+    "product": "OPES AUTO",
+    "subtitle": "Multi-branch Automotive Spare Parts ERP, HR, Payroll & SYSCOHADA Accounting",
+    "owner": "Opesware Technologies",
+    "normative_language": "MUST denotes an engineering requirement; SHOULD denotes a recommended default. Every production gate must have evidence.",
+    "parent_version": "1.1.0"
+  },
+  "module": {
+    "id": "M28",
+    "name": "Recruitment, Performance & Employee Development",
+    "route": "/hr/talent",
+    "roles": [
+      "HR Manager",
+      "HR Officer",
+      "Branch Manager",
+      "Employee Self Service"
+    ],
+    "features": [
+      "Position requisitions and headcount budget approval, vacancy, candidate pipeline, interviews, offers and consent/retention",
+      "Onboarding handoff to HR; no automatic recruitment discrimination scoring; restricted notes and candidate data",
+      "Individual goals and KPIs, review cycles, appraisal, acknowledgement and appeals, training plans, attendance, certification expiry and approved training expense",
+      "Disciplinary case references and performance improvement plans with restricted visibility; no automatic pay deductions or termination"
+    ],
+    "workflow": "Approve vacancy → manage applicants → review and approve offer → convert hired candidate to personnel record → agree objectives → review performance → approve training/development plan.",
+    "reports": [
+      "Vacancies and time to fill",
+      "Training completion/cost",
+      "Appraisal completion",
+      "Certification expiry",
+      "Headcount budget variance"
+    ],
+    "collaborates_with": [
+      "M25",
+      "M30"
+    ],
+    "feature_contract_ids": [
+      "M28-F01",
+      "M28-F02",
+      "M28-F03",
+      "M28-F04"
+    ],
+    "screen_contract_ids": [
+      "M28-F01-L",
+      "M28-F01-D",
+      "M28-F01-A",
+      "M28-F02-L",
+      "M28-F02-D",
+      "M28-F02-A",
+      "M28-F03-L",
+      "M28-F03-D",
+      "M28-F03-A",
+      "M28-F04-L",
+      "M28-F04-D",
+      "M28-F04-A"
+    ],
+    "feature_traceability": [
+      {
+        "baseline_feature": "Position requisitions and headcount budget approval, vacancy, candidate pipeline, interviews, offers and consent/retention",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M28-F01",
+          "M28-F02",
+          "M28-F03",
+          "M28-F04"
+        ]
+      },
+      {
+        "baseline_feature": "Onboarding handoff to HR; no automatic recruitment discrimination scoring; restricted notes and candidate data",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M28-F01",
+          "M28-F02",
+          "M28-F03",
+          "M28-F04"
+        ]
+      },
+      {
+        "baseline_feature": "Individual goals and KPIs, review cycles, appraisal, acknowledgement and appeals, training plans, attendance, certification expiry and approved training expense",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M28-F01",
+          "M28-F02",
+          "M28-F03",
+          "M28-F04"
+        ]
+      },
+      {
+        "baseline_feature": "Disciplinary case references and performance improvement plans with restricted visibility; no automatic pay deductions or termination",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M28-F01",
+          "M28-F02",
+          "M28-F03",
+          "M28-F04"
+        ]
+      }
+    ]
+  },
+  "features": [
+    {
+      "id": "M28-F01",
+      "module_id": "M28",
+      "resource": "vacancies",
+      "name": "Headcount requisition vacancy and approval",
+      "primary_actors": [
+        "HR Officer",
+        "Branch Manager"
+      ],
+      "reviewers": [
+        "HR Manager",
+        "Owner"
+      ],
+      "purpose": "Headcount requisition vacancy and approval",
+      "web_route": "/hr/vacancies",
+      "api_base": "/api/v1/hr/vacancies",
+      "fields": [
+        {
+          "name": "branchId",
+          "label": "Branch id",
+          "required": true,
+          "type_ref": "ref",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "widget": "reference-picker"
+        },
+        {
+          "name": "positionId",
+          "label": "Position id",
+          "required": true,
+          "type_ref": "ref",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "widget": "reference-picker"
+        },
+        {
+          "name": "headcount",
+          "label": "Headcount",
+          "required": true,
+          "type_ref": "int",
+          "schema": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "widget": "integer"
+        },
+        {
+          "name": "budgetId",
+          "label": "Budget id",
+          "required": true,
+          "type_ref": "ref",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "widget": "reference-picker"
+        },
+        {
+          "name": "description",
+          "label": "Description",
+          "required": true,
+          "type_ref": "s",
+          "schema": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "widget": "text"
+        },
+        {
+          "name": "closingDate",
+          "label": "Closing date",
+          "required": true,
+          "type_ref": "date",
+          "schema": {
+            "type": "string",
+            "format": "date"
+          },
+          "widget": "date"
+        }
+      ],
+      "states": [
+        "DRAFT",
+        "REVIEW",
+        "OPEN",
+        "CLOSED"
+      ],
+      "actions": [
+        {
+          "action": "create",
+          "label": "Create",
+          "allowed_from": [
+            "NEW"
+          ],
+          "next_state": "DRAFT",
+          "actors": [
+            "HR Officer",
+            "Branch Manager"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Request position and budget",
+          "input_fields": [
+            {
+              "name": "branchId",
+              "label": "Branch id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "positionId",
+              "label": "Position id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "headcount",
+              "label": "Headcount",
+              "required": true,
+              "type_ref": "int",
+              "schema": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "widget": "integer"
+            },
+            {
+              "name": "budgetId",
+              "label": "Budget id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "description",
+              "label": "Description",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "closingDate",
+              "label": "Closing date",
+              "required": true,
+              "type_ref": "date",
+              "schema": {
+                "type": "string",
+                "format": "date"
+              },
+              "widget": "date"
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "Positive headcount; no recruitment without approval; candidate privacy notice and retention"
+          ]
+        },
+        {
+          "action": "edit-draft",
+          "label": "Save draft",
+          "allowed_from": [
+            "DRAFT"
+          ],
+          "next_state": "DRAFT",
+          "actors": [
+            "HR Officer",
+            "Branch Manager"
+          ],
+          "executor": "authenticated human",
+          "effect": "Update only draft fields with optimistic version; record change history; no posting.",
+          "input_fields": [
+            {
+              "name": "branchId",
+              "label": "Branch id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "positionId",
+              "label": "Position id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "headcount",
+              "label": "Headcount",
+              "required": true,
+              "type_ref": "int",
+              "schema": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "widget": "integer"
+            },
+            {
+              "name": "budgetId",
+              "label": "Budget id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "description",
+              "label": "Description",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "closingDate",
+              "label": "Closing date",
+              "required": true,
+              "type_ref": "date",
+              "schema": {
+                "type": "string",
+                "format": "date"
+              },
+              "widget": "date"
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key, payload hash and expected version",
+          "guards": [
+            "Positive headcount; no recruitment without approval; candidate privacy notice and retention"
+          ]
+        },
+        {
+          "action": "submit",
+          "label": "Submit",
+          "allowed_from": [
+            "DRAFT"
+          ],
+          "next_state": "REVIEW",
+          "actors": [
+            "HR Officer",
+            "Branch Manager"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Check headcount and role",
+          "input_fields": [
+            {
+              "name": "notes",
+              "label": "Notes",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "Positive headcount; no recruitment without approval; candidate privacy notice and retention"
+          ]
+        },
+        {
+          "action": "approve",
+          "label": "Approve",
+          "allowed_from": [
+            "REVIEW"
+          ],
+          "next_state": "OPEN",
+          "actors": [
+            "HR Manager",
+            "Owner"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Publish approved vacancy",
+          "input_fields": [
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "evidence",
+              "label": "Evidence",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "independent_review": true,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "Positive headcount; no recruitment without approval; candidate privacy notice and retention"
+          ]
+        },
+        {
+          "action": "close",
+          "label": "Close",
+          "allowed_from": [
+            "OPEN"
+          ],
+          "next_state": "CLOSED",
+          "actors": [
+            "HR Manager",
+            "Owner"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Close posting and retain decision",
+          "input_fields": [
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "evidence",
+              "label": "Evidence",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "independent_review": true,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "Positive headcount; no recruitment without approval; candidate privacy notice and retention"
+          ]
+        }
+      ],
+      "business_guards": [
+        "Positive headcount",
+        "no recruitment without approval",
+        "candidate privacy notice and retention"
+      ],
+      "screen_ids": [
+        "M28-F01-L",
+        "M28-F01-D",
+        "M28-F01-A"
+      ],
+      "mobile": {
+        "mode": "read",
+        "route": "/(app)/hr/vacancies",
+        "detail_route": "/(app)/hr/vacancies/[id]",
+        "behavior": "Online scoped inquiry; heavy management edits on web; operational approvals online where authorized."
+      },
+      "data_contract": {
+        "ownership": "M28",
+        "storage": "Versioned domain aggregate or source-linked command record; persist only owning domain data; reuse baseline entity tables and migrations where already defined",
+        "common_columns": [
+          "id UUID",
+          "version BIGINT",
+          "business_id UUID",
+          "branch_id UUID where scoped",
+          "location_id UUID where scoped",
+          "created_by UUID",
+          "created_at TIMESTAMPTZ",
+          "updated_at TIMESTAMPTZ",
+          "state",
+          "correlation_id UUID"
+        ],
+        "fields": [
+          {
+            "name": "branchId",
+            "label": "Branch id",
+            "required": true,
+            "type_ref": "ref",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "widget": "reference-picker"
+          },
+          {
+            "name": "positionId",
+            "label": "Position id",
+            "required": true,
+            "type_ref": "ref",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "widget": "reference-picker"
+          },
+          {
+            "name": "headcount",
+            "label": "Headcount",
+            "required": true,
+            "type_ref": "int",
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "widget": "integer"
+          },
+          {
+            "name": "budgetId",
+            "label": "Budget id",
+            "required": true,
+            "type_ref": "ref",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "widget": "reference-picker"
+          },
+          {
+            "name": "description",
+            "label": "Description",
+            "required": true,
+            "type_ref": "s",
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            },
+            "widget": "text"
+          },
+          {
+            "name": "closingDate",
+            "label": "Closing date",
+            "required": true,
+            "type_ref": "date",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "widget": "date"
+          }
+        ],
+        "constraints": [
+          "FKs for referenced domain IDs; validate same legal entity and authorized location",
+          "NOT NULL required fields (draft exceptions only as explicitly permitted)",
+          "UNIQUE business key per applicable domain; idempotency record unique on actor/device + key",
+          "Separate child line table for lines, indexed FK, exact decimal numeric; no arbitrary floating point",
+          "Posted facts append-only; projection rebuilt from source; versioned master data effective-dated",
+          "Positive headcount; no recruitment without approval; candidate privacy notice and retention"
+        ]
+      },
+      "reports_and_links": [
+        "Vacancies and time to fill",
+        "Training completion/cost",
+        "Appraisal completion",
+        "Certification expiry",
+        "Headcount budget variance"
+      ],
+      "dependencies": [
+        "M25",
+        "M30"
+      ],
+      "baseline_features_retained": [
+        "Position requisitions and headcount budget approval, vacancy, candidate pipeline, interviews, offers and consent/retention",
+        "Onboarding handoff to HR; no automatic recruitment discrimination scoring; restricted notes and candidate data",
+        "Individual goals and KPIs, review cycles, appraisal, acknowledgement and appeals, training plans, attendance, certification expiry and approved training expense",
+        "Disciplinary case references and performance improvement plans with restricted visibility; no automatic pay deductions or termination"
+      ]
+    },
+    {
+      "id": "M28-F02",
+      "module_id": "M28",
+      "resource": "candidates",
+      "name": "Candidate pipeline interviews and offers",
+      "primary_actors": [
+        "HR Officer",
+        "HR Manager"
+      ],
+      "reviewers": [
+        "HR Manager",
+        "Branch Manager"
+      ],
+      "purpose": "Candidate pipeline interviews and offers",
+      "web_route": "/hr/candidates",
+      "api_base": "/api/v1/hr/candidates",
+      "fields": [
+        {
+          "name": "vacancyId",
+          "label": "Vacancy id",
+          "required": true,
+          "type_ref": "ref",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "widget": "reference-picker"
+        },
+        {
+          "name": "candidateName",
+          "label": "Candidate name",
+          "required": true,
+          "type_ref": "s",
+          "schema": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "widget": "text",
+          "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+        },
+        {
+          "name": "contact",
+          "label": "Contact",
+          "required": true,
+          "type_ref": "s",
+          "schema": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "widget": "text",
+          "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+        },
+        {
+          "name": "resume",
+          "label": "Resume",
+          "required": false,
+          "type_ref": "attachment",
+          "schema": {
+            "type": "string",
+            "format": "uuid",
+            "semantic": "server-issued scanned attachment ID"
+          },
+          "widget": "secure-file-upload",
+          "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+        },
+        {
+          "name": "consentOrBasis",
+          "label": "Consent or basis",
+          "required": true,
+          "type_ref": "s",
+          "schema": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "widget": "text"
+        },
+        {
+          "name": "retentionUntil",
+          "label": "Retention until",
+          "required": true,
+          "type_ref": "date",
+          "schema": {
+            "type": "string",
+            "format": "date"
+          },
+          "widget": "date"
+        }
+      ],
+      "states": [
+        "APPLIED",
+        "SCREENED",
+        "INTERVIEWED",
+        "OFFER_REVIEW",
+        "OFFERED",
+        "HIRED",
+        "REJECTED"
+      ],
+      "actions": [
+        {
+          "action": "create",
+          "label": "Create",
+          "allowed_from": [
+            "NEW"
+          ],
+          "next_state": "APPLIED",
+          "actors": [
+            "HR Officer",
+            "HR Manager"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Record candidate",
+          "input_fields": [
+            {
+              "name": "vacancyId",
+              "label": "Vacancy id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "candidateName",
+              "label": "Candidate name",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            },
+            {
+              "name": "contact",
+              "label": "Contact",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            },
+            {
+              "name": "resume",
+              "label": "Resume",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            },
+            {
+              "name": "consentOrBasis",
+              "label": "Consent or basis",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "retentionUntil",
+              "label": "Retention until",
+              "required": true,
+              "type_ref": "date",
+              "schema": {
+                "type": "string",
+                "format": "date"
+              },
+              "widget": "date"
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "Human decision; no discriminatory automation; restricted notes and retention; only accepted offer creates onboarding draft"
+          ]
+        },
+        {
+          "action": "screen",
+          "label": "Screen",
+          "allowed_from": [
+            "APPLIED"
+          ],
+          "next_state": "SCREENED",
+          "actors": [
+            "HR Officer",
+            "HR Manager"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Review documented job criteria",
+          "input_fields": [
+            {
+              "name": "notes",
+              "label": "Notes",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "Human decision; no discriminatory automation; restricted notes and retention; only accepted offer creates onboarding draft"
+          ]
+        },
+        {
+          "action": "interview",
+          "label": "Interview",
+          "allowed_from": [
+            "SCREENED"
+          ],
+          "next_state": "INTERVIEWED",
+          "actors": [
+            "HR Officer",
+            "HR Manager"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Record interview evidence",
+          "input_fields": [
+            {
+              "name": "interviewDate",
+              "label": "Interview date",
+              "required": true,
+              "type_ref": "date",
+              "schema": {
+                "type": "string",
+                "format": "date"
+              },
+              "widget": "date"
+            },
+            {
+              "name": "reviewNotes",
+              "label": "Review notes",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            },
+            {
+              "name": "evidence",
+              "label": "Evidence",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "Human decision; no discriminatory automation; restricted notes and retention; only accepted offer creates onboarding draft"
+          ]
+        },
+        {
+          "action": "submit",
+          "label": "Submit",
+          "allowed_from": [
+            "INTERVIEWED"
+          ],
+          "next_state": "OFFER_REVIEW",
+          "actors": [
+            "HR Officer",
+            "HR Manager"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Propose offer or rejection",
+          "input_fields": [
+            {
+              "name": "notes",
+              "label": "Notes",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "Human decision; no discriminatory automation; restricted notes and retention; only accepted offer creates onboarding draft"
+          ]
+        },
+        {
+          "action": "approve",
+          "label": "Approve",
+          "allowed_from": [
+            "OFFER_REVIEW"
+          ],
+          "next_state": "OFFERED",
+          "actors": [
+            "HR Manager",
+            "Branch Manager"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Issue approved offer",
+          "input_fields": [
+            {
+              "name": "offerDocument",
+              "label": "Offer document",
+              "required": true,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload"
+            },
+            {
+              "name": "proposedStartDate",
+              "label": "Proposed start date",
+              "required": true,
+              "type_ref": "date",
+              "schema": {
+                "type": "string",
+                "format": "date"
+              },
+              "widget": "date"
+            }
+          ],
+          "independent_review": true,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "Human decision; no discriminatory automation; restricted notes and retention; only accepted offer creates onboarding draft"
+          ]
+        },
+        {
+          "action": "accept",
+          "label": "Accept",
+          "allowed_from": [
+            "OFFERED"
+          ],
+          "next_state": "HIRED",
+          "actors": [
+            "HR Officer",
+            "HR Manager"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Hand off to M25 onboarding",
+          "input_fields": [
+            {
+              "name": "notes",
+              "label": "Notes",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "Human decision; no discriminatory automation; restricted notes and retention; only accepted offer creates onboarding draft"
+          ]
+        },
+        {
+          "action": "reject",
+          "label": "Reject",
+          "allowed_from": [
+            "APPLIED",
+            "SCREENED",
+            "INTERVIEWED",
+            "OFFER_REVIEW",
+            "OFFERED"
+          ],
+          "next_state": "REJECTED",
+          "actors": [
+            "HR Manager",
+            "Branch Manager"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Record decision",
+          "input_fields": [
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "evidence",
+              "label": "Evidence",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "independent_review": true,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "Human decision; no discriminatory automation; restricted notes and retention; only accepted offer creates onboarding draft"
+          ]
+        }
+      ],
+      "business_guards": [
+        "Human decision",
+        "no discriminatory automation",
+        "restricted notes and retention",
+        "only accepted offer creates onboarding draft"
+      ],
+      "screen_ids": [
+        "M28-F02-L",
+        "M28-F02-D",
+        "M28-F02-A"
+      ],
+      "mobile": {
+        "mode": "read",
+        "route": "/(app)/hr/candidates",
+        "detail_route": "/(app)/hr/candidates/[id]",
+        "behavior": "Online scoped inquiry; heavy management edits on web; operational approvals online where authorized."
+      },
+      "data_contract": {
+        "ownership": "M28",
+        "storage": "Versioned domain aggregate or source-linked command record; persist only owning domain data; reuse baseline entity tables and migrations where already defined",
+        "common_columns": [
+          "id UUID",
+          "version BIGINT",
+          "business_id UUID",
+          "branch_id UUID where scoped",
+          "location_id UUID where scoped",
+          "created_by UUID",
+          "created_at TIMESTAMPTZ",
+          "updated_at TIMESTAMPTZ",
+          "state",
+          "correlation_id UUID"
+        ],
+        "fields": [
+          {
+            "name": "vacancyId",
+            "label": "Vacancy id",
+            "required": true,
+            "type_ref": "ref",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "widget": "reference-picker"
+          },
+          {
+            "name": "candidateName",
+            "label": "Candidate name",
+            "required": true,
+            "type_ref": "s",
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            },
+            "widget": "text",
+            "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+          },
+          {
+            "name": "contact",
+            "label": "Contact",
+            "required": true,
+            "type_ref": "s",
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            },
+            "widget": "text",
+            "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+          },
+          {
+            "name": "resume",
+            "label": "Resume",
+            "required": false,
+            "type_ref": "attachment",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "semantic": "server-issued scanned attachment ID"
+            },
+            "widget": "secure-file-upload",
+            "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+          },
+          {
+            "name": "consentOrBasis",
+            "label": "Consent or basis",
+            "required": true,
+            "type_ref": "s",
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            },
+            "widget": "text"
+          },
+          {
+            "name": "retentionUntil",
+            "label": "Retention until",
+            "required": true,
+            "type_ref": "date",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "widget": "date"
+          }
+        ],
+        "constraints": [
+          "FKs for referenced domain IDs; validate same legal entity and authorized location",
+          "NOT NULL required fields (draft exceptions only as explicitly permitted)",
+          "UNIQUE business key per applicable domain; idempotency record unique on actor/device + key",
+          "Separate child line table for lines, indexed FK, exact decimal numeric; no arbitrary floating point",
+          "Posted facts append-only; projection rebuilt from source; versioned master data effective-dated",
+          "Human decision; no discriminatory automation; restricted notes and retention; only accepted offer creates onboarding draft"
+        ]
+      },
+      "reports_and_links": [
+        "Vacancies and time to fill",
+        "Training completion/cost",
+        "Appraisal completion",
+        "Certification expiry",
+        "Headcount budget variance"
+      ],
+      "dependencies": [
+        "M25",
+        "M30"
+      ],
+      "baseline_features_retained": [
+        "Position requisitions and headcount budget approval, vacancy, candidate pipeline, interviews, offers and consent/retention",
+        "Onboarding handoff to HR; no automatic recruitment discrimination scoring; restricted notes and candidate data",
+        "Individual goals and KPIs, review cycles, appraisal, acknowledgement and appeals, training plans, attendance, certification expiry and approved training expense",
+        "Disciplinary case references and performance improvement plans with restricted visibility; no automatic pay deductions or termination"
+      ]
+    },
+    {
+      "id": "M28-F03",
+      "module_id": "M28",
+      "resource": "appraisals",
+      "name": "Goals performance review and appeals",
+      "primary_actors": [
+        "Employee Self Service",
+        "Branch Manager",
+        "HR Officer"
+      ],
+      "reviewers": [
+        "HR Manager",
+        "Branch Manager"
+      ],
+      "purpose": "Goals performance review and appeals",
+      "web_route": "/hr/appraisals",
+      "api_base": "/api/v1/hr/appraisals",
+      "fields": [
+        {
+          "name": "employeeId",
+          "label": "Employee id",
+          "required": true,
+          "type_ref": "ref",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "widget": "reference-picker"
+        },
+        {
+          "name": "periodId",
+          "label": "Period id",
+          "required": true,
+          "type_ref": "ref",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "widget": "reference-picker"
+        },
+        {
+          "name": "goals",
+          "label": "Goals",
+          "required": true,
+          "type_ref": "lines(goal:s!,target:s!,weight:decimal!)",
+          "schema": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "properties": {
+                "goal": {
+                  "type": "string",
+                  "maxLength": 255
+                },
+                "target": {
+                  "type": "string",
+                  "maxLength": 255
+                },
+                "weight": {
+                  "type": "string",
+                  "pattern": "^-?\\d+(\\.\\d{1,6})?$"
+                }
+              },
+              "required": [
+                "goal",
+                "target",
+                "weight"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "widget": "line-editor",
+          "line_fields": [
+            {
+              "name": "goal",
+              "label": "Goal",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "target",
+              "label": "Target",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "weight",
+              "label": "Weight",
+              "required": true,
+              "type_ref": "decimal",
+              "schema": {
+                "type": "string",
+                "pattern": "^-?\\d+(\\.\\d{1,6})?$"
+              },
+              "widget": "decimal"
+            }
+          ]
+        },
+        {
+          "name": "reviewNotes",
+          "label": "Review notes",
+          "required": false,
+          "type_ref": "s",
+          "schema": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "widget": "text",
+          "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+        },
+        {
+          "name": "evidence",
+          "label": "Evidence",
+          "required": false,
+          "type_ref": "attachment",
+          "schema": {
+            "type": "string",
+            "format": "uuid",
+            "semantic": "server-issued scanned attachment ID"
+          },
+          "widget": "secure-file-upload",
+          "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+        }
+      ],
+      "states": [
+        "DRAFT",
+        "REVIEW",
+        "APPROVED",
+        "CLOSED"
+      ],
+      "actions": [
+        {
+          "action": "create",
+          "label": "Create",
+          "allowed_from": [
+            "NEW"
+          ],
+          "next_state": "DRAFT",
+          "actors": [
+            "Employee Self Service",
+            "Branch Manager",
+            "HR Officer"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Agree objectives and criteria",
+          "input_fields": [
+            {
+              "name": "employeeId",
+              "label": "Employee id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "periodId",
+              "label": "Period id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "goals",
+              "label": "Goals",
+              "required": true,
+              "type_ref": "lines(goal:s!,target:s!,weight:decimal!)",
+              "schema": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "goal": {
+                      "type": "string",
+                      "maxLength": 255
+                    },
+                    "target": {
+                      "type": "string",
+                      "maxLength": 255
+                    },
+                    "weight": {
+                      "type": "string",
+                      "pattern": "^-?\\d+(\\.\\d{1,6})?$"
+                    }
+                  },
+                  "required": [
+                    "goal",
+                    "target",
+                    "weight"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "widget": "line-editor",
+              "line_fields": [
+                {
+                  "name": "goal",
+                  "label": "Goal",
+                  "required": true,
+                  "type_ref": "s",
+                  "schema": {
+                    "type": "string",
+                    "maxLength": 255
+                  },
+                  "widget": "text"
+                },
+                {
+                  "name": "target",
+                  "label": "Target",
+                  "required": true,
+                  "type_ref": "s",
+                  "schema": {
+                    "type": "string",
+                    "maxLength": 255
+                  },
+                  "widget": "text"
+                },
+                {
+                  "name": "weight",
+                  "label": "Weight",
+                  "required": true,
+                  "type_ref": "decimal",
+                  "schema": {
+                    "type": "string",
+                    "pattern": "^-?\\d+(\\.\\d{1,6})?$"
+                  },
+                  "widget": "decimal"
+                }
+              ]
+            },
+            {
+              "name": "reviewNotes",
+              "label": "Review notes",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            },
+            {
+              "name": "evidence",
+              "label": "Evidence",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "Weights sum to configured total; acknowledgement not forced agreement; no automated compensation or termination; HR privacy scope"
+          ],
+          "offline_capture": "Encrypted local draft/evidence only; no authoritative state or stock effect before sync, except separately signed grant commands under activated bounded policy."
+        },
+        {
+          "action": "edit-draft",
+          "label": "Save draft",
+          "allowed_from": [
+            "DRAFT"
+          ],
+          "next_state": "DRAFT",
+          "actors": [
+            "Employee Self Service",
+            "Branch Manager",
+            "HR Officer"
+          ],
+          "executor": "authenticated human",
+          "effect": "Update only draft fields with optimistic version; record change history; no posting.",
+          "input_fields": [
+            {
+              "name": "employeeId",
+              "label": "Employee id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "periodId",
+              "label": "Period id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "goals",
+              "label": "Goals",
+              "required": true,
+              "type_ref": "lines(goal:s!,target:s!,weight:decimal!)",
+              "schema": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "goal": {
+                      "type": "string",
+                      "maxLength": 255
+                    },
+                    "target": {
+                      "type": "string",
+                      "maxLength": 255
+                    },
+                    "weight": {
+                      "type": "string",
+                      "pattern": "^-?\\d+(\\.\\d{1,6})?$"
+                    }
+                  },
+                  "required": [
+                    "goal",
+                    "target",
+                    "weight"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "widget": "line-editor",
+              "line_fields": [
+                {
+                  "name": "goal",
+                  "label": "Goal",
+                  "required": true,
+                  "type_ref": "s",
+                  "schema": {
+                    "type": "string",
+                    "maxLength": 255
+                  },
+                  "widget": "text"
+                },
+                {
+                  "name": "target",
+                  "label": "Target",
+                  "required": true,
+                  "type_ref": "s",
+                  "schema": {
+                    "type": "string",
+                    "maxLength": 255
+                  },
+                  "widget": "text"
+                },
+                {
+                  "name": "weight",
+                  "label": "Weight",
+                  "required": true,
+                  "type_ref": "decimal",
+                  "schema": {
+                    "type": "string",
+                    "pattern": "^-?\\d+(\\.\\d{1,6})?$"
+                  },
+                  "widget": "decimal"
+                }
+              ]
+            },
+            {
+              "name": "reviewNotes",
+              "label": "Review notes",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            },
+            {
+              "name": "evidence",
+              "label": "Evidence",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key, payload hash and expected version",
+          "guards": [
+            "Weights sum to configured total; acknowledgement not forced agreement; no automated compensation or termination; HR privacy scope"
+          ]
+        },
+        {
+          "action": "submit",
+          "label": "Submit",
+          "allowed_from": [
+            "DRAFT"
+          ],
+          "next_state": "REVIEW",
+          "actors": [
+            "Employee Self Service",
+            "Branch Manager",
+            "HR Officer"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Capture self and supervisor assessments",
+          "input_fields": [
+            {
+              "name": "notes",
+              "label": "Notes",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "Weights sum to configured total; acknowledgement not forced agreement; no automated compensation or termination; HR privacy scope"
+          ]
+        },
+        {
+          "action": "approve",
+          "label": "Approve",
+          "allowed_from": [
+            "REVIEW"
+          ],
+          "next_state": "APPROVED",
+          "actors": [
+            "HR Manager",
+            "Branch Manager"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Finalize reviewed appraisal",
+          "input_fields": [
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "evidence",
+              "label": "Evidence",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "independent_review": true,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "Weights sum to configured total; acknowledgement not forced agreement; no automated compensation or termination; HR privacy scope"
+          ]
+        },
+        {
+          "action": "acknowledge",
+          "label": "Acknowledge",
+          "allowed_from": [
+            "APPROVED"
+          ],
+          "next_state": "CLOSED",
+          "actors": [
+            "Employee Self Service",
+            "Branch Manager",
+            "HR Officer"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Record employee acknowledgement or appeal link",
+          "input_fields": [
+            {
+              "name": "employeeResponse",
+              "label": "Employee response",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            },
+            {
+              "name": "appealRequested",
+              "label": "Appeal requested",
+              "required": true,
+              "type_ref": "bool",
+              "schema": {
+                "type": "boolean"
+              },
+              "widget": "checkbox"
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "Weights sum to configured total; acknowledgement not forced agreement; no automated compensation or termination; HR privacy scope"
+          ]
+        }
+      ],
+      "business_guards": [
+        "Weights sum to configured total",
+        "acknowledgement not forced agreement",
+        "no automated compensation or termination",
+        "HR privacy scope"
+      ],
+      "screen_ids": [
+        "M28-F03-L",
+        "M28-F03-D",
+        "M28-F03-A"
+      ],
+      "mobile": {
+        "mode": "draft",
+        "route": "/(app)/hr/appraisals",
+        "detail_route": "/(app)/hr/appraisals/[id]",
+        "behavior": "Encrypted local draft where permitted; server rechecks current policy on submit; never posted offline."
+      },
+      "data_contract": {
+        "ownership": "M28",
+        "storage": "Versioned domain aggregate or source-linked command record; persist only owning domain data; reuse baseline entity tables and migrations where already defined",
+        "common_columns": [
+          "id UUID",
+          "version BIGINT",
+          "business_id UUID",
+          "branch_id UUID where scoped",
+          "location_id UUID where scoped",
+          "created_by UUID",
+          "created_at TIMESTAMPTZ",
+          "updated_at TIMESTAMPTZ",
+          "state",
+          "correlation_id UUID"
+        ],
+        "fields": [
+          {
+            "name": "employeeId",
+            "label": "Employee id",
+            "required": true,
+            "type_ref": "ref",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "widget": "reference-picker"
+          },
+          {
+            "name": "periodId",
+            "label": "Period id",
+            "required": true,
+            "type_ref": "ref",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "widget": "reference-picker"
+          },
+          {
+            "name": "goals",
+            "label": "Goals",
+            "required": true,
+            "type_ref": "lines(goal:s!,target:s!,weight:decimal!)",
+            "schema": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "properties": {
+                  "goal": {
+                    "type": "string",
+                    "maxLength": 255
+                  },
+                  "target": {
+                    "type": "string",
+                    "maxLength": 255
+                  },
+                  "weight": {
+                    "type": "string",
+                    "pattern": "^-?\\d+(\\.\\d{1,6})?$"
+                  }
+                },
+                "required": [
+                  "goal",
+                  "target",
+                  "weight"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "widget": "line-editor",
+            "line_fields": [
+              {
+                "name": "goal",
+                "label": "Goal",
+                "required": true,
+                "type_ref": "s",
+                "schema": {
+                  "type": "string",
+                  "maxLength": 255
+                },
+                "widget": "text"
+              },
+              {
+                "name": "target",
+                "label": "Target",
+                "required": true,
+                "type_ref": "s",
+                "schema": {
+                  "type": "string",
+                  "maxLength": 255
+                },
+                "widget": "text"
+              },
+              {
+                "name": "weight",
+                "label": "Weight",
+                "required": true,
+                "type_ref": "decimal",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^-?\\d+(\\.\\d{1,6})?$"
+                },
+                "widget": "decimal"
+              }
+            ]
+          },
+          {
+            "name": "reviewNotes",
+            "label": "Review notes",
+            "required": false,
+            "type_ref": "s",
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            },
+            "widget": "text",
+            "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+          },
+          {
+            "name": "evidence",
+            "label": "Evidence",
+            "required": false,
+            "type_ref": "attachment",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "semantic": "server-issued scanned attachment ID"
+            },
+            "widget": "secure-file-upload",
+            "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+          }
+        ],
+        "constraints": [
+          "FKs for referenced domain IDs; validate same legal entity and authorized location",
+          "NOT NULL required fields (draft exceptions only as explicitly permitted)",
+          "UNIQUE business key per applicable domain; idempotency record unique on actor/device + key",
+          "Separate child line table for lines, indexed FK, exact decimal numeric; no arbitrary floating point",
+          "Posted facts append-only; projection rebuilt from source; versioned master data effective-dated",
+          "Weights sum to configured total; acknowledgement not forced agreement; no automated compensation or termination; HR privacy scope"
+        ]
+      },
+      "reports_and_links": [
+        "Vacancies and time to fill",
+        "Training completion/cost",
+        "Appraisal completion",
+        "Certification expiry",
+        "Headcount budget variance"
+      ],
+      "dependencies": [
+        "M25",
+        "M30"
+      ],
+      "baseline_features_retained": [
+        "Position requisitions and headcount budget approval, vacancy, candidate pipeline, interviews, offers and consent/retention",
+        "Onboarding handoff to HR; no automatic recruitment discrimination scoring; restricted notes and candidate data",
+        "Individual goals and KPIs, review cycles, appraisal, acknowledgement and appeals, training plans, attendance, certification expiry and approved training expense",
+        "Disciplinary case references and performance improvement plans with restricted visibility; no automatic pay deductions or termination"
+      ]
+    },
+    {
+      "id": "M28-F04",
+      "module_id": "M28",
+      "resource": "training",
+      "name": "Training certification and development",
+      "primary_actors": [
+        "HR Officer",
+        "Branch Manager",
+        "Employee Self Service"
+      ],
+      "reviewers": [
+        "HR Manager",
+        "Branch Manager"
+      ],
+      "purpose": "Training certification and development",
+      "web_route": "/hr/training",
+      "api_base": "/api/v1/hr/training",
+      "fields": [
+        {
+          "name": "employeeId",
+          "label": "Employee id",
+          "required": true,
+          "type_ref": "ref",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "widget": "reference-picker"
+        },
+        {
+          "name": "courseName",
+          "label": "Course name",
+          "required": true,
+          "type_ref": "s",
+          "schema": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "widget": "text"
+        },
+        {
+          "name": "provider",
+          "label": "Provider",
+          "required": false,
+          "type_ref": "s",
+          "schema": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "widget": "text"
+        },
+        {
+          "name": "startDate",
+          "label": "Start date",
+          "required": true,
+          "type_ref": "date",
+          "schema": {
+            "type": "string",
+            "format": "date"
+          },
+          "widget": "date"
+        },
+        {
+          "name": "endDate",
+          "label": "End date",
+          "required": true,
+          "type_ref": "date",
+          "schema": {
+            "type": "string",
+            "format": "date"
+          },
+          "widget": "date"
+        },
+        {
+          "name": "cost",
+          "label": "Cost",
+          "required": false,
+          "type_ref": "money",
+          "schema": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,6})?$",
+            "semantic": "nonnegative input, XAF posted values integer; FX/calculation precision retained"
+          },
+          "widget": "money"
+        },
+        {
+          "name": "certificate",
+          "label": "Certificate",
+          "required": false,
+          "type_ref": "attachment",
+          "schema": {
+            "type": "string",
+            "format": "uuid",
+            "semantic": "server-issued scanned attachment ID"
+          },
+          "widget": "secure-file-upload"
+        },
+        {
+          "name": "expiresOn",
+          "label": "Expires on",
+          "required": false,
+          "type_ref": "date",
+          "schema": {
+            "type": "string",
+            "format": "date"
+          },
+          "widget": "date"
+        }
+      ],
+      "states": [
+        "DRAFT",
+        "REVIEW",
+        "APPROVED",
+        "COMPLETED"
+      ],
+      "actions": [
+        {
+          "action": "create",
+          "label": "Create",
+          "allowed_from": [
+            "NEW"
+          ],
+          "next_state": "DRAFT",
+          "actors": [
+            "HR Officer",
+            "Branch Manager",
+            "Employee Self Service"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Request development plan or course",
+          "input_fields": [
+            {
+              "name": "employeeId",
+              "label": "Employee id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "courseName",
+              "label": "Course name",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "provider",
+              "label": "Provider",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "startDate",
+              "label": "Start date",
+              "required": true,
+              "type_ref": "date",
+              "schema": {
+                "type": "string",
+                "format": "date"
+              },
+              "widget": "date"
+            },
+            {
+              "name": "endDate",
+              "label": "End date",
+              "required": true,
+              "type_ref": "date",
+              "schema": {
+                "type": "string",
+                "format": "date"
+              },
+              "widget": "date"
+            },
+            {
+              "name": "cost",
+              "label": "Cost",
+              "required": false,
+              "type_ref": "money",
+              "schema": {
+                "type": "string",
+                "pattern": "^\\d+(\\.\\d{1,6})?$",
+                "semantic": "nonnegative input, XAF posted values integer; FX/calculation precision retained"
+              },
+              "widget": "money"
+            },
+            {
+              "name": "certificate",
+              "label": "Certificate",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload"
+            },
+            {
+              "name": "expiresOn",
+              "label": "Expires on",
+              "required": false,
+              "type_ref": "date",
+              "schema": {
+                "type": "string",
+                "format": "date"
+              },
+              "widget": "date"
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "Training expense separately posted M17; no unverified certification; expiry alerts; personal certificate access controlled"
+          ],
+          "offline_capture": "Encrypted local draft/evidence only; no authoritative state or stock effect before sync, except separately signed grant commands under activated bounded policy."
+        },
+        {
+          "action": "edit-draft",
+          "label": "Save draft",
+          "allowed_from": [
+            "DRAFT"
+          ],
+          "next_state": "DRAFT",
+          "actors": [
+            "HR Officer",
+            "Branch Manager",
+            "Employee Self Service"
+          ],
+          "executor": "authenticated human",
+          "effect": "Update only draft fields with optimistic version; record change history; no posting.",
+          "input_fields": [
+            {
+              "name": "employeeId",
+              "label": "Employee id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "courseName",
+              "label": "Course name",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "provider",
+              "label": "Provider",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "startDate",
+              "label": "Start date",
+              "required": true,
+              "type_ref": "date",
+              "schema": {
+                "type": "string",
+                "format": "date"
+              },
+              "widget": "date"
+            },
+            {
+              "name": "endDate",
+              "label": "End date",
+              "required": true,
+              "type_ref": "date",
+              "schema": {
+                "type": "string",
+                "format": "date"
+              },
+              "widget": "date"
+            },
+            {
+              "name": "cost",
+              "label": "Cost",
+              "required": false,
+              "type_ref": "money",
+              "schema": {
+                "type": "string",
+                "pattern": "^\\d+(\\.\\d{1,6})?$",
+                "semantic": "nonnegative input, XAF posted values integer; FX/calculation precision retained"
+              },
+              "widget": "money"
+            },
+            {
+              "name": "certificate",
+              "label": "Certificate",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload"
+            },
+            {
+              "name": "expiresOn",
+              "label": "Expires on",
+              "required": false,
+              "type_ref": "date",
+              "schema": {
+                "type": "string",
+                "format": "date"
+              },
+              "widget": "date"
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key, payload hash and expected version",
+          "guards": [
+            "Training expense separately posted M17; no unverified certification; expiry alerts; personal certificate access controlled"
+          ]
+        },
+        {
+          "action": "submit",
+          "label": "Submit",
+          "allowed_from": [
+            "DRAFT"
+          ],
+          "next_state": "REVIEW",
+          "actors": [
+            "HR Officer",
+            "Branch Manager",
+            "Employee Self Service"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Check eligibility budget and schedule",
+          "input_fields": [
+            {
+              "name": "notes",
+              "label": "Notes",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "Training expense separately posted M17; no unverified certification; expiry alerts; personal certificate access controlled"
+          ]
+        },
+        {
+          "action": "approve",
+          "label": "Approve",
+          "allowed_from": [
+            "REVIEW"
+          ],
+          "next_state": "APPROVED",
+          "actors": [
+            "HR Manager",
+            "Branch Manager"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Authorize attendance",
+          "input_fields": [
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "evidence",
+              "label": "Evidence",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "independent_review": true,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "Training expense separately posted M17; no unverified certification; expiry alerts; personal certificate access controlled"
+          ]
+        },
+        {
+          "action": "complete",
+          "label": "Complete",
+          "allowed_from": [
+            "APPROVED"
+          ],
+          "next_state": "COMPLETED",
+          "actors": [
+            "HR Officer",
+            "Branch Manager",
+            "Employee Self Service"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Record outcome and certificate",
+          "input_fields": [
+            {
+              "name": "certificate",
+              "label": "Certificate",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload"
+            },
+            {
+              "name": "completedOn",
+              "label": "Completed on",
+              "required": true,
+              "type_ref": "date",
+              "schema": {
+                "type": "string",
+                "format": "date"
+              },
+              "widget": "date"
+            },
+            {
+              "name": "outcome",
+              "label": "Outcome",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "Training expense separately posted M17; no unverified certification; expiry alerts; personal certificate access controlled"
+          ]
+        }
+      ],
+      "business_guards": [
+        "Training expense separately posted M17",
+        "no unverified certification",
+        "expiry alerts",
+        "personal certificate access controlled"
+      ],
+      "screen_ids": [
+        "M28-F04-L",
+        "M28-F04-D",
+        "M28-F04-A"
+      ],
+      "mobile": {
+        "mode": "draft",
+        "route": "/(app)/hr/training",
+        "detail_route": "/(app)/hr/training/[id]",
+        "behavior": "Encrypted local draft where permitted; server rechecks current policy on submit; never posted offline."
+      },
+      "data_contract": {
+        "ownership": "M28",
+        "storage": "Versioned domain aggregate or source-linked command record; persist only owning domain data; reuse baseline entity tables and migrations where already defined",
+        "common_columns": [
+          "id UUID",
+          "version BIGINT",
+          "business_id UUID",
+          "branch_id UUID where scoped",
+          "location_id UUID where scoped",
+          "created_by UUID",
+          "created_at TIMESTAMPTZ",
+          "updated_at TIMESTAMPTZ",
+          "state",
+          "correlation_id UUID"
+        ],
+        "fields": [
+          {
+            "name": "employeeId",
+            "label": "Employee id",
+            "required": true,
+            "type_ref": "ref",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "widget": "reference-picker"
+          },
+          {
+            "name": "courseName",
+            "label": "Course name",
+            "required": true,
+            "type_ref": "s",
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            },
+            "widget": "text"
+          },
+          {
+            "name": "provider",
+            "label": "Provider",
+            "required": false,
+            "type_ref": "s",
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            },
+            "widget": "text"
+          },
+          {
+            "name": "startDate",
+            "label": "Start date",
+            "required": true,
+            "type_ref": "date",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "widget": "date"
+          },
+          {
+            "name": "endDate",
+            "label": "End date",
+            "required": true,
+            "type_ref": "date",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "widget": "date"
+          },
+          {
+            "name": "cost",
+            "label": "Cost",
+            "required": false,
+            "type_ref": "money",
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d+(\\.\\d{1,6})?$",
+              "semantic": "nonnegative input, XAF posted values integer; FX/calculation precision retained"
+            },
+            "widget": "money"
+          },
+          {
+            "name": "certificate",
+            "label": "Certificate",
+            "required": false,
+            "type_ref": "attachment",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "semantic": "server-issued scanned attachment ID"
+            },
+            "widget": "secure-file-upload"
+          },
+          {
+            "name": "expiresOn",
+            "label": "Expires on",
+            "required": false,
+            "type_ref": "date",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "widget": "date"
+          }
+        ],
+        "constraints": [
+          "FKs for referenced domain IDs; validate same legal entity and authorized location",
+          "NOT NULL required fields (draft exceptions only as explicitly permitted)",
+          "UNIQUE business key per applicable domain; idempotency record unique on actor/device + key",
+          "Separate child line table for lines, indexed FK, exact decimal numeric; no arbitrary floating point",
+          "Posted facts append-only; projection rebuilt from source; versioned master data effective-dated",
+          "Training expense separately posted M17; no unverified certification; expiry alerts; personal certificate access controlled"
+        ]
+      },
+      "reports_and_links": [
+        "Vacancies and time to fill",
+        "Training completion/cost",
+        "Appraisal completion",
+        "Certification expiry",
+        "Headcount budget variance"
+      ],
+      "dependencies": [
+        "M25",
+        "M30"
+      ],
+      "baseline_features_retained": [
+        "Position requisitions and headcount budget approval, vacancy, candidate pipeline, interviews, offers and consent/retention",
+        "Onboarding handoff to HR; no automatic recruitment discrimination scoring; restricted notes and candidate data",
+        "Individual goals and KPIs, review cycles, appraisal, acknowledgement and appeals, training plans, attendance, certification expiry and approved training expense",
+        "Disciplinary case references and performance improvement plans with restricted visibility; no automatic pay deductions or termination"
+      ]
+    }
+  ],
+  "screens": [
+    {
+      "module_id": "M28",
+      "feature_id": "M28-F01",
+      "title": "Headcount requisition vacancy and approval",
+      "icon": "GraduationCap",
+      "roles": [
+        "HR Officer",
+        "Branch Manager",
+        "HR Manager",
+        "Owner"
+      ],
+      "scope": "company/branch/location/self plus field ACL and server permittedActions",
+      "state_contract": "UX-STATE-01",
+      "accessibility": "UX-A11Y-01",
+      "mobile_mode": "read",
+      "id": "M28-F01-L",
+      "type": "list_or_inquiry",
+      "route": "/hr/vacancies",
+      "layout": "UX-LIST-01",
+      "columns": [
+        {
+          "field": "positionId",
+          "label": "Position id",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "branchId",
+          "label": "Branch id",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "headcount",
+          "label": "Headcount",
+          "align": "right",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "closingDate",
+          "label": "Closing date",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": false,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "status",
+          "label": "Status",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        }
+      ],
+      "filters": [
+        {
+          "field": "branchId",
+          "control": "typed picker from domain schema",
+          "server_side": true
+        },
+        {
+          "field": "status",
+          "control": "typed picker from domain schema",
+          "server_side": true
+        }
+      ],
+      "primary_action": "create",
+      "row_action": "Open detail if allowed",
+      "empty_copy": "No records match your filters. Clear filters or start an authorized action.",
+      "default_page_size": 25,
+      "sort": "stable domain timestamp desc then ID; master data label asc then ID"
+    },
+    {
+      "module_id": "M28",
+      "feature_id": "M28-F01",
+      "title": "Headcount requisition vacancy and approval",
+      "icon": "GraduationCap",
+      "roles": [
+        "HR Officer",
+        "Branch Manager",
+        "HR Manager",
+        "Owner"
+      ],
+      "scope": "company/branch/location/self plus field ACL and server permittedActions",
+      "state_contract": "UX-STATE-01",
+      "accessibility": "UX-A11Y-01",
+      "mobile_mode": "read",
+      "id": "M28-F01-D",
+      "type": "detail",
+      "route": "/hr/vacancies/:id",
+      "layout": "UX-DETAIL-01",
+      "header_fields": [
+        "positionId",
+        "branchId",
+        "headcount",
+        "status"
+      ],
+      "tabs": [
+        {
+          "label": "Overview",
+          "fields": [
+            "branchId",
+            "positionId",
+            "headcount",
+            "budgetId",
+            "description",
+            "closingDate",
+            "positionId",
+            "branchId",
+            "headcount",
+            "closingDate",
+            "status"
+          ]
+        },
+        {
+          "label": "History",
+          "content": "Scoped audit and state timeline; before/after redacted"
+        },
+        {
+          "label": "Related records",
+          "content": "Authorized linked source documents, approvals, postings and exceptions"
+        }
+      ],
+      "actions": [
+        "edit-draft",
+        "submit",
+        "approve",
+        "close"
+      ],
+      "read_only": false
+    },
+    {
+      "module_id": "M28",
+      "feature_id": "M28-F01",
+      "title": "Headcount requisition vacancy and approval",
+      "icon": "GraduationCap",
+      "roles": [
+        "HR Officer",
+        "Branch Manager",
+        "HR Manager",
+        "Owner"
+      ],
+      "scope": "company/branch/location/self plus field ACL and server permittedActions",
+      "state_contract": "UX-STATE-01",
+      "accessibility": "UX-A11Y-01",
+      "mobile_mode": "read",
+      "id": "M28-F01-A",
+      "type": "action_form",
+      "route": "/hr/vacancies/:id/actions/:action",
+      "create_route": "/hr/vacancies/new",
+      "layout": "UX-FORM-01",
+      "forms": [
+        {
+          "action": "create",
+          "fields": [
+            {
+              "name": "branchId",
+              "label": "Branch id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "positionId",
+              "label": "Position id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "headcount",
+              "label": "Headcount",
+              "required": true,
+              "type_ref": "int",
+              "schema": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "widget": "integer"
+            },
+            {
+              "name": "budgetId",
+              "label": "Budget id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "description",
+              "label": "Description",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "closingDate",
+              "label": "Closing date",
+              "required": true,
+              "type_ref": "date",
+              "schema": {
+                "type": "string",
+                "format": "date"
+              },
+              "widget": "date"
+            }
+          ],
+          "confirmation": "inline preview and validation"
+        },
+        {
+          "action": "edit-draft",
+          "fields": [
+            {
+              "name": "branchId",
+              "label": "Branch id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "positionId",
+              "label": "Position id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "headcount",
+              "label": "Headcount",
+              "required": true,
+              "type_ref": "int",
+              "schema": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "widget": "integer"
+            },
+            {
+              "name": "budgetId",
+              "label": "Budget id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "description",
+              "label": "Description",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "closingDate",
+              "label": "Closing date",
+              "required": true,
+              "type_ref": "date",
+              "schema": {
+                "type": "string",
+                "format": "date"
+              },
+              "widget": "date"
+            }
+          ],
+          "confirmation": "inline preview and validation"
+        },
+        {
+          "action": "submit",
+          "fields": [
+            {
+              "name": "notes",
+              "label": "Notes",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "confirmation": "inline preview and validation"
+        },
+        {
+          "action": "approve",
+          "fields": [
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "evidence",
+              "label": "Evidence",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "confirmation": "UX-CONFIRM-01"
+        },
+        {
+          "action": "close",
+          "fields": [
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "evidence",
+              "label": "Evidence",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "confirmation": "UX-CONFIRM-01"
+        }
+      ],
+      "footer": [
+        "Cancel",
+        "Save draft where allowed",
+        "Submit named action"
+      ],
+      "no_optimistic_success": true
+    },
+    {
+      "module_id": "M28",
+      "feature_id": "M28-F02",
+      "title": "Candidate pipeline interviews and offers",
+      "icon": "GraduationCap",
+      "roles": [
+        "HR Officer",
+        "HR Manager",
+        "Branch Manager"
+      ],
+      "scope": "company/branch/location/self plus field ACL and server permittedActions",
+      "state_contract": "UX-STATE-01",
+      "accessibility": "UX-A11Y-01",
+      "mobile_mode": "read",
+      "id": "M28-F02-L",
+      "type": "list_or_inquiry",
+      "route": "/hr/candidates",
+      "layout": "UX-LIST-01",
+      "columns": [
+        {
+          "field": "candidateName",
+          "label": "Candidate name",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "vacancyId",
+          "label": "Vacancy id",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "createdAt",
+          "label": "Created at",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "status",
+          "label": "Status",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        }
+      ],
+      "filters": [
+        {
+          "field": "vacancyId",
+          "control": "typed picker from domain schema",
+          "server_side": true
+        },
+        {
+          "field": "status",
+          "control": "typed picker from domain schema",
+          "server_side": true
+        }
+      ],
+      "primary_action": "create",
+      "row_action": "Open detail if allowed",
+      "empty_copy": "No records match your filters. Clear filters or start an authorized action.",
+      "default_page_size": 25,
+      "sort": "stable domain timestamp desc then ID; master data label asc then ID"
+    },
+    {
+      "module_id": "M28",
+      "feature_id": "M28-F02",
+      "title": "Candidate pipeline interviews and offers",
+      "icon": "GraduationCap",
+      "roles": [
+        "HR Officer",
+        "HR Manager",
+        "Branch Manager"
+      ],
+      "scope": "company/branch/location/self plus field ACL and server permittedActions",
+      "state_contract": "UX-STATE-01",
+      "accessibility": "UX-A11Y-01",
+      "mobile_mode": "read",
+      "id": "M28-F02-D",
+      "type": "detail",
+      "route": "/hr/candidates/:id",
+      "layout": "UX-DETAIL-01",
+      "header_fields": [
+        "candidateName",
+        "vacancyId",
+        "createdAt",
+        "status"
+      ],
+      "tabs": [
+        {
+          "label": "Overview",
+          "fields": [
+            "vacancyId",
+            "candidateName",
+            "contact",
+            "resume",
+            "consentOrBasis",
+            "retentionUntil",
+            "candidateName",
+            "vacancyId",
+            "createdAt",
+            "status"
+          ]
+        },
+        {
+          "label": "History",
+          "content": "Scoped audit and state timeline; before/after redacted"
+        },
+        {
+          "label": "Related records",
+          "content": "Authorized linked source documents, approvals, postings and exceptions"
+        }
+      ],
+      "actions": [
+        "screen",
+        "interview",
+        "submit",
+        "approve",
+        "accept",
+        "reject"
+      ],
+      "read_only": false
+    },
+    {
+      "module_id": "M28",
+      "feature_id": "M28-F02",
+      "title": "Candidate pipeline interviews and offers",
+      "icon": "GraduationCap",
+      "roles": [
+        "HR Officer",
+        "HR Manager",
+        "Branch Manager"
+      ],
+      "scope": "company/branch/location/self plus field ACL and server permittedActions",
+      "state_contract": "UX-STATE-01",
+      "accessibility": "UX-A11Y-01",
+      "mobile_mode": "read",
+      "id": "M28-F02-A",
+      "type": "action_form",
+      "route": "/hr/candidates/:id/actions/:action",
+      "create_route": "/hr/candidates/new",
+      "layout": "UX-FORM-01",
+      "forms": [
+        {
+          "action": "create",
+          "fields": [
+            {
+              "name": "vacancyId",
+              "label": "Vacancy id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "candidateName",
+              "label": "Candidate name",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            },
+            {
+              "name": "contact",
+              "label": "Contact",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            },
+            {
+              "name": "resume",
+              "label": "Resume",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            },
+            {
+              "name": "consentOrBasis",
+              "label": "Consent or basis",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "retentionUntil",
+              "label": "Retention until",
+              "required": true,
+              "type_ref": "date",
+              "schema": {
+                "type": "string",
+                "format": "date"
+              },
+              "widget": "date"
+            }
+          ],
+          "confirmation": "inline preview and validation"
+        },
+        {
+          "action": "screen",
+          "fields": [
+            {
+              "name": "notes",
+              "label": "Notes",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "confirmation": "inline preview and validation"
+        },
+        {
+          "action": "interview",
+          "fields": [
+            {
+              "name": "interviewDate",
+              "label": "Interview date",
+              "required": true,
+              "type_ref": "date",
+              "schema": {
+                "type": "string",
+                "format": "date"
+              },
+              "widget": "date"
+            },
+            {
+              "name": "reviewNotes",
+              "label": "Review notes",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            },
+            {
+              "name": "evidence",
+              "label": "Evidence",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "confirmation": "inline preview and validation"
+        },
+        {
+          "action": "submit",
+          "fields": [
+            {
+              "name": "notes",
+              "label": "Notes",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "confirmation": "inline preview and validation"
+        },
+        {
+          "action": "approve",
+          "fields": [
+            {
+              "name": "offerDocument",
+              "label": "Offer document",
+              "required": true,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload"
+            },
+            {
+              "name": "proposedStartDate",
+              "label": "Proposed start date",
+              "required": true,
+              "type_ref": "date",
+              "schema": {
+                "type": "string",
+                "format": "date"
+              },
+              "widget": "date"
+            }
+          ],
+          "confirmation": "UX-CONFIRM-01"
+        },
+        {
+          "action": "accept",
+          "fields": [
+            {
+              "name": "notes",
+              "label": "Notes",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "confirmation": "inline preview and validation"
+        },
+        {
+          "action": "reject",
+          "fields": [
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "evidence",
+              "label": "Evidence",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "confirmation": "UX-CONFIRM-01"
+        }
+      ],
+      "footer": [
+        "Cancel",
+        "Save draft where allowed",
+        "Submit named action"
+      ],
+      "no_optimistic_success": true
+    },
+    {
+      "module_id": "M28",
+      "feature_id": "M28-F03",
+      "title": "Goals performance review and appeals",
+      "icon": "GraduationCap",
+      "roles": [
+        "Employee Self Service",
+        "Branch Manager",
+        "HR Officer",
+        "HR Manager"
+      ],
+      "scope": "company/branch/location/self plus field ACL and server permittedActions",
+      "state_contract": "UX-STATE-01",
+      "accessibility": "UX-A11Y-01",
+      "mobile_mode": "draft",
+      "id": "M28-F03-L",
+      "type": "list_or_inquiry",
+      "route": "/hr/appraisals",
+      "layout": "UX-LIST-01",
+      "columns": [
+        {
+          "field": "employeeId",
+          "label": "Employee id",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "periodId",
+          "label": "Period id",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "status",
+          "label": "Status",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        }
+      ],
+      "filters": [
+        {
+          "field": "branchId",
+          "control": "typed picker from domain schema",
+          "server_side": true
+        },
+        {
+          "field": "periodId",
+          "control": "typed picker from domain schema",
+          "server_side": true
+        },
+        {
+          "field": "status",
+          "control": "typed picker from domain schema",
+          "server_side": true
+        }
+      ],
+      "primary_action": "create",
+      "row_action": "Open detail if allowed",
+      "empty_copy": "No records match your filters. Clear filters or start an authorized action.",
+      "default_page_size": 25,
+      "sort": "stable domain timestamp desc then ID; master data label asc then ID"
+    },
+    {
+      "module_id": "M28",
+      "feature_id": "M28-F03",
+      "title": "Goals performance review and appeals",
+      "icon": "GraduationCap",
+      "roles": [
+        "Employee Self Service",
+        "Branch Manager",
+        "HR Officer",
+        "HR Manager"
+      ],
+      "scope": "company/branch/location/self plus field ACL and server permittedActions",
+      "state_contract": "UX-STATE-01",
+      "accessibility": "UX-A11Y-01",
+      "mobile_mode": "draft",
+      "id": "M28-F03-D",
+      "type": "detail",
+      "route": "/hr/appraisals/:id",
+      "layout": "UX-DETAIL-01",
+      "header_fields": [
+        "employeeId",
+        "periodId",
+        "status",
+        "status"
+      ],
+      "tabs": [
+        {
+          "label": "Overview",
+          "fields": [
+            "employeeId",
+            "periodId",
+            "goals",
+            "reviewNotes",
+            "evidence",
+            "employeeId",
+            "periodId",
+            "status"
+          ]
+        },
+        {
+          "label": "History",
+          "content": "Scoped audit and state timeline; before/after redacted"
+        },
+        {
+          "label": "Related records",
+          "content": "Authorized linked source documents, approvals, postings and exceptions"
+        }
+      ],
+      "actions": [
+        "edit-draft",
+        "submit",
+        "approve",
+        "acknowledge"
+      ],
+      "read_only": false
+    },
+    {
+      "module_id": "M28",
+      "feature_id": "M28-F03",
+      "title": "Goals performance review and appeals",
+      "icon": "GraduationCap",
+      "roles": [
+        "Employee Self Service",
+        "Branch Manager",
+        "HR Officer",
+        "HR Manager"
+      ],
+      "scope": "company/branch/location/self plus field ACL and server permittedActions",
+      "state_contract": "UX-STATE-01",
+      "accessibility": "UX-A11Y-01",
+      "mobile_mode": "draft",
+      "id": "M28-F03-A",
+      "type": "action_form",
+      "route": "/hr/appraisals/:id/actions/:action",
+      "create_route": "/hr/appraisals/new",
+      "layout": "UX-FORM-01",
+      "forms": [
+        {
+          "action": "create",
+          "fields": [
+            {
+              "name": "employeeId",
+              "label": "Employee id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "periodId",
+              "label": "Period id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "goals",
+              "label": "Goals",
+              "required": true,
+              "type_ref": "lines(goal:s!,target:s!,weight:decimal!)",
+              "schema": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "goal": {
+                      "type": "string",
+                      "maxLength": 255
+                    },
+                    "target": {
+                      "type": "string",
+                      "maxLength": 255
+                    },
+                    "weight": {
+                      "type": "string",
+                      "pattern": "^-?\\d+(\\.\\d{1,6})?$"
+                    }
+                  },
+                  "required": [
+                    "goal",
+                    "target",
+                    "weight"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "widget": "line-editor",
+              "line_fields": [
+                {
+                  "name": "goal",
+                  "label": "Goal",
+                  "required": true,
+                  "type_ref": "s",
+                  "schema": {
+                    "type": "string",
+                    "maxLength": 255
+                  },
+                  "widget": "text"
+                },
+                {
+                  "name": "target",
+                  "label": "Target",
+                  "required": true,
+                  "type_ref": "s",
+                  "schema": {
+                    "type": "string",
+                    "maxLength": 255
+                  },
+                  "widget": "text"
+                },
+                {
+                  "name": "weight",
+                  "label": "Weight",
+                  "required": true,
+                  "type_ref": "decimal",
+                  "schema": {
+                    "type": "string",
+                    "pattern": "^-?\\d+(\\.\\d{1,6})?$"
+                  },
+                  "widget": "decimal"
+                }
+              ]
+            },
+            {
+              "name": "reviewNotes",
+              "label": "Review notes",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            },
+            {
+              "name": "evidence",
+              "label": "Evidence",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "confirmation": "inline preview and validation"
+        },
+        {
+          "action": "edit-draft",
+          "fields": [
+            {
+              "name": "employeeId",
+              "label": "Employee id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "periodId",
+              "label": "Period id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "goals",
+              "label": "Goals",
+              "required": true,
+              "type_ref": "lines(goal:s!,target:s!,weight:decimal!)",
+              "schema": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "goal": {
+                      "type": "string",
+                      "maxLength": 255
+                    },
+                    "target": {
+                      "type": "string",
+                      "maxLength": 255
+                    },
+                    "weight": {
+                      "type": "string",
+                      "pattern": "^-?\\d+(\\.\\d{1,6})?$"
+                    }
+                  },
+                  "required": [
+                    "goal",
+                    "target",
+                    "weight"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "widget": "line-editor",
+              "line_fields": [
+                {
+                  "name": "goal",
+                  "label": "Goal",
+                  "required": true,
+                  "type_ref": "s",
+                  "schema": {
+                    "type": "string",
+                    "maxLength": 255
+                  },
+                  "widget": "text"
+                },
+                {
+                  "name": "target",
+                  "label": "Target",
+                  "required": true,
+                  "type_ref": "s",
+                  "schema": {
+                    "type": "string",
+                    "maxLength": 255
+                  },
+                  "widget": "text"
+                },
+                {
+                  "name": "weight",
+                  "label": "Weight",
+                  "required": true,
+                  "type_ref": "decimal",
+                  "schema": {
+                    "type": "string",
+                    "pattern": "^-?\\d+(\\.\\d{1,6})?$"
+                  },
+                  "widget": "decimal"
+                }
+              ]
+            },
+            {
+              "name": "reviewNotes",
+              "label": "Review notes",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            },
+            {
+              "name": "evidence",
+              "label": "Evidence",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "confirmation": "inline preview and validation"
+        },
+        {
+          "action": "submit",
+          "fields": [
+            {
+              "name": "notes",
+              "label": "Notes",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "confirmation": "inline preview and validation"
+        },
+        {
+          "action": "approve",
+          "fields": [
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "evidence",
+              "label": "Evidence",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "confirmation": "UX-CONFIRM-01"
+        },
+        {
+          "action": "acknowledge",
+          "fields": [
+            {
+              "name": "employeeResponse",
+              "label": "Employee response",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            },
+            {
+              "name": "appealRequested",
+              "label": "Appeal requested",
+              "required": true,
+              "type_ref": "bool",
+              "schema": {
+                "type": "boolean"
+              },
+              "widget": "checkbox"
+            }
+          ],
+          "confirmation": "inline preview and validation"
+        }
+      ],
+      "footer": [
+        "Cancel",
+        "Save draft where allowed",
+        "Submit named action"
+      ],
+      "no_optimistic_success": true
+    },
+    {
+      "module_id": "M28",
+      "feature_id": "M28-F04",
+      "title": "Training certification and development",
+      "icon": "GraduationCap",
+      "roles": [
+        "HR Officer",
+        "Branch Manager",
+        "Employee Self Service",
+        "HR Manager"
+      ],
+      "scope": "company/branch/location/self plus field ACL and server permittedActions",
+      "state_contract": "UX-STATE-01",
+      "accessibility": "UX-A11Y-01",
+      "mobile_mode": "draft",
+      "id": "M28-F04-L",
+      "type": "list_or_inquiry",
+      "route": "/hr/training",
+      "layout": "UX-LIST-01",
+      "columns": [
+        {
+          "field": "employeeId",
+          "label": "Employee id",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "courseName",
+          "label": "Course name",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "startDate",
+          "label": "Start date",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "expiresOn",
+          "label": "Expires on",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": false,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "status",
+          "label": "Status",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        }
+      ],
+      "filters": [
+        {
+          "field": "branchId",
+          "control": "typed picker from domain schema",
+          "server_side": true
+        },
+        {
+          "field": "status",
+          "control": "typed picker from domain schema",
+          "server_side": true
+        }
+      ],
+      "primary_action": "create",
+      "row_action": "Open detail if allowed",
+      "empty_copy": "No records match your filters. Clear filters or start an authorized action.",
+      "default_page_size": 25,
+      "sort": "stable domain timestamp desc then ID; master data label asc then ID"
+    },
+    {
+      "module_id": "M28",
+      "feature_id": "M28-F04",
+      "title": "Training certification and development",
+      "icon": "GraduationCap",
+      "roles": [
+        "HR Officer",
+        "Branch Manager",
+        "Employee Self Service",
+        "HR Manager"
+      ],
+      "scope": "company/branch/location/self plus field ACL and server permittedActions",
+      "state_contract": "UX-STATE-01",
+      "accessibility": "UX-A11Y-01",
+      "mobile_mode": "draft",
+      "id": "M28-F04-D",
+      "type": "detail",
+      "route": "/hr/training/:id",
+      "layout": "UX-DETAIL-01",
+      "header_fields": [
+        "employeeId",
+        "courseName",
+        "startDate",
+        "status"
+      ],
+      "tabs": [
+        {
+          "label": "Overview",
+          "fields": [
+            "employeeId",
+            "courseName",
+            "provider",
+            "startDate",
+            "endDate",
+            "cost",
+            "certificate",
+            "expiresOn",
+            "employeeId",
+            "courseName",
+            "startDate",
+            "expiresOn",
+            "status"
+          ]
+        },
+        {
+          "label": "History",
+          "content": "Scoped audit and state timeline; before/after redacted"
+        },
+        {
+          "label": "Related records",
+          "content": "Authorized linked source documents, approvals, postings and exceptions"
+        }
+      ],
+      "actions": [
+        "edit-draft",
+        "submit",
+        "approve",
+        "complete"
+      ],
+      "read_only": false
+    },
+    {
+      "module_id": "M28",
+      "feature_id": "M28-F04",
+      "title": "Training certification and development",
+      "icon": "GraduationCap",
+      "roles": [
+        "HR Officer",
+        "Branch Manager",
+        "Employee Self Service",
+        "HR Manager"
+      ],
+      "scope": "company/branch/location/self plus field ACL and server permittedActions",
+      "state_contract": "UX-STATE-01",
+      "accessibility": "UX-A11Y-01",
+      "mobile_mode": "draft",
+      "id": "M28-F04-A",
+      "type": "action_form",
+      "route": "/hr/training/:id/actions/:action",
+      "create_route": "/hr/training/new",
+      "layout": "UX-FORM-01",
+      "forms": [
+        {
+          "action": "create",
+          "fields": [
+            {
+              "name": "employeeId",
+              "label": "Employee id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "courseName",
+              "label": "Course name",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "provider",
+              "label": "Provider",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "startDate",
+              "label": "Start date",
+              "required": true,
+              "type_ref": "date",
+              "schema": {
+                "type": "string",
+                "format": "date"
+              },
+              "widget": "date"
+            },
+            {
+              "name": "endDate",
+              "label": "End date",
+              "required": true,
+              "type_ref": "date",
+              "schema": {
+                "type": "string",
+                "format": "date"
+              },
+              "widget": "date"
+            },
+            {
+              "name": "cost",
+              "label": "Cost",
+              "required": false,
+              "type_ref": "money",
+              "schema": {
+                "type": "string",
+                "pattern": "^\\d+(\\.\\d{1,6})?$",
+                "semantic": "nonnegative input, XAF posted values integer; FX/calculation precision retained"
+              },
+              "widget": "money"
+            },
+            {
+              "name": "certificate",
+              "label": "Certificate",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload"
+            },
+            {
+              "name": "expiresOn",
+              "label": "Expires on",
+              "required": false,
+              "type_ref": "date",
+              "schema": {
+                "type": "string",
+                "format": "date"
+              },
+              "widget": "date"
+            }
+          ],
+          "confirmation": "inline preview and validation"
+        },
+        {
+          "action": "edit-draft",
+          "fields": [
+            {
+              "name": "employeeId",
+              "label": "Employee id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "courseName",
+              "label": "Course name",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "provider",
+              "label": "Provider",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "startDate",
+              "label": "Start date",
+              "required": true,
+              "type_ref": "date",
+              "schema": {
+                "type": "string",
+                "format": "date"
+              },
+              "widget": "date"
+            },
+            {
+              "name": "endDate",
+              "label": "End date",
+              "required": true,
+              "type_ref": "date",
+              "schema": {
+                "type": "string",
+                "format": "date"
+              },
+              "widget": "date"
+            },
+            {
+              "name": "cost",
+              "label": "Cost",
+              "required": false,
+              "type_ref": "money",
+              "schema": {
+                "type": "string",
+                "pattern": "^\\d+(\\.\\d{1,6})?$",
+                "semantic": "nonnegative input, XAF posted values integer; FX/calculation precision retained"
+              },
+              "widget": "money"
+            },
+            {
+              "name": "certificate",
+              "label": "Certificate",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload"
+            },
+            {
+              "name": "expiresOn",
+              "label": "Expires on",
+              "required": false,
+              "type_ref": "date",
+              "schema": {
+                "type": "string",
+                "format": "date"
+              },
+              "widget": "date"
+            }
+          ],
+          "confirmation": "inline preview and validation"
+        },
+        {
+          "action": "submit",
+          "fields": [
+            {
+              "name": "notes",
+              "label": "Notes",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "confirmation": "inline preview and validation"
+        },
+        {
+          "action": "approve",
+          "fields": [
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "evidence",
+              "label": "Evidence",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "confirmation": "UX-CONFIRM-01"
+        },
+        {
+          "action": "complete",
+          "fields": [
+            {
+              "name": "certificate",
+              "label": "Certificate",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload"
+            },
+            {
+              "name": "completedOn",
+              "label": "Completed on",
+              "required": true,
+              "type_ref": "date",
+              "schema": {
+                "type": "string",
+                "format": "date"
+              },
+              "widget": "date"
+            },
+            {
+              "name": "outcome",
+              "label": "Outcome",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "confirmation": "inline preview and validation"
+        }
+      ],
+      "footer": [
+        "Cancel",
+        "Save draft where allowed",
+        "Submit named action"
+      ],
+      "no_optimistic_success": true
+    }
+  ],
+  "api_operations": [
+    {
+      "feature_id": "M28-F01",
+      "method": "GET",
+      "path": "/api/v1/hr/vacancies",
+      "permission": "vacancies:read",
+      "roles": [
+        "HR Officer",
+        "Branch Manager",
+        "HR Manager",
+        "Owner"
+      ],
+      "query": [
+        "branchId",
+        "status",
+        "q",
+        "cursor",
+        "limit",
+        "sort",
+        "asOf"
+      ],
+      "response": "Page<ScopedSummary>; items, nextCursor, asOf, scope, freshness, allowedActions",
+      "errors": [
+        401,
+        403,
+        422,
+        429,
+        503
+      ]
+    },
+    {
+      "feature_id": "M28-F01",
+      "method": "GET",
+      "path": "/api/v1/hr/vacancies/{id}",
+      "permission": "vacancies:read",
+      "roles": [
+        "HR Officer",
+        "Branch Manager",
+        "HR Manager",
+        "Owner"
+      ],
+      "response": "ScopedDetail; id, version, state, authorized fields, links, allowedActions, freshness",
+      "errors": [
+        401,
+        403,
+        404,
+        429,
+        503
+      ]
+    },
+    {
+      "feature_id": "M28-F01",
+      "method": "POST",
+      "path": "/api/v1/hr/vacancies",
+      "action": "create",
+      "permission": "vacancies:create",
+      "roles": [
+        "HR Officer",
+        "Branch Manager"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "branchId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "positionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "headcount": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "budgetId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "closingDate": {
+            "type": "string",
+            "format": "date"
+          }
+        },
+        "required": [
+          "branchId",
+          "positionId",
+          "headcount",
+          "budgetId",
+          "description",
+          "closingDate"
+        ],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "NEW"
+        ],
+        "to": "DRAFT"
+      },
+      "preconditions": [
+        "Positive headcount; no recruitment without approval; candidate privacy notice and retention"
+      ],
+      "independent_review": false
+    },
+    {
+      "feature_id": "M28-F01",
+      "method": "POST",
+      "path": "/api/v1/hr/vacancies/{id}/actions/edit-draft",
+      "action": "edit-draft",
+      "permission": "vacancies:edit-draft",
+      "roles": [
+        "HR Officer",
+        "Branch Manager"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "branchId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "positionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "headcount": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "budgetId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "closingDate": {
+            "type": "string",
+            "format": "date"
+          }
+        },
+        "required": [
+          "branchId",
+          "positionId",
+          "headcount",
+          "budgetId",
+          "description",
+          "closingDate"
+        ],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "DRAFT"
+        ],
+        "to": "DRAFT"
+      },
+      "preconditions": [
+        "Positive headcount; no recruitment without approval; candidate privacy notice and retention"
+      ],
+      "independent_review": false
+    },
+    {
+      "feature_id": "M28-F01",
+      "method": "POST",
+      "path": "/api/v1/hr/vacancies/{id}/actions/submit",
+      "action": "submit",
+      "permission": "vacancies:submit",
+      "roles": [
+        "HR Officer",
+        "Branch Manager"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "notes": {
+            "type": "string",
+            "maxLength": 255
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "DRAFT"
+        ],
+        "to": "REVIEW"
+      },
+      "preconditions": [
+        "Positive headcount; no recruitment without approval; candidate privacy notice and retention"
+      ],
+      "independent_review": false
+    },
+    {
+      "feature_id": "M28-F01",
+      "method": "POST",
+      "path": "/api/v1/hr/vacancies/{id}/actions/approve",
+      "action": "approve",
+      "permission": "vacancies:approve",
+      "roles": [
+        "HR Manager",
+        "Owner"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "evidence": {
+            "type": "string",
+            "format": "uuid",
+            "semantic": "server-issued scanned attachment ID"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "REVIEW"
+        ],
+        "to": "OPEN"
+      },
+      "preconditions": [
+        "Positive headcount; no recruitment without approval; candidate privacy notice and retention"
+      ],
+      "independent_review": true
+    },
+    {
+      "feature_id": "M28-F01",
+      "method": "POST",
+      "path": "/api/v1/hr/vacancies/{id}/actions/close",
+      "action": "close",
+      "permission": "vacancies:close",
+      "roles": [
+        "HR Manager",
+        "Owner"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "evidence": {
+            "type": "string",
+            "format": "uuid",
+            "semantic": "server-issued scanned attachment ID"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "OPEN"
+        ],
+        "to": "CLOSED"
+      },
+      "preconditions": [
+        "Positive headcount; no recruitment without approval; candidate privacy notice and retention"
+      ],
+      "independent_review": true
+    },
+    {
+      "feature_id": "M28-F02",
+      "method": "GET",
+      "path": "/api/v1/hr/candidates",
+      "permission": "candidates:read",
+      "roles": [
+        "HR Officer",
+        "HR Manager",
+        "Branch Manager"
+      ],
+      "query": [
+        "vacancyId",
+        "status",
+        "q",
+        "cursor",
+        "limit",
+        "sort",
+        "asOf"
+      ],
+      "response": "Page<ScopedSummary>; items, nextCursor, asOf, scope, freshness, allowedActions",
+      "errors": [
+        401,
+        403,
+        422,
+        429,
+        503
+      ]
+    },
+    {
+      "feature_id": "M28-F02",
+      "method": "GET",
+      "path": "/api/v1/hr/candidates/{id}",
+      "permission": "candidates:read",
+      "roles": [
+        "HR Officer",
+        "HR Manager",
+        "Branch Manager"
+      ],
+      "response": "ScopedDetail; id, version, state, authorized fields, links, allowedActions, freshness",
+      "errors": [
+        401,
+        403,
+        404,
+        429,
+        503
+      ]
+    },
+    {
+      "feature_id": "M28-F02",
+      "method": "POST",
+      "path": "/api/v1/hr/candidates",
+      "action": "create",
+      "permission": "candidates:create",
+      "roles": [
+        "HR Officer",
+        "HR Manager"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "vacancyId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "candidateName": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "contact": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "resume": {
+            "type": "string",
+            "format": "uuid",
+            "semantic": "server-issued scanned attachment ID"
+          },
+          "consentOrBasis": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "retentionUntil": {
+            "type": "string",
+            "format": "date"
+          }
+        },
+        "required": [
+          "vacancyId",
+          "candidateName",
+          "contact",
+          "consentOrBasis",
+          "retentionUntil"
+        ],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "NEW"
+        ],
+        "to": "APPLIED"
+      },
+      "preconditions": [
+        "Human decision; no discriminatory automation; restricted notes and retention; only accepted offer creates onboarding draft"
+      ],
+      "independent_review": false
+    },
+    {
+      "feature_id": "M28-F02",
+      "method": "POST",
+      "path": "/api/v1/hr/candidates/{id}/actions/screen",
+      "action": "screen",
+      "permission": "candidates:screen",
+      "roles": [
+        "HR Officer",
+        "HR Manager"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "notes": {
+            "type": "string",
+            "maxLength": 255
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "APPLIED"
+        ],
+        "to": "SCREENED"
+      },
+      "preconditions": [
+        "Human decision; no discriminatory automation; restricted notes and retention; only accepted offer creates onboarding draft"
+      ],
+      "independent_review": false
+    },
+    {
+      "feature_id": "M28-F02",
+      "method": "POST",
+      "path": "/api/v1/hr/candidates/{id}/actions/interview",
+      "action": "interview",
+      "permission": "candidates:interview",
+      "roles": [
+        "HR Officer",
+        "HR Manager"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "interviewDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "reviewNotes": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "evidence": {
+            "type": "string",
+            "format": "uuid",
+            "semantic": "server-issued scanned attachment ID"
+          }
+        },
+        "required": [
+          "interviewDate",
+          "reviewNotes"
+        ],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "SCREENED"
+        ],
+        "to": "INTERVIEWED"
+      },
+      "preconditions": [
+        "Human decision; no discriminatory automation; restricted notes and retention; only accepted offer creates onboarding draft"
+      ],
+      "independent_review": false
+    },
+    {
+      "feature_id": "M28-F02",
+      "method": "POST",
+      "path": "/api/v1/hr/candidates/{id}/actions/submit",
+      "action": "submit",
+      "permission": "candidates:submit",
+      "roles": [
+        "HR Officer",
+        "HR Manager"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "notes": {
+            "type": "string",
+            "maxLength": 255
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "INTERVIEWED"
+        ],
+        "to": "OFFER_REVIEW"
+      },
+      "preconditions": [
+        "Human decision; no discriminatory automation; restricted notes and retention; only accepted offer creates onboarding draft"
+      ],
+      "independent_review": false
+    },
+    {
+      "feature_id": "M28-F02",
+      "method": "POST",
+      "path": "/api/v1/hr/candidates/{id}/actions/approve",
+      "action": "approve",
+      "permission": "candidates:approve",
+      "roles": [
+        "HR Manager",
+        "Branch Manager"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "offerDocument": {
+            "type": "string",
+            "format": "uuid",
+            "semantic": "server-issued scanned attachment ID"
+          },
+          "proposedStartDate": {
+            "type": "string",
+            "format": "date"
+          }
+        },
+        "required": [
+          "offerDocument",
+          "proposedStartDate"
+        ],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "OFFER_REVIEW"
+        ],
+        "to": "OFFERED"
+      },
+      "preconditions": [
+        "Human decision; no discriminatory automation; restricted notes and retention; only accepted offer creates onboarding draft"
+      ],
+      "independent_review": true
+    },
+    {
+      "feature_id": "M28-F02",
+      "method": "POST",
+      "path": "/api/v1/hr/candidates/{id}/actions/accept",
+      "action": "accept",
+      "permission": "candidates:accept",
+      "roles": [
+        "HR Officer",
+        "HR Manager"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "notes": {
+            "type": "string",
+            "maxLength": 255
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "OFFERED"
+        ],
+        "to": "HIRED"
+      },
+      "preconditions": [
+        "Human decision; no discriminatory automation; restricted notes and retention; only accepted offer creates onboarding draft"
+      ],
+      "independent_review": false
+    },
+    {
+      "feature_id": "M28-F02",
+      "method": "POST",
+      "path": "/api/v1/hr/candidates/{id}/actions/reject",
+      "action": "reject",
+      "permission": "candidates:reject",
+      "roles": [
+        "HR Manager",
+        "Branch Manager"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "evidence": {
+            "type": "string",
+            "format": "uuid",
+            "semantic": "server-issued scanned attachment ID"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "APPLIED",
+          "SCREENED",
+          "INTERVIEWED",
+          "OFFER_REVIEW",
+          "OFFERED"
+        ],
+        "to": "REJECTED"
+      },
+      "preconditions": [
+        "Human decision; no discriminatory automation; restricted notes and retention; only accepted offer creates onboarding draft"
+      ],
+      "independent_review": true
+    },
+    {
+      "feature_id": "M28-F03",
+      "method": "GET",
+      "path": "/api/v1/hr/appraisals",
+      "permission": "appraisals:read",
+      "roles": [
+        "Employee Self Service",
+        "Branch Manager",
+        "HR Officer",
+        "HR Manager"
+      ],
+      "query": [
+        "branchId",
+        "periodId",
+        "status",
+        "q",
+        "cursor",
+        "limit",
+        "sort",
+        "asOf"
+      ],
+      "response": "Page<ScopedSummary>; items, nextCursor, asOf, scope, freshness, allowedActions",
+      "errors": [
+        401,
+        403,
+        422,
+        429,
+        503
+      ]
+    },
+    {
+      "feature_id": "M28-F03",
+      "method": "GET",
+      "path": "/api/v1/hr/appraisals/{id}",
+      "permission": "appraisals:read",
+      "roles": [
+        "Employee Self Service",
+        "Branch Manager",
+        "HR Officer",
+        "HR Manager"
+      ],
+      "response": "ScopedDetail; id, version, state, authorized fields, links, allowedActions, freshness",
+      "errors": [
+        401,
+        403,
+        404,
+        429,
+        503
+      ]
+    },
+    {
+      "feature_id": "M28-F03",
+      "method": "POST",
+      "path": "/api/v1/hr/appraisals",
+      "action": "create",
+      "permission": "appraisals:create",
+      "roles": [
+        "Employee Self Service",
+        "Branch Manager",
+        "HR Officer"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "employeeId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "periodId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "goals": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "properties": {
+                "goal": {
+                  "type": "string",
+                  "maxLength": 255
+                },
+                "target": {
+                  "type": "string",
+                  "maxLength": 255
+                },
+                "weight": {
+                  "type": "string",
+                  "pattern": "^-?\\d+(\\.\\d{1,6})?$"
+                }
+              },
+              "required": [
+                "goal",
+                "target",
+                "weight"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "reviewNotes": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "evidence": {
+            "type": "string",
+            "format": "uuid",
+            "semantic": "server-issued scanned attachment ID"
+          }
+        },
+        "required": [
+          "employeeId",
+          "periodId",
+          "goals"
+        ],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "NEW"
+        ],
+        "to": "DRAFT"
+      },
+      "preconditions": [
+        "Weights sum to configured total; acknowledgement not forced agreement; no automated compensation or termination; HR privacy scope"
+      ],
+      "independent_review": false
+    },
+    {
+      "feature_id": "M28-F03",
+      "method": "POST",
+      "path": "/api/v1/hr/appraisals/{id}/actions/edit-draft",
+      "action": "edit-draft",
+      "permission": "appraisals:edit-draft",
+      "roles": [
+        "Employee Self Service",
+        "Branch Manager",
+        "HR Officer"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "employeeId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "periodId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "goals": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "properties": {
+                "goal": {
+                  "type": "string",
+                  "maxLength": 255
+                },
+                "target": {
+                  "type": "string",
+                  "maxLength": 255
+                },
+                "weight": {
+                  "type": "string",
+                  "pattern": "^-?\\d+(\\.\\d{1,6})?$"
+                }
+              },
+              "required": [
+                "goal",
+                "target",
+                "weight"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "reviewNotes": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "evidence": {
+            "type": "string",
+            "format": "uuid",
+            "semantic": "server-issued scanned attachment ID"
+          }
+        },
+        "required": [
+          "employeeId",
+          "periodId",
+          "goals"
+        ],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "DRAFT"
+        ],
+        "to": "DRAFT"
+      },
+      "preconditions": [
+        "Weights sum to configured total; acknowledgement not forced agreement; no automated compensation or termination; HR privacy scope"
+      ],
+      "independent_review": false
+    },
+    {
+      "feature_id": "M28-F03",
+      "method": "POST",
+      "path": "/api/v1/hr/appraisals/{id}/actions/submit",
+      "action": "submit",
+      "permission": "appraisals:submit",
+      "roles": [
+        "Employee Self Service",
+        "Branch Manager",
+        "HR Officer"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "notes": {
+            "type": "string",
+            "maxLength": 255
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "DRAFT"
+        ],
+        "to": "REVIEW"
+      },
+      "preconditions": [
+        "Weights sum to configured total; acknowledgement not forced agreement; no automated compensation or termination; HR privacy scope"
+      ],
+      "independent_review": false
+    },
+    {
+      "feature_id": "M28-F03",
+      "method": "POST",
+      "path": "/api/v1/hr/appraisals/{id}/actions/approve",
+      "action": "approve",
+      "permission": "appraisals:approve",
+      "roles": [
+        "HR Manager",
+        "Branch Manager"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "evidence": {
+            "type": "string",
+            "format": "uuid",
+            "semantic": "server-issued scanned attachment ID"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "REVIEW"
+        ],
+        "to": "APPROVED"
+      },
+      "preconditions": [
+        "Weights sum to configured total; acknowledgement not forced agreement; no automated compensation or termination; HR privacy scope"
+      ],
+      "independent_review": true
+    },
+    {
+      "feature_id": "M28-F03",
+      "method": "POST",
+      "path": "/api/v1/hr/appraisals/{id}/actions/acknowledge",
+      "action": "acknowledge",
+      "permission": "appraisals:acknowledge",
+      "roles": [
+        "Employee Self Service",
+        "Branch Manager",
+        "HR Officer"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "employeeResponse": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "appealRequested": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "employeeResponse",
+          "appealRequested"
+        ],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "APPROVED"
+        ],
+        "to": "CLOSED"
+      },
+      "preconditions": [
+        "Weights sum to configured total; acknowledgement not forced agreement; no automated compensation or termination; HR privacy scope"
+      ],
+      "independent_review": false
+    },
+    {
+      "feature_id": "M28-F04",
+      "method": "GET",
+      "path": "/api/v1/hr/training",
+      "permission": "training:read",
+      "roles": [
+        "HR Officer",
+        "Branch Manager",
+        "Employee Self Service",
+        "HR Manager"
+      ],
+      "query": [
+        "branchId",
+        "status",
+        "q",
+        "cursor",
+        "limit",
+        "sort",
+        "asOf"
+      ],
+      "response": "Page<ScopedSummary>; items, nextCursor, asOf, scope, freshness, allowedActions",
+      "errors": [
+        401,
+        403,
+        422,
+        429,
+        503
+      ]
+    },
+    {
+      "feature_id": "M28-F04",
+      "method": "GET",
+      "path": "/api/v1/hr/training/{id}",
+      "permission": "training:read",
+      "roles": [
+        "HR Officer",
+        "Branch Manager",
+        "Employee Self Service",
+        "HR Manager"
+      ],
+      "response": "ScopedDetail; id, version, state, authorized fields, links, allowedActions, freshness",
+      "errors": [
+        401,
+        403,
+        404,
+        429,
+        503
+      ]
+    },
+    {
+      "feature_id": "M28-F04",
+      "method": "POST",
+      "path": "/api/v1/hr/training",
+      "action": "create",
+      "permission": "training:create",
+      "roles": [
+        "HR Officer",
+        "Branch Manager",
+        "Employee Self Service"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "employeeId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "courseName": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "provider": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "startDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "endDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "cost": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,6})?$",
+            "semantic": "nonnegative input, XAF posted values integer; FX/calculation precision retained"
+          },
+          "certificate": {
+            "type": "string",
+            "format": "uuid",
+            "semantic": "server-issued scanned attachment ID"
+          },
+          "expiresOn": {
+            "type": "string",
+            "format": "date"
+          }
+        },
+        "required": [
+          "employeeId",
+          "courseName",
+          "startDate",
+          "endDate"
+        ],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "NEW"
+        ],
+        "to": "DRAFT"
+      },
+      "preconditions": [
+        "Training expense separately posted M17; no unverified certification; expiry alerts; personal certificate access controlled"
+      ],
+      "independent_review": false
+    },
+    {
+      "feature_id": "M28-F04",
+      "method": "POST",
+      "path": "/api/v1/hr/training/{id}/actions/edit-draft",
+      "action": "edit-draft",
+      "permission": "training:edit-draft",
+      "roles": [
+        "HR Officer",
+        "Branch Manager",
+        "Employee Self Service"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "employeeId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "courseName": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "provider": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "startDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "endDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "cost": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,6})?$",
+            "semantic": "nonnegative input, XAF posted values integer; FX/calculation precision retained"
+          },
+          "certificate": {
+            "type": "string",
+            "format": "uuid",
+            "semantic": "server-issued scanned attachment ID"
+          },
+          "expiresOn": {
+            "type": "string",
+            "format": "date"
+          }
+        },
+        "required": [
+          "employeeId",
+          "courseName",
+          "startDate",
+          "endDate"
+        ],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "DRAFT"
+        ],
+        "to": "DRAFT"
+      },
+      "preconditions": [
+        "Training expense separately posted M17; no unverified certification; expiry alerts; personal certificate access controlled"
+      ],
+      "independent_review": false
+    },
+    {
+      "feature_id": "M28-F04",
+      "method": "POST",
+      "path": "/api/v1/hr/training/{id}/actions/submit",
+      "action": "submit",
+      "permission": "training:submit",
+      "roles": [
+        "HR Officer",
+        "Branch Manager",
+        "Employee Self Service"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "notes": {
+            "type": "string",
+            "maxLength": 255
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "DRAFT"
+        ],
+        "to": "REVIEW"
+      },
+      "preconditions": [
+        "Training expense separately posted M17; no unverified certification; expiry alerts; personal certificate access controlled"
+      ],
+      "independent_review": false
+    },
+    {
+      "feature_id": "M28-F04",
+      "method": "POST",
+      "path": "/api/v1/hr/training/{id}/actions/approve",
+      "action": "approve",
+      "permission": "training:approve",
+      "roles": [
+        "HR Manager",
+        "Branch Manager"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "evidence": {
+            "type": "string",
+            "format": "uuid",
+            "semantic": "server-issued scanned attachment ID"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "REVIEW"
+        ],
+        "to": "APPROVED"
+      },
+      "preconditions": [
+        "Training expense separately posted M17; no unverified certification; expiry alerts; personal certificate access controlled"
+      ],
+      "independent_review": true
+    },
+    {
+      "feature_id": "M28-F04",
+      "method": "POST",
+      "path": "/api/v1/hr/training/{id}/actions/complete",
+      "action": "complete",
+      "permission": "training:complete",
+      "roles": [
+        "HR Officer",
+        "Branch Manager",
+        "Employee Self Service"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "certificate": {
+            "type": "string",
+            "format": "uuid",
+            "semantic": "server-issued scanned attachment ID"
+          },
+          "completedOn": {
+            "type": "string",
+            "format": "date"
+          },
+          "outcome": {
+            "type": "string",
+            "maxLength": 255
+          }
+        },
+        "required": [
+          "completedOn",
+          "outcome"
+        ],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "APPROVED"
+        ],
+        "to": "COMPLETED"
+      },
+      "preconditions": [
+        "Training expense separately posted M17; no unverified certification; expiry alerts; personal certificate access controlled"
+      ],
+      "independent_review": false
+    }
+  ],
+  "feature_tests": [
+    {
+      "id": "M28-F01-T01",
+      "feature_id": "M28-F01",
+      "type": "happy_path",
+      "given": "Authorized HR Officer with in-scope data and valid inputs, required reviewer independent",
+      "when": "Execute declared workflow through allowed transitions or query with scope and cutoff",
+      "then": "Close posting and retain decision; read detail and audit agree, no unrelated state changes.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M28-F01-T02",
+      "feature_id": "M28-F01",
+      "type": "negative_authorization",
+      "given": "Authenticated user without action permission or with another branch/self ID",
+      "when": "Call direct API, guessed detail URL and export, bypassing UI",
+      "then": "403 or concealed 404, no mutation, no restricted field leakage; security event recorded without sensitive data.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M28-F01-T03",
+      "feature_id": "M28-F01",
+      "type": "validation_and_integrity",
+      "given": "Invalid field, invalid state, stale version or violation of domain guard",
+      "when": "Attempt action or inquiry through server contract",
+      "then": "Positive headcount; no recruitment without approval; candidate privacy notice and retention; reject unsafe request with field/problem details and no partial posting.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M28-F01-T04",
+      "feature_id": "M28-F01",
+      "type": "client_contract",
+      "given": "Desktop 1440, tablet 768, web 320, native Android/iOS representative device; English and French",
+      "when": "Open list/detail and permitted action; simulate slow network, error and offline",
+      "then": "Correct columns, responsive form, visible freshness, accessible labels, no overflow, no false confirmation, no prohibited action.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M28-F01-T05",
+      "feature_id": "M28-F01",
+      "type": "transaction_and_replay",
+      "given": "Two concurrent commands target same version; same command ID repeated after timeout",
+      "when": "Execute concurrently, then retry identical and altered payloads",
+      "then": "At most one committed effect, same result on exact retry, 409 on altered reuse or stale version; audit and financial/inventory effects reconcile.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M28-F01-T-APPROVE",
+      "feature_id": "M28-F01",
+      "type": "maker_checker",
+      "given": "Maker also has reviewer role",
+      "when": "Maker attempts approve directly",
+      "then": "Denied where independent approval required; no approval/posting change; different authorized reviewer required.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M28-F01-T-CLOSE",
+      "feature_id": "M28-F01",
+      "type": "maker_checker",
+      "given": "Maker also has reviewer role",
+      "when": "Maker attempts close directly",
+      "then": "Denied where independent approval required; no approval/posting change; different authorized reviewer required.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M28-F02-T01",
+      "feature_id": "M28-F02",
+      "type": "happy_path",
+      "given": "Authorized HR Officer with in-scope data and valid inputs, required reviewer independent",
+      "when": "Execute declared workflow through allowed transitions or query with scope and cutoff",
+      "then": "Record decision; read detail and audit agree, no unrelated state changes.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M28-F02-T02",
+      "feature_id": "M28-F02",
+      "type": "negative_authorization",
+      "given": "Authenticated user without action permission or with another branch/self ID",
+      "when": "Call direct API, guessed detail URL and export, bypassing UI",
+      "then": "403 or concealed 404, no mutation, no restricted field leakage; security event recorded without sensitive data.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M28-F02-T03",
+      "feature_id": "M28-F02",
+      "type": "validation_and_integrity",
+      "given": "Invalid field, invalid state, stale version or violation of domain guard",
+      "when": "Attempt action or inquiry through server contract",
+      "then": "Human decision; no discriminatory automation; restricted notes and retention; only accepted offer creates onboarding draft; reject unsafe request with field/problem details and no partial posting.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M28-F02-T04",
+      "feature_id": "M28-F02",
+      "type": "client_contract",
+      "given": "Desktop 1440, tablet 768, web 320, native Android/iOS representative device; English and French",
+      "when": "Open list/detail and permitted action; simulate slow network, error and offline",
+      "then": "Correct columns, responsive form, visible freshness, accessible labels, no overflow, no false confirmation, no prohibited action.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M28-F02-T05",
+      "feature_id": "M28-F02",
+      "type": "transaction_and_replay",
+      "given": "Two concurrent commands target same version; same command ID repeated after timeout",
+      "when": "Execute concurrently, then retry identical and altered payloads",
+      "then": "At most one committed effect, same result on exact retry, 409 on altered reuse or stale version; audit and financial/inventory effects reconcile.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M28-F02-T-APPROVE",
+      "feature_id": "M28-F02",
+      "type": "maker_checker",
+      "given": "Maker also has reviewer role",
+      "when": "Maker attempts approve directly",
+      "then": "Denied where independent approval required; no approval/posting change; different authorized reviewer required.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M28-F02-T-REJECT",
+      "feature_id": "M28-F02",
+      "type": "maker_checker",
+      "given": "Maker also has reviewer role",
+      "when": "Maker attempts reject directly",
+      "then": "Denied where independent approval required; no approval/posting change; different authorized reviewer required.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M28-F03-T01",
+      "feature_id": "M28-F03",
+      "type": "happy_path",
+      "given": "Authorized Employee Self Service with in-scope data and valid inputs, required reviewer independent",
+      "when": "Execute declared workflow through allowed transitions or query with scope and cutoff",
+      "then": "Record employee acknowledgement or appeal link; read detail and audit agree, no unrelated state changes.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M28-F03-T02",
+      "feature_id": "M28-F03",
+      "type": "negative_authorization",
+      "given": "Authenticated user without action permission or with another branch/self ID",
+      "when": "Call direct API, guessed detail URL and export, bypassing UI",
+      "then": "403 or concealed 404, no mutation, no restricted field leakage; security event recorded without sensitive data.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M28-F03-T03",
+      "feature_id": "M28-F03",
+      "type": "validation_and_integrity",
+      "given": "Invalid field, invalid state, stale version or violation of domain guard",
+      "when": "Attempt action or inquiry through server contract",
+      "then": "Weights sum to configured total; acknowledgement not forced agreement; no automated compensation or termination; HR privacy scope; reject unsafe request with field/problem details and no partial posting.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M28-F03-T04",
+      "feature_id": "M28-F03",
+      "type": "client_contract",
+      "given": "Desktop 1440, tablet 768, web 320, native Android/iOS representative device; English and French",
+      "when": "Open list/detail and permitted action; simulate slow network, error and offline",
+      "then": "Correct columns, responsive form, visible freshness, accessible labels, no overflow, no false confirmation, no prohibited action.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M28-F03-T05",
+      "feature_id": "M28-F03",
+      "type": "transaction_and_replay",
+      "given": "Two concurrent commands target same version; same command ID repeated after timeout",
+      "when": "Execute concurrently, then retry identical and altered payloads",
+      "then": "At most one committed effect, same result on exact retry, 409 on altered reuse or stale version; audit and financial/inventory effects reconcile.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M28-F03-T-APPROVE",
+      "feature_id": "M28-F03",
+      "type": "maker_checker",
+      "given": "Maker also has reviewer role",
+      "when": "Maker attempts approve directly",
+      "then": "Denied where independent approval required; no approval/posting change; different authorized reviewer required.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M28-F04-T01",
+      "feature_id": "M28-F04",
+      "type": "happy_path",
+      "given": "Authorized HR Officer with in-scope data and valid inputs, required reviewer independent",
+      "when": "Execute declared workflow through allowed transitions or query with scope and cutoff",
+      "then": "Record outcome and certificate; read detail and audit agree, no unrelated state changes.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M28-F04-T02",
+      "feature_id": "M28-F04",
+      "type": "negative_authorization",
+      "given": "Authenticated user without action permission or with another branch/self ID",
+      "when": "Call direct API, guessed detail URL and export, bypassing UI",
+      "then": "403 or concealed 404, no mutation, no restricted field leakage; security event recorded without sensitive data.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M28-F04-T03",
+      "feature_id": "M28-F04",
+      "type": "validation_and_integrity",
+      "given": "Invalid field, invalid state, stale version or violation of domain guard",
+      "when": "Attempt action or inquiry through server contract",
+      "then": "Training expense separately posted M17; no unverified certification; expiry alerts; personal certificate access controlled; reject unsafe request with field/problem details and no partial posting.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M28-F04-T04",
+      "feature_id": "M28-F04",
+      "type": "client_contract",
+      "given": "Desktop 1440, tablet 768, web 320, native Android/iOS representative device; English and French",
+      "when": "Open list/detail and permitted action; simulate slow network, error and offline",
+      "then": "Correct columns, responsive form, visible freshness, accessible labels, no overflow, no false confirmation, no prohibited action.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M28-F04-T05",
+      "feature_id": "M28-F04",
+      "type": "transaction_and_replay",
+      "given": "Two concurrent commands target same version; same command ID repeated after timeout",
+      "when": "Execute concurrently, then retry identical and altered payloads",
+      "then": "At most one committed effect, same result on exact retry, 409 on altered reuse or stale version; audit and financial/inventory effects reconcile.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M28-F04-T-APPROVE",
+      "feature_id": "M28-F04",
+      "type": "maker_checker",
+      "given": "Maker also has reviewer role",
+      "when": "Maker attempts approve directly",
+      "then": "Denied where independent approval required; no approval/posting change; different authorized reviewer required.",
+      "status": "NOT_RUN"
+    }
+  ]
+}

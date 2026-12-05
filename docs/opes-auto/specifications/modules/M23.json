@@ -1,0 +1,4091 @@
+{
+  "document": {
+    "id": "OPES-AUTO-SRS-001",
+    "version": "1.2.0",
+    "date": "2026-12-05",
+    "status": "Expanded engineering and UI/UX master specification; proposed baseline, not implemented or certified; supersedes v1.1.0",
+    "product": "OPES AUTO",
+    "subtitle": "Multi-branch Automotive Spare Parts ERP, HR, Payroll & SYSCOHADA Accounting",
+    "owner": "Opesware Technologies",
+    "normative_language": "MUST denotes an engineering requirement; SHOULD denotes a recommended default. Every production gate must have evidence.",
+    "parent_version": "1.1.0"
+  },
+  "module": {
+    "id": "M23",
+    "name": "Documents, Notifications & Integrations",
+    "route": "/settings/integrations",
+    "roles": [
+      "Administrator",
+      "Finance",
+      "Owner"
+    ],
+    "features": [
+      "PDF/A4 invoices/GRNs/transfer notes",
+      "thermal receipts",
+      "barcode labels",
+      "versioned templates",
+      "print history",
+      "in-app approval and exception alerts",
+      "optional SMS/email",
+      "accounting exports",
+      "fiscal adapter",
+      "provider callbacks",
+      "retries",
+      "webhook signatures"
+    ],
+    "workflow": "Post approved business transaction → render immutable snapshot → deliver/print → record status → retry idempotently",
+    "reports": [
+      "Document register",
+      "print/reprint history",
+      "delivery failures",
+      "fiscal status",
+      "integration health"
+    ],
+    "collaborates_with": [
+      "M06",
+      "M10",
+      "M12",
+      "M17"
+    ],
+    "feature_contract_ids": [
+      "M23-F01",
+      "M23-F02",
+      "M23-F03"
+    ],
+    "screen_contract_ids": [
+      "M23-F01-L",
+      "M23-F01-D",
+      "M23-F01-A",
+      "M23-F02-L",
+      "M23-F02-D",
+      "M23-F02-A",
+      "M23-F03-L",
+      "M23-F03-D",
+      "M23-F03-A"
+    ],
+    "feature_traceability": [
+      {
+        "baseline_feature": "PDF/A4 invoices/GRNs/transfer notes",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M23-F01",
+          "M23-F02",
+          "M23-F03"
+        ]
+      },
+      {
+        "baseline_feature": "thermal receipts",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M23-F01",
+          "M23-F02",
+          "M23-F03"
+        ]
+      },
+      {
+        "baseline_feature": "barcode labels",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M23-F01",
+          "M23-F02",
+          "M23-F03"
+        ]
+      },
+      {
+        "baseline_feature": "versioned templates",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M23-F01",
+          "M23-F02",
+          "M23-F03"
+        ]
+      },
+      {
+        "baseline_feature": "print history",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M23-F01",
+          "M23-F02",
+          "M23-F03"
+        ]
+      },
+      {
+        "baseline_feature": "in-app approval and exception alerts",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M23-F01",
+          "M23-F02",
+          "M23-F03"
+        ]
+      },
+      {
+        "baseline_feature": "optional SMS/email",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M23-F01",
+          "M23-F02",
+          "M23-F03"
+        ]
+      },
+      {
+        "baseline_feature": "accounting exports",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M23-F01",
+          "M23-F02",
+          "M23-F03"
+        ]
+      },
+      {
+        "baseline_feature": "fiscal adapter",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M23-F01",
+          "M23-F02",
+          "M23-F03"
+        ]
+      },
+      {
+        "baseline_feature": "provider callbacks",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M23-F01",
+          "M23-F02",
+          "M23-F03"
+        ]
+      },
+      {
+        "baseline_feature": "retries",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M23-F01",
+          "M23-F02",
+          "M23-F03"
+        ]
+      },
+      {
+        "baseline_feature": "webhook signatures",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M23-F01",
+          "M23-F02",
+          "M23-F03"
+        ]
+      }
+    ]
+  },
+  "features": [
+    {
+      "id": "M23-F01",
+      "module_id": "M23",
+      "resource": "document-templates",
+      "name": "Versioned invoices receipts labels and forms",
+      "primary_actors": [
+        "Administrator",
+        "Finance"
+      ],
+      "reviewers": [
+        "Accountant",
+        "Owner"
+      ],
+      "purpose": "Versioned invoices receipts labels and forms",
+      "web_route": "/system/document-templates",
+      "api_base": "/api/v1/system/document-templates",
+      "fields": [
+        {
+          "name": "documentType",
+          "label": "Document type",
+          "required": true,
+          "type_ref": "enum(INVOICE/RECEIPT/GRN/TRANSFER/LABEL/PAYSLIP/REPORT)",
+          "schema": {
+            "type": "string",
+            "enum": [
+              "INVOICE",
+              "RECEIPT",
+              "GRN",
+              "TRANSFER",
+              "LABEL",
+              "PAYSLIP",
+              "REPORT"
+            ]
+          },
+          "widget": "select"
+        },
+        {
+          "name": "language",
+          "label": "Language",
+          "required": true,
+          "type_ref": "enum(en/fr)",
+          "schema": {
+            "type": "string",
+            "enum": [
+              "en",
+              "fr"
+            ]
+          },
+          "widget": "select"
+        },
+        {
+          "name": "format",
+          "label": "Format",
+          "required": true,
+          "type_ref": "enum(A4/THERMAL_58/THERMAL_80/LABEL)",
+          "schema": {
+            "type": "string",
+            "enum": [
+              "A4",
+              "THERMAL_58",
+              "THERMAL_80",
+              "LABEL"
+            ]
+          },
+          "widget": "select"
+        },
+        {
+          "name": "template",
+          "label": "Template",
+          "required": true,
+          "type_ref": "attachment",
+          "schema": {
+            "type": "string",
+            "format": "uuid",
+            "semantic": "server-issued scanned attachment ID"
+          },
+          "widget": "secure-file-upload"
+        },
+        {
+          "name": "effectiveDate",
+          "label": "Effective date",
+          "required": true,
+          "type_ref": "date",
+          "schema": {
+            "type": "string",
+            "format": "date"
+          },
+          "widget": "date"
+        }
+      ],
+      "states": [
+        "DRAFT",
+        "VALIDATED",
+        "REVIEW",
+        "ACTIVE"
+      ],
+      "actions": [
+        {
+          "action": "create",
+          "label": "Create",
+          "allowed_from": [
+            "NEW"
+          ],
+          "next_state": "DRAFT",
+          "actors": [
+            "Administrator",
+            "Finance"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Upload controlled template",
+          "input_fields": [
+            {
+              "name": "documentType",
+              "label": "Document type",
+              "required": true,
+              "type_ref": "enum(INVOICE/RECEIPT/GRN/TRANSFER/LABEL/PAYSLIP/REPORT)",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "INVOICE",
+                  "RECEIPT",
+                  "GRN",
+                  "TRANSFER",
+                  "LABEL",
+                  "PAYSLIP",
+                  "REPORT"
+                ]
+              },
+              "widget": "select"
+            },
+            {
+              "name": "language",
+              "label": "Language",
+              "required": true,
+              "type_ref": "enum(en/fr)",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "en",
+                  "fr"
+                ]
+              },
+              "widget": "select"
+            },
+            {
+              "name": "format",
+              "label": "Format",
+              "required": true,
+              "type_ref": "enum(A4/THERMAL_58/THERMAL_80/LABEL)",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "A4",
+                  "THERMAL_58",
+                  "THERMAL_80",
+                  "LABEL"
+                ]
+              },
+              "widget": "select"
+            },
+            {
+              "name": "template",
+              "label": "Template",
+              "required": true,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload"
+            },
+            {
+              "name": "effectiveDate",
+              "label": "Effective date",
+              "required": true,
+              "type_ref": "date",
+              "schema": {
+                "type": "string",
+                "format": "date"
+              },
+              "widget": "date"
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "Never change historical rendered invoice; escape template values; no arbitrary template code; payslip access self and payroll only"
+          ]
+        },
+        {
+          "action": "edit-draft",
+          "label": "Save draft",
+          "allowed_from": [
+            "DRAFT"
+          ],
+          "next_state": "DRAFT",
+          "actors": [
+            "Administrator",
+            "Finance"
+          ],
+          "executor": "authenticated human",
+          "effect": "Update only draft fields with optimistic version; record change history; no posting.",
+          "input_fields": [
+            {
+              "name": "documentType",
+              "label": "Document type",
+              "required": true,
+              "type_ref": "enum(INVOICE/RECEIPT/GRN/TRANSFER/LABEL/PAYSLIP/REPORT)",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "INVOICE",
+                  "RECEIPT",
+                  "GRN",
+                  "TRANSFER",
+                  "LABEL",
+                  "PAYSLIP",
+                  "REPORT"
+                ]
+              },
+              "widget": "select"
+            },
+            {
+              "name": "language",
+              "label": "Language",
+              "required": true,
+              "type_ref": "enum(en/fr)",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "en",
+                  "fr"
+                ]
+              },
+              "widget": "select"
+            },
+            {
+              "name": "format",
+              "label": "Format",
+              "required": true,
+              "type_ref": "enum(A4/THERMAL_58/THERMAL_80/LABEL)",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "A4",
+                  "THERMAL_58",
+                  "THERMAL_80",
+                  "LABEL"
+                ]
+              },
+              "widget": "select"
+            },
+            {
+              "name": "template",
+              "label": "Template",
+              "required": true,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload"
+            },
+            {
+              "name": "effectiveDate",
+              "label": "Effective date",
+              "required": true,
+              "type_ref": "date",
+              "schema": {
+                "type": "string",
+                "format": "date"
+              },
+              "widget": "date"
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key, payload hash and expected version",
+          "guards": [
+            "Never change historical rendered invoice; escape template values; no arbitrary template code; payslip access self and payroll only"
+          ]
+        },
+        {
+          "action": "preview",
+          "label": "Preview",
+          "allowed_from": [
+            "DRAFT"
+          ],
+          "next_state": "VALIDATED",
+          "actors": [
+            "Administrator",
+            "Finance"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Render synthetic data and layout",
+          "input_fields": [
+            {
+              "name": "notes",
+              "label": "Notes",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "Never change historical rendered invoice; escape template values; no arbitrary template code; payslip access self and payroll only"
+          ]
+        },
+        {
+          "action": "submit",
+          "label": "Submit",
+          "allowed_from": [
+            "VALIDATED"
+          ],
+          "next_state": "REVIEW",
+          "actors": [
+            "Administrator",
+            "Finance"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Validate legal fields and privacy",
+          "input_fields": [
+            {
+              "name": "notes",
+              "label": "Notes",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "Never change historical rendered invoice; escape template values; no arbitrary template code; payslip access self and payroll only"
+          ]
+        },
+        {
+          "action": "approve",
+          "label": "Approve",
+          "allowed_from": [
+            "REVIEW"
+          ],
+          "next_state": "ACTIVE",
+          "actors": [
+            "Accountant",
+            "Owner"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Activate version for future documents",
+          "input_fields": [
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "evidence",
+              "label": "Evidence",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "independent_review": true,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "Never change historical rendered invoice; escape template values; no arbitrary template code; payslip access self and payroll only"
+          ]
+        }
+      ],
+      "business_guards": [
+        "Never change historical rendered invoice",
+        "escape template values",
+        "no arbitrary template code",
+        "payslip access self and payroll only"
+      ],
+      "screen_ids": [
+        "M23-F01-L",
+        "M23-F01-D",
+        "M23-F01-A"
+      ],
+      "mobile": {
+        "mode": "read",
+        "route": "/(app)/system/document-templates",
+        "detail_route": "/(app)/system/document-templates/[id]",
+        "behavior": "Online scoped inquiry; heavy management edits on web; operational approvals online where authorized."
+      },
+      "data_contract": {
+        "ownership": "M23",
+        "storage": "Versioned domain aggregate or source-linked command record; persist only owning domain data; reuse baseline entity tables and migrations where already defined",
+        "common_columns": [
+          "id UUID",
+          "version BIGINT",
+          "business_id UUID",
+          "branch_id UUID where scoped",
+          "location_id UUID where scoped",
+          "created_by UUID",
+          "created_at TIMESTAMPTZ",
+          "updated_at TIMESTAMPTZ",
+          "state",
+          "correlation_id UUID"
+        ],
+        "fields": [
+          {
+            "name": "documentType",
+            "label": "Document type",
+            "required": true,
+            "type_ref": "enum(INVOICE/RECEIPT/GRN/TRANSFER/LABEL/PAYSLIP/REPORT)",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "INVOICE",
+                "RECEIPT",
+                "GRN",
+                "TRANSFER",
+                "LABEL",
+                "PAYSLIP",
+                "REPORT"
+              ]
+            },
+            "widget": "select"
+          },
+          {
+            "name": "language",
+            "label": "Language",
+            "required": true,
+            "type_ref": "enum(en/fr)",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "en",
+                "fr"
+              ]
+            },
+            "widget": "select"
+          },
+          {
+            "name": "format",
+            "label": "Format",
+            "required": true,
+            "type_ref": "enum(A4/THERMAL_58/THERMAL_80/LABEL)",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "A4",
+                "THERMAL_58",
+                "THERMAL_80",
+                "LABEL"
+              ]
+            },
+            "widget": "select"
+          },
+          {
+            "name": "template",
+            "label": "Template",
+            "required": true,
+            "type_ref": "attachment",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "semantic": "server-issued scanned attachment ID"
+            },
+            "widget": "secure-file-upload"
+          },
+          {
+            "name": "effectiveDate",
+            "label": "Effective date",
+            "required": true,
+            "type_ref": "date",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "widget": "date"
+          }
+        ],
+        "constraints": [
+          "FKs for referenced domain IDs; validate same legal entity and authorized location",
+          "NOT NULL required fields (draft exceptions only as explicitly permitted)",
+          "UNIQUE business key per applicable domain; idempotency record unique on actor/device + key",
+          "Separate child line table for lines, indexed FK, exact decimal numeric; no arbitrary floating point",
+          "Posted facts append-only; projection rebuilt from source; versioned master data effective-dated",
+          "Never change historical rendered invoice; escape template values; no arbitrary template code; payslip access self and payroll only"
+        ]
+      },
+      "reports_and_links": [
+        "Document register",
+        "print/reprint history",
+        "delivery failures",
+        "fiscal status",
+        "integration health"
+      ],
+      "dependencies": [
+        "M06",
+        "M10",
+        "M12",
+        "M17"
+      ],
+      "baseline_features_retained": [
+        "PDF/A4 invoices/GRNs/transfer notes",
+        "thermal receipts",
+        "barcode labels",
+        "versioned templates",
+        "print history",
+        "in-app approval and exception alerts",
+        "optional SMS/email",
+        "accounting exports",
+        "fiscal adapter",
+        "provider callbacks",
+        "retries",
+        "webhook signatures"
+      ]
+    },
+    {
+      "id": "M23-F02",
+      "module_id": "M23",
+      "resource": "document-jobs",
+      "name": "Print export and notification delivery",
+      "primary_actors": [
+        "Administrator",
+        "Finance",
+        "Cashier",
+        "Warehouse Clerk",
+        "Shop Employee",
+        "Owner",
+        "Accountant",
+        "HR Manager"
+      ],
+      "reviewers": [],
+      "purpose": "Print export and notification delivery",
+      "web_route": "/system/document-jobs",
+      "api_base": "/api/v1/system/document-jobs",
+      "fields": [
+        {
+          "name": "sourceType",
+          "label": "Source type",
+          "required": true,
+          "type_ref": "s",
+          "schema": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "widget": "text"
+        },
+        {
+          "name": "sourceId",
+          "label": "Source id",
+          "required": true,
+          "type_ref": "ref",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "widget": "reference-picker"
+        },
+        {
+          "name": "kind",
+          "label": "Kind",
+          "required": true,
+          "type_ref": "enum(PRINT/EXPORT/NOTICE)",
+          "schema": {
+            "type": "string",
+            "enum": [
+              "PRINT",
+              "EXPORT",
+              "NOTICE"
+            ]
+          },
+          "widget": "select"
+        },
+        {
+          "name": "format",
+          "label": "Format",
+          "required": true,
+          "type_ref": "s",
+          "schema": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "widget": "text"
+        },
+        {
+          "name": "channel",
+          "label": "Channel",
+          "required": true,
+          "type_ref": "enum(IN_APP/EMAIL/SMS/LOCAL)",
+          "schema": {
+            "type": "string",
+            "enum": [
+              "IN_APP",
+              "EMAIL",
+              "SMS",
+              "LOCAL"
+            ]
+          },
+          "widget": "select"
+        },
+        {
+          "name": "reason",
+          "label": "Reason",
+          "required": false,
+          "type_ref": "s",
+          "schema": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "widget": "text"
+        }
+      ],
+      "states": [
+        "QUEUED",
+        "FAILED",
+        "DELIVERED",
+        "CANCELLED"
+      ],
+      "actions": [
+        {
+          "action": "create",
+          "label": "Create",
+          "allowed_from": [
+            "NEW"
+          ],
+          "next_state": "QUEUED",
+          "actors": [
+            "Administrator",
+            "Finance",
+            "Cashier",
+            "Warehouse Clerk",
+            "Shop Employee",
+            "Owner",
+            "Accountant",
+            "HR Manager"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Validate source authorization and enqueue",
+          "input_fields": [
+            {
+              "name": "sourceType",
+              "label": "Source type",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "sourceId",
+              "label": "Source id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "kind",
+              "label": "Kind",
+              "required": true,
+              "type_ref": "enum(PRINT/EXPORT/NOTICE)",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "PRINT",
+                  "EXPORT",
+                  "NOTICE"
+                ]
+              },
+              "widget": "select"
+            },
+            {
+              "name": "format",
+              "label": "Format",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "channel",
+              "label": "Channel",
+              "required": true,
+              "type_ref": "enum(IN_APP/EMAIL/SMS/LOCAL)",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "IN_APP",
+                  "EMAIL",
+                  "SMS",
+                  "LOCAL"
+                ]
+              },
+              "widget": "select"
+            },
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "Recheck source permission at render/download; copy and reprint marked; no unnecessary PII in alerts; rate limit and provider receipts not fabricated"
+          ],
+          "offline_capture": "Encrypted local draft/evidence only; no authoritative state or stock effect before sync, except separately signed grant commands under activated bounded policy."
+        },
+        {
+          "action": "mark-failed",
+          "label": "Mark failed",
+          "allowed_from": [
+            "QUEUED"
+          ],
+          "next_state": "FAILED",
+          "actors": [
+            "Administrator",
+            "Finance",
+            "Cashier",
+            "Warehouse Clerk",
+            "Shop Employee",
+            "Owner",
+            "Accountant",
+            "HR Manager"
+          ],
+          "executor": "authorized service job or verified internal handler",
+          "effect": "Worker records retryable delivery failure",
+          "input_fields": [
+            {
+              "name": "notes",
+              "label": "Notes",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "Recheck source permission at render/download; copy and reprint marked; no unnecessary PII in alerts; rate limit and provider receipts not fabricated"
+          ]
+        },
+        {
+          "action": "mark-delivered",
+          "label": "Mark delivered",
+          "allowed_from": [
+            "QUEUED"
+          ],
+          "next_state": "DELIVERED",
+          "actors": [
+            "Administrator",
+            "Finance",
+            "Cashier",
+            "Warehouse Clerk",
+            "Shop Employee",
+            "Owner",
+            "Accountant",
+            "HR Manager"
+          ],
+          "executor": "authorized service job or verified internal handler",
+          "effect": "Worker stores verified rendering or provider acknowledgement",
+          "input_fields": [
+            {
+              "name": "notes",
+              "label": "Notes",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "Recheck source permission at render/download; copy and reprint marked; no unnecessary PII in alerts; rate limit and provider receipts not fabricated"
+          ]
+        },
+        {
+          "action": "retry",
+          "label": "Retry",
+          "allowed_from": [
+            "FAILED"
+          ],
+          "next_state": "QUEUED",
+          "actors": [
+            "Administrator",
+            "Finance",
+            "Cashier",
+            "Warehouse Clerk",
+            "Shop Employee",
+            "Owner",
+            "Accountant",
+            "HR Manager"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Retry retryable failure with same idempotency key",
+          "input_fields": [
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "Recheck source permission at render/download; copy and reprint marked; no unnecessary PII in alerts; rate limit and provider receipts not fabricated"
+          ]
+        },
+        {
+          "action": "cancel",
+          "label": "Cancel",
+          "allowed_from": [
+            "QUEUED"
+          ],
+          "next_state": "CANCELLED",
+          "actors": [
+            "Administrator",
+            "Owner",
+            "Finance",
+            "Cashier",
+            "Warehouse Clerk",
+            "Shop Employee",
+            "Accountant",
+            "HR Manager"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Cancel only unstarted job",
+          "input_fields": [
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "evidence",
+              "label": "Evidence",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "Recheck source permission at render/download; copy and reprint marked; no unnecessary PII in alerts; rate limit and provider receipts not fabricated"
+          ]
+        }
+      ],
+      "business_guards": [
+        "Recheck source permission at render/download",
+        "copy and reprint marked",
+        "no unnecessary PII in alerts",
+        "rate limit and provider receipts not fabricated"
+      ],
+      "screen_ids": [
+        "M23-F02-L",
+        "M23-F02-D",
+        "M23-F02-A"
+      ],
+      "mobile": {
+        "mode": "task",
+        "route": "/(app)/system/document-jobs",
+        "detail_route": "/(app)/system/document-jobs/[id]",
+        "behavior": "Assigned scan/operational tasks; online mutation, disconnected evidence stays pending."
+      },
+      "data_contract": {
+        "ownership": "M23",
+        "storage": "Versioned domain aggregate or source-linked command record; persist only owning domain data; reuse baseline entity tables and migrations where already defined",
+        "common_columns": [
+          "id UUID",
+          "version BIGINT",
+          "business_id UUID",
+          "branch_id UUID where scoped",
+          "location_id UUID where scoped",
+          "created_by UUID",
+          "created_at TIMESTAMPTZ",
+          "updated_at TIMESTAMPTZ",
+          "state",
+          "correlation_id UUID"
+        ],
+        "fields": [
+          {
+            "name": "sourceType",
+            "label": "Source type",
+            "required": true,
+            "type_ref": "s",
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            },
+            "widget": "text"
+          },
+          {
+            "name": "sourceId",
+            "label": "Source id",
+            "required": true,
+            "type_ref": "ref",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "widget": "reference-picker"
+          },
+          {
+            "name": "kind",
+            "label": "Kind",
+            "required": true,
+            "type_ref": "enum(PRINT/EXPORT/NOTICE)",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "PRINT",
+                "EXPORT",
+                "NOTICE"
+              ]
+            },
+            "widget": "select"
+          },
+          {
+            "name": "format",
+            "label": "Format",
+            "required": true,
+            "type_ref": "s",
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            },
+            "widget": "text"
+          },
+          {
+            "name": "channel",
+            "label": "Channel",
+            "required": true,
+            "type_ref": "enum(IN_APP/EMAIL/SMS/LOCAL)",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "IN_APP",
+                "EMAIL",
+                "SMS",
+                "LOCAL"
+              ]
+            },
+            "widget": "select"
+          },
+          {
+            "name": "reason",
+            "label": "Reason",
+            "required": false,
+            "type_ref": "s",
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            },
+            "widget": "text"
+          }
+        ],
+        "constraints": [
+          "FKs for referenced domain IDs; validate same legal entity and authorized location",
+          "NOT NULL required fields (draft exceptions only as explicitly permitted)",
+          "UNIQUE business key per applicable domain; idempotency record unique on actor/device + key",
+          "Separate child line table for lines, indexed FK, exact decimal numeric; no arbitrary floating point",
+          "Posted facts append-only; projection rebuilt from source; versioned master data effective-dated",
+          "Recheck source permission at render/download; copy and reprint marked; no unnecessary PII in alerts; rate limit and provider receipts not fabricated"
+        ]
+      },
+      "reports_and_links": [
+        "Document register",
+        "print/reprint history",
+        "delivery failures",
+        "fiscal status",
+        "integration health"
+      ],
+      "dependencies": [
+        "M06",
+        "M10",
+        "M12",
+        "M17"
+      ],
+      "baseline_features_retained": [
+        "PDF/A4 invoices/GRNs/transfer notes",
+        "thermal receipts",
+        "barcode labels",
+        "versioned templates",
+        "print history",
+        "in-app approval and exception alerts",
+        "optional SMS/email",
+        "accounting exports",
+        "fiscal adapter",
+        "provider callbacks",
+        "retries",
+        "webhook signatures"
+      ]
+    },
+    {
+      "id": "M23-F03",
+      "module_id": "M23",
+      "resource": "integration-configs",
+      "name": "Fiscal payment SMS email and webhook adapters",
+      "primary_actors": [
+        "Administrator",
+        "Finance"
+      ],
+      "reviewers": [
+        "Owner",
+        "Accountant"
+      ],
+      "purpose": "Fiscal payment SMS email and webhook adapters",
+      "web_route": "/system/integration-configs",
+      "api_base": "/api/v1/system/integration-configs",
+      "fields": [
+        {
+          "name": "providerType",
+          "label": "Provider type",
+          "required": true,
+          "type_ref": "enum(FISCAL/PAYMENT/SMS/EMAIL/ACCOUNTING)",
+          "schema": {
+            "type": "string",
+            "enum": [
+              "FISCAL",
+              "PAYMENT",
+              "SMS",
+              "EMAIL",
+              "ACCOUNTING"
+            ]
+          },
+          "widget": "select"
+        },
+        {
+          "name": "endpoint",
+          "label": "Endpoint",
+          "required": true,
+          "type_ref": "s",
+          "schema": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "widget": "text"
+        },
+        {
+          "name": "secretRef",
+          "label": "Secret ref",
+          "required": true,
+          "type_ref": "s",
+          "schema": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "widget": "text"
+        },
+        {
+          "name": "environment",
+          "label": "Environment",
+          "required": true,
+          "type_ref": "enum(TEST/PRODUCTION)",
+          "schema": {
+            "type": "string",
+            "enum": [
+              "TEST",
+              "PRODUCTION"
+            ]
+          },
+          "widget": "select"
+        },
+        {
+          "name": "effectiveDate",
+          "label": "Effective date",
+          "required": true,
+          "type_ref": "date",
+          "schema": {
+            "type": "string",
+            "format": "date"
+          },
+          "widget": "date"
+        }
+      ],
+      "states": [
+        "DRAFT",
+        "VALIDATED",
+        "REVIEW",
+        "ACTIVE",
+        "DISABLED"
+      ],
+      "actions": [
+        {
+          "action": "create",
+          "label": "Create",
+          "allowed_from": [
+            "NEW"
+          ],
+          "next_state": "DRAFT",
+          "actors": [
+            "Administrator",
+            "Finance"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Configure approved adapter references",
+          "input_fields": [
+            {
+              "name": "providerType",
+              "label": "Provider type",
+              "required": true,
+              "type_ref": "enum(FISCAL/PAYMENT/SMS/EMAIL/ACCOUNTING)",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "FISCAL",
+                  "PAYMENT",
+                  "SMS",
+                  "EMAIL",
+                  "ACCOUNTING"
+                ]
+              },
+              "widget": "select"
+            },
+            {
+              "name": "endpoint",
+              "label": "Endpoint",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "secretRef",
+              "label": "Secret ref",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "environment",
+              "label": "Environment",
+              "required": true,
+              "type_ref": "enum(TEST/PRODUCTION)",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "TEST",
+                  "PRODUCTION"
+                ]
+              },
+              "widget": "select"
+            },
+            {
+              "name": "effectiveDate",
+              "label": "Effective date",
+              "required": true,
+              "type_ref": "date",
+              "schema": {
+                "type": "string",
+                "format": "date"
+              },
+              "widget": "date"
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "No raw secrets in UI/log; TLS and signature/replay validation; no fake success; unavailable fiscal route follows verified permitted fallback only"
+          ]
+        },
+        {
+          "action": "edit-draft",
+          "label": "Save draft",
+          "allowed_from": [
+            "DRAFT"
+          ],
+          "next_state": "DRAFT",
+          "actors": [
+            "Administrator",
+            "Finance"
+          ],
+          "executor": "authenticated human",
+          "effect": "Update only draft fields with optimistic version; record change history; no posting.",
+          "input_fields": [
+            {
+              "name": "providerType",
+              "label": "Provider type",
+              "required": true,
+              "type_ref": "enum(FISCAL/PAYMENT/SMS/EMAIL/ACCOUNTING)",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "FISCAL",
+                  "PAYMENT",
+                  "SMS",
+                  "EMAIL",
+                  "ACCOUNTING"
+                ]
+              },
+              "widget": "select"
+            },
+            {
+              "name": "endpoint",
+              "label": "Endpoint",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "secretRef",
+              "label": "Secret ref",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "environment",
+              "label": "Environment",
+              "required": true,
+              "type_ref": "enum(TEST/PRODUCTION)",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "TEST",
+                  "PRODUCTION"
+                ]
+              },
+              "widget": "select"
+            },
+            {
+              "name": "effectiveDate",
+              "label": "Effective date",
+              "required": true,
+              "type_ref": "date",
+              "schema": {
+                "type": "string",
+                "format": "date"
+              },
+              "widget": "date"
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key, payload hash and expected version",
+          "guards": [
+            "No raw secrets in UI/log; TLS and signature/replay validation; no fake success; unavailable fiscal route follows verified permitted fallback only"
+          ]
+        },
+        {
+          "action": "test",
+          "label": "Test",
+          "allowed_from": [
+            "DRAFT"
+          ],
+          "next_state": "VALIDATED",
+          "actors": [
+            "Administrator",
+            "Finance"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Test sandbox contract and signature handling",
+          "input_fields": [
+            {
+              "name": "notes",
+              "label": "Notes",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "No raw secrets in UI/log; TLS and signature/replay validation; no fake success; unavailable fiscal route follows verified permitted fallback only"
+          ]
+        },
+        {
+          "action": "submit",
+          "label": "Submit",
+          "allowed_from": [
+            "VALIDATED"
+          ],
+          "next_state": "REVIEW",
+          "actors": [
+            "Administrator",
+            "Finance"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Verify authority/provider credentials",
+          "input_fields": [
+            {
+              "name": "notes",
+              "label": "Notes",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "No raw secrets in UI/log; TLS and signature/replay validation; no fake success; unavailable fiscal route follows verified permitted fallback only"
+          ]
+        },
+        {
+          "action": "approve",
+          "label": "Approve",
+          "allowed_from": [
+            "REVIEW"
+          ],
+          "next_state": "ACTIVE",
+          "actors": [
+            "Owner",
+            "Accountant"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Enable controlled integration",
+          "input_fields": [
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "evidence",
+              "label": "Evidence",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "independent_review": true,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "No raw secrets in UI/log; TLS and signature/replay validation; no fake success; unavailable fiscal route follows verified permitted fallback only"
+          ]
+        },
+        {
+          "action": "disable",
+          "label": "Disable",
+          "allowed_from": [
+            "ACTIVE"
+          ],
+          "next_state": "DISABLED",
+          "actors": [
+            "Administrator",
+            "Finance"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Stop new requests and retain reconciliation",
+          "input_fields": [
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "evidence",
+              "label": "Evidence",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "No raw secrets in UI/log; TLS and signature/replay validation; no fake success; unavailable fiscal route follows verified permitted fallback only"
+          ]
+        }
+      ],
+      "business_guards": [
+        "No raw secrets in UI/log",
+        "TLS and signature/replay validation",
+        "no fake success",
+        "unavailable fiscal route follows verified permitted fallback only"
+      ],
+      "screen_ids": [
+        "M23-F03-L",
+        "M23-F03-D",
+        "M23-F03-A"
+      ],
+      "mobile": {
+        "mode": "read",
+        "route": "/(app)/system/integration-configs",
+        "detail_route": "/(app)/system/integration-configs/[id]",
+        "behavior": "Online scoped inquiry; heavy management edits on web; operational approvals online where authorized."
+      },
+      "data_contract": {
+        "ownership": "M23",
+        "storage": "Versioned domain aggregate or source-linked command record; persist only owning domain data; reuse baseline entity tables and migrations where already defined",
+        "common_columns": [
+          "id UUID",
+          "version BIGINT",
+          "business_id UUID",
+          "branch_id UUID where scoped",
+          "location_id UUID where scoped",
+          "created_by UUID",
+          "created_at TIMESTAMPTZ",
+          "updated_at TIMESTAMPTZ",
+          "state",
+          "correlation_id UUID"
+        ],
+        "fields": [
+          {
+            "name": "providerType",
+            "label": "Provider type",
+            "required": true,
+            "type_ref": "enum(FISCAL/PAYMENT/SMS/EMAIL/ACCOUNTING)",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "FISCAL",
+                "PAYMENT",
+                "SMS",
+                "EMAIL",
+                "ACCOUNTING"
+              ]
+            },
+            "widget": "select"
+          },
+          {
+            "name": "endpoint",
+            "label": "Endpoint",
+            "required": true,
+            "type_ref": "s",
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            },
+            "widget": "text"
+          },
+          {
+            "name": "secretRef",
+            "label": "Secret ref",
+            "required": true,
+            "type_ref": "s",
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            },
+            "widget": "text"
+          },
+          {
+            "name": "environment",
+            "label": "Environment",
+            "required": true,
+            "type_ref": "enum(TEST/PRODUCTION)",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "TEST",
+                "PRODUCTION"
+              ]
+            },
+            "widget": "select"
+          },
+          {
+            "name": "effectiveDate",
+            "label": "Effective date",
+            "required": true,
+            "type_ref": "date",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "widget": "date"
+          }
+        ],
+        "constraints": [
+          "FKs for referenced domain IDs; validate same legal entity and authorized location",
+          "NOT NULL required fields (draft exceptions only as explicitly permitted)",
+          "UNIQUE business key per applicable domain; idempotency record unique on actor/device + key",
+          "Separate child line table for lines, indexed FK, exact decimal numeric; no arbitrary floating point",
+          "Posted facts append-only; projection rebuilt from source; versioned master data effective-dated",
+          "No raw secrets in UI/log; TLS and signature/replay validation; no fake success; unavailable fiscal route follows verified permitted fallback only"
+        ]
+      },
+      "reports_and_links": [
+        "Document register",
+        "print/reprint history",
+        "delivery failures",
+        "fiscal status",
+        "integration health"
+      ],
+      "dependencies": [
+        "M06",
+        "M10",
+        "M12",
+        "M17"
+      ],
+      "baseline_features_retained": [
+        "PDF/A4 invoices/GRNs/transfer notes",
+        "thermal receipts",
+        "barcode labels",
+        "versioned templates",
+        "print history",
+        "in-app approval and exception alerts",
+        "optional SMS/email",
+        "accounting exports",
+        "fiscal adapter",
+        "provider callbacks",
+        "retries",
+        "webhook signatures"
+      ]
+    }
+  ],
+  "screens": [
+    {
+      "module_id": "M23",
+      "feature_id": "M23-F01",
+      "title": "Versioned invoices receipts labels and forms",
+      "icon": "FileText",
+      "roles": [
+        "Administrator",
+        "Finance",
+        "Accountant",
+        "Owner"
+      ],
+      "scope": "company/branch/location/self plus field ACL and server permittedActions",
+      "state_contract": "UX-STATE-01",
+      "accessibility": "UX-A11Y-01",
+      "mobile_mode": "read",
+      "id": "M23-F01-L",
+      "type": "list_or_inquiry",
+      "route": "/system/document-templates",
+      "layout": "UX-LIST-01",
+      "columns": [
+        {
+          "field": "documentType",
+          "label": "Document type",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "language",
+          "label": "Language",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "format",
+          "label": "Format",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "effectiveDate",
+          "label": "Effective date",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": false,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "status",
+          "label": "Status",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        }
+      ],
+      "filters": [
+        {
+          "field": "documentType",
+          "control": "typed picker from domain schema",
+          "server_side": true
+        },
+        {
+          "field": "status",
+          "control": "typed picker from domain schema",
+          "server_side": true
+        }
+      ],
+      "primary_action": "create",
+      "row_action": "Open detail if allowed",
+      "empty_copy": "No records match your filters. Clear filters or start an authorized action.",
+      "default_page_size": 25,
+      "sort": "stable domain timestamp desc then ID; master data label asc then ID"
+    },
+    {
+      "module_id": "M23",
+      "feature_id": "M23-F01",
+      "title": "Versioned invoices receipts labels and forms",
+      "icon": "FileText",
+      "roles": [
+        "Administrator",
+        "Finance",
+        "Accountant",
+        "Owner"
+      ],
+      "scope": "company/branch/location/self plus field ACL and server permittedActions",
+      "state_contract": "UX-STATE-01",
+      "accessibility": "UX-A11Y-01",
+      "mobile_mode": "read",
+      "id": "M23-F01-D",
+      "type": "detail",
+      "route": "/system/document-templates/:id",
+      "layout": "UX-DETAIL-01",
+      "header_fields": [
+        "documentType",
+        "language",
+        "format",
+        "status"
+      ],
+      "tabs": [
+        {
+          "label": "Overview",
+          "fields": [
+            "documentType",
+            "language",
+            "format",
+            "template",
+            "effectiveDate",
+            "documentType",
+            "language",
+            "format",
+            "effectiveDate",
+            "status"
+          ]
+        },
+        {
+          "label": "History",
+          "content": "Scoped audit and state timeline; before/after redacted"
+        },
+        {
+          "label": "Related records",
+          "content": "Authorized linked source documents, approvals, postings and exceptions"
+        }
+      ],
+      "actions": [
+        "edit-draft",
+        "preview",
+        "submit",
+        "approve"
+      ],
+      "read_only": false
+    },
+    {
+      "module_id": "M23",
+      "feature_id": "M23-F01",
+      "title": "Versioned invoices receipts labels and forms",
+      "icon": "FileText",
+      "roles": [
+        "Administrator",
+        "Finance",
+        "Accountant",
+        "Owner"
+      ],
+      "scope": "company/branch/location/self plus field ACL and server permittedActions",
+      "state_contract": "UX-STATE-01",
+      "accessibility": "UX-A11Y-01",
+      "mobile_mode": "read",
+      "id": "M23-F01-A",
+      "type": "action_form",
+      "route": "/system/document-templates/:id/actions/:action",
+      "create_route": "/system/document-templates/new",
+      "layout": "UX-FORM-01",
+      "forms": [
+        {
+          "action": "create",
+          "fields": [
+            {
+              "name": "documentType",
+              "label": "Document type",
+              "required": true,
+              "type_ref": "enum(INVOICE/RECEIPT/GRN/TRANSFER/LABEL/PAYSLIP/REPORT)",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "INVOICE",
+                  "RECEIPT",
+                  "GRN",
+                  "TRANSFER",
+                  "LABEL",
+                  "PAYSLIP",
+                  "REPORT"
+                ]
+              },
+              "widget": "select"
+            },
+            {
+              "name": "language",
+              "label": "Language",
+              "required": true,
+              "type_ref": "enum(en/fr)",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "en",
+                  "fr"
+                ]
+              },
+              "widget": "select"
+            },
+            {
+              "name": "format",
+              "label": "Format",
+              "required": true,
+              "type_ref": "enum(A4/THERMAL_58/THERMAL_80/LABEL)",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "A4",
+                  "THERMAL_58",
+                  "THERMAL_80",
+                  "LABEL"
+                ]
+              },
+              "widget": "select"
+            },
+            {
+              "name": "template",
+              "label": "Template",
+              "required": true,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload"
+            },
+            {
+              "name": "effectiveDate",
+              "label": "Effective date",
+              "required": true,
+              "type_ref": "date",
+              "schema": {
+                "type": "string",
+                "format": "date"
+              },
+              "widget": "date"
+            }
+          ],
+          "confirmation": "inline preview and validation"
+        },
+        {
+          "action": "edit-draft",
+          "fields": [
+            {
+              "name": "documentType",
+              "label": "Document type",
+              "required": true,
+              "type_ref": "enum(INVOICE/RECEIPT/GRN/TRANSFER/LABEL/PAYSLIP/REPORT)",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "INVOICE",
+                  "RECEIPT",
+                  "GRN",
+                  "TRANSFER",
+                  "LABEL",
+                  "PAYSLIP",
+                  "REPORT"
+                ]
+              },
+              "widget": "select"
+            },
+            {
+              "name": "language",
+              "label": "Language",
+              "required": true,
+              "type_ref": "enum(en/fr)",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "en",
+                  "fr"
+                ]
+              },
+              "widget": "select"
+            },
+            {
+              "name": "format",
+              "label": "Format",
+              "required": true,
+              "type_ref": "enum(A4/THERMAL_58/THERMAL_80/LABEL)",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "A4",
+                  "THERMAL_58",
+                  "THERMAL_80",
+                  "LABEL"
+                ]
+              },
+              "widget": "select"
+            },
+            {
+              "name": "template",
+              "label": "Template",
+              "required": true,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload"
+            },
+            {
+              "name": "effectiveDate",
+              "label": "Effective date",
+              "required": true,
+              "type_ref": "date",
+              "schema": {
+                "type": "string",
+                "format": "date"
+              },
+              "widget": "date"
+            }
+          ],
+          "confirmation": "inline preview and validation"
+        },
+        {
+          "action": "preview",
+          "fields": [
+            {
+              "name": "notes",
+              "label": "Notes",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "confirmation": "inline preview and validation"
+        },
+        {
+          "action": "submit",
+          "fields": [
+            {
+              "name": "notes",
+              "label": "Notes",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "confirmation": "inline preview and validation"
+        },
+        {
+          "action": "approve",
+          "fields": [
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "evidence",
+              "label": "Evidence",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "confirmation": "UX-CONFIRM-01"
+        }
+      ],
+      "footer": [
+        "Cancel",
+        "Save draft where allowed",
+        "Submit named action"
+      ],
+      "no_optimistic_success": true
+    },
+    {
+      "module_id": "M23",
+      "feature_id": "M23-F02",
+      "title": "Print export and notification delivery",
+      "icon": "FileText",
+      "roles": [
+        "Administrator",
+        "Finance",
+        "Cashier",
+        "Warehouse Clerk",
+        "Shop Employee",
+        "Owner",
+        "Accountant",
+        "HR Manager"
+      ],
+      "scope": "company/branch/location/self plus field ACL and server permittedActions",
+      "state_contract": "UX-STATE-01",
+      "accessibility": "UX-A11Y-01",
+      "mobile_mode": "task",
+      "id": "M23-F02-L",
+      "type": "list_or_inquiry",
+      "route": "/system/document-jobs",
+      "layout": "UX-LIST-01",
+      "columns": [
+        {
+          "field": "sourceType",
+          "label": "Source type",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "sourceId",
+          "label": "Source id",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "kind",
+          "label": "Kind",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "createdAt",
+          "label": "Created at",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": false,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "status",
+          "label": "Status",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        }
+      ],
+      "filters": [
+        {
+          "field": "kind",
+          "control": "typed picker from domain schema",
+          "server_side": true
+        },
+        {
+          "field": "status",
+          "control": "typed picker from domain schema",
+          "server_side": true
+        }
+      ],
+      "primary_action": "create",
+      "row_action": "Open detail if allowed",
+      "empty_copy": "No records match your filters. Clear filters or start an authorized action.",
+      "default_page_size": 25,
+      "sort": "stable domain timestamp desc then ID; master data label asc then ID"
+    },
+    {
+      "module_id": "M23",
+      "feature_id": "M23-F02",
+      "title": "Print export and notification delivery",
+      "icon": "FileText",
+      "roles": [
+        "Administrator",
+        "Finance",
+        "Cashier",
+        "Warehouse Clerk",
+        "Shop Employee",
+        "Owner",
+        "Accountant",
+        "HR Manager"
+      ],
+      "scope": "company/branch/location/self plus field ACL and server permittedActions",
+      "state_contract": "UX-STATE-01",
+      "accessibility": "UX-A11Y-01",
+      "mobile_mode": "task",
+      "id": "M23-F02-D",
+      "type": "detail",
+      "route": "/system/document-jobs/:id",
+      "layout": "UX-DETAIL-01",
+      "header_fields": [
+        "sourceType",
+        "sourceId",
+        "kind",
+        "status"
+      ],
+      "tabs": [
+        {
+          "label": "Overview",
+          "fields": [
+            "sourceType",
+            "sourceId",
+            "kind",
+            "format",
+            "channel",
+            "reason",
+            "sourceType",
+            "sourceId",
+            "kind",
+            "createdAt",
+            "status"
+          ]
+        },
+        {
+          "label": "History",
+          "content": "Scoped audit and state timeline; before/after redacted"
+        },
+        {
+          "label": "Related records",
+          "content": "Authorized linked source documents, approvals, postings and exceptions"
+        }
+      ],
+      "actions": [
+        "mark-failed",
+        "mark-delivered",
+        "retry",
+        "cancel"
+      ],
+      "read_only": false
+    },
+    {
+      "module_id": "M23",
+      "feature_id": "M23-F02",
+      "title": "Print export and notification delivery",
+      "icon": "FileText",
+      "roles": [
+        "Administrator",
+        "Finance",
+        "Cashier",
+        "Warehouse Clerk",
+        "Shop Employee",
+        "Owner",
+        "Accountant",
+        "HR Manager"
+      ],
+      "scope": "company/branch/location/self plus field ACL and server permittedActions",
+      "state_contract": "UX-STATE-01",
+      "accessibility": "UX-A11Y-01",
+      "mobile_mode": "task",
+      "id": "M23-F02-A",
+      "type": "action_form",
+      "route": "/system/document-jobs/:id/actions/:action",
+      "create_route": "/system/document-jobs/new",
+      "layout": "UX-FORM-01",
+      "forms": [
+        {
+          "action": "create",
+          "fields": [
+            {
+              "name": "sourceType",
+              "label": "Source type",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "sourceId",
+              "label": "Source id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "kind",
+              "label": "Kind",
+              "required": true,
+              "type_ref": "enum(PRINT/EXPORT/NOTICE)",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "PRINT",
+                  "EXPORT",
+                  "NOTICE"
+                ]
+              },
+              "widget": "select"
+            },
+            {
+              "name": "format",
+              "label": "Format",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "channel",
+              "label": "Channel",
+              "required": true,
+              "type_ref": "enum(IN_APP/EMAIL/SMS/LOCAL)",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "IN_APP",
+                  "EMAIL",
+                  "SMS",
+                  "LOCAL"
+                ]
+              },
+              "widget": "select"
+            },
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "confirmation": "inline preview and validation"
+        },
+        {
+          "action": "retry",
+          "fields": [
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "confirmation": "inline preview and validation"
+        },
+        {
+          "action": "cancel",
+          "fields": [
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "evidence",
+              "label": "Evidence",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "confirmation": "inline preview and validation"
+        }
+      ],
+      "footer": [
+        "Cancel",
+        "Save draft where allowed",
+        "Submit named action"
+      ],
+      "no_optimistic_success": true
+    },
+    {
+      "module_id": "M23",
+      "feature_id": "M23-F03",
+      "title": "Fiscal payment SMS email and webhook adapters",
+      "icon": "FileText",
+      "roles": [
+        "Administrator",
+        "Finance",
+        "Owner",
+        "Accountant"
+      ],
+      "scope": "company/branch/location/self plus field ACL and server permittedActions",
+      "state_contract": "UX-STATE-01",
+      "accessibility": "UX-A11Y-01",
+      "mobile_mode": "read",
+      "id": "M23-F03-L",
+      "type": "list_or_inquiry",
+      "route": "/system/integration-configs",
+      "layout": "UX-LIST-01",
+      "columns": [
+        {
+          "field": "providerType",
+          "label": "Provider type",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "environment",
+          "label": "Environment",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "effectiveDate",
+          "label": "Effective date",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "status",
+          "label": "Status",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        }
+      ],
+      "filters": [
+        {
+          "field": "providerType",
+          "control": "typed picker from domain schema",
+          "server_side": true
+        },
+        {
+          "field": "status",
+          "control": "typed picker from domain schema",
+          "server_side": true
+        }
+      ],
+      "primary_action": "create",
+      "row_action": "Open detail if allowed",
+      "empty_copy": "No records match your filters. Clear filters or start an authorized action.",
+      "default_page_size": 25,
+      "sort": "stable domain timestamp desc then ID; master data label asc then ID"
+    },
+    {
+      "module_id": "M23",
+      "feature_id": "M23-F03",
+      "title": "Fiscal payment SMS email and webhook adapters",
+      "icon": "FileText",
+      "roles": [
+        "Administrator",
+        "Finance",
+        "Owner",
+        "Accountant"
+      ],
+      "scope": "company/branch/location/self plus field ACL and server permittedActions",
+      "state_contract": "UX-STATE-01",
+      "accessibility": "UX-A11Y-01",
+      "mobile_mode": "read",
+      "id": "M23-F03-D",
+      "type": "detail",
+      "route": "/system/integration-configs/:id",
+      "layout": "UX-DETAIL-01",
+      "header_fields": [
+        "providerType",
+        "environment",
+        "effectiveDate",
+        "status"
+      ],
+      "tabs": [
+        {
+          "label": "Overview",
+          "fields": [
+            "providerType",
+            "endpoint",
+            "secretRef",
+            "environment",
+            "effectiveDate",
+            "providerType",
+            "environment",
+            "effectiveDate",
+            "status"
+          ]
+        },
+        {
+          "label": "History",
+          "content": "Scoped audit and state timeline; before/after redacted"
+        },
+        {
+          "label": "Related records",
+          "content": "Authorized linked source documents, approvals, postings and exceptions"
+        }
+      ],
+      "actions": [
+        "edit-draft",
+        "test",
+        "submit",
+        "approve",
+        "disable"
+      ],
+      "read_only": false
+    },
+    {
+      "module_id": "M23",
+      "feature_id": "M23-F03",
+      "title": "Fiscal payment SMS email and webhook adapters",
+      "icon": "FileText",
+      "roles": [
+        "Administrator",
+        "Finance",
+        "Owner",
+        "Accountant"
+      ],
+      "scope": "company/branch/location/self plus field ACL and server permittedActions",
+      "state_contract": "UX-STATE-01",
+      "accessibility": "UX-A11Y-01",
+      "mobile_mode": "read",
+      "id": "M23-F03-A",
+      "type": "action_form",
+      "route": "/system/integration-configs/:id/actions/:action",
+      "create_route": "/system/integration-configs/new",
+      "layout": "UX-FORM-01",
+      "forms": [
+        {
+          "action": "create",
+          "fields": [
+            {
+              "name": "providerType",
+              "label": "Provider type",
+              "required": true,
+              "type_ref": "enum(FISCAL/PAYMENT/SMS/EMAIL/ACCOUNTING)",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "FISCAL",
+                  "PAYMENT",
+                  "SMS",
+                  "EMAIL",
+                  "ACCOUNTING"
+                ]
+              },
+              "widget": "select"
+            },
+            {
+              "name": "endpoint",
+              "label": "Endpoint",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "secretRef",
+              "label": "Secret ref",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "environment",
+              "label": "Environment",
+              "required": true,
+              "type_ref": "enum(TEST/PRODUCTION)",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "TEST",
+                  "PRODUCTION"
+                ]
+              },
+              "widget": "select"
+            },
+            {
+              "name": "effectiveDate",
+              "label": "Effective date",
+              "required": true,
+              "type_ref": "date",
+              "schema": {
+                "type": "string",
+                "format": "date"
+              },
+              "widget": "date"
+            }
+          ],
+          "confirmation": "inline preview and validation"
+        },
+        {
+          "action": "edit-draft",
+          "fields": [
+            {
+              "name": "providerType",
+              "label": "Provider type",
+              "required": true,
+              "type_ref": "enum(FISCAL/PAYMENT/SMS/EMAIL/ACCOUNTING)",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "FISCAL",
+                  "PAYMENT",
+                  "SMS",
+                  "EMAIL",
+                  "ACCOUNTING"
+                ]
+              },
+              "widget": "select"
+            },
+            {
+              "name": "endpoint",
+              "label": "Endpoint",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "secretRef",
+              "label": "Secret ref",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "environment",
+              "label": "Environment",
+              "required": true,
+              "type_ref": "enum(TEST/PRODUCTION)",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "TEST",
+                  "PRODUCTION"
+                ]
+              },
+              "widget": "select"
+            },
+            {
+              "name": "effectiveDate",
+              "label": "Effective date",
+              "required": true,
+              "type_ref": "date",
+              "schema": {
+                "type": "string",
+                "format": "date"
+              },
+              "widget": "date"
+            }
+          ],
+          "confirmation": "inline preview and validation"
+        },
+        {
+          "action": "test",
+          "fields": [
+            {
+              "name": "notes",
+              "label": "Notes",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "confirmation": "inline preview and validation"
+        },
+        {
+          "action": "submit",
+          "fields": [
+            {
+              "name": "notes",
+              "label": "Notes",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "confirmation": "inline preview and validation"
+        },
+        {
+          "action": "approve",
+          "fields": [
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "evidence",
+              "label": "Evidence",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "confirmation": "UX-CONFIRM-01"
+        },
+        {
+          "action": "disable",
+          "fields": [
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "evidence",
+              "label": "Evidence",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "confirmation": "inline preview and validation"
+        }
+      ],
+      "footer": [
+        "Cancel",
+        "Save draft where allowed",
+        "Submit named action"
+      ],
+      "no_optimistic_success": true
+    }
+  ],
+  "api_operations": [
+    {
+      "feature_id": "M23-F01",
+      "method": "GET",
+      "path": "/api/v1/system/document-templates",
+      "permission": "document-templates:read",
+      "roles": [
+        "Administrator",
+        "Finance",
+        "Accountant",
+        "Owner"
+      ],
+      "query": [
+        "documentType",
+        "status",
+        "q",
+        "cursor",
+        "limit",
+        "sort",
+        "asOf"
+      ],
+      "response": "Page<ScopedSummary>; items, nextCursor, asOf, scope, freshness, allowedActions",
+      "errors": [
+        401,
+        403,
+        422,
+        429,
+        503
+      ]
+    },
+    {
+      "feature_id": "M23-F01",
+      "method": "GET",
+      "path": "/api/v1/system/document-templates/{id}",
+      "permission": "document-templates:read",
+      "roles": [
+        "Administrator",
+        "Finance",
+        "Accountant",
+        "Owner"
+      ],
+      "response": "ScopedDetail; id, version, state, authorized fields, links, allowedActions, freshness",
+      "errors": [
+        401,
+        403,
+        404,
+        429,
+        503
+      ]
+    },
+    {
+      "feature_id": "M23-F01",
+      "method": "POST",
+      "path": "/api/v1/system/document-templates",
+      "action": "create",
+      "permission": "document-templates:create",
+      "roles": [
+        "Administrator",
+        "Finance"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "documentType": {
+            "type": "string",
+            "enum": [
+              "INVOICE",
+              "RECEIPT",
+              "GRN",
+              "TRANSFER",
+              "LABEL",
+              "PAYSLIP",
+              "REPORT"
+            ]
+          },
+          "language": {
+            "type": "string",
+            "enum": [
+              "en",
+              "fr"
+            ]
+          },
+          "format": {
+            "type": "string",
+            "enum": [
+              "A4",
+              "THERMAL_58",
+              "THERMAL_80",
+              "LABEL"
+            ]
+          },
+          "template": {
+            "type": "string",
+            "format": "uuid",
+            "semantic": "server-issued scanned attachment ID"
+          },
+          "effectiveDate": {
+            "type": "string",
+            "format": "date"
+          }
+        },
+        "required": [
+          "documentType",
+          "language",
+          "format",
+          "template",
+          "effectiveDate"
+        ],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "NEW"
+        ],
+        "to": "DRAFT"
+      },
+      "preconditions": [
+        "Never change historical rendered invoice; escape template values; no arbitrary template code; payslip access self and payroll only"
+      ],
+      "independent_review": false
+    },
+    {
+      "feature_id": "M23-F01",
+      "method": "POST",
+      "path": "/api/v1/system/document-templates/{id}/actions/edit-draft",
+      "action": "edit-draft",
+      "permission": "document-templates:edit-draft",
+      "roles": [
+        "Administrator",
+        "Finance"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "documentType": {
+            "type": "string",
+            "enum": [
+              "INVOICE",
+              "RECEIPT",
+              "GRN",
+              "TRANSFER",
+              "LABEL",
+              "PAYSLIP",
+              "REPORT"
+            ]
+          },
+          "language": {
+            "type": "string",
+            "enum": [
+              "en",
+              "fr"
+            ]
+          },
+          "format": {
+            "type": "string",
+            "enum": [
+              "A4",
+              "THERMAL_58",
+              "THERMAL_80",
+              "LABEL"
+            ]
+          },
+          "template": {
+            "type": "string",
+            "format": "uuid",
+            "semantic": "server-issued scanned attachment ID"
+          },
+          "effectiveDate": {
+            "type": "string",
+            "format": "date"
+          }
+        },
+        "required": [
+          "documentType",
+          "language",
+          "format",
+          "template",
+          "effectiveDate"
+        ],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "DRAFT"
+        ],
+        "to": "DRAFT"
+      },
+      "preconditions": [
+        "Never change historical rendered invoice; escape template values; no arbitrary template code; payslip access self and payroll only"
+      ],
+      "independent_review": false
+    },
+    {
+      "feature_id": "M23-F01",
+      "method": "POST",
+      "path": "/api/v1/system/document-templates/{id}/actions/preview",
+      "action": "preview",
+      "permission": "document-templates:preview",
+      "roles": [
+        "Administrator",
+        "Finance"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "notes": {
+            "type": "string",
+            "maxLength": 255
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "DRAFT"
+        ],
+        "to": "VALIDATED"
+      },
+      "preconditions": [
+        "Never change historical rendered invoice; escape template values; no arbitrary template code; payslip access self and payroll only"
+      ],
+      "independent_review": false
+    },
+    {
+      "feature_id": "M23-F01",
+      "method": "POST",
+      "path": "/api/v1/system/document-templates/{id}/actions/submit",
+      "action": "submit",
+      "permission": "document-templates:submit",
+      "roles": [
+        "Administrator",
+        "Finance"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "notes": {
+            "type": "string",
+            "maxLength": 255
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "VALIDATED"
+        ],
+        "to": "REVIEW"
+      },
+      "preconditions": [
+        "Never change historical rendered invoice; escape template values; no arbitrary template code; payslip access self and payroll only"
+      ],
+      "independent_review": false
+    },
+    {
+      "feature_id": "M23-F01",
+      "method": "POST",
+      "path": "/api/v1/system/document-templates/{id}/actions/approve",
+      "action": "approve",
+      "permission": "document-templates:approve",
+      "roles": [
+        "Accountant",
+        "Owner"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "evidence": {
+            "type": "string",
+            "format": "uuid",
+            "semantic": "server-issued scanned attachment ID"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "REVIEW"
+        ],
+        "to": "ACTIVE"
+      },
+      "preconditions": [
+        "Never change historical rendered invoice; escape template values; no arbitrary template code; payslip access self and payroll only"
+      ],
+      "independent_review": true
+    },
+    {
+      "feature_id": "M23-F02",
+      "method": "GET",
+      "path": "/api/v1/system/document-jobs",
+      "permission": "document-jobs:read",
+      "roles": [
+        "Administrator",
+        "Finance",
+        "Cashier",
+        "Warehouse Clerk",
+        "Shop Employee",
+        "Owner",
+        "Accountant",
+        "HR Manager"
+      ],
+      "query": [
+        "kind",
+        "status",
+        "q",
+        "cursor",
+        "limit",
+        "sort",
+        "asOf"
+      ],
+      "response": "Page<ScopedSummary>; items, nextCursor, asOf, scope, freshness, allowedActions",
+      "errors": [
+        401,
+        403,
+        422,
+        429,
+        503
+      ]
+    },
+    {
+      "feature_id": "M23-F02",
+      "method": "GET",
+      "path": "/api/v1/system/document-jobs/{id}",
+      "permission": "document-jobs:read",
+      "roles": [
+        "Administrator",
+        "Finance",
+        "Cashier",
+        "Warehouse Clerk",
+        "Shop Employee",
+        "Owner",
+        "Accountant",
+        "HR Manager"
+      ],
+      "response": "ScopedDetail; id, version, state, authorized fields, links, allowedActions, freshness",
+      "errors": [
+        401,
+        403,
+        404,
+        429,
+        503
+      ]
+    },
+    {
+      "feature_id": "M23-F02",
+      "method": "POST",
+      "path": "/api/v1/system/document-jobs",
+      "action": "create",
+      "permission": "document-jobs:create",
+      "roles": [
+        "Administrator",
+        "Finance",
+        "Cashier",
+        "Warehouse Clerk",
+        "Shop Employee",
+        "Owner",
+        "Accountant",
+        "HR Manager"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "sourceType": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "sourceId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "PRINT",
+              "EXPORT",
+              "NOTICE"
+            ]
+          },
+          "format": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "channel": {
+            "type": "string",
+            "enum": [
+              "IN_APP",
+              "EMAIL",
+              "SMS",
+              "LOCAL"
+            ]
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 255
+          }
+        },
+        "required": [
+          "sourceType",
+          "sourceId",
+          "kind",
+          "format",
+          "channel"
+        ],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "NEW"
+        ],
+        "to": "QUEUED"
+      },
+      "preconditions": [
+        "Recheck source permission at render/download; copy and reprint marked; no unnecessary PII in alerts; rate limit and provider receipts not fabricated"
+      ],
+      "independent_review": false
+    },
+    {
+      "feature_id": "M23-F02",
+      "method": "POST",
+      "path": "/api/v1/system/document-jobs/{id}/actions/retry",
+      "action": "retry",
+      "permission": "document-jobs:retry",
+      "roles": [
+        "Administrator",
+        "Finance",
+        "Cashier",
+        "Warehouse Clerk",
+        "Shop Employee",
+        "Owner",
+        "Accountant",
+        "HR Manager"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "maxLength": 255
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "FAILED"
+        ],
+        "to": "QUEUED"
+      },
+      "preconditions": [
+        "Recheck source permission at render/download; copy and reprint marked; no unnecessary PII in alerts; rate limit and provider receipts not fabricated"
+      ],
+      "independent_review": false
+    },
+    {
+      "feature_id": "M23-F02",
+      "method": "POST",
+      "path": "/api/v1/system/document-jobs/{id}/actions/cancel",
+      "action": "cancel",
+      "permission": "document-jobs:cancel",
+      "roles": [
+        "Administrator",
+        "Owner",
+        "Finance",
+        "Cashier",
+        "Warehouse Clerk",
+        "Shop Employee",
+        "Accountant",
+        "HR Manager"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "evidence": {
+            "type": "string",
+            "format": "uuid",
+            "semantic": "server-issued scanned attachment ID"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "QUEUED"
+        ],
+        "to": "CANCELLED"
+      },
+      "preconditions": [
+        "Recheck source permission at render/download; copy and reprint marked; no unnecessary PII in alerts; rate limit and provider receipts not fabricated"
+      ],
+      "independent_review": false
+    },
+    {
+      "feature_id": "M23-F03",
+      "method": "GET",
+      "path": "/api/v1/system/integration-configs",
+      "permission": "integration-configs:read",
+      "roles": [
+        "Administrator",
+        "Finance",
+        "Owner",
+        "Accountant"
+      ],
+      "query": [
+        "providerType",
+        "status",
+        "q",
+        "cursor",
+        "limit",
+        "sort",
+        "asOf"
+      ],
+      "response": "Page<ScopedSummary>; items, nextCursor, asOf, scope, freshness, allowedActions",
+      "errors": [
+        401,
+        403,
+        422,
+        429,
+        503
+      ]
+    },
+    {
+      "feature_id": "M23-F03",
+      "method": "GET",
+      "path": "/api/v1/system/integration-configs/{id}",
+      "permission": "integration-configs:read",
+      "roles": [
+        "Administrator",
+        "Finance",
+        "Owner",
+        "Accountant"
+      ],
+      "response": "ScopedDetail; id, version, state, authorized fields, links, allowedActions, freshness",
+      "errors": [
+        401,
+        403,
+        404,
+        429,
+        503
+      ]
+    },
+    {
+      "feature_id": "M23-F03",
+      "method": "POST",
+      "path": "/api/v1/system/integration-configs",
+      "action": "create",
+      "permission": "integration-configs:create",
+      "roles": [
+        "Administrator",
+        "Finance"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "providerType": {
+            "type": "string",
+            "enum": [
+              "FISCAL",
+              "PAYMENT",
+              "SMS",
+              "EMAIL",
+              "ACCOUNTING"
+            ]
+          },
+          "endpoint": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "secretRef": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "environment": {
+            "type": "string",
+            "enum": [
+              "TEST",
+              "PRODUCTION"
+            ]
+          },
+          "effectiveDate": {
+            "type": "string",
+            "format": "date"
+          }
+        },
+        "required": [
+          "providerType",
+          "endpoint",
+          "secretRef",
+          "environment",
+          "effectiveDate"
+        ],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "NEW"
+        ],
+        "to": "DRAFT"
+      },
+      "preconditions": [
+        "No raw secrets in UI/log; TLS and signature/replay validation; no fake success; unavailable fiscal route follows verified permitted fallback only"
+      ],
+      "independent_review": false
+    },
+    {
+      "feature_id": "M23-F03",
+      "method": "POST",
+      "path": "/api/v1/system/integration-configs/{id}/actions/edit-draft",
+      "action": "edit-draft",
+      "permission": "integration-configs:edit-draft",
+      "roles": [
+        "Administrator",
+        "Finance"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "providerType": {
+            "type": "string",
+            "enum": [
+              "FISCAL",
+              "PAYMENT",
+              "SMS",
+              "EMAIL",
+              "ACCOUNTING"
+            ]
+          },
+          "endpoint": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "secretRef": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "environment": {
+            "type": "string",
+            "enum": [
+              "TEST",
+              "PRODUCTION"
+            ]
+          },
+          "effectiveDate": {
+            "type": "string",
+            "format": "date"
+          }
+        },
+        "required": [
+          "providerType",
+          "endpoint",
+          "secretRef",
+          "environment",
+          "effectiveDate"
+        ],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "DRAFT"
+        ],
+        "to": "DRAFT"
+      },
+      "preconditions": [
+        "No raw secrets in UI/log; TLS and signature/replay validation; no fake success; unavailable fiscal route follows verified permitted fallback only"
+      ],
+      "independent_review": false
+    },
+    {
+      "feature_id": "M23-F03",
+      "method": "POST",
+      "path": "/api/v1/system/integration-configs/{id}/actions/test",
+      "action": "test",
+      "permission": "integration-configs:test",
+      "roles": [
+        "Administrator",
+        "Finance"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "notes": {
+            "type": "string",
+            "maxLength": 255
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "DRAFT"
+        ],
+        "to": "VALIDATED"
+      },
+      "preconditions": [
+        "No raw secrets in UI/log; TLS and signature/replay validation; no fake success; unavailable fiscal route follows verified permitted fallback only"
+      ],
+      "independent_review": false
+    },
+    {
+      "feature_id": "M23-F03",
+      "method": "POST",
+      "path": "/api/v1/system/integration-configs/{id}/actions/submit",
+      "action": "submit",
+      "permission": "integration-configs:submit",
+      "roles": [
+        "Administrator",
+        "Finance"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "notes": {
+            "type": "string",
+            "maxLength": 255
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "VALIDATED"
+        ],
+        "to": "REVIEW"
+      },
+      "preconditions": [
+        "No raw secrets in UI/log; TLS and signature/replay validation; no fake success; unavailable fiscal route follows verified permitted fallback only"
+      ],
+      "independent_review": false
+    },
+    {
+      "feature_id": "M23-F03",
+      "method": "POST",
+      "path": "/api/v1/system/integration-configs/{id}/actions/approve",
+      "action": "approve",
+      "permission": "integration-configs:approve",
+      "roles": [
+        "Owner",
+        "Accountant"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "evidence": {
+            "type": "string",
+            "format": "uuid",
+            "semantic": "server-issued scanned attachment ID"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "REVIEW"
+        ],
+        "to": "ACTIVE"
+      },
+      "preconditions": [
+        "No raw secrets in UI/log; TLS and signature/replay validation; no fake success; unavailable fiscal route follows verified permitted fallback only"
+      ],
+      "independent_review": true
+    },
+    {
+      "feature_id": "M23-F03",
+      "method": "POST",
+      "path": "/api/v1/system/integration-configs/{id}/actions/disable",
+      "action": "disable",
+      "permission": "integration-configs:disable",
+      "roles": [
+        "Administrator",
+        "Finance"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "evidence": {
+            "type": "string",
+            "format": "uuid",
+            "semantic": "server-issued scanned attachment ID"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "ACTIVE"
+        ],
+        "to": "DISABLED"
+      },
+      "preconditions": [
+        "No raw secrets in UI/log; TLS and signature/replay validation; no fake success; unavailable fiscal route follows verified permitted fallback only"
+      ],
+      "independent_review": false
+    }
+  ],
+  "feature_tests": [
+    {
+      "id": "M23-F01-T01",
+      "feature_id": "M23-F01",
+      "type": "happy_path",
+      "given": "Authorized Administrator with in-scope data and valid inputs, required reviewer independent",
+      "when": "Execute declared workflow through allowed transitions or query with scope and cutoff",
+      "then": "Activate version for future documents; read detail and audit agree, no unrelated state changes.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M23-F01-T02",
+      "feature_id": "M23-F01",
+      "type": "negative_authorization",
+      "given": "Authenticated user without action permission or with another branch/self ID",
+      "when": "Call direct API, guessed detail URL and export, bypassing UI",
+      "then": "403 or concealed 404, no mutation, no restricted field leakage; security event recorded without sensitive data.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M23-F01-T03",
+      "feature_id": "M23-F01",
+      "type": "validation_and_integrity",
+      "given": "Invalid field, invalid state, stale version or violation of domain guard",
+      "when": "Attempt action or inquiry through server contract",
+      "then": "Never change historical rendered invoice; escape template values; no arbitrary template code; payslip access self and payroll only; reject unsafe request with field/problem details and no partial posting.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M23-F01-T04",
+      "feature_id": "M23-F01",
+      "type": "client_contract",
+      "given": "Desktop 1440, tablet 768, web 320, native Android/iOS representative device; English and French",
+      "when": "Open list/detail and permitted action; simulate slow network, error and offline",
+      "then": "Correct columns, responsive form, visible freshness, accessible labels, no overflow, no false confirmation, no prohibited action.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M23-F01-T05",
+      "feature_id": "M23-F01",
+      "type": "transaction_and_replay",
+      "given": "Two concurrent commands target same version; same command ID repeated after timeout",
+      "when": "Execute concurrently, then retry identical and altered payloads",
+      "then": "At most one committed effect, same result on exact retry, 409 on altered reuse or stale version; audit and financial/inventory effects reconcile.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M23-F01-T-APPROVE",
+      "feature_id": "M23-F01",
+      "type": "maker_checker",
+      "given": "Maker also has reviewer role",
+      "when": "Maker attempts approve directly",
+      "then": "Denied where independent approval required; no approval/posting change; different authorized reviewer required.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M23-F02-T01",
+      "feature_id": "M23-F02",
+      "type": "happy_path",
+      "given": "Authorized Administrator with in-scope data and valid inputs, required reviewer independent",
+      "when": "Execute declared workflow through allowed transitions or query with scope and cutoff",
+      "then": "Cancel only unstarted job; read detail and audit agree, no unrelated state changes.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M23-F02-T02",
+      "feature_id": "M23-F02",
+      "type": "negative_authorization",
+      "given": "Authenticated user without action permission or with another branch/self ID",
+      "when": "Call direct API, guessed detail URL and export, bypassing UI",
+      "then": "403 or concealed 404, no mutation, no restricted field leakage; security event recorded without sensitive data.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M23-F02-T03",
+      "feature_id": "M23-F02",
+      "type": "validation_and_integrity",
+      "given": "Invalid field, invalid state, stale version or violation of domain guard",
+      "when": "Attempt action or inquiry through server contract",
+      "then": "Recheck source permission at render/download; copy and reprint marked; no unnecessary PII in alerts; rate limit and provider receipts not fabricated; reject unsafe request with field/problem details and no partial posting.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M23-F02-T04",
+      "feature_id": "M23-F02",
+      "type": "client_contract",
+      "given": "Desktop 1440, tablet 768, web 320, native Android/iOS representative device; English and French",
+      "when": "Open list/detail and permitted action; simulate slow network, error and offline",
+      "then": "Correct columns, responsive form, visible freshness, accessible labels, no overflow, no false confirmation, no prohibited action.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M23-F02-T05",
+      "feature_id": "M23-F02",
+      "type": "transaction_and_replay",
+      "given": "Two concurrent commands target same version; same command ID repeated after timeout",
+      "when": "Execute concurrently, then retry identical and altered payloads",
+      "then": "At most one committed effect, same result on exact retry, 409 on altered reuse or stale version; audit and financial/inventory effects reconcile.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M23-F03-T01",
+      "feature_id": "M23-F03",
+      "type": "happy_path",
+      "given": "Authorized Administrator with in-scope data and valid inputs, required reviewer independent",
+      "when": "Execute declared workflow through allowed transitions or query with scope and cutoff",
+      "then": "Stop new requests and retain reconciliation; read detail and audit agree, no unrelated state changes.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M23-F03-T02",
+      "feature_id": "M23-F03",
+      "type": "negative_authorization",
+      "given": "Authenticated user without action permission or with another branch/self ID",
+      "when": "Call direct API, guessed detail URL and export, bypassing UI",
+      "then": "403 or concealed 404, no mutation, no restricted field leakage; security event recorded without sensitive data.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M23-F03-T03",
+      "feature_id": "M23-F03",
+      "type": "validation_and_integrity",
+      "given": "Invalid field, invalid state, stale version or violation of domain guard",
+      "when": "Attempt action or inquiry through server contract",
+      "then": "No raw secrets in UI/log; TLS and signature/replay validation; no fake success; unavailable fiscal route follows verified permitted fallback only; reject unsafe request with field/problem details and no partial posting.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M23-F03-T04",
+      "feature_id": "M23-F03",
+      "type": "client_contract",
+      "given": "Desktop 1440, tablet 768, web 320, native Android/iOS representative device; English and French",
+      "when": "Open list/detail and permitted action; simulate slow network, error and offline",
+      "then": "Correct columns, responsive form, visible freshness, accessible labels, no overflow, no false confirmation, no prohibited action.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M23-F03-T05",
+      "feature_id": "M23-F03",
+      "type": "transaction_and_replay",
+      "given": "Two concurrent commands target same version; same command ID repeated after timeout",
+      "when": "Execute concurrently, then retry identical and altered payloads",
+      "then": "At most one committed effect, same result on exact retry, 409 on altered reuse or stale version; audit and financial/inventory effects reconcile.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M23-F03-T-APPROVE",
+      "feature_id": "M23-F03",
+      "type": "maker_checker",
+      "given": "Maker also has reviewer role",
+      "when": "Maker attempts approve directly",
+      "then": "Denied where independent approval required; no approval/posting change; different authorized reviewer required.",
+      "status": "NOT_RUN"
+    }
+  ]
+}

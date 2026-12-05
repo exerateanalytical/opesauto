@@ -1,0 +1,4688 @@
+{
+  "document": {
+    "id": "OPES-AUTO-SRS-001",
+    "version": "1.2.0",
+    "date": "2026-12-05",
+    "status": "Expanded engineering and UI/UX master specification; proposed baseline, not implemented or certified; supersedes v1.1.0",
+    "product": "OPES AUTO",
+    "subtitle": "Multi-branch Automotive Spare Parts ERP, HR, Payroll & SYSCOHADA Accounting",
+    "owner": "Opesware Technologies",
+    "normative_language": "MUST denotes an engineering requirement; SHOULD denotes a recommended default. Every production gate must have evidence.",
+    "parent_version": "1.1.0"
+  },
+  "module": {
+    "id": "M14",
+    "name": "Sales Returns, Warranty & Refunds",
+    "route": "/sales/returns",
+    "roles": [
+      "Shop Employee",
+      "Shop Manager",
+      "Stock Manager",
+      "Finance"
+    ],
+    "features": [
+      "Original sale lookup",
+      "return eligibility",
+      "quantity caps",
+      "condition/serial check",
+      "warranty claim",
+      "exchange",
+      "inspection quarantine",
+      "credit note",
+      "refund approval",
+      "reversal and cash reconciliation"
+    ],
+    "workflow": "Request return → inspect against invoice → approve quantity and refund → receive to appropriate bucket → post credit/refund → close case",
+    "reports": [
+      "Return reasons",
+      "refund register",
+      "warranty aging",
+      "return rate",
+      "rejected returns"
+    ],
+    "collaborates_with": [
+      "M05",
+      "M12",
+      "M15",
+      "M17"
+    ],
+    "feature_contract_ids": [
+      "M14-F01",
+      "M14-F02",
+      "M14-F03"
+    ],
+    "screen_contract_ids": [
+      "M14-F01-L",
+      "M14-F01-D",
+      "M14-F01-A",
+      "M14-F02-L",
+      "M14-F02-D",
+      "M14-F02-A",
+      "M14-F03-L",
+      "M14-F03-D",
+      "M14-F03-A"
+    ],
+    "feature_traceability": [
+      {
+        "baseline_feature": "Original sale lookup",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M14-F01",
+          "M14-F02",
+          "M14-F03"
+        ]
+      },
+      {
+        "baseline_feature": "return eligibility",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M14-F01",
+          "M14-F02",
+          "M14-F03"
+        ]
+      },
+      {
+        "baseline_feature": "quantity caps",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M14-F01",
+          "M14-F02",
+          "M14-F03"
+        ]
+      },
+      {
+        "baseline_feature": "condition/serial check",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M14-F01",
+          "M14-F02",
+          "M14-F03"
+        ]
+      },
+      {
+        "baseline_feature": "warranty claim",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M14-F01",
+          "M14-F02",
+          "M14-F03"
+        ]
+      },
+      {
+        "baseline_feature": "exchange",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M14-F01",
+          "M14-F02",
+          "M14-F03"
+        ]
+      },
+      {
+        "baseline_feature": "inspection quarantine",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M14-F01",
+          "M14-F02",
+          "M14-F03"
+        ]
+      },
+      {
+        "baseline_feature": "credit note",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M14-F01",
+          "M14-F02",
+          "M14-F03"
+        ]
+      },
+      {
+        "baseline_feature": "refund approval",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M14-F01",
+          "M14-F02",
+          "M14-F03"
+        ]
+      },
+      {
+        "baseline_feature": "reversal and cash reconciliation",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M14-F01",
+          "M14-F02",
+          "M14-F03"
+        ]
+      }
+    ]
+  },
+  "features": [
+    {
+      "id": "M14-F01",
+      "module_id": "M14",
+      "resource": "returns",
+      "name": "Sales returns and warranty inspection",
+      "primary_actors": [
+        "Shop Employee",
+        "Shop Manager"
+      ],
+      "reviewers": [
+        "Stock Manager",
+        "Shop Manager",
+        "Finance"
+      ],
+      "purpose": "Sales returns and warranty inspection",
+      "web_route": "/sales/returns",
+      "api_base": "/api/v1/sales/returns",
+      "fields": [
+        {
+          "name": "saleId",
+          "label": "Sale id",
+          "required": true,
+          "type_ref": "ref",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "widget": "reference-picker"
+        },
+        {
+          "name": "lines",
+          "label": "Lines",
+          "required": true,
+          "type_ref": "lines(saleLineId:ref!,qty:qty!,condition:enum(UNOPENED/USED/DAMAGED/DEFECTIVE)!,serial:s,reason:s!)",
+          "schema": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "properties": {
+                "saleLineId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "qty": {
+                  "type": "string",
+                  "pattern": "^\\d+(\\.\\d{1,6})?$",
+                  "semantic": "strictly positive"
+                },
+                "condition": {
+                  "type": "string",
+                  "enum": [
+                    "UNOPENED",
+                    "USED",
+                    "DAMAGED",
+                    "DEFECTIVE"
+                  ]
+                },
+                "serial": {
+                  "type": "string",
+                  "maxLength": 255
+                },
+                "reason": {
+                  "type": "string",
+                  "maxLength": 255
+                }
+              },
+              "required": [
+                "saleLineId",
+                "qty",
+                "condition",
+                "reason"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "widget": "line-editor",
+          "line_fields": [
+            {
+              "name": "saleLineId",
+              "label": "Sale line id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "qty",
+              "label": "Qty",
+              "required": true,
+              "type_ref": "qty",
+              "schema": {
+                "type": "string",
+                "pattern": "^\\d+(\\.\\d{1,6})?$",
+                "semantic": "strictly positive"
+              },
+              "widget": "decimal"
+            },
+            {
+              "name": "condition",
+              "label": "Condition",
+              "required": true,
+              "type_ref": "enum(UNOPENED/USED/DAMAGED/DEFECTIVE)",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "UNOPENED",
+                  "USED",
+                  "DAMAGED",
+                  "DEFECTIVE"
+                ]
+              },
+              "widget": "select"
+            },
+            {
+              "name": "serial",
+              "label": "Serial",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ]
+        },
+        {
+          "name": "proof",
+          "label": "Proof",
+          "required": false,
+          "type_ref": "attachment",
+          "schema": {
+            "type": "string",
+            "format": "uuid",
+            "semantic": "server-issued scanned attachment ID"
+          },
+          "widget": "secure-file-upload",
+          "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+        }
+      ],
+      "states": [
+        "DRAFT",
+        "REVIEW",
+        "INSPECTED",
+        "APPROVED",
+        "POSTED"
+      ],
+      "actions": [
+        {
+          "action": "create",
+          "label": "Create",
+          "allowed_from": [
+            "NEW"
+          ],
+          "next_state": "DRAFT",
+          "actors": [
+            "Shop Employee",
+            "Shop Manager"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Locate original sale and eligibility",
+          "input_fields": [
+            {
+              "name": "saleId",
+              "label": "Sale id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "lines",
+              "label": "Lines",
+              "required": true,
+              "type_ref": "lines(saleLineId:ref!,qty:qty!,condition:enum(UNOPENED/USED/DAMAGED/DEFECTIVE)!,serial:s,reason:s!)",
+              "schema": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "saleLineId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "qty": {
+                      "type": "string",
+                      "pattern": "^\\d+(\\.\\d{1,6})?$",
+                      "semantic": "strictly positive"
+                    },
+                    "condition": {
+                      "type": "string",
+                      "enum": [
+                        "UNOPENED",
+                        "USED",
+                        "DAMAGED",
+                        "DEFECTIVE"
+                      ]
+                    },
+                    "serial": {
+                      "type": "string",
+                      "maxLength": 255
+                    },
+                    "reason": {
+                      "type": "string",
+                      "maxLength": 255
+                    }
+                  },
+                  "required": [
+                    "saleLineId",
+                    "qty",
+                    "condition",
+                    "reason"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "widget": "line-editor",
+              "line_fields": [
+                {
+                  "name": "saleLineId",
+                  "label": "Sale line id",
+                  "required": true,
+                  "type_ref": "ref",
+                  "schema": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "widget": "reference-picker"
+                },
+                {
+                  "name": "qty",
+                  "label": "Qty",
+                  "required": true,
+                  "type_ref": "qty",
+                  "schema": {
+                    "type": "string",
+                    "pattern": "^\\d+(\\.\\d{1,6})?$",
+                    "semantic": "strictly positive"
+                  },
+                  "widget": "decimal"
+                },
+                {
+                  "name": "condition",
+                  "label": "Condition",
+                  "required": true,
+                  "type_ref": "enum(UNOPENED/USED/DAMAGED/DEFECTIVE)",
+                  "schema": {
+                    "type": "string",
+                    "enum": [
+                      "UNOPENED",
+                      "USED",
+                      "DAMAGED",
+                      "DEFECTIVE"
+                    ]
+                  },
+                  "widget": "select"
+                },
+                {
+                  "name": "serial",
+                  "label": "Serial",
+                  "required": false,
+                  "type_ref": "s",
+                  "schema": {
+                    "type": "string",
+                    "maxLength": 255
+                  },
+                  "widget": "text"
+                },
+                {
+                  "name": "reason",
+                  "label": "Reason",
+                  "required": true,
+                  "type_ref": "s",
+                  "schema": {
+                    "type": "string",
+                    "maxLength": 255
+                  },
+                  "widget": "text"
+                }
+              ]
+            },
+            {
+              "name": "proof",
+              "label": "Proof",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "Cumulative returns cannot exceed fulfilled quantity; no unauthorized sellable stock; independent financial approval; retain original invoice"
+          ],
+          "offline_capture": "Encrypted local draft/evidence only; no authoritative state or stock effect before sync, except separately signed grant commands under activated bounded policy."
+        },
+        {
+          "action": "edit-draft",
+          "label": "Save draft",
+          "allowed_from": [
+            "DRAFT"
+          ],
+          "next_state": "DRAFT",
+          "actors": [
+            "Shop Employee",
+            "Shop Manager"
+          ],
+          "executor": "authenticated human",
+          "effect": "Update only draft fields with optimistic version; record change history; no posting.",
+          "input_fields": [
+            {
+              "name": "saleId",
+              "label": "Sale id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "lines",
+              "label": "Lines",
+              "required": true,
+              "type_ref": "lines(saleLineId:ref!,qty:qty!,condition:enum(UNOPENED/USED/DAMAGED/DEFECTIVE)!,serial:s,reason:s!)",
+              "schema": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "saleLineId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "qty": {
+                      "type": "string",
+                      "pattern": "^\\d+(\\.\\d{1,6})?$",
+                      "semantic": "strictly positive"
+                    },
+                    "condition": {
+                      "type": "string",
+                      "enum": [
+                        "UNOPENED",
+                        "USED",
+                        "DAMAGED",
+                        "DEFECTIVE"
+                      ]
+                    },
+                    "serial": {
+                      "type": "string",
+                      "maxLength": 255
+                    },
+                    "reason": {
+                      "type": "string",
+                      "maxLength": 255
+                    }
+                  },
+                  "required": [
+                    "saleLineId",
+                    "qty",
+                    "condition",
+                    "reason"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "widget": "line-editor",
+              "line_fields": [
+                {
+                  "name": "saleLineId",
+                  "label": "Sale line id",
+                  "required": true,
+                  "type_ref": "ref",
+                  "schema": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "widget": "reference-picker"
+                },
+                {
+                  "name": "qty",
+                  "label": "Qty",
+                  "required": true,
+                  "type_ref": "qty",
+                  "schema": {
+                    "type": "string",
+                    "pattern": "^\\d+(\\.\\d{1,6})?$",
+                    "semantic": "strictly positive"
+                  },
+                  "widget": "decimal"
+                },
+                {
+                  "name": "condition",
+                  "label": "Condition",
+                  "required": true,
+                  "type_ref": "enum(UNOPENED/USED/DAMAGED/DEFECTIVE)",
+                  "schema": {
+                    "type": "string",
+                    "enum": [
+                      "UNOPENED",
+                      "USED",
+                      "DAMAGED",
+                      "DEFECTIVE"
+                    ]
+                  },
+                  "widget": "select"
+                },
+                {
+                  "name": "serial",
+                  "label": "Serial",
+                  "required": false,
+                  "type_ref": "s",
+                  "schema": {
+                    "type": "string",
+                    "maxLength": 255
+                  },
+                  "widget": "text"
+                },
+                {
+                  "name": "reason",
+                  "label": "Reason",
+                  "required": true,
+                  "type_ref": "s",
+                  "schema": {
+                    "type": "string",
+                    "maxLength": 255
+                  },
+                  "widget": "text"
+                }
+              ]
+            },
+            {
+              "name": "proof",
+              "label": "Proof",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key, payload hash and expected version",
+          "guards": [
+            "Cumulative returns cannot exceed fulfilled quantity; no unauthorized sellable stock; independent financial approval; retain original invoice"
+          ]
+        },
+        {
+          "action": "submit",
+          "label": "Submit",
+          "allowed_from": [
+            "DRAFT"
+          ],
+          "next_state": "REVIEW",
+          "actors": [
+            "Shop Employee",
+            "Shop Manager"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Validate returnable quantity and warranty terms",
+          "input_fields": [
+            {
+              "name": "notes",
+              "label": "Notes",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "Cumulative returns cannot exceed fulfilled quantity; no unauthorized sellable stock; independent financial approval; retain original invoice"
+          ]
+        },
+        {
+          "action": "inspect",
+          "label": "Inspect",
+          "allowed_from": [
+            "REVIEW"
+          ],
+          "next_state": "INSPECTED",
+          "actors": [
+            "Shop Employee",
+            "Shop Manager"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Record condition and quarantine custody",
+          "input_fields": [
+            {
+              "name": "lines",
+              "label": "Lines",
+              "required": true,
+              "type_ref": "lines(saleLineId:ref!,qty:qty!,condition:enum(UNOPENED/USED/DAMAGED/DEFECTIVE)!,disposition:enum(QUARANTINE/SALEABLE/RETURN_TO_SUPPLIER/LOSS)!)",
+              "schema": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "saleLineId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "qty": {
+                      "type": "string",
+                      "pattern": "^\\d+(\\.\\d{1,6})?$",
+                      "semantic": "strictly positive"
+                    },
+                    "condition": {
+                      "type": "string",
+                      "enum": [
+                        "UNOPENED",
+                        "USED",
+                        "DAMAGED",
+                        "DEFECTIVE"
+                      ]
+                    },
+                    "disposition": {
+                      "type": "string",
+                      "enum": [
+                        "QUARANTINE",
+                        "SALEABLE",
+                        "RETURN_TO_SUPPLIER",
+                        "LOSS"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "saleLineId",
+                    "qty",
+                    "condition",
+                    "disposition"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "widget": "line-editor",
+              "line_fields": [
+                {
+                  "name": "saleLineId",
+                  "label": "Sale line id",
+                  "required": true,
+                  "type_ref": "ref",
+                  "schema": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "widget": "reference-picker"
+                },
+                {
+                  "name": "qty",
+                  "label": "Qty",
+                  "required": true,
+                  "type_ref": "qty",
+                  "schema": {
+                    "type": "string",
+                    "pattern": "^\\d+(\\.\\d{1,6})?$",
+                    "semantic": "strictly positive"
+                  },
+                  "widget": "decimal"
+                },
+                {
+                  "name": "condition",
+                  "label": "Condition",
+                  "required": true,
+                  "type_ref": "enum(UNOPENED/USED/DAMAGED/DEFECTIVE)",
+                  "schema": {
+                    "type": "string",
+                    "enum": [
+                      "UNOPENED",
+                      "USED",
+                      "DAMAGED",
+                      "DEFECTIVE"
+                    ]
+                  },
+                  "widget": "select"
+                },
+                {
+                  "name": "disposition",
+                  "label": "Disposition",
+                  "required": true,
+                  "type_ref": "enum(QUARANTINE/SALEABLE/RETURN_TO_SUPPLIER/LOSS)",
+                  "schema": {
+                    "type": "string",
+                    "enum": [
+                      "QUARANTINE",
+                      "SALEABLE",
+                      "RETURN_TO_SUPPLIER",
+                      "LOSS"
+                    ]
+                  },
+                  "widget": "select"
+                }
+              ]
+            },
+            {
+              "name": "evidence",
+              "label": "Evidence",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "Cumulative returns cannot exceed fulfilled quantity; no unauthorized sellable stock; independent financial approval; retain original invoice"
+          ]
+        },
+        {
+          "action": "approve",
+          "label": "Approve",
+          "allowed_from": [
+            "INSPECTED"
+          ],
+          "next_state": "APPROVED",
+          "actors": [
+            "Stock Manager",
+            "Shop Manager",
+            "Finance"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Authorize disposition and financial credit",
+          "input_fields": [
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "evidence",
+              "label": "Evidence",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "independent_review": true,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "Cumulative returns cannot exceed fulfilled quantity; no unauthorized sellable stock; independent financial approval; retain original invoice"
+          ]
+        },
+        {
+          "action": "post",
+          "label": "Post",
+          "allowed_from": [
+            "APPROVED"
+          ],
+          "next_state": "POSTED",
+          "actors": [
+            "Shop Employee",
+            "Shop Manager"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Post returned stock and credit note as appropriate",
+          "input_fields": [
+            {
+              "name": "notes",
+              "label": "Notes",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "Cumulative returns cannot exceed fulfilled quantity; no unauthorized sellable stock; independent financial approval; retain original invoice"
+          ]
+        }
+      ],
+      "business_guards": [
+        "Cumulative returns cannot exceed fulfilled quantity",
+        "no unauthorized sellable stock",
+        "independent financial approval",
+        "retain original invoice"
+      ],
+      "screen_ids": [
+        "M14-F01-L",
+        "M14-F01-D",
+        "M14-F01-A"
+      ],
+      "mobile": {
+        "mode": "draft",
+        "route": "/(app)/sales/returns",
+        "detail_route": "/(app)/sales/returns/[id]",
+        "behavior": "Encrypted local draft where permitted; server rechecks current policy on submit; never posted offline."
+      },
+      "data_contract": {
+        "ownership": "M14",
+        "storage": "Versioned domain aggregate or source-linked command record; persist only owning domain data; reuse baseline entity tables and migrations where already defined",
+        "common_columns": [
+          "id UUID",
+          "version BIGINT",
+          "business_id UUID",
+          "branch_id UUID where scoped",
+          "location_id UUID where scoped",
+          "created_by UUID",
+          "created_at TIMESTAMPTZ",
+          "updated_at TIMESTAMPTZ",
+          "state",
+          "correlation_id UUID"
+        ],
+        "fields": [
+          {
+            "name": "saleId",
+            "label": "Sale id",
+            "required": true,
+            "type_ref": "ref",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "widget": "reference-picker"
+          },
+          {
+            "name": "lines",
+            "label": "Lines",
+            "required": true,
+            "type_ref": "lines(saleLineId:ref!,qty:qty!,condition:enum(UNOPENED/USED/DAMAGED/DEFECTIVE)!,serial:s,reason:s!)",
+            "schema": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "properties": {
+                  "saleLineId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "qty": {
+                    "type": "string",
+                    "pattern": "^\\d+(\\.\\d{1,6})?$",
+                    "semantic": "strictly positive"
+                  },
+                  "condition": {
+                    "type": "string",
+                    "enum": [
+                      "UNOPENED",
+                      "USED",
+                      "DAMAGED",
+                      "DEFECTIVE"
+                    ]
+                  },
+                  "serial": {
+                    "type": "string",
+                    "maxLength": 255
+                  },
+                  "reason": {
+                    "type": "string",
+                    "maxLength": 255
+                  }
+                },
+                "required": [
+                  "saleLineId",
+                  "qty",
+                  "condition",
+                  "reason"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "widget": "line-editor",
+            "line_fields": [
+              {
+                "name": "saleLineId",
+                "label": "Sale line id",
+                "required": true,
+                "type_ref": "ref",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "widget": "reference-picker"
+              },
+              {
+                "name": "qty",
+                "label": "Qty",
+                "required": true,
+                "type_ref": "qty",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^\\d+(\\.\\d{1,6})?$",
+                  "semantic": "strictly positive"
+                },
+                "widget": "decimal"
+              },
+              {
+                "name": "condition",
+                "label": "Condition",
+                "required": true,
+                "type_ref": "enum(UNOPENED/USED/DAMAGED/DEFECTIVE)",
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "UNOPENED",
+                    "USED",
+                    "DAMAGED",
+                    "DEFECTIVE"
+                  ]
+                },
+                "widget": "select"
+              },
+              {
+                "name": "serial",
+                "label": "Serial",
+                "required": false,
+                "type_ref": "s",
+                "schema": {
+                  "type": "string",
+                  "maxLength": 255
+                },
+                "widget": "text"
+              },
+              {
+                "name": "reason",
+                "label": "Reason",
+                "required": true,
+                "type_ref": "s",
+                "schema": {
+                  "type": "string",
+                  "maxLength": 255
+                },
+                "widget": "text"
+              }
+            ]
+          },
+          {
+            "name": "proof",
+            "label": "Proof",
+            "required": false,
+            "type_ref": "attachment",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "semantic": "server-issued scanned attachment ID"
+            },
+            "widget": "secure-file-upload",
+            "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+          }
+        ],
+        "constraints": [
+          "FKs for referenced domain IDs; validate same legal entity and authorized location",
+          "NOT NULL required fields (draft exceptions only as explicitly permitted)",
+          "UNIQUE business key per applicable domain; idempotency record unique on actor/device + key",
+          "Separate child line table for lines, indexed FK, exact decimal numeric; no arbitrary floating point",
+          "Posted facts append-only; projection rebuilt from source; versioned master data effective-dated",
+          "Cumulative returns cannot exceed fulfilled quantity; no unauthorized sellable stock; independent financial approval; retain original invoice"
+        ]
+      },
+      "reports_and_links": [
+        "Return reasons",
+        "refund register",
+        "warranty aging",
+        "return rate",
+        "rejected returns"
+      ],
+      "dependencies": [
+        "M05",
+        "M12",
+        "M15",
+        "M17"
+      ],
+      "baseline_features_retained": [
+        "Original sale lookup",
+        "return eligibility",
+        "quantity caps",
+        "condition/serial check",
+        "warranty claim",
+        "exchange",
+        "inspection quarantine",
+        "credit note",
+        "refund approval",
+        "reversal and cash reconciliation"
+      ]
+    },
+    {
+      "id": "M14-F02",
+      "module_id": "M14",
+      "resource": "warranty-claims",
+      "name": "Warranty claims and replacement",
+      "primary_actors": [
+        "Shop Employee",
+        "Shop Manager"
+      ],
+      "reviewers": [
+        "Stock Manager",
+        "Shop Manager",
+        "Finance"
+      ],
+      "purpose": "Warranty claims and replacement",
+      "web_route": "/sales/warranty-claims",
+      "api_base": "/api/v1/sales/warranty-claims",
+      "fields": [
+        {
+          "name": "returnId",
+          "label": "Return id",
+          "required": true,
+          "type_ref": "ref",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "widget": "reference-picker"
+        },
+        {
+          "name": "partId",
+          "label": "Part id",
+          "required": true,
+          "type_ref": "ref",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "widget": "reference-picker"
+        },
+        {
+          "name": "serial",
+          "label": "Serial",
+          "required": false,
+          "type_ref": "s",
+          "schema": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "widget": "text"
+        },
+        {
+          "name": "claimType",
+          "label": "Claim type",
+          "required": true,
+          "type_ref": "enum(REPAIR/REPLACE/CREDIT)",
+          "schema": {
+            "type": "string",
+            "enum": [
+              "REPAIR",
+              "REPLACE",
+              "CREDIT"
+            ]
+          },
+          "widget": "select"
+        },
+        {
+          "name": "defect",
+          "label": "Defect",
+          "required": true,
+          "type_ref": "s",
+          "schema": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "widget": "text"
+        },
+        {
+          "name": "evidence",
+          "label": "Evidence",
+          "required": false,
+          "type_ref": "attachment",
+          "schema": {
+            "type": "string",
+            "format": "uuid",
+            "semantic": "server-issued scanned attachment ID"
+          },
+          "widget": "secure-file-upload",
+          "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+        }
+      ],
+      "states": [
+        "OPEN",
+        "REVIEW",
+        "APPROVED",
+        "CLOSED"
+      ],
+      "actions": [
+        {
+          "action": "create",
+          "label": "Create",
+          "allowed_from": [
+            "NEW"
+          ],
+          "next_state": "OPEN",
+          "actors": [
+            "Shop Employee",
+            "Shop Manager"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Register claim",
+          "input_fields": [
+            {
+              "name": "returnId",
+              "label": "Return id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "partId",
+              "label": "Part id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "serial",
+              "label": "Serial",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "claimType",
+              "label": "Claim type",
+              "required": true,
+              "type_ref": "enum(REPAIR/REPLACE/CREDIT)",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "REPAIR",
+                  "REPLACE",
+                  "CREDIT"
+                ]
+              },
+              "widget": "select"
+            },
+            {
+              "name": "defect",
+              "label": "Defect",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "evidence",
+              "label": "Evidence",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "Replacement stock release follows M16; no double compensation; rejected claim reason mandatory"
+          ],
+          "offline_capture": "Encrypted local draft/evidence only; no authoritative state or stock effect before sync, except separately signed grant commands under activated bounded policy."
+        },
+        {
+          "action": "submit",
+          "label": "Submit",
+          "allowed_from": [
+            "OPEN"
+          ],
+          "next_state": "REVIEW",
+          "actors": [
+            "Shop Employee",
+            "Shop Manager"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Check warranty evidence and supplier eligibility",
+          "input_fields": [
+            {
+              "name": "notes",
+              "label": "Notes",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "Replacement stock release follows M16; no double compensation; rejected claim reason mandatory"
+          ]
+        },
+        {
+          "action": "approve",
+          "label": "Approve",
+          "allowed_from": [
+            "REVIEW"
+          ],
+          "next_state": "APPROVED",
+          "actors": [
+            "Stock Manager",
+            "Shop Manager",
+            "Finance"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Authorize replacement or financial remedy",
+          "input_fields": [
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "evidence",
+              "label": "Evidence",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "independent_review": true,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "Replacement stock release follows M16; no double compensation; rejected claim reason mandatory"
+          ]
+        },
+        {
+          "action": "close",
+          "label": "Close",
+          "allowed_from": [
+            "APPROVED"
+          ],
+          "next_state": "CLOSED",
+          "actors": [
+            "Stock Manager",
+            "Shop Manager",
+            "Finance"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Link fulfilled replacement or credit and supplier recovery",
+          "input_fields": [
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "evidence",
+              "label": "Evidence",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "independent_review": true,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "Replacement stock release follows M16; no double compensation; rejected claim reason mandatory"
+          ]
+        }
+      ],
+      "business_guards": [
+        "Replacement stock release follows M16",
+        "no double compensation",
+        "rejected claim reason mandatory"
+      ],
+      "screen_ids": [
+        "M14-F02-L",
+        "M14-F02-D",
+        "M14-F02-A"
+      ],
+      "mobile": {
+        "mode": "draft",
+        "route": "/(app)/sales/warranty-claims",
+        "detail_route": "/(app)/sales/warranty-claims/[id]",
+        "behavior": "Encrypted local draft where permitted; server rechecks current policy on submit; never posted offline."
+      },
+      "data_contract": {
+        "ownership": "M14",
+        "storage": "Versioned domain aggregate or source-linked command record; persist only owning domain data; reuse baseline entity tables and migrations where already defined",
+        "common_columns": [
+          "id UUID",
+          "version BIGINT",
+          "business_id UUID",
+          "branch_id UUID where scoped",
+          "location_id UUID where scoped",
+          "created_by UUID",
+          "created_at TIMESTAMPTZ",
+          "updated_at TIMESTAMPTZ",
+          "state",
+          "correlation_id UUID"
+        ],
+        "fields": [
+          {
+            "name": "returnId",
+            "label": "Return id",
+            "required": true,
+            "type_ref": "ref",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "widget": "reference-picker"
+          },
+          {
+            "name": "partId",
+            "label": "Part id",
+            "required": true,
+            "type_ref": "ref",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "widget": "reference-picker"
+          },
+          {
+            "name": "serial",
+            "label": "Serial",
+            "required": false,
+            "type_ref": "s",
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            },
+            "widget": "text"
+          },
+          {
+            "name": "claimType",
+            "label": "Claim type",
+            "required": true,
+            "type_ref": "enum(REPAIR/REPLACE/CREDIT)",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "REPAIR",
+                "REPLACE",
+                "CREDIT"
+              ]
+            },
+            "widget": "select"
+          },
+          {
+            "name": "defect",
+            "label": "Defect",
+            "required": true,
+            "type_ref": "s",
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            },
+            "widget": "text"
+          },
+          {
+            "name": "evidence",
+            "label": "Evidence",
+            "required": false,
+            "type_ref": "attachment",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "semantic": "server-issued scanned attachment ID"
+            },
+            "widget": "secure-file-upload",
+            "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+          }
+        ],
+        "constraints": [
+          "FKs for referenced domain IDs; validate same legal entity and authorized location",
+          "NOT NULL required fields (draft exceptions only as explicitly permitted)",
+          "UNIQUE business key per applicable domain; idempotency record unique on actor/device + key",
+          "Separate child line table for lines, indexed FK, exact decimal numeric; no arbitrary floating point",
+          "Posted facts append-only; projection rebuilt from source; versioned master data effective-dated",
+          "Replacement stock release follows M16; no double compensation; rejected claim reason mandatory"
+        ]
+      },
+      "reports_and_links": [
+        "Return reasons",
+        "refund register",
+        "warranty aging",
+        "return rate",
+        "rejected returns"
+      ],
+      "dependencies": [
+        "M05",
+        "M12",
+        "M15",
+        "M17"
+      ],
+      "baseline_features_retained": [
+        "Original sale lookup",
+        "return eligibility",
+        "quantity caps",
+        "condition/serial check",
+        "warranty claim",
+        "exchange",
+        "inspection quarantine",
+        "credit note",
+        "refund approval",
+        "reversal and cash reconciliation"
+      ]
+    },
+    {
+      "id": "M14-F03",
+      "module_id": "M14",
+      "resource": "refunds",
+      "name": "Refund approval and settlement",
+      "primary_actors": [
+        "Cashier",
+        "Finance"
+      ],
+      "reviewers": [
+        "Finance",
+        "Owner"
+      ],
+      "purpose": "Refund approval and settlement",
+      "web_route": "/sales/refunds",
+      "api_base": "/api/v1/sales/refunds",
+      "fields": [
+        {
+          "name": "returnId",
+          "label": "Return id",
+          "required": true,
+          "type_ref": "ref",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "widget": "reference-picker"
+        },
+        {
+          "name": "amount",
+          "label": "Amount",
+          "required": true,
+          "type_ref": "money",
+          "schema": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,6})?$",
+            "semantic": "nonnegative input, XAF posted values integer; FX/calculation precision retained"
+          },
+          "widget": "money"
+        },
+        {
+          "name": "method",
+          "label": "Method",
+          "required": true,
+          "type_ref": "enum(CASH/BANK/CARD/MOBILE_MONEY)",
+          "schema": {
+            "type": "string",
+            "enum": [
+              "CASH",
+              "BANK",
+              "CARD",
+              "MOBILE_MONEY"
+            ]
+          },
+          "widget": "select"
+        },
+        {
+          "name": "reason",
+          "label": "Reason",
+          "required": true,
+          "type_ref": "s",
+          "schema": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "widget": "text"
+        },
+        {
+          "name": "beneficiaryRef",
+          "label": "Beneficiary ref",
+          "required": false,
+          "type_ref": "s",
+          "schema": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "widget": "text",
+          "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+        }
+      ],
+      "states": [
+        "DRAFT",
+        "REVIEW",
+        "AUTHORIZED",
+        "SETTLED"
+      ],
+      "actions": [
+        {
+          "action": "create",
+          "label": "Create",
+          "allowed_from": [
+            "NEW"
+          ],
+          "next_state": "DRAFT",
+          "actors": [
+            "Cashier",
+            "Finance"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Prepare refund against approved credit",
+          "input_fields": [
+            {
+              "name": "returnId",
+              "label": "Return id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "amount",
+              "label": "Amount",
+              "required": true,
+              "type_ref": "money",
+              "schema": {
+                "type": "string",
+                "pattern": "^\\d+(\\.\\d{1,6})?$",
+                "semantic": "nonnegative input, XAF posted values integer; FX/calculation precision retained"
+              },
+              "widget": "money"
+            },
+            {
+              "name": "method",
+              "label": "Method",
+              "required": true,
+              "type_ref": "enum(CASH/BANK/CARD/MOBILE_MONEY)",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "CASH",
+                  "BANK",
+                  "CARD",
+                  "MOBILE_MONEY"
+                ]
+              },
+              "widget": "select"
+            },
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "beneficiaryRef",
+              "label": "Beneficiary ref",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "No self approval; refund <= refundable paid amount; credit customer balance adjusted separately; duplicate payout blocked"
+          ]
+        },
+        {
+          "action": "edit-draft",
+          "label": "Save draft",
+          "allowed_from": [
+            "DRAFT"
+          ],
+          "next_state": "DRAFT",
+          "actors": [
+            "Cashier",
+            "Finance"
+          ],
+          "executor": "authenticated human",
+          "effect": "Update only draft fields with optimistic version; record change history; no posting.",
+          "input_fields": [
+            {
+              "name": "returnId",
+              "label": "Return id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "amount",
+              "label": "Amount",
+              "required": true,
+              "type_ref": "money",
+              "schema": {
+                "type": "string",
+                "pattern": "^\\d+(\\.\\d{1,6})?$",
+                "semantic": "nonnegative input, XAF posted values integer; FX/calculation precision retained"
+              },
+              "widget": "money"
+            },
+            {
+              "name": "method",
+              "label": "Method",
+              "required": true,
+              "type_ref": "enum(CASH/BANK/CARD/MOBILE_MONEY)",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "CASH",
+                  "BANK",
+                  "CARD",
+                  "MOBILE_MONEY"
+                ]
+              },
+              "widget": "select"
+            },
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "beneficiaryRef",
+              "label": "Beneficiary ref",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key, payload hash and expected version",
+          "guards": [
+            "No self approval; refund <= refundable paid amount; credit customer balance adjusted separately; duplicate payout blocked"
+          ]
+        },
+        {
+          "action": "submit",
+          "label": "Submit",
+          "allowed_from": [
+            "DRAFT"
+          ],
+          "next_state": "REVIEW",
+          "actors": [
+            "Cashier",
+            "Finance"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Verify original payment and outstanding refundable balance",
+          "input_fields": [
+            {
+              "name": "notes",
+              "label": "Notes",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "No self approval; refund <= refundable paid amount; credit customer balance adjusted separately; duplicate payout blocked"
+          ]
+        },
+        {
+          "action": "approve",
+          "label": "Approve",
+          "allowed_from": [
+            "REVIEW"
+          ],
+          "next_state": "AUTHORIZED",
+          "actors": [
+            "Finance",
+            "Owner"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Authorize payment",
+          "input_fields": [
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "evidence",
+              "label": "Evidence",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "independent_review": true,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "No self approval; refund <= refundable paid amount; credit customer balance adjusted separately; duplicate payout blocked"
+          ]
+        },
+        {
+          "action": "settle",
+          "label": "Settle",
+          "allowed_from": [
+            "AUTHORIZED"
+          ],
+          "next_state": "SETTLED",
+          "actors": [
+            "Finance",
+            "Treasury Officer"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Record confirmed refund and cash/GL effect",
+          "input_fields": [
+            {
+              "name": "settlementId",
+              "label": "Settlement id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "proof",
+              "label": "Proof",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "independent_review": true,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "No self approval; refund <= refundable paid amount; credit customer balance adjusted separately; duplicate payout blocked"
+          ]
+        }
+      ],
+      "business_guards": [
+        "No self approval",
+        "refund <= refundable paid amount",
+        "credit customer balance adjusted separately",
+        "duplicate payout blocked"
+      ],
+      "screen_ids": [
+        "M14-F03-L",
+        "M14-F03-D",
+        "M14-F03-A"
+      ],
+      "mobile": {
+        "mode": "read",
+        "route": "/(app)/sales/refunds",
+        "detail_route": "/(app)/sales/refunds/[id]",
+        "behavior": "Online scoped inquiry; heavy management edits on web; operational approvals online where authorized."
+      },
+      "data_contract": {
+        "ownership": "M14",
+        "storage": "Versioned domain aggregate or source-linked command record; persist only owning domain data; reuse baseline entity tables and migrations where already defined",
+        "common_columns": [
+          "id UUID",
+          "version BIGINT",
+          "business_id UUID",
+          "branch_id UUID where scoped",
+          "location_id UUID where scoped",
+          "created_by UUID",
+          "created_at TIMESTAMPTZ",
+          "updated_at TIMESTAMPTZ",
+          "state",
+          "correlation_id UUID"
+        ],
+        "fields": [
+          {
+            "name": "returnId",
+            "label": "Return id",
+            "required": true,
+            "type_ref": "ref",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "widget": "reference-picker"
+          },
+          {
+            "name": "amount",
+            "label": "Amount",
+            "required": true,
+            "type_ref": "money",
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d+(\\.\\d{1,6})?$",
+              "semantic": "nonnegative input, XAF posted values integer; FX/calculation precision retained"
+            },
+            "widget": "money"
+          },
+          {
+            "name": "method",
+            "label": "Method",
+            "required": true,
+            "type_ref": "enum(CASH/BANK/CARD/MOBILE_MONEY)",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "CASH",
+                "BANK",
+                "CARD",
+                "MOBILE_MONEY"
+              ]
+            },
+            "widget": "select"
+          },
+          {
+            "name": "reason",
+            "label": "Reason",
+            "required": true,
+            "type_ref": "s",
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            },
+            "widget": "text"
+          },
+          {
+            "name": "beneficiaryRef",
+            "label": "Beneficiary ref",
+            "required": false,
+            "type_ref": "s",
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            },
+            "widget": "text",
+            "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+          }
+        ],
+        "constraints": [
+          "FKs for referenced domain IDs; validate same legal entity and authorized location",
+          "NOT NULL required fields (draft exceptions only as explicitly permitted)",
+          "UNIQUE business key per applicable domain; idempotency record unique on actor/device + key",
+          "Separate child line table for lines, indexed FK, exact decimal numeric; no arbitrary floating point",
+          "Posted facts append-only; projection rebuilt from source; versioned master data effective-dated",
+          "No self approval; refund <= refundable paid amount; credit customer balance adjusted separately; duplicate payout blocked"
+        ]
+      },
+      "reports_and_links": [
+        "Return reasons",
+        "refund register",
+        "warranty aging",
+        "return rate",
+        "rejected returns"
+      ],
+      "dependencies": [
+        "M05",
+        "M12",
+        "M15",
+        "M17"
+      ],
+      "baseline_features_retained": [
+        "Original sale lookup",
+        "return eligibility",
+        "quantity caps",
+        "condition/serial check",
+        "warranty claim",
+        "exchange",
+        "inspection quarantine",
+        "credit note",
+        "refund approval",
+        "reversal and cash reconciliation"
+      ]
+    }
+  ],
+  "screens": [
+    {
+      "module_id": "M14",
+      "feature_id": "M14-F01",
+      "title": "Sales returns and warranty inspection",
+      "icon": "RotateCcw",
+      "roles": [
+        "Shop Employee",
+        "Shop Manager",
+        "Stock Manager",
+        "Finance"
+      ],
+      "scope": "company/branch/location/self plus field ACL and server permittedActions",
+      "state_contract": "UX-STATE-01",
+      "accessibility": "UX-A11Y-01",
+      "mobile_mode": "draft",
+      "id": "M14-F01-L",
+      "type": "list_or_inquiry",
+      "route": "/sales/returns",
+      "layout": "UX-LIST-01",
+      "columns": [
+        {
+          "field": "reference",
+          "label": "Reference",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "saleId",
+          "label": "Sale id",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "status",
+          "label": "Status",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        }
+      ],
+      "filters": [
+        {
+          "field": "locationId",
+          "control": "typed picker from domain schema",
+          "server_side": true
+        },
+        {
+          "field": "status",
+          "control": "typed picker from domain schema",
+          "server_side": true
+        }
+      ],
+      "primary_action": "create",
+      "row_action": "Open detail if allowed",
+      "empty_copy": "No records match your filters. Clear filters or start an authorized action.",
+      "default_page_size": 25,
+      "sort": "stable domain timestamp desc then ID; master data label asc then ID"
+    },
+    {
+      "module_id": "M14",
+      "feature_id": "M14-F01",
+      "title": "Sales returns and warranty inspection",
+      "icon": "RotateCcw",
+      "roles": [
+        "Shop Employee",
+        "Shop Manager",
+        "Stock Manager",
+        "Finance"
+      ],
+      "scope": "company/branch/location/self plus field ACL and server permittedActions",
+      "state_contract": "UX-STATE-01",
+      "accessibility": "UX-A11Y-01",
+      "mobile_mode": "draft",
+      "id": "M14-F01-D",
+      "type": "detail",
+      "route": "/sales/returns/:id",
+      "layout": "UX-DETAIL-01",
+      "header_fields": [
+        "reference",
+        "saleId",
+        "status",
+        "status"
+      ],
+      "tabs": [
+        {
+          "label": "Overview",
+          "fields": [
+            "saleId",
+            "lines",
+            "proof",
+            "reference",
+            "saleId",
+            "status"
+          ]
+        },
+        {
+          "label": "History",
+          "content": "Scoped audit and state timeline; before/after redacted"
+        },
+        {
+          "label": "Related records",
+          "content": "Authorized linked source documents, approvals, postings and exceptions"
+        }
+      ],
+      "actions": [
+        "edit-draft",
+        "submit",
+        "inspect",
+        "approve",
+        "post"
+      ],
+      "read_only": false
+    },
+    {
+      "module_id": "M14",
+      "feature_id": "M14-F01",
+      "title": "Sales returns and warranty inspection",
+      "icon": "RotateCcw",
+      "roles": [
+        "Shop Employee",
+        "Shop Manager",
+        "Stock Manager",
+        "Finance"
+      ],
+      "scope": "company/branch/location/self plus field ACL and server permittedActions",
+      "state_contract": "UX-STATE-01",
+      "accessibility": "UX-A11Y-01",
+      "mobile_mode": "draft",
+      "id": "M14-F01-A",
+      "type": "action_form",
+      "route": "/sales/returns/:id/actions/:action",
+      "create_route": "/sales/returns/new",
+      "layout": "UX-FORM-01",
+      "forms": [
+        {
+          "action": "create",
+          "fields": [
+            {
+              "name": "saleId",
+              "label": "Sale id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "lines",
+              "label": "Lines",
+              "required": true,
+              "type_ref": "lines(saleLineId:ref!,qty:qty!,condition:enum(UNOPENED/USED/DAMAGED/DEFECTIVE)!,serial:s,reason:s!)",
+              "schema": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "saleLineId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "qty": {
+                      "type": "string",
+                      "pattern": "^\\d+(\\.\\d{1,6})?$",
+                      "semantic": "strictly positive"
+                    },
+                    "condition": {
+                      "type": "string",
+                      "enum": [
+                        "UNOPENED",
+                        "USED",
+                        "DAMAGED",
+                        "DEFECTIVE"
+                      ]
+                    },
+                    "serial": {
+                      "type": "string",
+                      "maxLength": 255
+                    },
+                    "reason": {
+                      "type": "string",
+                      "maxLength": 255
+                    }
+                  },
+                  "required": [
+                    "saleLineId",
+                    "qty",
+                    "condition",
+                    "reason"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "widget": "line-editor",
+              "line_fields": [
+                {
+                  "name": "saleLineId",
+                  "label": "Sale line id",
+                  "required": true,
+                  "type_ref": "ref",
+                  "schema": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "widget": "reference-picker"
+                },
+                {
+                  "name": "qty",
+                  "label": "Qty",
+                  "required": true,
+                  "type_ref": "qty",
+                  "schema": {
+                    "type": "string",
+                    "pattern": "^\\d+(\\.\\d{1,6})?$",
+                    "semantic": "strictly positive"
+                  },
+                  "widget": "decimal"
+                },
+                {
+                  "name": "condition",
+                  "label": "Condition",
+                  "required": true,
+                  "type_ref": "enum(UNOPENED/USED/DAMAGED/DEFECTIVE)",
+                  "schema": {
+                    "type": "string",
+                    "enum": [
+                      "UNOPENED",
+                      "USED",
+                      "DAMAGED",
+                      "DEFECTIVE"
+                    ]
+                  },
+                  "widget": "select"
+                },
+                {
+                  "name": "serial",
+                  "label": "Serial",
+                  "required": false,
+                  "type_ref": "s",
+                  "schema": {
+                    "type": "string",
+                    "maxLength": 255
+                  },
+                  "widget": "text"
+                },
+                {
+                  "name": "reason",
+                  "label": "Reason",
+                  "required": true,
+                  "type_ref": "s",
+                  "schema": {
+                    "type": "string",
+                    "maxLength": 255
+                  },
+                  "widget": "text"
+                }
+              ]
+            },
+            {
+              "name": "proof",
+              "label": "Proof",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "confirmation": "inline preview and validation"
+        },
+        {
+          "action": "edit-draft",
+          "fields": [
+            {
+              "name": "saleId",
+              "label": "Sale id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "lines",
+              "label": "Lines",
+              "required": true,
+              "type_ref": "lines(saleLineId:ref!,qty:qty!,condition:enum(UNOPENED/USED/DAMAGED/DEFECTIVE)!,serial:s,reason:s!)",
+              "schema": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "saleLineId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "qty": {
+                      "type": "string",
+                      "pattern": "^\\d+(\\.\\d{1,6})?$",
+                      "semantic": "strictly positive"
+                    },
+                    "condition": {
+                      "type": "string",
+                      "enum": [
+                        "UNOPENED",
+                        "USED",
+                        "DAMAGED",
+                        "DEFECTIVE"
+                      ]
+                    },
+                    "serial": {
+                      "type": "string",
+                      "maxLength": 255
+                    },
+                    "reason": {
+                      "type": "string",
+                      "maxLength": 255
+                    }
+                  },
+                  "required": [
+                    "saleLineId",
+                    "qty",
+                    "condition",
+                    "reason"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "widget": "line-editor",
+              "line_fields": [
+                {
+                  "name": "saleLineId",
+                  "label": "Sale line id",
+                  "required": true,
+                  "type_ref": "ref",
+                  "schema": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "widget": "reference-picker"
+                },
+                {
+                  "name": "qty",
+                  "label": "Qty",
+                  "required": true,
+                  "type_ref": "qty",
+                  "schema": {
+                    "type": "string",
+                    "pattern": "^\\d+(\\.\\d{1,6})?$",
+                    "semantic": "strictly positive"
+                  },
+                  "widget": "decimal"
+                },
+                {
+                  "name": "condition",
+                  "label": "Condition",
+                  "required": true,
+                  "type_ref": "enum(UNOPENED/USED/DAMAGED/DEFECTIVE)",
+                  "schema": {
+                    "type": "string",
+                    "enum": [
+                      "UNOPENED",
+                      "USED",
+                      "DAMAGED",
+                      "DEFECTIVE"
+                    ]
+                  },
+                  "widget": "select"
+                },
+                {
+                  "name": "serial",
+                  "label": "Serial",
+                  "required": false,
+                  "type_ref": "s",
+                  "schema": {
+                    "type": "string",
+                    "maxLength": 255
+                  },
+                  "widget": "text"
+                },
+                {
+                  "name": "reason",
+                  "label": "Reason",
+                  "required": true,
+                  "type_ref": "s",
+                  "schema": {
+                    "type": "string",
+                    "maxLength": 255
+                  },
+                  "widget": "text"
+                }
+              ]
+            },
+            {
+              "name": "proof",
+              "label": "Proof",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "confirmation": "inline preview and validation"
+        },
+        {
+          "action": "submit",
+          "fields": [
+            {
+              "name": "notes",
+              "label": "Notes",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "confirmation": "inline preview and validation"
+        },
+        {
+          "action": "inspect",
+          "fields": [
+            {
+              "name": "lines",
+              "label": "Lines",
+              "required": true,
+              "type_ref": "lines(saleLineId:ref!,qty:qty!,condition:enum(UNOPENED/USED/DAMAGED/DEFECTIVE)!,disposition:enum(QUARANTINE/SALEABLE/RETURN_TO_SUPPLIER/LOSS)!)",
+              "schema": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "saleLineId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "qty": {
+                      "type": "string",
+                      "pattern": "^\\d+(\\.\\d{1,6})?$",
+                      "semantic": "strictly positive"
+                    },
+                    "condition": {
+                      "type": "string",
+                      "enum": [
+                        "UNOPENED",
+                        "USED",
+                        "DAMAGED",
+                        "DEFECTIVE"
+                      ]
+                    },
+                    "disposition": {
+                      "type": "string",
+                      "enum": [
+                        "QUARANTINE",
+                        "SALEABLE",
+                        "RETURN_TO_SUPPLIER",
+                        "LOSS"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "saleLineId",
+                    "qty",
+                    "condition",
+                    "disposition"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "widget": "line-editor",
+              "line_fields": [
+                {
+                  "name": "saleLineId",
+                  "label": "Sale line id",
+                  "required": true,
+                  "type_ref": "ref",
+                  "schema": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "widget": "reference-picker"
+                },
+                {
+                  "name": "qty",
+                  "label": "Qty",
+                  "required": true,
+                  "type_ref": "qty",
+                  "schema": {
+                    "type": "string",
+                    "pattern": "^\\d+(\\.\\d{1,6})?$",
+                    "semantic": "strictly positive"
+                  },
+                  "widget": "decimal"
+                },
+                {
+                  "name": "condition",
+                  "label": "Condition",
+                  "required": true,
+                  "type_ref": "enum(UNOPENED/USED/DAMAGED/DEFECTIVE)",
+                  "schema": {
+                    "type": "string",
+                    "enum": [
+                      "UNOPENED",
+                      "USED",
+                      "DAMAGED",
+                      "DEFECTIVE"
+                    ]
+                  },
+                  "widget": "select"
+                },
+                {
+                  "name": "disposition",
+                  "label": "Disposition",
+                  "required": true,
+                  "type_ref": "enum(QUARANTINE/SALEABLE/RETURN_TO_SUPPLIER/LOSS)",
+                  "schema": {
+                    "type": "string",
+                    "enum": [
+                      "QUARANTINE",
+                      "SALEABLE",
+                      "RETURN_TO_SUPPLIER",
+                      "LOSS"
+                    ]
+                  },
+                  "widget": "select"
+                }
+              ]
+            },
+            {
+              "name": "evidence",
+              "label": "Evidence",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "confirmation": "inline preview and validation"
+        },
+        {
+          "action": "approve",
+          "fields": [
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "evidence",
+              "label": "Evidence",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "confirmation": "UX-CONFIRM-01"
+        },
+        {
+          "action": "post",
+          "fields": [
+            {
+              "name": "notes",
+              "label": "Notes",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "confirmation": "UX-CONFIRM-01"
+        }
+      ],
+      "footer": [
+        "Cancel",
+        "Save draft where allowed",
+        "Submit named action"
+      ],
+      "no_optimistic_success": true
+    },
+    {
+      "module_id": "M14",
+      "feature_id": "M14-F02",
+      "title": "Warranty claims and replacement",
+      "icon": "RotateCcw",
+      "roles": [
+        "Shop Employee",
+        "Shop Manager",
+        "Stock Manager",
+        "Finance"
+      ],
+      "scope": "company/branch/location/self plus field ACL and server permittedActions",
+      "state_contract": "UX-STATE-01",
+      "accessibility": "UX-A11Y-01",
+      "mobile_mode": "draft",
+      "id": "M14-F02-L",
+      "type": "list_or_inquiry",
+      "route": "/sales/warranty-claims",
+      "layout": "UX-LIST-01",
+      "columns": [
+        {
+          "field": "returnId",
+          "label": "Return id",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "partId",
+          "label": "Part id",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "claimType",
+          "label": "Claim type",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "status",
+          "label": "Status",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        }
+      ],
+      "filters": [
+        {
+          "field": "claimType",
+          "control": "typed picker from domain schema",
+          "server_side": true
+        },
+        {
+          "field": "status",
+          "control": "typed picker from domain schema",
+          "server_side": true
+        }
+      ],
+      "primary_action": "create",
+      "row_action": "Open detail if allowed",
+      "empty_copy": "No records match your filters. Clear filters or start an authorized action.",
+      "default_page_size": 25,
+      "sort": "stable domain timestamp desc then ID; master data label asc then ID"
+    },
+    {
+      "module_id": "M14",
+      "feature_id": "M14-F02",
+      "title": "Warranty claims and replacement",
+      "icon": "RotateCcw",
+      "roles": [
+        "Shop Employee",
+        "Shop Manager",
+        "Stock Manager",
+        "Finance"
+      ],
+      "scope": "company/branch/location/self plus field ACL and server permittedActions",
+      "state_contract": "UX-STATE-01",
+      "accessibility": "UX-A11Y-01",
+      "mobile_mode": "draft",
+      "id": "M14-F02-D",
+      "type": "detail",
+      "route": "/sales/warranty-claims/:id",
+      "layout": "UX-DETAIL-01",
+      "header_fields": [
+        "returnId",
+        "partId",
+        "claimType",
+        "status"
+      ],
+      "tabs": [
+        {
+          "label": "Overview",
+          "fields": [
+            "returnId",
+            "partId",
+            "serial",
+            "claimType",
+            "defect",
+            "evidence",
+            "returnId",
+            "partId",
+            "claimType",
+            "status"
+          ]
+        },
+        {
+          "label": "History",
+          "content": "Scoped audit and state timeline; before/after redacted"
+        },
+        {
+          "label": "Related records",
+          "content": "Authorized linked source documents, approvals, postings and exceptions"
+        }
+      ],
+      "actions": [
+        "submit",
+        "approve",
+        "close"
+      ],
+      "read_only": false
+    },
+    {
+      "module_id": "M14",
+      "feature_id": "M14-F02",
+      "title": "Warranty claims and replacement",
+      "icon": "RotateCcw",
+      "roles": [
+        "Shop Employee",
+        "Shop Manager",
+        "Stock Manager",
+        "Finance"
+      ],
+      "scope": "company/branch/location/self plus field ACL and server permittedActions",
+      "state_contract": "UX-STATE-01",
+      "accessibility": "UX-A11Y-01",
+      "mobile_mode": "draft",
+      "id": "M14-F02-A",
+      "type": "action_form",
+      "route": "/sales/warranty-claims/:id/actions/:action",
+      "create_route": "/sales/warranty-claims/new",
+      "layout": "UX-FORM-01",
+      "forms": [
+        {
+          "action": "create",
+          "fields": [
+            {
+              "name": "returnId",
+              "label": "Return id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "partId",
+              "label": "Part id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "serial",
+              "label": "Serial",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "claimType",
+              "label": "Claim type",
+              "required": true,
+              "type_ref": "enum(REPAIR/REPLACE/CREDIT)",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "REPAIR",
+                  "REPLACE",
+                  "CREDIT"
+                ]
+              },
+              "widget": "select"
+            },
+            {
+              "name": "defect",
+              "label": "Defect",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "evidence",
+              "label": "Evidence",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "confirmation": "inline preview and validation"
+        },
+        {
+          "action": "submit",
+          "fields": [
+            {
+              "name": "notes",
+              "label": "Notes",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "confirmation": "inline preview and validation"
+        },
+        {
+          "action": "approve",
+          "fields": [
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "evidence",
+              "label": "Evidence",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "confirmation": "UX-CONFIRM-01"
+        },
+        {
+          "action": "close",
+          "fields": [
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "evidence",
+              "label": "Evidence",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "confirmation": "UX-CONFIRM-01"
+        }
+      ],
+      "footer": [
+        "Cancel",
+        "Save draft where allowed",
+        "Submit named action"
+      ],
+      "no_optimistic_success": true
+    },
+    {
+      "module_id": "M14",
+      "feature_id": "M14-F03",
+      "title": "Refund approval and settlement",
+      "icon": "RotateCcw",
+      "roles": [
+        "Cashier",
+        "Finance",
+        "Owner",
+        "Treasury Officer"
+      ],
+      "scope": "company/branch/location/self plus field ACL and server permittedActions",
+      "state_contract": "UX-STATE-01",
+      "accessibility": "UX-A11Y-01",
+      "mobile_mode": "read",
+      "id": "M14-F03-L",
+      "type": "list_or_inquiry",
+      "route": "/sales/refunds",
+      "layout": "UX-LIST-01",
+      "columns": [
+        {
+          "field": "reference",
+          "label": "Reference",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "returnId",
+          "label": "Return id",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "amount",
+          "label": "Amount",
+          "align": "right",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "status",
+          "label": "Status",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        }
+      ],
+      "filters": [
+        {
+          "field": "status",
+          "control": "typed picker from domain schema",
+          "server_side": true
+        }
+      ],
+      "primary_action": "create",
+      "row_action": "Open detail if allowed",
+      "empty_copy": "No records match your filters. Clear filters or start an authorized action.",
+      "default_page_size": 25,
+      "sort": "stable domain timestamp desc then ID; master data label asc then ID"
+    },
+    {
+      "module_id": "M14",
+      "feature_id": "M14-F03",
+      "title": "Refund approval and settlement",
+      "icon": "RotateCcw",
+      "roles": [
+        "Cashier",
+        "Finance",
+        "Owner",
+        "Treasury Officer"
+      ],
+      "scope": "company/branch/location/self plus field ACL and server permittedActions",
+      "state_contract": "UX-STATE-01",
+      "accessibility": "UX-A11Y-01",
+      "mobile_mode": "read",
+      "id": "M14-F03-D",
+      "type": "detail",
+      "route": "/sales/refunds/:id",
+      "layout": "UX-DETAIL-01",
+      "header_fields": [
+        "reference",
+        "returnId",
+        "amount",
+        "status"
+      ],
+      "tabs": [
+        {
+          "label": "Overview",
+          "fields": [
+            "returnId",
+            "amount",
+            "method",
+            "reason",
+            "beneficiaryRef",
+            "reference",
+            "returnId",
+            "amount",
+            "status"
+          ]
+        },
+        {
+          "label": "History",
+          "content": "Scoped audit and state timeline; before/after redacted"
+        },
+        {
+          "label": "Related records",
+          "content": "Authorized linked source documents, approvals, postings and exceptions"
+        }
+      ],
+      "actions": [
+        "edit-draft",
+        "submit",
+        "approve",
+        "settle"
+      ],
+      "read_only": false
+    },
+    {
+      "module_id": "M14",
+      "feature_id": "M14-F03",
+      "title": "Refund approval and settlement",
+      "icon": "RotateCcw",
+      "roles": [
+        "Cashier",
+        "Finance",
+        "Owner",
+        "Treasury Officer"
+      ],
+      "scope": "company/branch/location/self plus field ACL and server permittedActions",
+      "state_contract": "UX-STATE-01",
+      "accessibility": "UX-A11Y-01",
+      "mobile_mode": "read",
+      "id": "M14-F03-A",
+      "type": "action_form",
+      "route": "/sales/refunds/:id/actions/:action",
+      "create_route": "/sales/refunds/new",
+      "layout": "UX-FORM-01",
+      "forms": [
+        {
+          "action": "create",
+          "fields": [
+            {
+              "name": "returnId",
+              "label": "Return id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "amount",
+              "label": "Amount",
+              "required": true,
+              "type_ref": "money",
+              "schema": {
+                "type": "string",
+                "pattern": "^\\d+(\\.\\d{1,6})?$",
+                "semantic": "nonnegative input, XAF posted values integer; FX/calculation precision retained"
+              },
+              "widget": "money"
+            },
+            {
+              "name": "method",
+              "label": "Method",
+              "required": true,
+              "type_ref": "enum(CASH/BANK/CARD/MOBILE_MONEY)",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "CASH",
+                  "BANK",
+                  "CARD",
+                  "MOBILE_MONEY"
+                ]
+              },
+              "widget": "select"
+            },
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "beneficiaryRef",
+              "label": "Beneficiary ref",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "confirmation": "inline preview and validation"
+        },
+        {
+          "action": "edit-draft",
+          "fields": [
+            {
+              "name": "returnId",
+              "label": "Return id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "amount",
+              "label": "Amount",
+              "required": true,
+              "type_ref": "money",
+              "schema": {
+                "type": "string",
+                "pattern": "^\\d+(\\.\\d{1,6})?$",
+                "semantic": "nonnegative input, XAF posted values integer; FX/calculation precision retained"
+              },
+              "widget": "money"
+            },
+            {
+              "name": "method",
+              "label": "Method",
+              "required": true,
+              "type_ref": "enum(CASH/BANK/CARD/MOBILE_MONEY)",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "CASH",
+                  "BANK",
+                  "CARD",
+                  "MOBILE_MONEY"
+                ]
+              },
+              "widget": "select"
+            },
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "beneficiaryRef",
+              "label": "Beneficiary ref",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "confirmation": "inline preview and validation"
+        },
+        {
+          "action": "submit",
+          "fields": [
+            {
+              "name": "notes",
+              "label": "Notes",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "confirmation": "inline preview and validation"
+        },
+        {
+          "action": "approve",
+          "fields": [
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "evidence",
+              "label": "Evidence",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "confirmation": "UX-CONFIRM-01"
+        },
+        {
+          "action": "settle",
+          "fields": [
+            {
+              "name": "settlementId",
+              "label": "Settlement id",
+              "required": true,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "proof",
+              "label": "Proof",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "confirmation": "UX-CONFIRM-01"
+        }
+      ],
+      "footer": [
+        "Cancel",
+        "Save draft where allowed",
+        "Submit named action"
+      ],
+      "no_optimistic_success": true
+    }
+  ],
+  "api_operations": [
+    {
+      "feature_id": "M14-F01",
+      "method": "GET",
+      "path": "/api/v1/sales/returns",
+      "permission": "returns:read",
+      "roles": [
+        "Shop Employee",
+        "Shop Manager",
+        "Stock Manager",
+        "Finance"
+      ],
+      "query": [
+        "locationId",
+        "status",
+        "q",
+        "cursor",
+        "limit",
+        "sort",
+        "asOf"
+      ],
+      "response": "Page<ScopedSummary>; items, nextCursor, asOf, scope, freshness, allowedActions",
+      "errors": [
+        401,
+        403,
+        422,
+        429,
+        503
+      ]
+    },
+    {
+      "feature_id": "M14-F01",
+      "method": "GET",
+      "path": "/api/v1/sales/returns/{id}",
+      "permission": "returns:read",
+      "roles": [
+        "Shop Employee",
+        "Shop Manager",
+        "Stock Manager",
+        "Finance"
+      ],
+      "response": "ScopedDetail; id, version, state, authorized fields, links, allowedActions, freshness",
+      "errors": [
+        401,
+        403,
+        404,
+        429,
+        503
+      ]
+    },
+    {
+      "feature_id": "M14-F01",
+      "method": "POST",
+      "path": "/api/v1/sales/returns",
+      "action": "create",
+      "permission": "returns:create",
+      "roles": [
+        "Shop Employee",
+        "Shop Manager"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "saleId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "lines": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "properties": {
+                "saleLineId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "qty": {
+                  "type": "string",
+                  "pattern": "^\\d+(\\.\\d{1,6})?$",
+                  "semantic": "strictly positive"
+                },
+                "condition": {
+                  "type": "string",
+                  "enum": [
+                    "UNOPENED",
+                    "USED",
+                    "DAMAGED",
+                    "DEFECTIVE"
+                  ]
+                },
+                "serial": {
+                  "type": "string",
+                  "maxLength": 255
+                },
+                "reason": {
+                  "type": "string",
+                  "maxLength": 255
+                }
+              },
+              "required": [
+                "saleLineId",
+                "qty",
+                "condition",
+                "reason"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "proof": {
+            "type": "string",
+            "format": "uuid",
+            "semantic": "server-issued scanned attachment ID"
+          }
+        },
+        "required": [
+          "saleId",
+          "lines"
+        ],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "NEW"
+        ],
+        "to": "DRAFT"
+      },
+      "preconditions": [
+        "Cumulative returns cannot exceed fulfilled quantity; no unauthorized sellable stock; independent financial approval; retain original invoice"
+      ],
+      "independent_review": false
+    },
+    {
+      "feature_id": "M14-F01",
+      "method": "POST",
+      "path": "/api/v1/sales/returns/{id}/actions/edit-draft",
+      "action": "edit-draft",
+      "permission": "returns:edit-draft",
+      "roles": [
+        "Shop Employee",
+        "Shop Manager"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "saleId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "lines": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "properties": {
+                "saleLineId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "qty": {
+                  "type": "string",
+                  "pattern": "^\\d+(\\.\\d{1,6})?$",
+                  "semantic": "strictly positive"
+                },
+                "condition": {
+                  "type": "string",
+                  "enum": [
+                    "UNOPENED",
+                    "USED",
+                    "DAMAGED",
+                    "DEFECTIVE"
+                  ]
+                },
+                "serial": {
+                  "type": "string",
+                  "maxLength": 255
+                },
+                "reason": {
+                  "type": "string",
+                  "maxLength": 255
+                }
+              },
+              "required": [
+                "saleLineId",
+                "qty",
+                "condition",
+                "reason"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "proof": {
+            "type": "string",
+            "format": "uuid",
+            "semantic": "server-issued scanned attachment ID"
+          }
+        },
+        "required": [
+          "saleId",
+          "lines"
+        ],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "DRAFT"
+        ],
+        "to": "DRAFT"
+      },
+      "preconditions": [
+        "Cumulative returns cannot exceed fulfilled quantity; no unauthorized sellable stock; independent financial approval; retain original invoice"
+      ],
+      "independent_review": false
+    },
+    {
+      "feature_id": "M14-F01",
+      "method": "POST",
+      "path": "/api/v1/sales/returns/{id}/actions/submit",
+      "action": "submit",
+      "permission": "returns:submit",
+      "roles": [
+        "Shop Employee",
+        "Shop Manager"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "notes": {
+            "type": "string",
+            "maxLength": 255
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "DRAFT"
+        ],
+        "to": "REVIEW"
+      },
+      "preconditions": [
+        "Cumulative returns cannot exceed fulfilled quantity; no unauthorized sellable stock; independent financial approval; retain original invoice"
+      ],
+      "independent_review": false
+    },
+    {
+      "feature_id": "M14-F01",
+      "method": "POST",
+      "path": "/api/v1/sales/returns/{id}/actions/inspect",
+      "action": "inspect",
+      "permission": "returns:inspect",
+      "roles": [
+        "Shop Employee",
+        "Shop Manager"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "lines": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "properties": {
+                "saleLineId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "qty": {
+                  "type": "string",
+                  "pattern": "^\\d+(\\.\\d{1,6})?$",
+                  "semantic": "strictly positive"
+                },
+                "condition": {
+                  "type": "string",
+                  "enum": [
+                    "UNOPENED",
+                    "USED",
+                    "DAMAGED",
+                    "DEFECTIVE"
+                  ]
+                },
+                "disposition": {
+                  "type": "string",
+                  "enum": [
+                    "QUARANTINE",
+                    "SALEABLE",
+                    "RETURN_TO_SUPPLIER",
+                    "LOSS"
+                  ]
+                }
+              },
+              "required": [
+                "saleLineId",
+                "qty",
+                "condition",
+                "disposition"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "evidence": {
+            "type": "string",
+            "format": "uuid",
+            "semantic": "server-issued scanned attachment ID"
+          }
+        },
+        "required": [
+          "lines"
+        ],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "REVIEW"
+        ],
+        "to": "INSPECTED"
+      },
+      "preconditions": [
+        "Cumulative returns cannot exceed fulfilled quantity; no unauthorized sellable stock; independent financial approval; retain original invoice"
+      ],
+      "independent_review": false
+    },
+    {
+      "feature_id": "M14-F01",
+      "method": "POST",
+      "path": "/api/v1/sales/returns/{id}/actions/approve",
+      "action": "approve",
+      "permission": "returns:approve",
+      "roles": [
+        "Stock Manager",
+        "Shop Manager",
+        "Finance"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "evidence": {
+            "type": "string",
+            "format": "uuid",
+            "semantic": "server-issued scanned attachment ID"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "INSPECTED"
+        ],
+        "to": "APPROVED"
+      },
+      "preconditions": [
+        "Cumulative returns cannot exceed fulfilled quantity; no unauthorized sellable stock; independent financial approval; retain original invoice"
+      ],
+      "independent_review": true
+    },
+    {
+      "feature_id": "M14-F01",
+      "method": "POST",
+      "path": "/api/v1/sales/returns/{id}/actions/post",
+      "action": "post",
+      "permission": "returns:post",
+      "roles": [
+        "Shop Employee",
+        "Shop Manager"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "notes": {
+            "type": "string",
+            "maxLength": 255
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "APPROVED"
+        ],
+        "to": "POSTED"
+      },
+      "preconditions": [
+        "Cumulative returns cannot exceed fulfilled quantity; no unauthorized sellable stock; independent financial approval; retain original invoice"
+      ],
+      "independent_review": false
+    },
+    {
+      "feature_id": "M14-F02",
+      "method": "GET",
+      "path": "/api/v1/sales/warranty-claims",
+      "permission": "warranty-claims:read",
+      "roles": [
+        "Shop Employee",
+        "Shop Manager",
+        "Stock Manager",
+        "Finance"
+      ],
+      "query": [
+        "claimType",
+        "status",
+        "q",
+        "cursor",
+        "limit",
+        "sort",
+        "asOf"
+      ],
+      "response": "Page<ScopedSummary>; items, nextCursor, asOf, scope, freshness, allowedActions",
+      "errors": [
+        401,
+        403,
+        422,
+        429,
+        503
+      ]
+    },
+    {
+      "feature_id": "M14-F02",
+      "method": "GET",
+      "path": "/api/v1/sales/warranty-claims/{id}",
+      "permission": "warranty-claims:read",
+      "roles": [
+        "Shop Employee",
+        "Shop Manager",
+        "Stock Manager",
+        "Finance"
+      ],
+      "response": "ScopedDetail; id, version, state, authorized fields, links, allowedActions, freshness",
+      "errors": [
+        401,
+        403,
+        404,
+        429,
+        503
+      ]
+    },
+    {
+      "feature_id": "M14-F02",
+      "method": "POST",
+      "path": "/api/v1/sales/warranty-claims",
+      "action": "create",
+      "permission": "warranty-claims:create",
+      "roles": [
+        "Shop Employee",
+        "Shop Manager"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "returnId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "partId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "serial": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "claimType": {
+            "type": "string",
+            "enum": [
+              "REPAIR",
+              "REPLACE",
+              "CREDIT"
+            ]
+          },
+          "defect": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "evidence": {
+            "type": "string",
+            "format": "uuid",
+            "semantic": "server-issued scanned attachment ID"
+          }
+        },
+        "required": [
+          "returnId",
+          "partId",
+          "claimType",
+          "defect"
+        ],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "NEW"
+        ],
+        "to": "OPEN"
+      },
+      "preconditions": [
+        "Replacement stock release follows M16; no double compensation; rejected claim reason mandatory"
+      ],
+      "independent_review": false
+    },
+    {
+      "feature_id": "M14-F02",
+      "method": "POST",
+      "path": "/api/v1/sales/warranty-claims/{id}/actions/submit",
+      "action": "submit",
+      "permission": "warranty-claims:submit",
+      "roles": [
+        "Shop Employee",
+        "Shop Manager"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "notes": {
+            "type": "string",
+            "maxLength": 255
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "OPEN"
+        ],
+        "to": "REVIEW"
+      },
+      "preconditions": [
+        "Replacement stock release follows M16; no double compensation; rejected claim reason mandatory"
+      ],
+      "independent_review": false
+    },
+    {
+      "feature_id": "M14-F02",
+      "method": "POST",
+      "path": "/api/v1/sales/warranty-claims/{id}/actions/approve",
+      "action": "approve",
+      "permission": "warranty-claims:approve",
+      "roles": [
+        "Stock Manager",
+        "Shop Manager",
+        "Finance"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "evidence": {
+            "type": "string",
+            "format": "uuid",
+            "semantic": "server-issued scanned attachment ID"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "REVIEW"
+        ],
+        "to": "APPROVED"
+      },
+      "preconditions": [
+        "Replacement stock release follows M16; no double compensation; rejected claim reason mandatory"
+      ],
+      "independent_review": true
+    },
+    {
+      "feature_id": "M14-F02",
+      "method": "POST",
+      "path": "/api/v1/sales/warranty-claims/{id}/actions/close",
+      "action": "close",
+      "permission": "warranty-claims:close",
+      "roles": [
+        "Stock Manager",
+        "Shop Manager",
+        "Finance"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "evidence": {
+            "type": "string",
+            "format": "uuid",
+            "semantic": "server-issued scanned attachment ID"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "APPROVED"
+        ],
+        "to": "CLOSED"
+      },
+      "preconditions": [
+        "Replacement stock release follows M16; no double compensation; rejected claim reason mandatory"
+      ],
+      "independent_review": true
+    },
+    {
+      "feature_id": "M14-F03",
+      "method": "GET",
+      "path": "/api/v1/sales/refunds",
+      "permission": "refunds:read",
+      "roles": [
+        "Cashier",
+        "Finance",
+        "Owner",
+        "Treasury Officer"
+      ],
+      "query": [
+        "status",
+        "q",
+        "cursor",
+        "limit",
+        "sort",
+        "asOf"
+      ],
+      "response": "Page<ScopedSummary>; items, nextCursor, asOf, scope, freshness, allowedActions",
+      "errors": [
+        401,
+        403,
+        422,
+        429,
+        503
+      ]
+    },
+    {
+      "feature_id": "M14-F03",
+      "method": "GET",
+      "path": "/api/v1/sales/refunds/{id}",
+      "permission": "refunds:read",
+      "roles": [
+        "Cashier",
+        "Finance",
+        "Owner",
+        "Treasury Officer"
+      ],
+      "response": "ScopedDetail; id, version, state, authorized fields, links, allowedActions, freshness",
+      "errors": [
+        401,
+        403,
+        404,
+        429,
+        503
+      ]
+    },
+    {
+      "feature_id": "M14-F03",
+      "method": "POST",
+      "path": "/api/v1/sales/refunds",
+      "action": "create",
+      "permission": "refunds:create",
+      "roles": [
+        "Cashier",
+        "Finance"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "returnId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "amount": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,6})?$",
+            "semantic": "nonnegative input, XAF posted values integer; FX/calculation precision retained"
+          },
+          "method": {
+            "type": "string",
+            "enum": [
+              "CASH",
+              "BANK",
+              "CARD",
+              "MOBILE_MONEY"
+            ]
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "beneficiaryRef": {
+            "type": "string",
+            "maxLength": 255
+          }
+        },
+        "required": [
+          "returnId",
+          "amount",
+          "method",
+          "reason"
+        ],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "NEW"
+        ],
+        "to": "DRAFT"
+      },
+      "preconditions": [
+        "No self approval; refund <= refundable paid amount; credit customer balance adjusted separately; duplicate payout blocked"
+      ],
+      "independent_review": false
+    },
+    {
+      "feature_id": "M14-F03",
+      "method": "POST",
+      "path": "/api/v1/sales/refunds/{id}/actions/edit-draft",
+      "action": "edit-draft",
+      "permission": "refunds:edit-draft",
+      "roles": [
+        "Cashier",
+        "Finance"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "returnId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "amount": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,6})?$",
+            "semantic": "nonnegative input, XAF posted values integer; FX/calculation precision retained"
+          },
+          "method": {
+            "type": "string",
+            "enum": [
+              "CASH",
+              "BANK",
+              "CARD",
+              "MOBILE_MONEY"
+            ]
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "beneficiaryRef": {
+            "type": "string",
+            "maxLength": 255
+          }
+        },
+        "required": [
+          "returnId",
+          "amount",
+          "method",
+          "reason"
+        ],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "DRAFT"
+        ],
+        "to": "DRAFT"
+      },
+      "preconditions": [
+        "No self approval; refund <= refundable paid amount; credit customer balance adjusted separately; duplicate payout blocked"
+      ],
+      "independent_review": false
+    },
+    {
+      "feature_id": "M14-F03",
+      "method": "POST",
+      "path": "/api/v1/sales/refunds/{id}/actions/submit",
+      "action": "submit",
+      "permission": "refunds:submit",
+      "roles": [
+        "Cashier",
+        "Finance"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "notes": {
+            "type": "string",
+            "maxLength": 255
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "DRAFT"
+        ],
+        "to": "REVIEW"
+      },
+      "preconditions": [
+        "No self approval; refund <= refundable paid amount; credit customer balance adjusted separately; duplicate payout blocked"
+      ],
+      "independent_review": false
+    },
+    {
+      "feature_id": "M14-F03",
+      "method": "POST",
+      "path": "/api/v1/sales/refunds/{id}/actions/approve",
+      "action": "approve",
+      "permission": "refunds:approve",
+      "roles": [
+        "Finance",
+        "Owner"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "evidence": {
+            "type": "string",
+            "format": "uuid",
+            "semantic": "server-issued scanned attachment ID"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "REVIEW"
+        ],
+        "to": "AUTHORIZED"
+      },
+      "preconditions": [
+        "No self approval; refund <= refundable paid amount; credit customer balance adjusted separately; duplicate payout blocked"
+      ],
+      "independent_review": true
+    },
+    {
+      "feature_id": "M14-F03",
+      "method": "POST",
+      "path": "/api/v1/sales/refunds/{id}/actions/settle",
+      "action": "settle",
+      "permission": "refunds:settle",
+      "roles": [
+        "Finance",
+        "Treasury Officer"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "settlementId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "proof": {
+            "type": "string",
+            "format": "uuid",
+            "semantic": "server-issued scanned attachment ID"
+          }
+        },
+        "required": [
+          "settlementId"
+        ],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "AUTHORIZED"
+        ],
+        "to": "SETTLED"
+      },
+      "preconditions": [
+        "No self approval; refund <= refundable paid amount; credit customer balance adjusted separately; duplicate payout blocked"
+      ],
+      "independent_review": true
+    }
+  ],
+  "feature_tests": [
+    {
+      "id": "M14-F01-T01",
+      "feature_id": "M14-F01",
+      "type": "happy_path",
+      "given": "Authorized Shop Employee with in-scope data and valid inputs, required reviewer independent",
+      "when": "Execute declared workflow through allowed transitions or query with scope and cutoff",
+      "then": "Post returned stock and credit note as appropriate; read detail and audit agree, no unrelated state changes.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M14-F01-T02",
+      "feature_id": "M14-F01",
+      "type": "negative_authorization",
+      "given": "Authenticated user without action permission or with another branch/self ID",
+      "when": "Call direct API, guessed detail URL and export, bypassing UI",
+      "then": "403 or concealed 404, no mutation, no restricted field leakage; security event recorded without sensitive data.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M14-F01-T03",
+      "feature_id": "M14-F01",
+      "type": "validation_and_integrity",
+      "given": "Invalid field, invalid state, stale version or violation of domain guard",
+      "when": "Attempt action or inquiry through server contract",
+      "then": "Cumulative returns cannot exceed fulfilled quantity; no unauthorized sellable stock; independent financial approval; retain original invoice; reject unsafe request with field/problem details and no partial posting.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M14-F01-T04",
+      "feature_id": "M14-F01",
+      "type": "client_contract",
+      "given": "Desktop 1440, tablet 768, web 320, native Android/iOS representative device; English and French",
+      "when": "Open list/detail and permitted action; simulate slow network, error and offline",
+      "then": "Correct columns, responsive form, visible freshness, accessible labels, no overflow, no false confirmation, no prohibited action.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M14-F01-T05",
+      "feature_id": "M14-F01",
+      "type": "transaction_and_replay",
+      "given": "Two concurrent commands target same version; same command ID repeated after timeout",
+      "when": "Execute concurrently, then retry identical and altered payloads",
+      "then": "At most one committed effect, same result on exact retry, 409 on altered reuse or stale version; audit and financial/inventory effects reconcile.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M14-F01-T-APPROVE",
+      "feature_id": "M14-F01",
+      "type": "maker_checker",
+      "given": "Maker also has reviewer role",
+      "when": "Maker attempts approve directly",
+      "then": "Denied where independent approval required; no approval/posting change; different authorized reviewer required.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M14-F02-T01",
+      "feature_id": "M14-F02",
+      "type": "happy_path",
+      "given": "Authorized Shop Employee with in-scope data and valid inputs, required reviewer independent",
+      "when": "Execute declared workflow through allowed transitions or query with scope and cutoff",
+      "then": "Link fulfilled replacement or credit and supplier recovery; read detail and audit agree, no unrelated state changes.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M14-F02-T02",
+      "feature_id": "M14-F02",
+      "type": "negative_authorization",
+      "given": "Authenticated user without action permission or with another branch/self ID",
+      "when": "Call direct API, guessed detail URL and export, bypassing UI",
+      "then": "403 or concealed 404, no mutation, no restricted field leakage; security event recorded without sensitive data.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M14-F02-T03",
+      "feature_id": "M14-F02",
+      "type": "validation_and_integrity",
+      "given": "Invalid field, invalid state, stale version or violation of domain guard",
+      "when": "Attempt action or inquiry through server contract",
+      "then": "Replacement stock release follows M16; no double compensation; rejected claim reason mandatory; reject unsafe request with field/problem details and no partial posting.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M14-F02-T04",
+      "feature_id": "M14-F02",
+      "type": "client_contract",
+      "given": "Desktop 1440, tablet 768, web 320, native Android/iOS representative device; English and French",
+      "when": "Open list/detail and permitted action; simulate slow network, error and offline",
+      "then": "Correct columns, responsive form, visible freshness, accessible labels, no overflow, no false confirmation, no prohibited action.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M14-F02-T05",
+      "feature_id": "M14-F02",
+      "type": "transaction_and_replay",
+      "given": "Two concurrent commands target same version; same command ID repeated after timeout",
+      "when": "Execute concurrently, then retry identical and altered payloads",
+      "then": "At most one committed effect, same result on exact retry, 409 on altered reuse or stale version; audit and financial/inventory effects reconcile.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M14-F02-T-APPROVE",
+      "feature_id": "M14-F02",
+      "type": "maker_checker",
+      "given": "Maker also has reviewer role",
+      "when": "Maker attempts approve directly",
+      "then": "Denied where independent approval required; no approval/posting change; different authorized reviewer required.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M14-F02-T-CLOSE",
+      "feature_id": "M14-F02",
+      "type": "maker_checker",
+      "given": "Maker also has reviewer role",
+      "when": "Maker attempts close directly",
+      "then": "Denied where independent approval required; no approval/posting change; different authorized reviewer required.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M14-F03-T01",
+      "feature_id": "M14-F03",
+      "type": "happy_path",
+      "given": "Authorized Cashier with in-scope data and valid inputs, required reviewer independent",
+      "when": "Execute declared workflow through allowed transitions or query with scope and cutoff",
+      "then": "Record confirmed refund and cash/GL effect; read detail and audit agree, no unrelated state changes.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M14-F03-T02",
+      "feature_id": "M14-F03",
+      "type": "negative_authorization",
+      "given": "Authenticated user without action permission or with another branch/self ID",
+      "when": "Call direct API, guessed detail URL and export, bypassing UI",
+      "then": "403 or concealed 404, no mutation, no restricted field leakage; security event recorded without sensitive data.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M14-F03-T03",
+      "feature_id": "M14-F03",
+      "type": "validation_and_integrity",
+      "given": "Invalid field, invalid state, stale version or violation of domain guard",
+      "when": "Attempt action or inquiry through server contract",
+      "then": "No self approval; refund <= refundable paid amount; credit customer balance adjusted separately; duplicate payout blocked; reject unsafe request with field/problem details and no partial posting.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M14-F03-T04",
+      "feature_id": "M14-F03",
+      "type": "client_contract",
+      "given": "Desktop 1440, tablet 768, web 320, native Android/iOS representative device; English and French",
+      "when": "Open list/detail and permitted action; simulate slow network, error and offline",
+      "then": "Correct columns, responsive form, visible freshness, accessible labels, no overflow, no false confirmation, no prohibited action.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M14-F03-T05",
+      "feature_id": "M14-F03",
+      "type": "transaction_and_replay",
+      "given": "Two concurrent commands target same version; same command ID repeated after timeout",
+      "when": "Execute concurrently, then retry identical and altered payloads",
+      "then": "At most one committed effect, same result on exact retry, 409 on altered reuse or stale version; audit and financial/inventory effects reconcile.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M14-F03-T-APPROVE",
+      "feature_id": "M14-F03",
+      "type": "maker_checker",
+      "given": "Maker also has reviewer role",
+      "when": "Maker attempts approve directly",
+      "then": "Denied where independent approval required; no approval/posting change; different authorized reviewer required.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M14-F03-T-SETTLE",
+      "feature_id": "M14-F03",
+      "type": "maker_checker",
+      "given": "Maker also has reviewer role",
+      "when": "Maker attempts settle directly",
+      "then": "Denied where independent approval required; no approval/posting change; different authorized reviewer required.",
+      "status": "NOT_RUN"
+    }
+  ]
+}

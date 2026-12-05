@@ -1,0 +1,4262 @@
+{
+  "document": {
+    "id": "OPES-AUTO-SRS-001",
+    "version": "1.2.0",
+    "date": "2026-12-05",
+    "status": "Expanded engineering and UI/UX master specification; proposed baseline, not implemented or certified; supersedes v1.1.0",
+    "product": "OPES AUTO",
+    "subtitle": "Multi-branch Automotive Spare Parts ERP, HR, Payroll & SYSCOHADA Accounting",
+    "owner": "Opesware Technologies",
+    "normative_language": "MUST denotes an engineering requirement; SHOULD denotes a recommended default. Every production gate must have evidence.",
+    "parent_version": "1.1.0"
+  },
+  "module": {
+    "id": "M24",
+    "name": "Administration, Imports & Disaster Recovery",
+    "route": "/settings/system",
+    "roles": [
+      "Administrator",
+      "Owner",
+      "Auditor"
+    ],
+    "features": [
+      "Setup wizard",
+      "configuration history",
+      "CSV/XLSX staging and preview",
+      "duplicates",
+      "opening balances",
+      "approval",
+      "health checks",
+      "encrypted backup",
+      "restore drill",
+      "upgrade/rollback",
+      "license entitlement",
+      "support access time-bound"
+    ],
+    "workflow": "Validate import in staging → reconcile totals → approve opening posting → activate; schedule backup → test restore in isolation → sign off",
+    "reports": [
+      "Import errors",
+      "opening reconciliation",
+      "backup/restore status",
+      "upgrade history",
+      "system health"
+    ],
+    "collaborates_with": [
+      "M01",
+      "M02",
+      "M03",
+      "M05",
+      "M17"
+    ],
+    "feature_contract_ids": [
+      "M24-F01",
+      "M24-F02",
+      "M24-F03",
+      "M24-F04"
+    ],
+    "screen_contract_ids": [
+      "M24-F01-L",
+      "M24-F01-D",
+      "M24-F01-A",
+      "M24-F02-L",
+      "M24-F02-D",
+      "M24-F02-A",
+      "M24-F03-L",
+      "M24-F03-D",
+      "M24-F03-A",
+      "M24-F04-L",
+      "M24-F04-D"
+    ],
+    "feature_traceability": [
+      {
+        "baseline_feature": "Setup wizard",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M24-F01",
+          "M24-F02",
+          "M24-F03",
+          "M24-F04"
+        ]
+      },
+      {
+        "baseline_feature": "configuration history",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M24-F01",
+          "M24-F02",
+          "M24-F03",
+          "M24-F04"
+        ]
+      },
+      {
+        "baseline_feature": "CSV/XLSX staging and preview",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M24-F01",
+          "M24-F02",
+          "M24-F03",
+          "M24-F04"
+        ]
+      },
+      {
+        "baseline_feature": "duplicates",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M24-F01",
+          "M24-F02",
+          "M24-F03",
+          "M24-F04"
+        ]
+      },
+      {
+        "baseline_feature": "opening balances",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M24-F01",
+          "M24-F02",
+          "M24-F03",
+          "M24-F04"
+        ]
+      },
+      {
+        "baseline_feature": "approval",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M24-F01",
+          "M24-F02",
+          "M24-F03",
+          "M24-F04"
+        ]
+      },
+      {
+        "baseline_feature": "health checks",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M24-F01",
+          "M24-F02",
+          "M24-F03",
+          "M24-F04"
+        ]
+      },
+      {
+        "baseline_feature": "encrypted backup",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M24-F01",
+          "M24-F02",
+          "M24-F03",
+          "M24-F04"
+        ]
+      },
+      {
+        "baseline_feature": "restore drill",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M24-F01",
+          "M24-F02",
+          "M24-F03",
+          "M24-F04"
+        ]
+      },
+      {
+        "baseline_feature": "upgrade/rollback",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M24-F01",
+          "M24-F02",
+          "M24-F03",
+          "M24-F04"
+        ]
+      },
+      {
+        "baseline_feature": "license entitlement",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M24-F01",
+          "M24-F02",
+          "M24-F03",
+          "M24-F04"
+        ]
+      },
+      {
+        "baseline_feature": "support access time-bound",
+        "coverage": "Retained mandatory requirement; implement in listed owning module operation contracts and shared controls; verify semantic trace before closure",
+        "candidate_operation_ids": [
+          "M24-F01",
+          "M24-F02",
+          "M24-F03",
+          "M24-F04"
+        ]
+      }
+    ]
+  },
+  "features": [
+    {
+      "id": "M24-F01",
+      "module_id": "M24",
+      "resource": "import-batches",
+      "name": "Staged CSV XLSX and opening balance import",
+      "primary_actors": [
+        "Administrator",
+        "Catalog Clerk",
+        "Finance",
+        "Accountant"
+      ],
+      "reviewers": [
+        "Owner",
+        "Stock Manager",
+        "Accountant"
+      ],
+      "purpose": "Staged CSV XLSX and opening balance import",
+      "web_route": "/system/import-batches",
+      "api_base": "/api/v1/system/import-batches",
+      "fields": [
+        {
+          "name": "importType",
+          "label": "Import type",
+          "required": true,
+          "type_ref": "enum(PARTS/EMPLOYEES/OPENING_STOCK/OPENING_GL/AR/AP/ASSETS)",
+          "schema": {
+            "type": "string",
+            "enum": [
+              "PARTS",
+              "EMPLOYEES",
+              "OPENING_STOCK",
+              "OPENING_GL",
+              "AR",
+              "AP",
+              "ASSETS"
+            ]
+          },
+          "widget": "select"
+        },
+        {
+          "name": "sourceFile",
+          "label": "Source file",
+          "required": true,
+          "type_ref": "attachment",
+          "schema": {
+            "type": "string",
+            "format": "uuid",
+            "semantic": "server-issued scanned attachment ID"
+          },
+          "widget": "secure-file-upload"
+        },
+        {
+          "name": "mapping",
+          "label": "Mapping",
+          "required": true,
+          "type_ref": "json",
+          "schema": {
+            "type": "object",
+            "semantic": "versioned typed domain object; never arbitrary executable code"
+          },
+          "widget": "structured-editor",
+          "implementation_gate": "Define and validate closed typed sub-schema (properties, required fields and additionalProperties=false) in domain code/OpenAPI before enabling; no generic JSON text editor in production."
+        },
+        {
+          "name": "effectiveDate",
+          "label": "Effective date",
+          "required": true,
+          "type_ref": "date",
+          "schema": {
+            "type": "string",
+            "format": "date"
+          },
+          "widget": "date"
+        }
+      ],
+      "states": [
+        "STAGED",
+        "VALIDATED",
+        "REVIEW",
+        "POSTED"
+      ],
+      "actions": [
+        {
+          "action": "create",
+          "label": "Create",
+          "allowed_from": [
+            "NEW"
+          ],
+          "next_state": "STAGED",
+          "actors": [
+            "Administrator",
+            "Catalog Clerk",
+            "Finance",
+            "Accountant"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Upload isolated file and parse safely",
+          "input_fields": [
+            {
+              "name": "importType",
+              "label": "Import type",
+              "required": true,
+              "type_ref": "enum(PARTS/EMPLOYEES/OPENING_STOCK/OPENING_GL/AR/AP/ASSETS)",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "PARTS",
+                  "EMPLOYEES",
+                  "OPENING_STOCK",
+                  "OPENING_GL",
+                  "AR",
+                  "AP",
+                  "ASSETS"
+                ]
+              },
+              "widget": "select"
+            },
+            {
+              "name": "sourceFile",
+              "label": "Source file",
+              "required": true,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload"
+            },
+            {
+              "name": "mapping",
+              "label": "Mapping",
+              "required": true,
+              "type_ref": "json",
+              "schema": {
+                "type": "object",
+                "semantic": "versioned typed domain object; never arbitrary executable code"
+              },
+              "widget": "structured-editor",
+              "implementation_gate": "Define and validate closed typed sub-schema (properties, required fields and additionalProperties=false) in domain code/OpenAPI before enabling; no generic JSON text editor in production."
+            },
+            {
+              "name": "effectiveDate",
+              "label": "Effective date",
+              "required": true,
+              "type_ref": "date",
+              "schema": {
+                "type": "string",
+                "format": "date"
+              },
+              "widget": "date"
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "No direct SQL balance writes; formula injection safe export; deterministic row idempotency; opening stock and GL reconcile; failed rows explicit and no unreviewed partial result"
+          ]
+        },
+        {
+          "action": "edit-draft",
+          "label": "Save draft",
+          "allowed_from": [
+            "STAGED"
+          ],
+          "next_state": "STAGED",
+          "actors": [
+            "Administrator",
+            "Catalog Clerk",
+            "Finance",
+            "Accountant"
+          ],
+          "executor": "authenticated human",
+          "effect": "Update only draft fields with optimistic version; record change history; no posting.",
+          "input_fields": [
+            {
+              "name": "importType",
+              "label": "Import type",
+              "required": true,
+              "type_ref": "enum(PARTS/EMPLOYEES/OPENING_STOCK/OPENING_GL/AR/AP/ASSETS)",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "PARTS",
+                  "EMPLOYEES",
+                  "OPENING_STOCK",
+                  "OPENING_GL",
+                  "AR",
+                  "AP",
+                  "ASSETS"
+                ]
+              },
+              "widget": "select"
+            },
+            {
+              "name": "sourceFile",
+              "label": "Source file",
+              "required": true,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload"
+            },
+            {
+              "name": "mapping",
+              "label": "Mapping",
+              "required": true,
+              "type_ref": "json",
+              "schema": {
+                "type": "object",
+                "semantic": "versioned typed domain object; never arbitrary executable code"
+              },
+              "widget": "structured-editor",
+              "implementation_gate": "Define and validate closed typed sub-schema (properties, required fields and additionalProperties=false) in domain code/OpenAPI before enabling; no generic JSON text editor in production."
+            },
+            {
+              "name": "effectiveDate",
+              "label": "Effective date",
+              "required": true,
+              "type_ref": "date",
+              "schema": {
+                "type": "string",
+                "format": "date"
+              },
+              "widget": "date"
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key, payload hash and expected version",
+          "guards": [
+            "No direct SQL balance writes; formula injection safe export; deterministic row idempotency; opening stock and GL reconcile; failed rows explicit and no unreviewed partial result"
+          ]
+        },
+        {
+          "action": "validate",
+          "label": "Validate",
+          "allowed_from": [
+            "STAGED"
+          ],
+          "next_state": "VALIDATED",
+          "actors": [
+            "Administrator",
+            "Catalog Clerk",
+            "Finance",
+            "Accountant"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Show row errors duplicates and totals",
+          "input_fields": [
+            {
+              "name": "notes",
+              "label": "Notes",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "No direct SQL balance writes; formula injection safe export; deterministic row idempotency; opening stock and GL reconcile; failed rows explicit and no unreviewed partial result"
+          ]
+        },
+        {
+          "action": "submit",
+          "label": "Submit",
+          "allowed_from": [
+            "VALIDATED"
+          ],
+          "next_state": "REVIEW",
+          "actors": [
+            "Administrator",
+            "Catalog Clerk",
+            "Finance",
+            "Accountant"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Review dry-run diff and reconciliation",
+          "input_fields": [
+            {
+              "name": "notes",
+              "label": "Notes",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "No direct SQL balance writes; formula injection safe export; deterministic row idempotency; opening stock and GL reconcile; failed rows explicit and no unreviewed partial result"
+          ]
+        },
+        {
+          "action": "approve",
+          "label": "Approve",
+          "allowed_from": [
+            "REVIEW"
+          ],
+          "next_state": "POSTED",
+          "actors": [
+            "Owner",
+            "Stock Manager",
+            "Accountant"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Execute domain commands with checkpoints",
+          "input_fields": [
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "evidence",
+              "label": "Evidence",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "independent_review": true,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "No direct SQL balance writes; formula injection safe export; deterministic row idempotency; opening stock and GL reconcile; failed rows explicit and no unreviewed partial result"
+          ]
+        }
+      ],
+      "business_guards": [
+        "No direct SQL balance writes",
+        "formula injection safe export",
+        "deterministic row idempotency",
+        "opening stock and GL reconcile",
+        "failed rows explicit and no unreviewed partial result"
+      ],
+      "screen_ids": [
+        "M24-F01-L",
+        "M24-F01-D",
+        "M24-F01-A"
+      ],
+      "mobile": {
+        "mode": "read",
+        "route": "/(app)/system/import-batches",
+        "detail_route": "/(app)/system/import-batches/[id]",
+        "behavior": "Online scoped inquiry; heavy management edits on web; operational approvals online where authorized."
+      },
+      "data_contract": {
+        "ownership": "M24",
+        "storage": "Versioned domain aggregate or source-linked command record; persist only owning domain data; reuse baseline entity tables and migrations where already defined",
+        "common_columns": [
+          "id UUID",
+          "version BIGINT",
+          "business_id UUID",
+          "branch_id UUID where scoped",
+          "location_id UUID where scoped",
+          "created_by UUID",
+          "created_at TIMESTAMPTZ",
+          "updated_at TIMESTAMPTZ",
+          "state",
+          "correlation_id UUID"
+        ],
+        "fields": [
+          {
+            "name": "importType",
+            "label": "Import type",
+            "required": true,
+            "type_ref": "enum(PARTS/EMPLOYEES/OPENING_STOCK/OPENING_GL/AR/AP/ASSETS)",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "PARTS",
+                "EMPLOYEES",
+                "OPENING_STOCK",
+                "OPENING_GL",
+                "AR",
+                "AP",
+                "ASSETS"
+              ]
+            },
+            "widget": "select"
+          },
+          {
+            "name": "sourceFile",
+            "label": "Source file",
+            "required": true,
+            "type_ref": "attachment",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "semantic": "server-issued scanned attachment ID"
+            },
+            "widget": "secure-file-upload"
+          },
+          {
+            "name": "mapping",
+            "label": "Mapping",
+            "required": true,
+            "type_ref": "json",
+            "schema": {
+              "type": "object",
+              "semantic": "versioned typed domain object; never arbitrary executable code"
+            },
+            "widget": "structured-editor",
+            "implementation_gate": "Define and validate closed typed sub-schema (properties, required fields and additionalProperties=false) in domain code/OpenAPI before enabling; no generic JSON text editor in production."
+          },
+          {
+            "name": "effectiveDate",
+            "label": "Effective date",
+            "required": true,
+            "type_ref": "date",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "widget": "date"
+          }
+        ],
+        "constraints": [
+          "FKs for referenced domain IDs; validate same legal entity and authorized location",
+          "NOT NULL required fields (draft exceptions only as explicitly permitted)",
+          "UNIQUE business key per applicable domain; idempotency record unique on actor/device + key",
+          "Separate child line table for lines, indexed FK, exact decimal numeric; no arbitrary floating point",
+          "Posted facts append-only; projection rebuilt from source; versioned master data effective-dated",
+          "No direct SQL balance writes; formula injection safe export; deterministic row idempotency; opening stock and GL reconcile; failed rows explicit and no unreviewed partial result"
+        ]
+      },
+      "reports_and_links": [
+        "Import errors",
+        "opening reconciliation",
+        "backup/restore status",
+        "upgrade history",
+        "system health"
+      ],
+      "dependencies": [
+        "M01",
+        "M02",
+        "M03",
+        "M05",
+        "M17"
+      ],
+      "baseline_features_retained": [
+        "Setup wizard",
+        "configuration history",
+        "CSV/XLSX staging and preview",
+        "duplicates",
+        "opening balances",
+        "approval",
+        "health checks",
+        "encrypted backup",
+        "restore drill",
+        "upgrade/rollback",
+        "license entitlement",
+        "support access time-bound"
+      ]
+    },
+    {
+      "id": "M24-F02",
+      "module_id": "M24",
+      "resource": "backup-jobs",
+      "name": "Backup verification and restore exercises",
+      "primary_actors": [
+        "Administrator"
+      ],
+      "reviewers": [
+        "Owner",
+        "Auditor"
+      ],
+      "purpose": "Backup verification and restore exercises",
+      "web_route": "/system/backup-jobs",
+      "api_base": "/api/v1/system/backup-jobs",
+      "fields": [
+        {
+          "name": "kind",
+          "label": "Kind",
+          "required": true,
+          "type_ref": "enum(BACKUP/RESTORE_DRILL)",
+          "schema": {
+            "type": "string",
+            "enum": [
+              "BACKUP",
+              "RESTORE_DRILL"
+            ]
+          },
+          "widget": "select"
+        },
+        {
+          "name": "targetRef",
+          "label": "Target ref",
+          "required": true,
+          "type_ref": "s",
+          "schema": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "widget": "text"
+        },
+        {
+          "name": "backupId",
+          "label": "Backup id",
+          "required": false,
+          "type_ref": "ref",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "widget": "reference-picker"
+        },
+        {
+          "name": "reason",
+          "label": "Reason",
+          "required": true,
+          "type_ref": "s",
+          "schema": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "widget": "text"
+        },
+        {
+          "name": "evidence",
+          "label": "Evidence",
+          "required": false,
+          "type_ref": "attachment",
+          "schema": {
+            "type": "string",
+            "format": "uuid",
+            "semantic": "server-issued scanned attachment ID"
+          },
+          "widget": "secure-file-upload",
+          "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+        }
+      ],
+      "states": [
+        "QUEUED",
+        "REVIEW",
+        "CLOSED"
+      ],
+      "actions": [
+        {
+          "action": "create",
+          "label": "Create",
+          "allowed_from": [
+            "NEW"
+          ],
+          "next_state": "QUEUED",
+          "actors": [
+            "Administrator"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Schedule encrypted backup or isolated restore",
+          "input_fields": [
+            {
+              "name": "kind",
+              "label": "Kind",
+              "required": true,
+              "type_ref": "enum(BACKUP/RESTORE_DRILL)",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "BACKUP",
+                  "RESTORE_DRILL"
+                ]
+              },
+              "widget": "select"
+            },
+            {
+              "name": "targetRef",
+              "label": "Target ref",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "backupId",
+              "label": "Backup id",
+              "required": false,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "evidence",
+              "label": "Evidence",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "Restore drill isolated; production restore requires maintenance freeze and independent explicit approval; encrypted offsite retention; no credentials exposed"
+          ]
+        },
+        {
+          "action": "run",
+          "label": "Run",
+          "allowed_from": [
+            "QUEUED"
+          ],
+          "next_state": "REVIEW",
+          "actors": [
+            "Administrator"
+          ],
+          "executor": "authorized service job or verified internal handler",
+          "effect": "Collect checksums recoverability and restore metrics",
+          "input_fields": [
+            {
+              "name": "notes",
+              "label": "Notes",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "Restore drill isolated; production restore requires maintenance freeze and independent explicit approval; encrypted offsite retention; no credentials exposed"
+          ]
+        },
+        {
+          "action": "approve",
+          "label": "Approve",
+          "allowed_from": [
+            "REVIEW"
+          ],
+          "next_state": "CLOSED",
+          "actors": [
+            "Owner"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Record verified evidence and remediation",
+          "input_fields": [
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "evidence",
+              "label": "Evidence",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "independent_review": true,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "Restore drill isolated; production restore requires maintenance freeze and independent explicit approval; encrypted offsite retention; no credentials exposed"
+          ]
+        }
+      ],
+      "business_guards": [
+        "Restore drill isolated",
+        "production restore requires maintenance freeze and independent explicit approval",
+        "encrypted offsite retention",
+        "no credentials exposed"
+      ],
+      "screen_ids": [
+        "M24-F02-L",
+        "M24-F02-D",
+        "M24-F02-A"
+      ],
+      "mobile": {
+        "mode": "read",
+        "route": "/(app)/system/backup-jobs",
+        "detail_route": "/(app)/system/backup-jobs/[id]",
+        "behavior": "Online scoped inquiry; heavy management edits on web; operational approvals online where authorized."
+      },
+      "data_contract": {
+        "ownership": "M24",
+        "storage": "Versioned domain aggregate or source-linked command record; persist only owning domain data; reuse baseline entity tables and migrations where already defined",
+        "common_columns": [
+          "id UUID",
+          "version BIGINT",
+          "business_id UUID",
+          "branch_id UUID where scoped",
+          "location_id UUID where scoped",
+          "created_by UUID",
+          "created_at TIMESTAMPTZ",
+          "updated_at TIMESTAMPTZ",
+          "state",
+          "correlation_id UUID"
+        ],
+        "fields": [
+          {
+            "name": "kind",
+            "label": "Kind",
+            "required": true,
+            "type_ref": "enum(BACKUP/RESTORE_DRILL)",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "BACKUP",
+                "RESTORE_DRILL"
+              ]
+            },
+            "widget": "select"
+          },
+          {
+            "name": "targetRef",
+            "label": "Target ref",
+            "required": true,
+            "type_ref": "s",
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            },
+            "widget": "text"
+          },
+          {
+            "name": "backupId",
+            "label": "Backup id",
+            "required": false,
+            "type_ref": "ref",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "widget": "reference-picker"
+          },
+          {
+            "name": "reason",
+            "label": "Reason",
+            "required": true,
+            "type_ref": "s",
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            },
+            "widget": "text"
+          },
+          {
+            "name": "evidence",
+            "label": "Evidence",
+            "required": false,
+            "type_ref": "attachment",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "semantic": "server-issued scanned attachment ID"
+            },
+            "widget": "secure-file-upload",
+            "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+          }
+        ],
+        "constraints": [
+          "FKs for referenced domain IDs; validate same legal entity and authorized location",
+          "NOT NULL required fields (draft exceptions only as explicitly permitted)",
+          "UNIQUE business key per applicable domain; idempotency record unique on actor/device + key",
+          "Separate child line table for lines, indexed FK, exact decimal numeric; no arbitrary floating point",
+          "Posted facts append-only; projection rebuilt from source; versioned master data effective-dated",
+          "Restore drill isolated; production restore requires maintenance freeze and independent explicit approval; encrypted offsite retention; no credentials exposed"
+        ]
+      },
+      "reports_and_links": [
+        "Import errors",
+        "opening reconciliation",
+        "backup/restore status",
+        "upgrade history",
+        "system health"
+      ],
+      "dependencies": [
+        "M01",
+        "M02",
+        "M03",
+        "M05",
+        "M17"
+      ],
+      "baseline_features_retained": [
+        "Setup wizard",
+        "configuration history",
+        "CSV/XLSX staging and preview",
+        "duplicates",
+        "opening balances",
+        "approval",
+        "health checks",
+        "encrypted backup",
+        "restore drill",
+        "upgrade/rollback",
+        "license entitlement",
+        "support access time-bound"
+      ]
+    },
+    {
+      "id": "M24-F03",
+      "module_id": "M24",
+      "resource": "system-changes",
+      "name": "Upgrade configuration license and support access",
+      "primary_actors": [
+        "Administrator"
+      ],
+      "reviewers": [
+        "Owner"
+      ],
+      "purpose": "Upgrade configuration license and support access",
+      "web_route": "/system/system-changes",
+      "api_base": "/api/v1/system/system-changes",
+      "fields": [
+        {
+          "name": "changeType",
+          "label": "Change type",
+          "required": true,
+          "type_ref": "enum(UPGRADE/CONFIGURATION/LICENSE/SUPPORT)",
+          "schema": {
+            "type": "string",
+            "enum": [
+              "UPGRADE",
+              "CONFIGURATION",
+              "LICENSE",
+              "SUPPORT"
+            ]
+          },
+          "widget": "select"
+        },
+        {
+          "name": "targetVersion",
+          "label": "Target version",
+          "required": false,
+          "type_ref": "s",
+          "schema": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "widget": "text"
+        },
+        {
+          "name": "scope",
+          "label": "Scope",
+          "required": true,
+          "type_ref": "s",
+          "schema": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "widget": "text"
+        },
+        {
+          "name": "startsAt",
+          "label": "Starts at",
+          "required": true,
+          "type_ref": "dt",
+          "schema": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "widget": "datetime"
+        },
+        {
+          "name": "endsAt",
+          "label": "Ends at",
+          "required": false,
+          "type_ref": "dt",
+          "schema": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "widget": "datetime"
+        },
+        {
+          "name": "rollbackPlan",
+          "label": "Rollback plan",
+          "required": true,
+          "type_ref": "s",
+          "schema": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "widget": "text"
+        },
+        {
+          "name": "evidence",
+          "label": "Evidence",
+          "required": false,
+          "type_ref": "attachment",
+          "schema": {
+            "type": "string",
+            "format": "uuid",
+            "semantic": "server-issued scanned attachment ID"
+          },
+          "widget": "secure-file-upload",
+          "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+        }
+      ],
+      "states": [
+        "DRAFT",
+        "REVIEW",
+        "AUTHORIZED",
+        "EXECUTED",
+        "CLOSED"
+      ],
+      "actions": [
+        {
+          "action": "create",
+          "label": "Create",
+          "allowed_from": [
+            "NEW"
+          ],
+          "next_state": "DRAFT",
+          "actors": [
+            "Administrator"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Prepare change impact and rollback",
+          "input_fields": [
+            {
+              "name": "changeType",
+              "label": "Change type",
+              "required": true,
+              "type_ref": "enum(UPGRADE/CONFIGURATION/LICENSE/SUPPORT)",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "UPGRADE",
+                  "CONFIGURATION",
+                  "LICENSE",
+                  "SUPPORT"
+                ]
+              },
+              "widget": "select"
+            },
+            {
+              "name": "targetVersion",
+              "label": "Target version",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "scope",
+              "label": "Scope",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "startsAt",
+              "label": "Starts at",
+              "required": true,
+              "type_ref": "dt",
+              "schema": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "widget": "datetime"
+            },
+            {
+              "name": "endsAt",
+              "label": "Ends at",
+              "required": false,
+              "type_ref": "dt",
+              "schema": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "widget": "datetime"
+            },
+            {
+              "name": "rollbackPlan",
+              "label": "Rollback plan",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "evidence",
+              "label": "Evidence",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "Support least privilege time bound and audited; no license lockout of export/backup; failed migrations rollback or recovery plan; no remote access without approval"
+          ]
+        },
+        {
+          "action": "edit-draft",
+          "label": "Save draft",
+          "allowed_from": [
+            "DRAFT"
+          ],
+          "next_state": "DRAFT",
+          "actors": [
+            "Administrator"
+          ],
+          "executor": "authenticated human",
+          "effect": "Update only draft fields with optimistic version; record change history; no posting.",
+          "input_fields": [
+            {
+              "name": "changeType",
+              "label": "Change type",
+              "required": true,
+              "type_ref": "enum(UPGRADE/CONFIGURATION/LICENSE/SUPPORT)",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "UPGRADE",
+                  "CONFIGURATION",
+                  "LICENSE",
+                  "SUPPORT"
+                ]
+              },
+              "widget": "select"
+            },
+            {
+              "name": "targetVersion",
+              "label": "Target version",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "scope",
+              "label": "Scope",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "startsAt",
+              "label": "Starts at",
+              "required": true,
+              "type_ref": "dt",
+              "schema": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "widget": "datetime"
+            },
+            {
+              "name": "endsAt",
+              "label": "Ends at",
+              "required": false,
+              "type_ref": "dt",
+              "schema": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "widget": "datetime"
+            },
+            {
+              "name": "rollbackPlan",
+              "label": "Rollback plan",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "evidence",
+              "label": "Evidence",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key, payload hash and expected version",
+          "guards": [
+            "Support least privilege time bound and audited; no license lockout of export/backup; failed migrations rollback or recovery plan; no remote access without approval"
+          ]
+        },
+        {
+          "action": "submit",
+          "label": "Submit",
+          "allowed_from": [
+            "DRAFT"
+          ],
+          "next_state": "REVIEW",
+          "actors": [
+            "Administrator"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Verify backup and test evidence",
+          "input_fields": [
+            {
+              "name": "notes",
+              "label": "Notes",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "Support least privilege time bound and audited; no license lockout of export/backup; failed migrations rollback or recovery plan; no remote access without approval"
+          ]
+        },
+        {
+          "action": "approve",
+          "label": "Approve",
+          "allowed_from": [
+            "REVIEW"
+          ],
+          "next_state": "AUTHORIZED",
+          "actors": [
+            "Owner"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Schedule controlled change",
+          "input_fields": [
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "evidence",
+              "label": "Evidence",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "independent_review": true,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "Support least privilege time bound and audited; no license lockout of export/backup; failed migrations rollback or recovery plan; no remote access without approval"
+          ]
+        },
+        {
+          "action": "execute",
+          "label": "Execute",
+          "allowed_from": [
+            "AUTHORIZED"
+          ],
+          "next_state": "EXECUTED",
+          "actors": [
+            "Administrator"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Run approved change and smoke tests",
+          "input_fields": [
+            {
+              "name": "notes",
+              "label": "Notes",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "Support least privilege time bound and audited; no license lockout of export/backup; failed migrations rollback or recovery plan; no remote access without approval"
+          ]
+        },
+        {
+          "action": "close",
+          "label": "Close",
+          "allowed_from": [
+            "EXECUTED"
+          ],
+          "next_state": "CLOSED",
+          "actors": [
+            "Owner"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Record result and revoke temporary access",
+          "input_fields": [
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "evidence",
+              "label": "Evidence",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "independent_review": true,
+          "online_required": true,
+          "idempotency": "unique operation key plus payload hash, expected aggregate version; retries return original outcome",
+          "guards": [
+            "Support least privilege time bound and audited; no license lockout of export/backup; failed migrations rollback or recovery plan; no remote access without approval"
+          ]
+        }
+      ],
+      "business_guards": [
+        "Support least privilege time bound and audited",
+        "no license lockout of export/backup",
+        "failed migrations rollback or recovery plan",
+        "no remote access without approval"
+      ],
+      "screen_ids": [
+        "M24-F03-L",
+        "M24-F03-D",
+        "M24-F03-A"
+      ],
+      "mobile": {
+        "mode": "read",
+        "route": "/(app)/system/system-changes",
+        "detail_route": "/(app)/system/system-changes/[id]",
+        "behavior": "Online scoped inquiry; heavy management edits on web; operational approvals online where authorized."
+      },
+      "data_contract": {
+        "ownership": "M24",
+        "storage": "Versioned domain aggregate or source-linked command record; persist only owning domain data; reuse baseline entity tables and migrations where already defined",
+        "common_columns": [
+          "id UUID",
+          "version BIGINT",
+          "business_id UUID",
+          "branch_id UUID where scoped",
+          "location_id UUID where scoped",
+          "created_by UUID",
+          "created_at TIMESTAMPTZ",
+          "updated_at TIMESTAMPTZ",
+          "state",
+          "correlation_id UUID"
+        ],
+        "fields": [
+          {
+            "name": "changeType",
+            "label": "Change type",
+            "required": true,
+            "type_ref": "enum(UPGRADE/CONFIGURATION/LICENSE/SUPPORT)",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "UPGRADE",
+                "CONFIGURATION",
+                "LICENSE",
+                "SUPPORT"
+              ]
+            },
+            "widget": "select"
+          },
+          {
+            "name": "targetVersion",
+            "label": "Target version",
+            "required": false,
+            "type_ref": "s",
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            },
+            "widget": "text"
+          },
+          {
+            "name": "scope",
+            "label": "Scope",
+            "required": true,
+            "type_ref": "s",
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            },
+            "widget": "text"
+          },
+          {
+            "name": "startsAt",
+            "label": "Starts at",
+            "required": true,
+            "type_ref": "dt",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "widget": "datetime"
+          },
+          {
+            "name": "endsAt",
+            "label": "Ends at",
+            "required": false,
+            "type_ref": "dt",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "widget": "datetime"
+          },
+          {
+            "name": "rollbackPlan",
+            "label": "Rollback plan",
+            "required": true,
+            "type_ref": "s",
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            },
+            "widget": "text"
+          },
+          {
+            "name": "evidence",
+            "label": "Evidence",
+            "required": false,
+            "type_ref": "attachment",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "semantic": "server-issued scanned attachment ID"
+            },
+            "widget": "secure-file-upload",
+            "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+          }
+        ],
+        "constraints": [
+          "FKs for referenced domain IDs; validate same legal entity and authorized location",
+          "NOT NULL required fields (draft exceptions only as explicitly permitted)",
+          "UNIQUE business key per applicable domain; idempotency record unique on actor/device + key",
+          "Separate child line table for lines, indexed FK, exact decimal numeric; no arbitrary floating point",
+          "Posted facts append-only; projection rebuilt from source; versioned master data effective-dated",
+          "Support least privilege time bound and audited; no license lockout of export/backup; failed migrations rollback or recovery plan; no remote access without approval"
+        ]
+      },
+      "reports_and_links": [
+        "Import errors",
+        "opening reconciliation",
+        "backup/restore status",
+        "upgrade history",
+        "system health"
+      ],
+      "dependencies": [
+        "M01",
+        "M02",
+        "M03",
+        "M05",
+        "M17"
+      ],
+      "baseline_features_retained": [
+        "Setup wizard",
+        "configuration history",
+        "CSV/XLSX staging and preview",
+        "duplicates",
+        "opening balances",
+        "approval",
+        "health checks",
+        "encrypted backup",
+        "restore drill",
+        "upgrade/rollback",
+        "license entitlement",
+        "support access time-bound"
+      ]
+    },
+    {
+      "id": "M24-F04",
+      "module_id": "M24",
+      "resource": "health-checks",
+      "name": "Service health and capacity monitoring",
+      "primary_actors": [
+        "Administrator",
+        "Owner",
+        "Auditor"
+      ],
+      "reviewers": [],
+      "purpose": "Service health and capacity monitoring",
+      "web_route": "/system/health-checks",
+      "api_base": "/api/v1/system/health-checks",
+      "fields": [
+        {
+          "name": "component",
+          "label": "Component",
+          "required": false,
+          "type_ref": "s",
+          "schema": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "widget": "text"
+        },
+        {
+          "name": "fromDate",
+          "label": "From date",
+          "required": false,
+          "type_ref": "date",
+          "schema": {
+            "type": "string",
+            "format": "date"
+          },
+          "widget": "date"
+        },
+        {
+          "name": "toDate",
+          "label": "To date",
+          "required": false,
+          "type_ref": "date",
+          "schema": {
+            "type": "string",
+            "format": "date"
+          },
+          "widget": "date"
+        }
+      ],
+      "states": [
+        "VIEW"
+      ],
+      "actions": [
+        {
+          "action": "query",
+          "label": "Query",
+          "allowed_from": [
+            "ANY_AUTHORIZED"
+          ],
+          "next_state": "VIEW",
+          "actors": [
+            "Administrator",
+            "Owner",
+            "Auditor"
+          ],
+          "executor": "authenticated human or scoped query",
+          "effect": "Display database app storage queues jobs backup health and alert history",
+          "input_fields": [
+            {
+              "name": "component",
+              "label": "Component",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "fromDate",
+              "label": "From date",
+              "required": false,
+              "type_ref": "date",
+              "schema": {
+                "type": "string",
+                "format": "date"
+              },
+              "widget": "date"
+            },
+            {
+              "name": "toDate",
+              "label": "To date",
+              "required": false,
+              "type_ref": "date",
+              "schema": {
+                "type": "string",
+                "format": "date"
+              },
+              "widget": "date"
+            }
+          ],
+          "independent_review": false,
+          "online_required": true,
+          "idempotency": "Read only; stable cursor and as-of watermark",
+          "guards": [
+            "No secrets or stack traces to business users; distinguish unavailable and unknown; operational metrics separate from financial audit"
+          ]
+        }
+      ],
+      "business_guards": [
+        "No secrets or stack traces to business users",
+        "distinguish unavailable and unknown",
+        "operational metrics separate from financial audit"
+      ],
+      "screen_ids": [
+        "M24-F04-L",
+        "M24-F04-D"
+      ],
+      "mobile": {
+        "mode": "read",
+        "route": "/(app)/system/health-checks",
+        "detail_route": "/(app)/system/health-checks/[id]",
+        "behavior": "Online scoped inquiry; heavy management edits on web; operational approvals online where authorized."
+      },
+      "data_contract": {
+        "ownership": "M24",
+        "storage": "Read projection from owning domain; no independent balance or transaction table",
+        "common_columns": [
+          "id UUID",
+          "version BIGINT",
+          "business_id UUID",
+          "branch_id UUID where scoped",
+          "location_id UUID where scoped",
+          "created_by UUID",
+          "created_at TIMESTAMPTZ",
+          "updated_at TIMESTAMPTZ",
+          "state",
+          "correlation_id UUID"
+        ],
+        "fields": [
+          {
+            "name": "component",
+            "label": "Component",
+            "required": false,
+            "type_ref": "s",
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            },
+            "widget": "text"
+          },
+          {
+            "name": "fromDate",
+            "label": "From date",
+            "required": false,
+            "type_ref": "date",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "widget": "date"
+          },
+          {
+            "name": "toDate",
+            "label": "To date",
+            "required": false,
+            "type_ref": "date",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "widget": "date"
+          }
+        ],
+        "constraints": [
+          "FKs for referenced domain IDs; validate same legal entity and authorized location",
+          "NOT NULL required fields (draft exceptions only as explicitly permitted)",
+          "UNIQUE business key per applicable domain; idempotency record unique on actor/device + key",
+          "Separate child line table for lines, indexed FK, exact decimal numeric; no arbitrary floating point",
+          "Posted facts append-only; projection rebuilt from source; versioned master data effective-dated",
+          "No secrets or stack traces to business users; distinguish unavailable and unknown; operational metrics separate from financial audit"
+        ]
+      },
+      "reports_and_links": [
+        "Import errors",
+        "opening reconciliation",
+        "backup/restore status",
+        "upgrade history",
+        "system health"
+      ],
+      "dependencies": [
+        "M01",
+        "M02",
+        "M03",
+        "M05",
+        "M17"
+      ],
+      "baseline_features_retained": [
+        "Setup wizard",
+        "configuration history",
+        "CSV/XLSX staging and preview",
+        "duplicates",
+        "opening balances",
+        "approval",
+        "health checks",
+        "encrypted backup",
+        "restore drill",
+        "upgrade/rollback",
+        "license entitlement",
+        "support access time-bound"
+      ]
+    }
+  ],
+  "screens": [
+    {
+      "module_id": "M24",
+      "feature_id": "M24-F01",
+      "title": "Staged CSV XLSX and opening balance import",
+      "icon": "Settings",
+      "roles": [
+        "Administrator",
+        "Catalog Clerk",
+        "Finance",
+        "Accountant",
+        "Owner",
+        "Stock Manager"
+      ],
+      "scope": "company/branch/location/self plus field ACL and server permittedActions",
+      "state_contract": "UX-STATE-01",
+      "accessibility": "UX-A11Y-01",
+      "mobile_mode": "read",
+      "id": "M24-F01-L",
+      "type": "list_or_inquiry",
+      "route": "/system/import-batches",
+      "layout": "UX-LIST-01",
+      "columns": [
+        {
+          "field": "reference",
+          "label": "Reference",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "importType",
+          "label": "Import type",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "sourceName",
+          "label": "Source name",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "rowCount",
+          "label": "Row count",
+          "align": "right",
+          "sortable": true,
+          "mobile_priority": false,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "status",
+          "label": "Status",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        }
+      ],
+      "filters": [
+        {
+          "field": "importType",
+          "control": "typed picker from domain schema",
+          "server_side": true
+        },
+        {
+          "field": "status",
+          "control": "typed picker from domain schema",
+          "server_side": true
+        }
+      ],
+      "primary_action": "create",
+      "row_action": "Open detail if allowed",
+      "empty_copy": "No records match your filters. Clear filters or start an authorized action.",
+      "default_page_size": 25,
+      "sort": "stable domain timestamp desc then ID; master data label asc then ID"
+    },
+    {
+      "module_id": "M24",
+      "feature_id": "M24-F01",
+      "title": "Staged CSV XLSX and opening balance import",
+      "icon": "Settings",
+      "roles": [
+        "Administrator",
+        "Catalog Clerk",
+        "Finance",
+        "Accountant",
+        "Owner",
+        "Stock Manager"
+      ],
+      "scope": "company/branch/location/self plus field ACL and server permittedActions",
+      "state_contract": "UX-STATE-01",
+      "accessibility": "UX-A11Y-01",
+      "mobile_mode": "read",
+      "id": "M24-F01-D",
+      "type": "detail",
+      "route": "/system/import-batches/:id",
+      "layout": "UX-DETAIL-01",
+      "header_fields": [
+        "reference",
+        "importType",
+        "sourceName",
+        "status"
+      ],
+      "tabs": [
+        {
+          "label": "Overview",
+          "fields": [
+            "importType",
+            "sourceFile",
+            "mapping",
+            "effectiveDate",
+            "reference",
+            "importType",
+            "sourceName",
+            "rowCount",
+            "status"
+          ]
+        },
+        {
+          "label": "History",
+          "content": "Scoped audit and state timeline; before/after redacted"
+        },
+        {
+          "label": "Related records",
+          "content": "Authorized linked source documents, approvals, postings and exceptions"
+        }
+      ],
+      "actions": [
+        "edit-draft",
+        "validate",
+        "submit",
+        "approve"
+      ],
+      "read_only": false
+    },
+    {
+      "module_id": "M24",
+      "feature_id": "M24-F01",
+      "title": "Staged CSV XLSX and opening balance import",
+      "icon": "Settings",
+      "roles": [
+        "Administrator",
+        "Catalog Clerk",
+        "Finance",
+        "Accountant",
+        "Owner",
+        "Stock Manager"
+      ],
+      "scope": "company/branch/location/self plus field ACL and server permittedActions",
+      "state_contract": "UX-STATE-01",
+      "accessibility": "UX-A11Y-01",
+      "mobile_mode": "read",
+      "id": "M24-F01-A",
+      "type": "action_form",
+      "route": "/system/import-batches/:id/actions/:action",
+      "create_route": "/system/import-batches/new",
+      "layout": "UX-FORM-01",
+      "forms": [
+        {
+          "action": "create",
+          "fields": [
+            {
+              "name": "importType",
+              "label": "Import type",
+              "required": true,
+              "type_ref": "enum(PARTS/EMPLOYEES/OPENING_STOCK/OPENING_GL/AR/AP/ASSETS)",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "PARTS",
+                  "EMPLOYEES",
+                  "OPENING_STOCK",
+                  "OPENING_GL",
+                  "AR",
+                  "AP",
+                  "ASSETS"
+                ]
+              },
+              "widget": "select"
+            },
+            {
+              "name": "sourceFile",
+              "label": "Source file",
+              "required": true,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload"
+            },
+            {
+              "name": "mapping",
+              "label": "Mapping",
+              "required": true,
+              "type_ref": "json",
+              "schema": {
+                "type": "object",
+                "semantic": "versioned typed domain object; never arbitrary executable code"
+              },
+              "widget": "structured-editor",
+              "implementation_gate": "Define and validate closed typed sub-schema (properties, required fields and additionalProperties=false) in domain code/OpenAPI before enabling; no generic JSON text editor in production."
+            },
+            {
+              "name": "effectiveDate",
+              "label": "Effective date",
+              "required": true,
+              "type_ref": "date",
+              "schema": {
+                "type": "string",
+                "format": "date"
+              },
+              "widget": "date"
+            }
+          ],
+          "confirmation": "inline preview and validation"
+        },
+        {
+          "action": "edit-draft",
+          "fields": [
+            {
+              "name": "importType",
+              "label": "Import type",
+              "required": true,
+              "type_ref": "enum(PARTS/EMPLOYEES/OPENING_STOCK/OPENING_GL/AR/AP/ASSETS)",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "PARTS",
+                  "EMPLOYEES",
+                  "OPENING_STOCK",
+                  "OPENING_GL",
+                  "AR",
+                  "AP",
+                  "ASSETS"
+                ]
+              },
+              "widget": "select"
+            },
+            {
+              "name": "sourceFile",
+              "label": "Source file",
+              "required": true,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload"
+            },
+            {
+              "name": "mapping",
+              "label": "Mapping",
+              "required": true,
+              "type_ref": "json",
+              "schema": {
+                "type": "object",
+                "semantic": "versioned typed domain object; never arbitrary executable code"
+              },
+              "widget": "structured-editor",
+              "implementation_gate": "Define and validate closed typed sub-schema (properties, required fields and additionalProperties=false) in domain code/OpenAPI before enabling; no generic JSON text editor in production."
+            },
+            {
+              "name": "effectiveDate",
+              "label": "Effective date",
+              "required": true,
+              "type_ref": "date",
+              "schema": {
+                "type": "string",
+                "format": "date"
+              },
+              "widget": "date"
+            }
+          ],
+          "confirmation": "inline preview and validation"
+        },
+        {
+          "action": "validate",
+          "fields": [
+            {
+              "name": "notes",
+              "label": "Notes",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "confirmation": "inline preview and validation"
+        },
+        {
+          "action": "submit",
+          "fields": [
+            {
+              "name": "notes",
+              "label": "Notes",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "confirmation": "inline preview and validation"
+        },
+        {
+          "action": "approve",
+          "fields": [
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "evidence",
+              "label": "Evidence",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "confirmation": "UX-CONFIRM-01"
+        }
+      ],
+      "footer": [
+        "Cancel",
+        "Save draft where allowed",
+        "Submit named action"
+      ],
+      "no_optimistic_success": true
+    },
+    {
+      "module_id": "M24",
+      "feature_id": "M24-F02",
+      "title": "Backup verification and restore exercises",
+      "icon": "Settings",
+      "roles": [
+        "Administrator",
+        "Owner",
+        "Auditor"
+      ],
+      "scope": "company/branch/location/self plus field ACL and server permittedActions",
+      "state_contract": "UX-STATE-01",
+      "accessibility": "UX-A11Y-01",
+      "mobile_mode": "read",
+      "id": "M24-F02-L",
+      "type": "list_or_inquiry",
+      "route": "/system/backup-jobs",
+      "layout": "UX-LIST-01",
+      "columns": [
+        {
+          "field": "kind",
+          "label": "Kind",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "targetRef",
+          "label": "Target ref",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "startedAt",
+          "label": "Started at",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "status",
+          "label": "Status",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        }
+      ],
+      "filters": [
+        {
+          "field": "kind",
+          "control": "typed picker from domain schema",
+          "server_side": true
+        },
+        {
+          "field": "status",
+          "control": "typed picker from domain schema",
+          "server_side": true
+        }
+      ],
+      "primary_action": "create",
+      "row_action": "Open detail if allowed",
+      "empty_copy": "No records match your filters. Clear filters or start an authorized action.",
+      "default_page_size": 25,
+      "sort": "stable domain timestamp desc then ID; master data label asc then ID"
+    },
+    {
+      "module_id": "M24",
+      "feature_id": "M24-F02",
+      "title": "Backup verification and restore exercises",
+      "icon": "Settings",
+      "roles": [
+        "Administrator",
+        "Owner",
+        "Auditor"
+      ],
+      "scope": "company/branch/location/self plus field ACL and server permittedActions",
+      "state_contract": "UX-STATE-01",
+      "accessibility": "UX-A11Y-01",
+      "mobile_mode": "read",
+      "id": "M24-F02-D",
+      "type": "detail",
+      "route": "/system/backup-jobs/:id",
+      "layout": "UX-DETAIL-01",
+      "header_fields": [
+        "kind",
+        "targetRef",
+        "startedAt",
+        "status"
+      ],
+      "tabs": [
+        {
+          "label": "Overview",
+          "fields": [
+            "kind",
+            "targetRef",
+            "backupId",
+            "reason",
+            "evidence",
+            "kind",
+            "targetRef",
+            "startedAt",
+            "status"
+          ]
+        },
+        {
+          "label": "History",
+          "content": "Scoped audit and state timeline; before/after redacted"
+        },
+        {
+          "label": "Related records",
+          "content": "Authorized linked source documents, approvals, postings and exceptions"
+        }
+      ],
+      "actions": [
+        "run",
+        "approve"
+      ],
+      "read_only": false
+    },
+    {
+      "module_id": "M24",
+      "feature_id": "M24-F02",
+      "title": "Backup verification and restore exercises",
+      "icon": "Settings",
+      "roles": [
+        "Administrator",
+        "Owner",
+        "Auditor"
+      ],
+      "scope": "company/branch/location/self plus field ACL and server permittedActions",
+      "state_contract": "UX-STATE-01",
+      "accessibility": "UX-A11Y-01",
+      "mobile_mode": "read",
+      "id": "M24-F02-A",
+      "type": "action_form",
+      "route": "/system/backup-jobs/:id/actions/:action",
+      "create_route": "/system/backup-jobs/new",
+      "layout": "UX-FORM-01",
+      "forms": [
+        {
+          "action": "create",
+          "fields": [
+            {
+              "name": "kind",
+              "label": "Kind",
+              "required": true,
+              "type_ref": "enum(BACKUP/RESTORE_DRILL)",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "BACKUP",
+                  "RESTORE_DRILL"
+                ]
+              },
+              "widget": "select"
+            },
+            {
+              "name": "targetRef",
+              "label": "Target ref",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "backupId",
+              "label": "Backup id",
+              "required": false,
+              "type_ref": "ref",
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "widget": "reference-picker"
+            },
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "evidence",
+              "label": "Evidence",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "confirmation": "inline preview and validation"
+        },
+        {
+          "action": "approve",
+          "fields": [
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "evidence",
+              "label": "Evidence",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "confirmation": "UX-CONFIRM-01"
+        }
+      ],
+      "footer": [
+        "Cancel",
+        "Save draft where allowed",
+        "Submit named action"
+      ],
+      "no_optimistic_success": true
+    },
+    {
+      "module_id": "M24",
+      "feature_id": "M24-F03",
+      "title": "Upgrade configuration license and support access",
+      "icon": "Settings",
+      "roles": [
+        "Administrator",
+        "Owner"
+      ],
+      "scope": "company/branch/location/self plus field ACL and server permittedActions",
+      "state_contract": "UX-STATE-01",
+      "accessibility": "UX-A11Y-01",
+      "mobile_mode": "read",
+      "id": "M24-F03-L",
+      "type": "list_or_inquiry",
+      "route": "/system/system-changes",
+      "layout": "UX-LIST-01",
+      "columns": [
+        {
+          "field": "changeType",
+          "label": "Change type",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "targetVersion",
+          "label": "Target version",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "startsAt",
+          "label": "Starts at",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "status",
+          "label": "Status",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        }
+      ],
+      "filters": [
+        {
+          "field": "changeType",
+          "control": "typed picker from domain schema",
+          "server_side": true
+        },
+        {
+          "field": "status",
+          "control": "typed picker from domain schema",
+          "server_side": true
+        }
+      ],
+      "primary_action": "create",
+      "row_action": "Open detail if allowed",
+      "empty_copy": "No records match your filters. Clear filters or start an authorized action.",
+      "default_page_size": 25,
+      "sort": "stable domain timestamp desc then ID; master data label asc then ID"
+    },
+    {
+      "module_id": "M24",
+      "feature_id": "M24-F03",
+      "title": "Upgrade configuration license and support access",
+      "icon": "Settings",
+      "roles": [
+        "Administrator",
+        "Owner"
+      ],
+      "scope": "company/branch/location/self plus field ACL and server permittedActions",
+      "state_contract": "UX-STATE-01",
+      "accessibility": "UX-A11Y-01",
+      "mobile_mode": "read",
+      "id": "M24-F03-D",
+      "type": "detail",
+      "route": "/system/system-changes/:id",
+      "layout": "UX-DETAIL-01",
+      "header_fields": [
+        "changeType",
+        "targetVersion",
+        "startsAt",
+        "status"
+      ],
+      "tabs": [
+        {
+          "label": "Overview",
+          "fields": [
+            "changeType",
+            "targetVersion",
+            "scope",
+            "startsAt",
+            "endsAt",
+            "rollbackPlan",
+            "evidence",
+            "changeType",
+            "targetVersion",
+            "startsAt",
+            "status"
+          ]
+        },
+        {
+          "label": "History",
+          "content": "Scoped audit and state timeline; before/after redacted"
+        },
+        {
+          "label": "Related records",
+          "content": "Authorized linked source documents, approvals, postings and exceptions"
+        }
+      ],
+      "actions": [
+        "edit-draft",
+        "submit",
+        "approve",
+        "execute",
+        "close"
+      ],
+      "read_only": false
+    },
+    {
+      "module_id": "M24",
+      "feature_id": "M24-F03",
+      "title": "Upgrade configuration license and support access",
+      "icon": "Settings",
+      "roles": [
+        "Administrator",
+        "Owner"
+      ],
+      "scope": "company/branch/location/self plus field ACL and server permittedActions",
+      "state_contract": "UX-STATE-01",
+      "accessibility": "UX-A11Y-01",
+      "mobile_mode": "read",
+      "id": "M24-F03-A",
+      "type": "action_form",
+      "route": "/system/system-changes/:id/actions/:action",
+      "create_route": "/system/system-changes/new",
+      "layout": "UX-FORM-01",
+      "forms": [
+        {
+          "action": "create",
+          "fields": [
+            {
+              "name": "changeType",
+              "label": "Change type",
+              "required": true,
+              "type_ref": "enum(UPGRADE/CONFIGURATION/LICENSE/SUPPORT)",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "UPGRADE",
+                  "CONFIGURATION",
+                  "LICENSE",
+                  "SUPPORT"
+                ]
+              },
+              "widget": "select"
+            },
+            {
+              "name": "targetVersion",
+              "label": "Target version",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "scope",
+              "label": "Scope",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "startsAt",
+              "label": "Starts at",
+              "required": true,
+              "type_ref": "dt",
+              "schema": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "widget": "datetime"
+            },
+            {
+              "name": "endsAt",
+              "label": "Ends at",
+              "required": false,
+              "type_ref": "dt",
+              "schema": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "widget": "datetime"
+            },
+            {
+              "name": "rollbackPlan",
+              "label": "Rollback plan",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "evidence",
+              "label": "Evidence",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "confirmation": "inline preview and validation"
+        },
+        {
+          "action": "edit-draft",
+          "fields": [
+            {
+              "name": "changeType",
+              "label": "Change type",
+              "required": true,
+              "type_ref": "enum(UPGRADE/CONFIGURATION/LICENSE/SUPPORT)",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "UPGRADE",
+                  "CONFIGURATION",
+                  "LICENSE",
+                  "SUPPORT"
+                ]
+              },
+              "widget": "select"
+            },
+            {
+              "name": "targetVersion",
+              "label": "Target version",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "scope",
+              "label": "Scope",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "startsAt",
+              "label": "Starts at",
+              "required": true,
+              "type_ref": "dt",
+              "schema": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "widget": "datetime"
+            },
+            {
+              "name": "endsAt",
+              "label": "Ends at",
+              "required": false,
+              "type_ref": "dt",
+              "schema": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "widget": "datetime"
+            },
+            {
+              "name": "rollbackPlan",
+              "label": "Rollback plan",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "evidence",
+              "label": "Evidence",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "confirmation": "inline preview and validation"
+        },
+        {
+          "action": "submit",
+          "fields": [
+            {
+              "name": "notes",
+              "label": "Notes",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "confirmation": "inline preview and validation"
+        },
+        {
+          "action": "approve",
+          "fields": [
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "evidence",
+              "label": "Evidence",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "confirmation": "UX-CONFIRM-01"
+        },
+        {
+          "action": "execute",
+          "fields": [
+            {
+              "name": "notes",
+              "label": "Notes",
+              "required": false,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            }
+          ],
+          "confirmation": "UX-CONFIRM-01"
+        },
+        {
+          "action": "close",
+          "fields": [
+            {
+              "name": "reason",
+              "label": "Reason",
+              "required": true,
+              "type_ref": "s",
+              "schema": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "widget": "text"
+            },
+            {
+              "name": "evidence",
+              "label": "Evidence",
+              "required": false,
+              "type_ref": "attachment",
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "semantic": "server-issued scanned attachment ID"
+              },
+              "widget": "secure-file-upload",
+              "privacy": "Purpose-scoped, redact where unauthorized; never log raw sensitive content."
+            }
+          ],
+          "confirmation": "UX-CONFIRM-01"
+        }
+      ],
+      "footer": [
+        "Cancel",
+        "Save draft where allowed",
+        "Submit named action"
+      ],
+      "no_optimistic_success": true
+    },
+    {
+      "module_id": "M24",
+      "feature_id": "M24-F04",
+      "title": "Service health and capacity monitoring",
+      "icon": "Settings",
+      "roles": [
+        "Administrator",
+        "Owner",
+        "Auditor"
+      ],
+      "scope": "company/branch/location/self plus field ACL and server permittedActions",
+      "state_contract": "UX-STATE-01",
+      "accessibility": "UX-A11Y-01",
+      "mobile_mode": "read",
+      "id": "M24-F04-L",
+      "type": "list_or_inquiry",
+      "route": "/system/health-checks",
+      "layout": "UX-LIST-01",
+      "columns": [
+        {
+          "field": "component",
+          "label": "Component",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "lastCheckAt",
+          "label": "Last check at",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "result",
+          "label": "Result",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "latency",
+          "label": "Latency",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": false,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        },
+        {
+          "field": "status",
+          "label": "Status",
+          "align": "left",
+          "sortable": true,
+          "mobile_priority": true,
+          "format": "scoped reference label or localized typed value; money XAF tabular, ISO dates rendered local, state translated",
+          "read_only": true
+        }
+      ],
+      "filters": [
+        {
+          "field": "component",
+          "control": "typed picker from domain schema",
+          "server_side": true
+        },
+        {
+          "field": "status",
+          "control": "typed picker from domain schema",
+          "server_side": true
+        }
+      ],
+      "primary_action": null,
+      "row_action": "Open detail if allowed",
+      "empty_copy": "No records match your filters. Clear filters or start an authorized action.",
+      "default_page_size": 25,
+      "sort": "stable domain timestamp desc then ID; master data label asc then ID"
+    },
+    {
+      "module_id": "M24",
+      "feature_id": "M24-F04",
+      "title": "Service health and capacity monitoring",
+      "icon": "Settings",
+      "roles": [
+        "Administrator",
+        "Owner",
+        "Auditor"
+      ],
+      "scope": "company/branch/location/self plus field ACL and server permittedActions",
+      "state_contract": "UX-STATE-01",
+      "accessibility": "UX-A11Y-01",
+      "mobile_mode": "read",
+      "id": "M24-F04-D",
+      "type": "detail",
+      "route": "/system/health-checks/:id",
+      "layout": "UX-DETAIL-01",
+      "header_fields": [
+        "component",
+        "lastCheckAt",
+        "result",
+        "status"
+      ],
+      "tabs": [
+        {
+          "label": "Overview",
+          "fields": [
+            "component",
+            "fromDate",
+            "toDate",
+            "component",
+            "lastCheckAt",
+            "result",
+            "latency",
+            "status"
+          ]
+        },
+        {
+          "label": "History",
+          "content": "Scoped audit and state timeline; before/after redacted"
+        },
+        {
+          "label": "Related records",
+          "content": "Authorized linked source documents, approvals, postings and exceptions"
+        }
+      ],
+      "actions": [],
+      "read_only": true
+    }
+  ],
+  "api_operations": [
+    {
+      "feature_id": "M24-F01",
+      "method": "GET",
+      "path": "/api/v1/system/import-batches",
+      "permission": "import-batches:read",
+      "roles": [
+        "Administrator",
+        "Catalog Clerk",
+        "Finance",
+        "Accountant",
+        "Owner",
+        "Stock Manager"
+      ],
+      "query": [
+        "importType",
+        "status",
+        "q",
+        "cursor",
+        "limit",
+        "sort",
+        "asOf"
+      ],
+      "response": "Page<ScopedSummary>; items, nextCursor, asOf, scope, freshness, allowedActions",
+      "errors": [
+        401,
+        403,
+        422,
+        429,
+        503
+      ]
+    },
+    {
+      "feature_id": "M24-F01",
+      "method": "GET",
+      "path": "/api/v1/system/import-batches/{id}",
+      "permission": "import-batches:read",
+      "roles": [
+        "Administrator",
+        "Catalog Clerk",
+        "Finance",
+        "Accountant",
+        "Owner",
+        "Stock Manager"
+      ],
+      "response": "ScopedDetail; id, version, state, authorized fields, links, allowedActions, freshness",
+      "errors": [
+        401,
+        403,
+        404,
+        429,
+        503
+      ]
+    },
+    {
+      "feature_id": "M24-F01",
+      "method": "POST",
+      "path": "/api/v1/system/import-batches",
+      "action": "create",
+      "permission": "import-batches:create",
+      "roles": [
+        "Administrator",
+        "Catalog Clerk",
+        "Finance",
+        "Accountant"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "importType": {
+            "type": "string",
+            "enum": [
+              "PARTS",
+              "EMPLOYEES",
+              "OPENING_STOCK",
+              "OPENING_GL",
+              "AR",
+              "AP",
+              "ASSETS"
+            ]
+          },
+          "sourceFile": {
+            "type": "string",
+            "format": "uuid",
+            "semantic": "server-issued scanned attachment ID"
+          },
+          "mapping": {
+            "type": "object",
+            "semantic": "versioned typed domain object; never arbitrary executable code"
+          },
+          "effectiveDate": {
+            "type": "string",
+            "format": "date"
+          }
+        },
+        "required": [
+          "importType",
+          "sourceFile",
+          "mapping",
+          "effectiveDate"
+        ],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "NEW"
+        ],
+        "to": "STAGED"
+      },
+      "preconditions": [
+        "No direct SQL balance writes; formula injection safe export; deterministic row idempotency; opening stock and GL reconcile; failed rows explicit and no unreviewed partial result"
+      ],
+      "independent_review": false
+    },
+    {
+      "feature_id": "M24-F01",
+      "method": "POST",
+      "path": "/api/v1/system/import-batches/{id}/actions/edit-draft",
+      "action": "edit-draft",
+      "permission": "import-batches:edit-draft",
+      "roles": [
+        "Administrator",
+        "Catalog Clerk",
+        "Finance",
+        "Accountant"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "importType": {
+            "type": "string",
+            "enum": [
+              "PARTS",
+              "EMPLOYEES",
+              "OPENING_STOCK",
+              "OPENING_GL",
+              "AR",
+              "AP",
+              "ASSETS"
+            ]
+          },
+          "sourceFile": {
+            "type": "string",
+            "format": "uuid",
+            "semantic": "server-issued scanned attachment ID"
+          },
+          "mapping": {
+            "type": "object",
+            "semantic": "versioned typed domain object; never arbitrary executable code"
+          },
+          "effectiveDate": {
+            "type": "string",
+            "format": "date"
+          }
+        },
+        "required": [
+          "importType",
+          "sourceFile",
+          "mapping",
+          "effectiveDate"
+        ],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "STAGED"
+        ],
+        "to": "STAGED"
+      },
+      "preconditions": [
+        "No direct SQL balance writes; formula injection safe export; deterministic row idempotency; opening stock and GL reconcile; failed rows explicit and no unreviewed partial result"
+      ],
+      "independent_review": false
+    },
+    {
+      "feature_id": "M24-F01",
+      "method": "POST",
+      "path": "/api/v1/system/import-batches/{id}/actions/validate",
+      "action": "validate",
+      "permission": "import-batches:validate",
+      "roles": [
+        "Administrator",
+        "Catalog Clerk",
+        "Finance",
+        "Accountant"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "notes": {
+            "type": "string",
+            "maxLength": 255
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "STAGED"
+        ],
+        "to": "VALIDATED"
+      },
+      "preconditions": [
+        "No direct SQL balance writes; formula injection safe export; deterministic row idempotency; opening stock and GL reconcile; failed rows explicit and no unreviewed partial result"
+      ],
+      "independent_review": false
+    },
+    {
+      "feature_id": "M24-F01",
+      "method": "POST",
+      "path": "/api/v1/system/import-batches/{id}/actions/submit",
+      "action": "submit",
+      "permission": "import-batches:submit",
+      "roles": [
+        "Administrator",
+        "Catalog Clerk",
+        "Finance",
+        "Accountant"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "notes": {
+            "type": "string",
+            "maxLength": 255
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "VALIDATED"
+        ],
+        "to": "REVIEW"
+      },
+      "preconditions": [
+        "No direct SQL balance writes; formula injection safe export; deterministic row idempotency; opening stock and GL reconcile; failed rows explicit and no unreviewed partial result"
+      ],
+      "independent_review": false
+    },
+    {
+      "feature_id": "M24-F01",
+      "method": "POST",
+      "path": "/api/v1/system/import-batches/{id}/actions/approve",
+      "action": "approve",
+      "permission": "import-batches:approve",
+      "roles": [
+        "Owner",
+        "Stock Manager",
+        "Accountant"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "evidence": {
+            "type": "string",
+            "format": "uuid",
+            "semantic": "server-issued scanned attachment ID"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "REVIEW"
+        ],
+        "to": "POSTED"
+      },
+      "preconditions": [
+        "No direct SQL balance writes; formula injection safe export; deterministic row idempotency; opening stock and GL reconcile; failed rows explicit and no unreviewed partial result"
+      ],
+      "independent_review": true
+    },
+    {
+      "feature_id": "M24-F02",
+      "method": "GET",
+      "path": "/api/v1/system/backup-jobs",
+      "permission": "backup-jobs:read",
+      "roles": [
+        "Administrator",
+        "Owner",
+        "Auditor"
+      ],
+      "query": [
+        "kind",
+        "status",
+        "q",
+        "cursor",
+        "limit",
+        "sort",
+        "asOf"
+      ],
+      "response": "Page<ScopedSummary>; items, nextCursor, asOf, scope, freshness, allowedActions",
+      "errors": [
+        401,
+        403,
+        422,
+        429,
+        503
+      ]
+    },
+    {
+      "feature_id": "M24-F02",
+      "method": "GET",
+      "path": "/api/v1/system/backup-jobs/{id}",
+      "permission": "backup-jobs:read",
+      "roles": [
+        "Administrator",
+        "Owner",
+        "Auditor"
+      ],
+      "response": "ScopedDetail; id, version, state, authorized fields, links, allowedActions, freshness",
+      "errors": [
+        401,
+        403,
+        404,
+        429,
+        503
+      ]
+    },
+    {
+      "feature_id": "M24-F02",
+      "method": "POST",
+      "path": "/api/v1/system/backup-jobs",
+      "action": "create",
+      "permission": "backup-jobs:create",
+      "roles": [
+        "Administrator"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "BACKUP",
+              "RESTORE_DRILL"
+            ]
+          },
+          "targetRef": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "backupId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "evidence": {
+            "type": "string",
+            "format": "uuid",
+            "semantic": "server-issued scanned attachment ID"
+          }
+        },
+        "required": [
+          "kind",
+          "targetRef",
+          "reason"
+        ],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "NEW"
+        ],
+        "to": "QUEUED"
+      },
+      "preconditions": [
+        "Restore drill isolated; production restore requires maintenance freeze and independent explicit approval; encrypted offsite retention; no credentials exposed"
+      ],
+      "independent_review": false
+    },
+    {
+      "feature_id": "M24-F02",
+      "method": "POST",
+      "path": "/api/v1/system/backup-jobs/{id}/actions/approve",
+      "action": "approve",
+      "permission": "backup-jobs:approve",
+      "roles": [
+        "Owner"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "evidence": {
+            "type": "string",
+            "format": "uuid",
+            "semantic": "server-issued scanned attachment ID"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "REVIEW"
+        ],
+        "to": "CLOSED"
+      },
+      "preconditions": [
+        "Restore drill isolated; production restore requires maintenance freeze and independent explicit approval; encrypted offsite retention; no credentials exposed"
+      ],
+      "independent_review": true
+    },
+    {
+      "feature_id": "M24-F03",
+      "method": "GET",
+      "path": "/api/v1/system/system-changes",
+      "permission": "system-changes:read",
+      "roles": [
+        "Administrator",
+        "Owner"
+      ],
+      "query": [
+        "changeType",
+        "status",
+        "q",
+        "cursor",
+        "limit",
+        "sort",
+        "asOf"
+      ],
+      "response": "Page<ScopedSummary>; items, nextCursor, asOf, scope, freshness, allowedActions",
+      "errors": [
+        401,
+        403,
+        422,
+        429,
+        503
+      ]
+    },
+    {
+      "feature_id": "M24-F03",
+      "method": "GET",
+      "path": "/api/v1/system/system-changes/{id}",
+      "permission": "system-changes:read",
+      "roles": [
+        "Administrator",
+        "Owner"
+      ],
+      "response": "ScopedDetail; id, version, state, authorized fields, links, allowedActions, freshness",
+      "errors": [
+        401,
+        403,
+        404,
+        429,
+        503
+      ]
+    },
+    {
+      "feature_id": "M24-F03",
+      "method": "POST",
+      "path": "/api/v1/system/system-changes",
+      "action": "create",
+      "permission": "system-changes:create",
+      "roles": [
+        "Administrator"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "changeType": {
+            "type": "string",
+            "enum": [
+              "UPGRADE",
+              "CONFIGURATION",
+              "LICENSE",
+              "SUPPORT"
+            ]
+          },
+          "targetVersion": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "scope": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "startsAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "endsAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "rollbackPlan": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "evidence": {
+            "type": "string",
+            "format": "uuid",
+            "semantic": "server-issued scanned attachment ID"
+          }
+        },
+        "required": [
+          "changeType",
+          "scope",
+          "startsAt",
+          "rollbackPlan"
+        ],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "NEW"
+        ],
+        "to": "DRAFT"
+      },
+      "preconditions": [
+        "Support least privilege time bound and audited; no license lockout of export/backup; failed migrations rollback or recovery plan; no remote access without approval"
+      ],
+      "independent_review": false
+    },
+    {
+      "feature_id": "M24-F03",
+      "method": "POST",
+      "path": "/api/v1/system/system-changes/{id}/actions/edit-draft",
+      "action": "edit-draft",
+      "permission": "system-changes:edit-draft",
+      "roles": [
+        "Administrator"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "changeType": {
+            "type": "string",
+            "enum": [
+              "UPGRADE",
+              "CONFIGURATION",
+              "LICENSE",
+              "SUPPORT"
+            ]
+          },
+          "targetVersion": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "scope": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "startsAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "endsAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "rollbackPlan": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "evidence": {
+            "type": "string",
+            "format": "uuid",
+            "semantic": "server-issued scanned attachment ID"
+          }
+        },
+        "required": [
+          "changeType",
+          "scope",
+          "startsAt",
+          "rollbackPlan"
+        ],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "DRAFT"
+        ],
+        "to": "DRAFT"
+      },
+      "preconditions": [
+        "Support least privilege time bound and audited; no license lockout of export/backup; failed migrations rollback or recovery plan; no remote access without approval"
+      ],
+      "independent_review": false
+    },
+    {
+      "feature_id": "M24-F03",
+      "method": "POST",
+      "path": "/api/v1/system/system-changes/{id}/actions/submit",
+      "action": "submit",
+      "permission": "system-changes:submit",
+      "roles": [
+        "Administrator"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "notes": {
+            "type": "string",
+            "maxLength": 255
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "DRAFT"
+        ],
+        "to": "REVIEW"
+      },
+      "preconditions": [
+        "Support least privilege time bound and audited; no license lockout of export/backup; failed migrations rollback or recovery plan; no remote access without approval"
+      ],
+      "independent_review": false
+    },
+    {
+      "feature_id": "M24-F03",
+      "method": "POST",
+      "path": "/api/v1/system/system-changes/{id}/actions/approve",
+      "action": "approve",
+      "permission": "system-changes:approve",
+      "roles": [
+        "Owner"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "evidence": {
+            "type": "string",
+            "format": "uuid",
+            "semantic": "server-issued scanned attachment ID"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "REVIEW"
+        ],
+        "to": "AUTHORIZED"
+      },
+      "preconditions": [
+        "Support least privilege time bound and audited; no license lockout of export/backup; failed migrations rollback or recovery plan; no remote access without approval"
+      ],
+      "independent_review": true
+    },
+    {
+      "feature_id": "M24-F03",
+      "method": "POST",
+      "path": "/api/v1/system/system-changes/{id}/actions/execute",
+      "action": "execute",
+      "permission": "system-changes:execute",
+      "roles": [
+        "Administrator"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "notes": {
+            "type": "string",
+            "maxLength": 255
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "AUTHORIZED"
+        ],
+        "to": "EXECUTED"
+      },
+      "preconditions": [
+        "Support least privilege time bound and audited; no license lockout of export/backup; failed migrations rollback or recovery plan; no remote access without approval"
+      ],
+      "independent_review": false
+    },
+    {
+      "feature_id": "M24-F03",
+      "method": "POST",
+      "path": "/api/v1/system/system-changes/{id}/actions/close",
+      "action": "close",
+      "permission": "system-changes:close",
+      "roles": [
+        "Owner"
+      ],
+      "required_headers": [
+        "Idempotency-Key",
+        "If-Match (existing resource)"
+      ],
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "evidence": {
+            "type": "string",
+            "format": "uuid",
+            "semantic": "server-issued scanned attachment ID"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "additionalProperties": false
+      },
+      "response_schema": "CommandResult: id, version, state, outcome, authorized links, posted reference if applicable, correlationId; 201 on creation, 200 on completed command, 202 only for genuinely queued work",
+      "errors": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "transition": {
+        "from": [
+          "EXECUTED"
+        ],
+        "to": "CLOSED"
+      },
+      "preconditions": [
+        "Support least privilege time bound and audited; no license lockout of export/backup; failed migrations rollback or recovery plan; no remote access without approval"
+      ],
+      "independent_review": true
+    },
+    {
+      "feature_id": "M24-F04",
+      "method": "GET",
+      "path": "/api/v1/system/health-checks",
+      "permission": "health-checks:read",
+      "roles": [
+        "Administrator",
+        "Owner",
+        "Auditor"
+      ],
+      "query": [
+        "component",
+        "status",
+        "q",
+        "cursor",
+        "limit",
+        "sort",
+        "asOf"
+      ],
+      "response": "Page<ScopedSummary>; items, nextCursor, asOf, scope, freshness, allowedActions",
+      "errors": [
+        401,
+        403,
+        422,
+        429,
+        503
+      ]
+    },
+    {
+      "feature_id": "M24-F04",
+      "method": "GET",
+      "path": "/api/v1/system/health-checks/{id}",
+      "permission": "health-checks:read",
+      "roles": [
+        "Administrator",
+        "Owner",
+        "Auditor"
+      ],
+      "response": "ScopedDetail; id, version, state, authorized fields, links, allowedActions, freshness",
+      "errors": [
+        401,
+        403,
+        404,
+        429,
+        503
+      ]
+    }
+  ],
+  "feature_tests": [
+    {
+      "id": "M24-F01-T01",
+      "feature_id": "M24-F01",
+      "type": "happy_path",
+      "given": "Authorized Administrator with in-scope data and valid inputs, required reviewer independent",
+      "when": "Execute declared workflow through allowed transitions or query with scope and cutoff",
+      "then": "Execute domain commands with checkpoints; read detail and audit agree, no unrelated state changes.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M24-F01-T02",
+      "feature_id": "M24-F01",
+      "type": "negative_authorization",
+      "given": "Authenticated user without action permission or with another branch/self ID",
+      "when": "Call direct API, guessed detail URL and export, bypassing UI",
+      "then": "403 or concealed 404, no mutation, no restricted field leakage; security event recorded without sensitive data.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M24-F01-T03",
+      "feature_id": "M24-F01",
+      "type": "validation_and_integrity",
+      "given": "Invalid field, invalid state, stale version or violation of domain guard",
+      "when": "Attempt action or inquiry through server contract",
+      "then": "No direct SQL balance writes; formula injection safe export; deterministic row idempotency; opening stock and GL reconcile; failed rows explicit and no unreviewed partial result; reject unsafe request with field/problem details and no partial posting.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M24-F01-T04",
+      "feature_id": "M24-F01",
+      "type": "client_contract",
+      "given": "Desktop 1440, tablet 768, web 320, native Android/iOS representative device; English and French",
+      "when": "Open list/detail and permitted action; simulate slow network, error and offline",
+      "then": "Correct columns, responsive form, visible freshness, accessible labels, no overflow, no false confirmation, no prohibited action.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M24-F01-T05",
+      "feature_id": "M24-F01",
+      "type": "transaction_and_replay",
+      "given": "Two concurrent commands target same version; same command ID repeated after timeout",
+      "when": "Execute concurrently, then retry identical and altered payloads",
+      "then": "At most one committed effect, same result on exact retry, 409 on altered reuse or stale version; audit and financial/inventory effects reconcile.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M24-F01-T-APPROVE",
+      "feature_id": "M24-F01",
+      "type": "maker_checker",
+      "given": "Maker also has reviewer role",
+      "when": "Maker attempts approve directly",
+      "then": "Denied where independent approval required; no approval/posting change; different authorized reviewer required.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M24-F02-T01",
+      "feature_id": "M24-F02",
+      "type": "happy_path",
+      "given": "Authorized Administrator with in-scope data and valid inputs, required reviewer independent",
+      "when": "Execute declared workflow through allowed transitions or query with scope and cutoff",
+      "then": "Record verified evidence and remediation; read detail and audit agree, no unrelated state changes.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M24-F02-T02",
+      "feature_id": "M24-F02",
+      "type": "negative_authorization",
+      "given": "Authenticated user without action permission or with another branch/self ID",
+      "when": "Call direct API, guessed detail URL and export, bypassing UI",
+      "then": "403 or concealed 404, no mutation, no restricted field leakage; security event recorded without sensitive data.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M24-F02-T03",
+      "feature_id": "M24-F02",
+      "type": "validation_and_integrity",
+      "given": "Invalid field, invalid state, stale version or violation of domain guard",
+      "when": "Attempt action or inquiry through server contract",
+      "then": "Restore drill isolated; production restore requires maintenance freeze and independent explicit approval; encrypted offsite retention; no credentials exposed; reject unsafe request with field/problem details and no partial posting.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M24-F02-T04",
+      "feature_id": "M24-F02",
+      "type": "client_contract",
+      "given": "Desktop 1440, tablet 768, web 320, native Android/iOS representative device; English and French",
+      "when": "Open list/detail and permitted action; simulate slow network, error and offline",
+      "then": "Correct columns, responsive form, visible freshness, accessible labels, no overflow, no false confirmation, no prohibited action.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M24-F02-T05",
+      "feature_id": "M24-F02",
+      "type": "transaction_and_replay",
+      "given": "Two concurrent commands target same version; same command ID repeated after timeout",
+      "when": "Execute concurrently, then retry identical and altered payloads",
+      "then": "At most one committed effect, same result on exact retry, 409 on altered reuse or stale version; audit and financial/inventory effects reconcile.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M24-F02-T-APPROVE",
+      "feature_id": "M24-F02",
+      "type": "maker_checker",
+      "given": "Maker also has reviewer role",
+      "when": "Maker attempts approve directly",
+      "then": "Denied where independent approval required; no approval/posting change; different authorized reviewer required.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M24-F03-T01",
+      "feature_id": "M24-F03",
+      "type": "happy_path",
+      "given": "Authorized Administrator with in-scope data and valid inputs, required reviewer independent",
+      "when": "Execute declared workflow through allowed transitions or query with scope and cutoff",
+      "then": "Record result and revoke temporary access; read detail and audit agree, no unrelated state changes.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M24-F03-T02",
+      "feature_id": "M24-F03",
+      "type": "negative_authorization",
+      "given": "Authenticated user without action permission or with another branch/self ID",
+      "when": "Call direct API, guessed detail URL and export, bypassing UI",
+      "then": "403 or concealed 404, no mutation, no restricted field leakage; security event recorded without sensitive data.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M24-F03-T03",
+      "feature_id": "M24-F03",
+      "type": "validation_and_integrity",
+      "given": "Invalid field, invalid state, stale version or violation of domain guard",
+      "when": "Attempt action or inquiry through server contract",
+      "then": "Support least privilege time bound and audited; no license lockout of export/backup; failed migrations rollback or recovery plan; no remote access without approval; reject unsafe request with field/problem details and no partial posting.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M24-F03-T04",
+      "feature_id": "M24-F03",
+      "type": "client_contract",
+      "given": "Desktop 1440, tablet 768, web 320, native Android/iOS representative device; English and French",
+      "when": "Open list/detail and permitted action; simulate slow network, error and offline",
+      "then": "Correct columns, responsive form, visible freshness, accessible labels, no overflow, no false confirmation, no prohibited action.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M24-F03-T05",
+      "feature_id": "M24-F03",
+      "type": "transaction_and_replay",
+      "given": "Two concurrent commands target same version; same command ID repeated after timeout",
+      "when": "Execute concurrently, then retry identical and altered payloads",
+      "then": "At most one committed effect, same result on exact retry, 409 on altered reuse or stale version; audit and financial/inventory effects reconcile.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M24-F03-T-APPROVE",
+      "feature_id": "M24-F03",
+      "type": "maker_checker",
+      "given": "Maker also has reviewer role",
+      "when": "Maker attempts approve directly",
+      "then": "Denied where independent approval required; no approval/posting change; different authorized reviewer required.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M24-F03-T-CLOSE",
+      "feature_id": "M24-F03",
+      "type": "maker_checker",
+      "given": "Maker also has reviewer role",
+      "when": "Maker attempts close directly",
+      "then": "Denied where independent approval required; no approval/posting change; different authorized reviewer required.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M24-F04-T01",
+      "feature_id": "M24-F04",
+      "type": "happy_path",
+      "given": "Authorized Administrator with in-scope data and valid inputs, required reviewer independent",
+      "when": "Execute declared workflow through allowed transitions or query with scope and cutoff",
+      "then": "Display database app storage queues jobs backup health and alert history; read detail and audit agree, no unrelated state changes.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M24-F04-T02",
+      "feature_id": "M24-F04",
+      "type": "negative_authorization",
+      "given": "Authenticated user without action permission or with another branch/self ID",
+      "when": "Call direct API, guessed detail URL and export, bypassing UI",
+      "then": "403 or concealed 404, no mutation, no restricted field leakage; security event recorded without sensitive data.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M24-F04-T03",
+      "feature_id": "M24-F04",
+      "type": "validation_and_integrity",
+      "given": "Invalid field, invalid state, stale version or violation of domain guard",
+      "when": "Attempt action or inquiry through server contract",
+      "then": "No secrets or stack traces to business users; distinguish unavailable and unknown; operational metrics separate from financial audit; reject unsafe request with field/problem details and no partial posting.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "M24-F04-T04",
+      "feature_id": "M24-F04",
+      "type": "client_contract",
+      "given": "Desktop 1440, tablet 768, web 320, native Android/iOS representative device; English and French",
+      "when": "Open list/detail and permitted action; simulate slow network, error and offline",
+      "then": "Correct columns, responsive form, visible freshness, accessible labels, no overflow, no false confirmation, no prohibited action.",
+      "status": "NOT_RUN"
+    }
+  ]
+}
