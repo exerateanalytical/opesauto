@@ -1,0 +1,424 @@
+{
+  "document": "OPES-AUTO-REUSE-001",
+  "version": "1.0.0",
+  "source": {
+    "repository": "https://github.com/exerateanalytical/Opes-Transport.git",
+    "commit": "86f1e1af98cbb816f36dead29a1ff557b85c9c9c",
+    "tree": "ac1ee4b03e821d60948b88fda0af75f585f78a31",
+    "recursive_entries": 246,
+    "local_clone": "BLOCKED_DNS",
+    "source_code_integration": "NOT_PERFORMED",
+    "upstream_modified": false
+  },
+  "status": "REUSE_CANDIDATES_IDENTIFIED_NOT_PORTED",
+  "module_register": [
+    {
+      "module": "M01",
+      "name": "Organization and branches",
+      "strategy": "ADAPT",
+      "candidate_paths": [
+        "backend/src/main/java/com/operator/transport/authorization/ActorContextResolver.java",
+        "backend/src/main/resources/db/migration/V2__domain_schemas_and_constraints.sql"
+      ],
+      "adaptation": "One legal company; branch and location scope, warehouses and shops; remove terminals/gates.",
+      "port_status": "NOT_PORTED",
+      "validation_status": "NOT_EXECUTED"
+    },
+    {
+      "module": "M02",
+      "name": "Identity and access",
+      "strategy": "ADAPT",
+      "candidate_paths": [
+        "backend/src/main/java/com/operator/transport/authorization/PolicyDecisionEngine.java",
+        "backend/src/main/java/com/operator/transport/authorization/ActorContextResolver.java",
+        "backend/src/main/java/com/operator/transport/authorization/ApprovalService.java",
+        "backend/src/main/java/com/operator/transport/authorization/SecurityConfig.java",
+        "src/auth/oidcClient.ts",
+        "src/auth/rbacEngine.ts"
+      ],
+      "adaptation": "Rebuild AUTO grants and resource checks; server actor, MFA, independent approvals.",
+      "port_status": "NOT_PORTED",
+      "validation_status": "NOT_EXECUTED"
+    },
+    {
+      "module": "M03",
+      "name": "Spare-parts catalog",
+      "strategy": "AUTO_NATIVE",
+      "candidate_paths": [
+        "src/components/ui/SharedPrimitives.tsx"
+      ],
+      "adaptation": "Reuse components only; authoritative OEM/SKU references and evidence.",
+      "port_status": "NOT_PORTED",
+      "validation_status": "NOT_EXECUTED"
+    },
+    {
+      "module": "M04",
+      "name": "Vehicle compatibility",
+      "strategy": "AUTO_NATIVE",
+      "candidate_paths": [],
+      "adaptation": "Do not confuse fleet records with manufacturer fitment; licensed evidence.",
+      "port_status": "NOT_PORTED",
+      "validation_status": "NOT_EXECUTED"
+    },
+    {
+      "module": "M05",
+      "name": "Inventory",
+      "strategy": "AUTO_NATIVE",
+      "candidate_paths": [
+        "src/store/ErpUnifiedStore.ts"
+      ],
+      "adaptation": "Review models only; retain AUTO server ledger and cost valuation, no localStorage state.",
+      "port_status": "NOT_PORTED",
+      "validation_status": "NOT_EXECUTED"
+    },
+    {
+      "module": "M06",
+      "name": "Transfers and approvals",
+      "strategy": "AUTO_NATIVE",
+      "candidate_paths": [
+        "backend/src/main/java/com/operator/transport/authorization/ApprovalService.java"
+      ],
+      "adaptation": "Use independent approvals for reservations and dispatch; keep AUTO StockRules.",
+      "port_status": "NOT_PORTED",
+      "validation_status": "NOT_EXECUTED"
+    },
+    {
+      "module": "M07",
+      "name": "Dispatch and receiving",
+      "strategy": "AUTO_NATIVE",
+      "candidate_paths": [
+        "mobile/src/screens/MobileWorkspaces.tsx"
+      ],
+      "adaptation": "Reuse scan/task UX only; stock dispatch and receipt invariants.",
+      "port_status": "NOT_PORTED",
+      "validation_status": "NOT_EXECUTED"
+    },
+    {
+      "module": "M08",
+      "name": "Stocktaking and loss",
+      "strategy": "AUTO_NATIVE",
+      "candidate_paths": [],
+      "adaptation": "Count freeze/snapshot, independently approved adjustments, correction ledger.",
+      "port_status": "NOT_PORTED",
+      "validation_status": "NOT_EXECUTED"
+    },
+    {
+      "module": "M09",
+      "name": "Procurement",
+      "strategy": "ADAPT",
+      "candidate_paths": [
+        "src/components/modules/ModulePageRenderer.tsx",
+        "backend/src/main/resources/db/migration/V2__domain_schemas_and_constraints.sql"
+      ],
+      "adaptation": "Generic UI/schema patterns only; typed merchandise PO/approval/receipt.",
+      "port_status": "NOT_PORTED",
+      "validation_status": "NOT_EXECUTED"
+    },
+    {
+      "module": "M10",
+      "name": "Supplier receiving",
+      "strategy": "AUTO_NATIVE",
+      "candidate_paths": [],
+      "adaptation": "Goods receipt, discrepancy, inspection, returns, three-way match.",
+      "port_status": "NOT_PORTED",
+      "validation_status": "NOT_EXECUTED"
+    },
+    {
+      "module": "M11",
+      "name": "Pricing and quotations",
+      "strategy": "AUTO_NATIVE",
+      "candidate_paths": [
+        "src/components/ui/SharedPrimitives.tsx"
+      ],
+      "adaptation": "Merchandise price lists, quote expiry, discount controls.",
+      "port_status": "NOT_PORTED",
+      "validation_status": "NOT_EXECUTED"
+    },
+    {
+      "module": "M12",
+      "name": "POS and sales",
+      "strategy": "AUTO_NATIVE",
+      "candidate_paths": [
+        "backend/src/main/java/com/operator/transport/commerce/PaymentGatewayAdapter.java",
+        "backend/src/main/java/com/operator/transport/commerce/PaymentWebhookController.java"
+      ],
+      "adaptation": "Only review reusable payment adapter/authenticated webhook; no passenger ticketing, verified credentials and idempotency.",
+      "port_status": "NOT_PORTED",
+      "validation_status": "NOT_EXECUTED"
+    },
+    {
+      "module": "M13",
+      "name": "Customers and AR",
+      "strategy": "ADAPT",
+      "candidate_paths": [
+        "src/components/accounting/FinanceOpsSuites.tsx",
+        "src/store/ErpUnifiedStore.ts"
+      ],
+      "adaptation": "Use receivable models and UI, server credit limits/settlement; no localStorage authority.",
+      "port_status": "NOT_PORTED",
+      "validation_status": "NOT_EXECUTED"
+    },
+    {
+      "module": "M14",
+      "name": "Returns and warranty",
+      "strategy": "AUTO_NATIVE",
+      "candidate_paths": [],
+      "adaptation": "Authorized inventory disposition, refund and credit-note linkage.",
+      "port_status": "NOT_PORTED",
+      "validation_status": "NOT_EXECUTED"
+    },
+    {
+      "module": "M15",
+      "name": "Cash and shifts",
+      "strategy": "ADAPT",
+      "candidate_paths": [
+        "backend/src/main/java/com/operator/transport/finance/FinanceController.java"
+      ],
+      "adaptation": "Blind count, independent reconciliation; validate branch RLS and ledger.",
+      "port_status": "NOT_PORTED",
+      "validation_status": "NOT_EXECUTED"
+    },
+    {
+      "module": "M16",
+      "name": "Stock release",
+      "strategy": "AUTO_NATIVE",
+      "candidate_paths": [],
+      "adaptation": "Paid or authorized credit fulfillment, manager authorization policy, no bypass.",
+      "port_status": "NOT_PORTED",
+      "validation_status": "NOT_EXECUTED"
+    },
+    {
+      "module": "M17",
+      "name": "SYSCOHADA accounting",
+      "strategy": "ADAPT",
+      "candidate_paths": [
+        "backend/src/main/java/com/operator/transport/finance/AccountingPostingService.java",
+        "backend/src/main/java/com/operator/transport/finance/FinanceController.java",
+        "backend/src/main/resources/db/migration/V6__complete_syscohada_coa_and_statements.sql",
+        "src/components/accounting/SyscohadaAccountingSuite.tsx",
+        "src/components/accounting/GeneralLedgerModule.tsx",
+        "src/components/accounting/PeriodClosingWorkflow.tsx",
+        "src/components/accounting/TaxReconciliation.tsx",
+        "src/components/accounting/RecurringTransactions.tsx",
+        "src/components/accounting/AccountingOperationsPack.tsx",
+        "src/data/syscohadaData.ts"
+      ],
+      "adaptation": "Backend-only posting, source/event uniqueness, scope, official COA, period close, financial statement mapping and accountant validation.",
+      "port_status": "NOT_PORTED",
+      "validation_status": "NOT_EXECUTED"
+    },
+    {
+      "module": "M18",
+      "name": "Suppliers and AP",
+      "strategy": "ADAPT",
+      "candidate_paths": [
+        "src/components/accounting/FinanceOpsSuites.tsx",
+        "src/store/ErpUnifiedStore.ts"
+      ],
+      "adaptation": "Review vendor bill models; real AP subledger, independent payment and matching.",
+      "port_status": "NOT_PORTED",
+      "validation_status": "NOT_EXECUTED"
+    },
+    {
+      "module": "M19",
+      "name": "Replenishment",
+      "strategy": "AUTO_NATIVE",
+      "candidate_paths": [],
+      "adaptation": "Warehouse/shop min-max, available/reserved/in-transit-aware suggestions.",
+      "port_status": "NOT_PORTED",
+      "validation_status": "NOT_EXECUTED"
+    },
+    {
+      "module": "M20",
+      "name": "Dashboard",
+      "strategy": "ADAPT",
+      "candidate_paths": [
+        "src/components/analytics/DashboardSummary.tsx",
+        "src/components/analytics/DateRangePicker.tsx",
+        "src/components/analytics/FinancialCharts.tsx",
+        "src/components/accounting/FinancialAnalyticsDashboard.tsx"
+      ],
+      "adaptation": "Real scoped AUTO metrics, remove transport counts.",
+      "port_status": "NOT_PORTED",
+      "validation_status": "NOT_EXECUTED"
+    },
+    {
+      "module": "M21",
+      "name": "Audit and fraud",
+      "strategy": "ADAPT",
+      "candidate_paths": [
+        "backend/src/main/java/com/operator/transport/audit/AuditChainService.java",
+        "src/components/accounting/AuditTrailModule.tsx",
+        "backend/src/main/java/com/operator/transport/platform/IdempotencyService.java"
+      ],
+      "adaptation": "Server append-only evidence, external checkpoints, no fake client digest.",
+      "port_status": "NOT_PORTED",
+      "validation_status": "NOT_EXECUTED"
+    },
+    {
+      "module": "M22",
+      "name": "Offline sync",
+      "strategy": "ADAPT",
+      "candidate_paths": [
+        "edge/src/main/java/com/operator/transport/edge/EdgeLeaseValidator.java",
+        "mobile/src/api/client.ts",
+        "backend/src/main/java/com/operator/transport/platform/IdempotencyService.java",
+        "backend/src/main/java/com/operator/transport/platform/OutboxRelayService.java"
+      ],
+      "adaptation": "Replace signed seat lease with exclusive SKU/location/device stock allocation; SQLCipher and durable conflict queue.",
+      "port_status": "NOT_PORTED",
+      "validation_status": "NOT_EXECUTED"
+    },
+    {
+      "module": "M23",
+      "name": "Documents and integrations",
+      "strategy": "ADAPT",
+      "candidate_paths": [
+        "src/components/documents/DocumentTemplateModal.tsx",
+        "src/components/accounting/DocumentGeneratorCenter.tsx",
+        "src/services/accounting/DocumentGenerator.ts",
+        "src/utils/documentExporters.ts"
+      ],
+      "adaptation": "AUTO invoice/receipt/stock/payslip documents; authorization and safe exports.",
+      "port_status": "NOT_PORTED",
+      "validation_status": "NOT_EXECUTED"
+    },
+    {
+      "module": "M24",
+      "name": "Administration",
+      "strategy": "ADAPT",
+      "candidate_paths": [
+        "infra/compose.dev.yml",
+        "infra/nginx.conf",
+        "docs/ARCHITECTURE_AND_RUNBOOK.md",
+        "backend/src/main/java/com/operator/transport/platform/ProblemDetailsExceptionHandler.java"
+      ],
+      "adaptation": "Standalone compose, secure config, migrations, backup and tested restore.",
+      "port_status": "NOT_PORTED",
+      "validation_status": "NOT_EXECUTED"
+    },
+    {
+      "module": "M25",
+      "name": "HR",
+      "strategy": "ADAPT",
+      "candidate_paths": [
+        "src/components/hr/HrCnpsSuite.tsx",
+        "src/components/surfaces/EmployeePortalWorkspace.tsx",
+        "backend/src/main/resources/db/migration/V2__domain_schemas_and_constraints.sql"
+      ],
+      "adaptation": "Server personnel records, contracts, documents, scope and confidentiality.",
+      "port_status": "NOT_PORTED",
+      "validation_status": "NOT_EXECUTED"
+    },
+    {
+      "module": "M26",
+      "name": "Attendance and leave",
+      "strategy": "ADAPT",
+      "candidate_paths": [
+        "src/components/hr/HrCnpsSuite.tsx",
+        "src/components/surfaces/EmployeePortalWorkspace.tsx"
+      ],
+      "adaptation": "Clock events, approved corrections, leave accrual, shifts, server dates.",
+      "port_status": "NOT_PORTED",
+      "validation_status": "NOT_EXECUTED"
+    },
+    {
+      "module": "M27",
+      "name": "Payroll",
+      "strategy": "ADAPT",
+      "candidate_paths": [
+        "src/components/hr/HrCnpsSuite.tsx",
+        "src/store/ErpUnifiedStore.ts",
+        "backend/src/main/resources/db/migration/V2__domain_schemas_and_constraints.sql"
+      ],
+      "adaptation": "Do not reuse unverified hardcoded calculation; versioned legal rules, approvals and GL.",
+      "port_status": "NOT_PORTED",
+      "validation_status": "NOT_EXECUTED"
+    },
+    {
+      "module": "M28",
+      "name": "Recruitment and performance",
+      "strategy": "ADAPT",
+      "candidate_paths": [
+        "src/components/hr/HrCnpsSuite.tsx",
+        "src/components/surfaces/EmployeePortalWorkspace.tsx",
+        "src/store/ErpUnifiedStore.ts"
+      ],
+      "adaptation": "Review models, implement real candidate and performance workflow, restricted access.",
+      "port_status": "NOT_PORTED",
+      "validation_status": "NOT_EXECUTED"
+    },
+    {
+      "module": "M29",
+      "name": "Fixed assets",
+      "strategy": "ADAPT",
+      "candidate_paths": [
+        "src/components/accounting/FixedAssetRegister.tsx",
+        "src/components/accounting/AssetLifecycleAdvancedPanel.tsx",
+        "backend/src/main/resources/db/migration/V2__domain_schemas_and_constraints.sql"
+      ],
+      "adaptation": "Server depreciation, assets ledger, transfer, impairment, disposal, GL reconciliation.",
+      "port_status": "NOT_PORTED",
+      "validation_status": "NOT_EXECUTED"
+    },
+    {
+      "module": "M30",
+      "name": "Budgets and cost centers",
+      "strategy": "ADAPT",
+      "candidate_paths": [
+        "src/components/accounting/BudgetPlanner.tsx",
+        "src/services/accounting/BudgetNotificationService.ts",
+        "backend/src/main/resources/db/migration/V2__domain_schemas_and_constraints.sql"
+      ],
+      "adaptation": "Versioned approval, allocation, commitment and budget variance.",
+      "port_status": "NOT_PORTED",
+      "validation_status": "NOT_EXECUTED"
+    },
+    {
+      "module": "M31",
+      "name": "Treasury and bank reconciliation",
+      "strategy": "ADAPT",
+      "candidate_paths": [
+        "src/components/accounting/BankReconciliation.tsx",
+        "src/components/accounting/FinanceOpsSuites.tsx",
+        "src/components/accounting/TransactionApproval.tsx",
+        "backend/src/main/resources/db/migration/V2__domain_schemas_and_constraints.sql"
+      ],
+      "adaptation": "Typed import, dedupe, matching, maker-checker disbursement and audit.",
+      "port_status": "NOT_PORTED",
+      "validation_status": "NOT_EXECUTED"
+    }
+  ],
+  "shared_ui_candidates": [
+    "src/components/shell/UniversalAppShell.tsx",
+    "src/components/ui/SharedPrimitives.tsx",
+    "src/i18n/translations.ts"
+  ],
+  "mobile_candidates": [
+    "mobile/App.tsx",
+    "mobile/src/api/client.ts",
+    "mobile/src/screens/MobileWorkspaces.tsx",
+    "mobile/src/theme/tokens.ts"
+  ],
+  "excluded": [
+    "app/applet/backend transport domain",
+    "transport booking/trip/ticket/seat and passenger portal",
+    "parcel and waybill commerce",
+    "transport vehicle/crew/terminal/gate workflows",
+    "transport-specific pricing, schemas and role catalog",
+    "all production/sample records and credentials",
+    "public/assets/aistudio source specifications",
+    "legacy Habitere artifact",
+    "transport branding and coach photos"
+  ],
+  "constraints": [
+    "single legal entity; multiple branches and locations",
+    "one inventory ledger and accounting engine",
+    "no unreviewed generic writes for protected aggregates",
+    "no real financial/HR data in browser localStorage",
+    "no upstream mutation",
+    "validate license and third-party dependencies before redistribution",
+    "do not treat upstream status as passed runtime tests",
+    "no release until official statutory packs and acceptance tests verified"
+  ]
+}
