@@ -117,6 +117,11 @@ public class DomainModuleController {
         );
     }
 
+    private static final Set<String> PROTECTED_WRITE_SCHEMAS = Set.of(
+        "auto_inventory", "auto_commerce", "auto_offline", "auto_governance",
+        "accounting", "cash", "treasury", "payroll", "authorization", "audit"
+    );
+
     @PostMapping("/entities/{schema}/{table}")
     @ResponseStatus(HttpStatus.CREATED)
     @Transactional
@@ -130,6 +135,12 @@ public class DomainModuleController {
             @RequestHeader(value = "X-Offline-Lease", defaultValue = "false") boolean isOffline,
             @RequestBody Map<String, Object> payload
     ) {
+        if (PROTECTED_WRITE_SCHEMAS.contains(schema.toLowerCase())) {
+            throw new ResponseStatusException(
+                HttpStatus.FORBIDDEN,
+                "Generic CRUD insert is blocked for protected schema '" + schema + "'; use the typed domain command endpoint."
+            );
+        }
         ActorContext actor = actorResolver.resolve(jwt, null, null);
         DomainEntityRegistry.EntityDef entity = registry.findEntity(schema, table)
             .filter(e -> e.moduleId().equalsIgnoreCase(moduleId))

@@ -1,6 +1,8 @@
 {
-  "name": "Transport ERP Enterprise",
-  "description": "Enterprise Interurban Transport ERP System - Complete 45-Module Operations Suite",
+  "name": "OPES AUTO ERP",
+  "description": "Standalone multi-branch automotive and truck spare-parts ERP with inventory control, POS, SYSCOHADA accounting, treasury, fixed assets, budgets, and HR/payroll.",
   "requestFramePermissions": [],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
 }

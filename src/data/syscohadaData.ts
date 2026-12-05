@@ -145,12 +145,12 @@ export const SYSCOHADA_CLASS_LABELS: Record<SyscohadaClass, string> = {
 };
 
 export const JOURNAL_CODE_LABELS: Record<JournalCode, string> = {
-  VE: 'VE — Journal des Ventes & Billetterie',
+  VE: 'VE — Journal des Ventes Pièces & Comptoirs',
   AC: 'AC — Journal des Achats & Fournisseurs',
   BQ: 'BQ — Journal de Banque CEMAC',
-  CA: 'CA — Journal de Caisse Agences',
+  CA: 'CA — Journal de Caisse Boutiques & Agences',
   PA: 'PA — Journal de Paie & CNPS',
-  OD: 'OD — Opérations Diverses & Amortissements',
+  OD: 'OD — Opérations Diverses, Stock & Amortissements',
   AN: 'AN — À-Nouveaux d\'Ouverture',
 };
 
@@ -211,6 +211,18 @@ export const INITIAL_SYSCOHADA_ACCOUNTS: SyscohadaGlAccount[] = [
     status: 'ACTIVE',
     openingDebitXaf: 0,
     openingCreditXaf: 62000000,
+  },
+  {
+    code: '185000',
+    name: 'Comptes de liaison inter-agences & transferts internes (solde nul entité)',
+    nameEn: 'Inter-Branch Clearing Account (Zero Consolidated Balance)',
+    ohadaClass: '1',
+    nature: 'EQUITY',
+    controlAccount: true,
+    lettrable: true,
+    status: 'ACTIVE',
+    openingDebitXaf: 0,
+    openingCreditXaf: 0,
   },
 
   // CLASS 2: Actif Immobilisé (Debits = 310M + 28M + 12M = 350,000,000; Contra Credit = 72M + 6M = 78,000,000)
@@ -308,6 +320,45 @@ export const INITIAL_SYSCOHADA_ACCOUNTS: SyscohadaGlAccount[] = [
 
   // CLASS 3: Stocks (Debits = 14,500,000 + 3,500,000 = 18,000,000)
   {
+    code: '311100',
+    name: 'Stocks Marchandises — Pièces Détachées Auto & Poids Lourds',
+    nameEn: 'Merchandise Inventory — Automotive & Truck Spare Parts',
+    ohadaClass: '3',
+    nature: 'INVENTORY',
+    bilanRef: 'BB',
+    controlAccount: true,
+    lettrable: false,
+    status: 'ACTIVE',
+    openingDebitXaf: 0,
+    openingCreditXaf: 0,
+  },
+  {
+    code: '381000',
+    name: 'Stocks de Marchandises en Transit Inter-Sites',
+    nameEn: 'Inventory In-Transit Between Warehouses & Shops',
+    ohadaClass: '3',
+    nature: 'INVENTORY',
+    bilanRef: 'BB',
+    controlAccount: true,
+    lettrable: false,
+    status: 'ACTIVE',
+    openingDebitXaf: 0,
+    openingCreditXaf: 0,
+  },
+  {
+    code: '391000',
+    name: 'Dépréciations des Stocks de Marchandises & Quarantaine',
+    nameEn: 'Allowance for Obsolete / Damaged Inventory',
+    ohadaClass: '3',
+    nature: 'CONTRA_ASSET',
+    bilanRef: 'BB',
+    controlAccount: false,
+    lettrable: false,
+    status: 'ACTIVE',
+    openingDebitXaf: 0,
+    openingCreditXaf: 0,
+  },
+  {
     code: '335100',
     name: 'Stocks Pièces de Rechange, Freins & Pneumatiques',
     nameEn: 'Spare Parts & Tyres Inventory',
@@ -322,8 +373,8 @@ export const INITIAL_SYSCOHADA_ACCOUNTS: SyscohadaGlAccount[] = [
   },
   {
     code: '335200',
-    name: 'Stocks Carburant Cuve Dépôt & Lubrifiants',
-    nameEn: 'Depot Fuel & Lubricants Stock',
+    name: 'Stocks Lubrifiants, Filtres & Consommables Entrepôts',
+    nameEn: 'Lubricants, Filters & Warehouse Consumables Stock',
     ohadaClass: '3',
     nature: 'INVENTORY',
     bilanRef: 'BB',
@@ -524,9 +575,35 @@ export const INITIAL_SYSCOHADA_ACCOUNTS: SyscohadaGlAccount[] = [
 
   // CLASS 6: Charges des Activités Ordinaires
   {
+    code: '601100',
+    name: 'Achats de Marchandises — Pièces Détachées Auto & Poids Lourds',
+    nameEn: 'Merchandise Purchases — Auto & Truck Spare Parts',
+    ohadaClass: '6',
+    nature: 'EXPENSE',
+    cdrRef: 'RA',
+    controlAccount: false,
+    lettrable: false,
+    status: 'ACTIVE',
+    openingDebitXaf: 0,
+    openingCreditXaf: 0,
+  },
+  {
+    code: '603100',
+    name: 'Variation des Stocks de Marchandises (Coût des Ventes / COGS)',
+    nameEn: 'Change in Merchandise Inventory (COGS)',
+    ohadaClass: '6',
+    nature: 'EXPENSE',
+    cdrRef: 'RB',
+    controlAccount: false,
+    lettrable: false,
+    status: 'ACTIVE',
+    openingDebitXaf: 0,
+    openingCreditXaf: 0,
+  },
+  {
     code: '604200',
-    name: 'Achats Carburant Gasoil & Lubrifiants Flotte',
-    nameEn: 'Fleet Diesel Fuel & Lubricants',
+    name: 'Achats Consommables, Carburant Livraison & Lubrifiants',
+    nameEn: 'Delivery Fuel, Consumables & Lubricants',
     ohadaClass: '6',
     nature: 'EXPENSE',
     cdrRef: 'RC',
@@ -693,6 +770,19 @@ export const INITIAL_SYSCOHADA_ACCOUNTS: SyscohadaGlAccount[] = [
     openingCreditXaf: 0,
   },
   {
+    code: '658200',
+    name: 'Pertes sur Stocks, Manquants en Transit & Écarts d\'Inventaire Approuvés',
+    nameEn: 'Approved Inventory Shrinkage & Transit Discrepancy Losses',
+    ohadaClass: '6',
+    nature: 'EXPENSE',
+    cdrRef: 'RI',
+    controlAccount: false,
+    lettrable: false,
+    status: 'ACTIVE',
+    openingDebitXaf: 0,
+    openingCreditXaf: 0,
+  },
+  {
     code: '658800',
     name: 'Écarts de Caisse & Ajustements Approuvés',
     nameEn: 'Approved Cash Shortage Adjustments',
@@ -708,9 +798,22 @@ export const INITIAL_SYSCOHADA_ACCOUNTS: SyscohadaGlAccount[] = [
 
   // CLASS 7: Produits des Activités Ordinaires
   {
+    code: '701100',
+    name: 'Ventes de Marchandises — Pièces Détachées Automobiles & Poids Lourds',
+    nameEn: 'Merchandise Sales — Automotive & Truck Spare Parts',
+    ohadaClass: '7',
+    nature: 'REVENUE',
+    cdrRef: 'TA',
+    controlAccount: false,
+    lettrable: false,
+    status: 'ACTIVE',
+    openingDebitXaf: 0,
+    openingCreditXaf: 0,
+  },
+  {
     code: '706100',
-    name: 'Ventes Billetterie Passagers Interurbain',
-    nameEn: 'Interurban Passenger Ticket Revenue',
+    name: 'Prestations Techniques & Services Comptoirs Pièces',
+    nameEn: 'Technical & Counter Services Revenue',
     ohadaClass: '7',
     nature: 'REVENUE',
     cdrRef: 'TC',
@@ -1377,13 +1480,14 @@ export function computeSyscohadaStatements(
       .reduce((s, r) => s + r.netBalance, 0);
 
   // --- COMPTE DE RÉSULTAT SYSCOHADA (SIG) ---
-  const revBilletterie = byPrefixCredit('706');
-  const revColisCharter = byPrefixCredit('707');
-  const chiffreAffaires = revBilletterie + revColisCharter;
+  const revMarchandises = byPrefixCredit('701');
+  const revServices = byPrefixCredit('706');
+  const revAccessoires = byPrefixCredit('707');
+  const chiffreAffaires = revMarchandises + revServices + revAccessoires;
 
-  const achatsCarburant = byPrefixDebit('60');
+  const achatsEtCogs = byPrefixDebit('60');
   const servicesExterieurs = byPrefixDebit('61') + byPrefixDebit('62') + byPrefixDebit('63');
-  const valeurAjoutee = chiffreAffaires - achatsCarburant - servicesExterieurs;
+  const valeurAjoutee = chiffreAffaires - achatsEtCogs - servicesExterieurs;
 
   const impotsTaxes = byPrefixDebit('64');
   const autresCharges = byPrefixDebit('65');
@@ -1411,18 +1515,19 @@ export function computeSyscohadaStatements(
       .reduce((s, r) => s + (-r.netBalance), 0);
 
   const compteResultat: CompteResultatLine[] = [
-    { ref: 'TC', label: 'Services vendus — Billetterie Passagers Interurbain (706)', sign: '+', amountXaf: revBilletterie },
-    { ref: 'TD', label: 'Produits accessoires — Messagerie Colis & Charters (707)', sign: '+', amountXaf: revColisCharter },
+    { ref: 'TA', label: 'Ventes de marchandises — Pièces Auto & Poids Lourds (701)', sign: '+', amountXaf: revMarchandises },
+    { ref: 'TC', label: 'Prestations techniques & services comptoirs (706)', sign: '+', amountXaf: revServices },
+    { ref: 'TD', label: 'Produits accessoires & livraisons B2B (707)', sign: '+', amountXaf: revAccessoires },
     { ref: 'XB', label: 'CHIFFRE D\'AFFAIRES TOTAL (CA)', sign: '=', amountXaf: chiffreAffaires, isSubtotal: true },
-    { ref: 'RC', label: 'Achats stockés & Carburant Gasoil Flotte (60)', sign: '-', amountXaf: achatsCarburant },
-    { ref: 'RG', label: 'Services extérieurs — Maintenance, Assurances, Commissions (61–63)', sign: '-', amountXaf: servicesExterieurs },
+    { ref: 'RA/RC', label: 'Achats marchandises, variation stocks COGS & consommables (60)', sign: '-', amountXaf: achatsEtCogs },
+    { ref: 'RG', label: 'Services extérieurs — Loyers entrepôts, assurances, commissions (61–63)', sign: '-', amountXaf: servicesExterieurs },
     { ref: 'XC', label: 'VALEUR AJOUTÉE (VA)', sign: '=', amountXaf: valeurAjoutee, isSubtotal: true },
-    { ref: 'RH', label: 'Impôts, taxes, licences MINTRANS & péages (64–65)', sign: '-', amountXaf: impotsTaxes + autresCharges },
+    { ref: 'RH', label: 'Impôts, taxes & pertes/écarts de stock approuvés (64–65)', sign: '-', amountXaf: impotsTaxes + autresCharges },
     { ref: 'RK', label: 'Charges de personnel & cotisations CNPS (66)', sign: '-', amountXaf: chargesPersonnel },
     { ref: 'XD', label: 'EXCÉDENT BRUT D\'EXPLOITATION (EBE / EBITDA)', sign: '=', amountXaf: ebe, isSubtotal: true },
     { ref: 'RL', label: 'Dotations aux amortissements d\'exploitation (681)', sign: '-', amountXaf: dotationsAmort },
     { ref: 'XE', label: 'RÉSULTAT D\'EXPLOITATION (RE / EBIT)', sign: '=', amountXaf: resultatExploitation, isSubtotal: true },
-    { ref: 'RM', label: 'Frais financiers & intérêts emprunts flotte (67)', sign: '-', amountXaf: fraisFinanciers },
+    { ref: 'RM', label: 'Frais financiers & intérêts emprunts (67)', sign: '-', amountXaf: fraisFinanciers },
     { ref: 'XF', label: 'RÉSULTAT FINANCIER (RF)', sign: '=', amountXaf: resultatFinancier, isSubtotal: true },
     { ref: 'XG', label: 'RÉSULTAT DES ACTIVITÉS ORDINAIRES (RAO)', sign: '=', amountXaf: resultatAO, isSubtotal: true },
     { ref: 'XH', label: 'Résultat Hors Activités Ordinaires (HAO)', sign: '+', amountXaf: haoProd - haoCharges },
@@ -1459,14 +1564,14 @@ export function computeSyscohadaStatements(
   const totalActifNet = totalActifImmoNet + totalActifCirculant + tresorerieActif;
 
   const bilanActif: BilanLine[] = [
-    { ref: 'AD/AJ', label: 'Immobilisations incorporelles, logiciels & aménagements gares (21/23)', note: 'N3', brutXaf: immoIncorpBrut + immoGaresBrut, amortXaf: amortIncorpGares, netXaf: immoIncorpGaresNet },
-    { ref: 'AN', label: 'Matériel de transport — Flotte Autocars 70 Places (245)', note: 'N3', brutXaf: immoFlotteBrut, amortXaf: amortFlotte, netXaf: immoFlotteNet },
+    { ref: 'AD/AJ', label: 'Immobilisations incorporelles, logiciels ERP & aménagements entrepôts (21/23)', note: 'N3', brutXaf: immoIncorpBrut + immoGaresBrut, amortXaf: amortIncorpGares, netXaf: immoIncorpGaresNet },
+    { ref: 'AN', label: 'Matériel de transport, chariots & équipements agences (245)', note: 'N3', brutXaf: immoFlotteBrut, amortXaf: amortFlotte, netXaf: immoFlotteNet },
     { ref: 'AZ', label: 'TOTAL ACTIF IMMOBILISÉ', note: '', brutXaf: totalActifImmoBrut, amortXaf: totalActifImmoAmort, netXaf: totalActifImmoNet, isSubtotal: true },
-    { ref: 'BB', label: 'Stocks pièces atelier, pneumatiques & carburant (335)', note: 'N6', brutXaf: stocksNet, amortXaf: 0, netXaf: stocksNet },
-    { ref: 'BI', label: 'Créances clients entreprises & corporates (411)', note: 'N7', brutXaf: creancesClients, amortXaf: 0, netXaf: creancesClients },
+    { ref: 'BB', label: 'Stocks marchandises pièces détachées, transit & consommables (311/335/381)', note: 'N6', brutXaf: stocksNet, amortXaf: 0, netXaf: stocksNet },
+    { ref: 'BI', label: 'Créances clients flottes, garages & comptes B2B (411)', note: 'N7', brutXaf: creancesClients, amortXaf: 0, netXaf: creancesClients },
     { ref: 'BJ', label: 'Autres créances — Mobile Money clearing & TVA déductible (471/445)', note: 'N8', brutXaf: autresCreances, amortXaf: 0, netXaf: autresCreances },
     { ref: 'BK', label: 'TOTAL ACTIF CIRCULANT', note: '', brutXaf: totalActifCirculant, amortXaf: 0, netXaf: totalActifCirculant, isSubtotal: true },
-    { ref: 'BS', label: 'Banques CEMAC & Caisses Agences XAF (521/571/585)', note: 'N11', brutXaf: tresorerieActif, amortXaf: 0, netXaf: tresorerieActif },
+    { ref: 'BS', label: 'Banques CEMAC & Caisses Boutiques/Agences XAF (521/571/585)', note: 'N11', brutXaf: tresorerieActif, amortXaf: 0, netXaf: tresorerieActif },
     { ref: 'BT', label: 'TOTAL TRÉSORERIE — ACTIF', note: '', brutXaf: tresorerieActif, amortXaf: 0, netXaf: tresorerieActif, isSubtotal: true },
     { ref: 'BZ', label: 'TOTAL GÉNÉRAL ACTIF', note: '', brutXaf: totalActifImmoBrut + totalActifCirculant + tresorerieActif, amortXaf: totalActifImmoAmort, netXaf: totalActifNet, isGrandTotal: true },
   ];

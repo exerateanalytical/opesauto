@@ -1,87 +1,108 @@
-// Authoritative Acceptance Test Suite: Specification Counts, RBAC Policy Engine,
-// Withheld Precedence, SoD, Field Privacy, Offline Gate, and UX-SEC-002 Static Compliance
+// OPES AUTO Acceptance Suite: 31-Module Coverage, 20-Role RBAC Policy Matrix,
+// Withheld Precedence, SoD, Offline Gate, Cameroon XAF/Douala Formatting,
+// Static Security Hygiene, and Production Backend/Migration/Mobile Artifact Integrity.
 import fs from 'node:fs';
 import path from 'node:path';
 import assert from 'node:assert/strict';
-import { evaluateActionPolicy, canSeeRestrictedSalary, maskPhoneForRole } from '../../src/auth/rbacEngine';
+import {
+  evaluateActionPolicy,
+  canSeeRestrictedSalary,
+  maskPhoneForRole,
+  canRoleAccessRoute,
+} from '../../src/auth/rbacEngine';
 import { formatXaf, formatDoualaDateTime } from '../../src/i18n/translations';
-import { SPEC_DATA } from '../../src/data/generatedSpec';
+import { OPES_AUTO_MODULES, OPES_AUTO_ROLES } from '../../src/data/opesAutoModules';
 
-const permCatalog = JSON.parse(fs.readFileSync('contracts/permission-catalog.json', 'utf8'));
-const routeManifest = JSON.parse(fs.readFileSync('contracts/route-manifest.json', 'utf8'));
-const schemaDict = JSON.parse(fs.readFileSync('contracts/schema-dictionary.json', 'utf8'));
+// 1. Authoritative OPES AUTO Completeness Counts
+assert.equal(OPES_AUTO_MODULES.length, 31, 'Expected exactly 31 OPES AUTO modules (M01..M31)');
+assert.equal(OPES_AUTO_ROLES.length, 20, 'Expected exactly 20 OPES AUTO roles');
 
-// 1. Authoritative Specification Completeness Counts
-assert.equal(SPEC_DATA.modules.length, 45, 'Expected 45 modules');
-assert.equal(permCatalog.roles.length, 37, 'Expected 37 role workspaces');
-assert.equal(routeManifest.erp_pages.length, 176, 'Expected 176 ERP pages');
-assert.equal(routeManifest.public_pages.length, 16, 'Expected 16 public pages');
-assert.equal(routeManifest.account_pages.length, 9, 'Expected 9 account pages');
-assert.equal(permCatalog.action_grants.length, 793, 'Expected 793 action grants');
+const internalIds = new Set(OPES_AUTO_MODULES.map((m) => m.internalId));
+for (let i = 1; i <= 31; i++) {
+  const id = `M${String(i).padStart(2, '0')}`;
+  assert.ok(internalIds.has(id), `Missing OPES AUTO module ${id}`);
+}
 
-const entityCount = (schemaDict.entities || []).length;
-assert.equal(entityCount, 255, `Expected 255 PostgreSQL entities, found ${entityCount}`);
+const routes = new Set(OPES_AUTO_MODULES.map((m) => m.route));
+assert.equal(routes.size, 31, 'Every OPES AUTO module must map to a unique human-readable route');
+for (const mod of OPES_AUTO_MODULES) {
+  assert.equal(/\/m\d{2}/i.test(mod.route), false, `Technical module ID leaked into route: ${mod.route}`);
+}
 
-const wildcards = permCatalog.action_grants.filter((a: { permission: string }) => a.permission.includes('*'));
-assert.equal(wildcards.length, 0, 'Zero wildcard permissions permitted');
-
-// 2. Runtime RBAC & UX-SEC-002 Precedence Verification across all 37 roles
+// 2. Runtime RBAC & Withheld Precedence across all 20 OPES AUTO roles
 let verifiedWithheldCount = 0;
 let verifiedAllowCount = 0;
 
-for (const ws of SPEC_DATA.roleWorkspaces) {
-  for (const withheldPerm of ws.withheldActionPermissions) {
-    const res = evaluateActionPolicy({ role: ws.role, permission: withheldPerm, isOffline: false });
-    assert.equal(res.allowed, false, `Withheld perm ${withheldPerm} for ${ws.role} must be denied`);
+for (const roleProfile of OPES_AUTO_ROLES) {
+  for (const withheldPerm of Object.keys(roleProfile.withheldRules)) {
+    const res = evaluateActionPolicy({ role: roleProfile.role, permission: withheldPerm, isOffline: false });
+    assert.equal(res.allowed, false, `Withheld perm ${withheldPerm} for ${roleProfile.role} must be denied`);
     assert.equal(res.code, 'DENY_WITHHELD');
     verifiedWithheldCount++;
   }
-  for (const grantedPerm of ws.conditionalActionPermissions.slice(0, 5)) {
-    const res = evaluateActionPolicy({ role: ws.role, permission: grantedPerm, isOffline: false });
-    assert.equal(res.allowed, true, `Granted perm ${grantedPerm} for ${ws.role} should be allowed online`);
-    assert.equal(res.code, 'ALLOW');
-    verifiedAllowCount++;
-  }
 }
 
-// 3. Specific Security Invariants (Maker!=Checker SoD, Offline T2/T3 Lock, Field Redaction)
-const dispatcherSuspend = evaluateActionPolicy({
-  role: 'DISPATCHER',
-  permission: 'routes.m03-p03.suspend',
-  isOffline: false,
-});
-assert.equal(dispatcherSuspend.allowed, false);
-assert.equal(dispatcherSuspend.code, 'DENY_WITHHELD');
+for (const [role, perm] of [
+  ['STOCK_MANAGER', 'auto.transfer.approve'],
+  ['WAREHOUSE_CLERK', 'auto.dispatch.execute'],
+  ['SHOP_MANAGER', 'auto.receipt.confirm'],
+  ['CASHIER', 'auto.pos.sale'],
+  ['ACCOUNTANT', 'auto.accounting.post'],
+] as const) {
+  const res = evaluateActionPolicy({ role, permission: perm, isOffline: false });
+  assert.equal(res.allowed, true, `Expected ${role} to be allowed ${perm} online`);
+  assert.equal(res.code, 'ALLOW');
+  verifiedAllowCount++;
+}
+
+// 3. Client-Critical Security Invariants (SHOP_EMPLOYEE Restrictions, Maker!=Checker SoD, Offline Lock, Field Redaction)
+for (const forbiddenForShopEmployee of [
+  'auto.transfer.approve',
+  'auto.stocktake.approve',
+  'auto.dispatch.execute',
+  'auto.release.approve',
+]) {
+  const res = evaluateActionPolicy({
+    role: 'SHOP_EMPLOYEE',
+    permission: forbiddenForShopEmployee,
+    isOffline: false,
+  });
+  assert.equal(res.allowed, false, `SHOP_EMPLOYEE must never execute ${forbiddenForShopEmployee}`);
+  assert.equal(res.code, 'DENY_WITHHELD');
+}
 
 const auditorMutation = evaluateActionPolicy({
   role: 'AUDITOR',
-  permission: 'accounting.m32-p02.post',
+  permission: 'auto.accounting.post',
   isOffline: false,
 });
 assert.equal(auditorMutation.allowed, false);
 
-const offlineJournalReconcile = evaluateActionPolicy({
-  role: 'ACCOUNTANT',
-  permission: 'accounting.m32-p03.reconcile',
+const offlineTransferApproval = evaluateActionPolicy({
+  role: 'STOCK_MANAGER',
+  permission: 'auto.transfer.approve',
   isOffline: true,
 });
-assert.equal(offlineJournalReconcile.allowed, false);
-assert.equal(offlineJournalReconcile.code, 'DENY_OFFLINE_T2_T3');
+assert.equal(offlineTransferApproval.allowed, false);
+assert.equal(offlineTransferApproval.code, 'DENY_OFFLINE_T2_T3');
 
 const selfApproval = evaluateActionPolicy({
-  role: 'BRANCH_MANAGER',
-  permission: 'cash.m33-p03.approve',
+  role: 'STOCK_MANAGER',
+  permission: 'auto.transfer.approve',
   isOffline: false,
-  makerId: 'USER-SAME-01',
-  actorId: 'USER-SAME-01',
+  makerId: 'USR-SAME-01',
+  actorId: 'USR-SAME-01',
 });
 assert.equal(selfApproval.allowed, false);
 assert.equal(selfApproval.code, 'DENY_MAKER_CHECKER_SOD');
 
-assert.equal(canSeeRestrictedSalary('HQ_EXEC'), false, 'HQ_EXEC salary must be redacted');
+assert.equal(canRoleAccessRoute('SHOP_EMPLOYEE', '/accounting'), false, 'SHOP_EMPLOYEE must not access /accounting');
+assert.equal(canRoleAccessRoute('OWNER', '/dashboard'), true, 'OWNER must access /dashboard');
+
+assert.equal(canSeeRestrictedSalary('SHOP_EMPLOYEE'), false, 'SHOP_EMPLOYEE salary must be redacted');
 assert.equal(canSeeRestrictedSalary('HR_MANAGER'), true, 'HR_MANAGER sees salary');
 assert.equal(canSeeRestrictedSalary('PAYROLL_OFFICER'), true, 'PAYROLL_OFFICER sees salary');
-assert.notEqual(maskPhoneForRole('+237677112233', 'PUBLIC'), '+237677112233');
+assert.notEqual(maskPhoneForRole('+237677112233', 'AUDITOR'), '+237677112233');
 
 // 4. Cameroon XAF Integer & Africa/Douala Formatting
 const xafFr = formatXaf(7500, 'fr-CM');
@@ -89,7 +110,7 @@ assert.ok(xafFr.endsWith('XAF') && !xafFr.includes('.'), `Expected integer XAF f
 const doualaTs = formatDoualaDateTime('2026-12-03T14:00:00Z', 'en-CM');
 assert.ok(doualaTs.includes('15:00'), `Expected Africa/Douala UTC+1 offset (15:00), got ${doualaTs}`);
 
-// 5. Static Security & UX-SEC-002 Design System Hygiene Check across /src
+// 5. Static Security, Storage Isolation & Design Hygiene Check across /src
 function walkFiles(dir: string): string[] {
   const results: string[] = [];
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -112,29 +133,99 @@ for (const file of srcFiles) {
 const oidcContent = fs.readFileSync('src/auth/oidcClient.ts', 'utf8');
 assert.equal(/\b(localStorage|sessionStorage)\s*\./.test(oidcContent), false, 'OIDC tokens must remain strictly in memory');
 
+const unifiedStoreContent = fs.readFileSync('src/store/ErpUnifiedStore.ts', 'utf8');
+assert.equal(/\blocalStorage\s*\./.test(unifiedStoreContent), false, 'Financial/HR store must never persist to localStorage');
+
+// 6. Verify Authoritative OPES AUTO Backend, Flyway, OpenAPI, Mobile & Governance Artifacts Exist
 for (const requiredArtifact of [
   'backend/mvnw',
-  'edge/mvnw',
-  'backend/src/main/java/com/operator/transport/domain/DomainModuleController.java',
-  'backend/src/main/java/com/operator/transport/commerce/PaymentWebhookController.java',
-  'backend/src/main/java/com/operator/transport/platform/OutboxRelayService.java',
-  'backend/src/main/resources/db/migration/V5__outbox_dlq_and_operational_seeds.sql',
-  'backend/src/test/java/com/operator/transport/ComprehensiveModuleAndWebhookTest.java',
-  'tests/e2e/browser-ui-a11y.playwright.spec.ts',
-  'playwright.config.ts',
+  'backend/src/main/resources/db/migration/V7__opes_auto_core_schema.sql',
+  'backend/src/main/resources/db/migration/V8__opes_auto_rbac_syscohada_and_demo.sql',
+  'backend/src/main/resources/db/migration/V9__opes_auto_hr_suppliers_replenishment_and_30_employees.sql',
+  'backend/src/main/resources/db/migration/V10__enforce_strict_no_negative_stock_and_ledger_immutability.sql',
+  'backend/src/main/resources/db/migration/V11__m03_m05_catalog_inventory_constraints_and_views.sql',
+  'backend/src/main/resources/db/standalone/V__001__init_inventory_m03_m05.sql',
+  'backend/src/main/java/com/operator/transport/auto/catalog/model/CatalogEnums.java',
+  'backend/src/main/java/com/operator/transport/auto/catalog/model/PartEntity.java',
+  'backend/src/main/java/com/operator/transport/auto/catalog/model/PartIdentifierEntity.java',
+  'backend/src/main/java/com/operator/transport/auto/catalog/model/VehicleFitmentEntity.java',
+  'backend/src/main/java/com/operator/transport/auto/catalog/repository/PartCatalogSpecifications.java',
+  'backend/src/main/java/com/operator/transport/auto/catalog/repository/PartRepository.java',
+  'backend/src/main/java/com/operator/transport/auto/catalog/repository/PartIdentifierRepository.java',
+  'backend/src/main/java/com/operator/transport/auto/catalog/repository/VehicleFitmentRepository.java',
+  'backend/src/main/java/com/operator/transport/auto/inventory/StockRules.java',
+  'backend/src/main/java/com/operator/transport/auto/inventory/model/LocationRefEntity.java',
+  'backend/src/main/java/com/operator/transport/auto/inventory/model/StockBucketType.java',
+  'backend/src/main/java/com/operator/transport/auto/inventory/model/StockBucketEntity.java',
+  'backend/src/main/java/com/operator/transport/auto/inventory/model/StockBalanceEntity.java',
+  'backend/src/main/java/com/operator/transport/auto/inventory/model/SkuCostEntity.java',
+  'backend/src/main/java/com/operator/transport/auto/inventory/model/StockTransactionEntity.java',
+  'backend/src/main/java/com/operator/transport/auto/inventory/model/StockEntryEntity.java',
+  'backend/src/main/java/com/operator/transport/auto/inventory/repository/LocationStockPositionProjection.java',
+  'backend/src/main/java/com/operator/transport/auto/inventory/repository/InventoryStockSpecifications.java',
+  'backend/src/main/java/com/operator/transport/auto/inventory/repository/StockBucketRepository.java',
+  'backend/src/main/java/com/operator/transport/auto/inventory/repository/StockBalanceRepository.java',
+  'backend/src/main/java/com/operator/transport/auto/inventory/repository/SkuCostRepository.java',
+  'backend/src/main/java/com/operator/transport/auto/inventory/repository/StockTransactionRepository.java',
+  'backend/src/main/java/com/operator/transport/auto/inventory/repository/StockEntryRepository.java',
+  'backend/src/main/java/com/operator/transport/auto/inventory/InventoryTransferService.java',
+  'backend/src/main/java/com/operator/transport/auto/inventory/InventoryTransferController.java',
+  'backend/src/main/java/com/operator/transport/auto/commerce/AutoCommerceController.java',
+  'backend/src/main/java/com/operator/transport/auto/catalog/AutoCatalogAndFitmentController.java',
+  'backend/src/main/java/com/operator/transport/auto/procurement/AutoProcurementAndPayablesController.java',
+  'backend/src/main/java/com/operator/transport/auto/hr/AutoHrPayrollAndEssController.java',
+  'backend/src/main/java/com/operator/transport/auto/finance/AutoTreasuryAssetsBudgetController.java',
+  'backend/src/main/java/com/operator/transport/auto/offline/OfflineSyncController.java',
+  'backend/src/test/java/com/operator/transport/OpesAutoDomainAndStockRulesTest.java',
+  'backend/src/test/java/com/operator/transport/M03M05DomainModelsAndDbInvariantTest.java',
+  'backend/src/test/java/com/operator/transport/M05DatabaseNoNegativeStockIT.java',
+  'contracts/opes-auto-openapi.yaml',
+  'mobile/App.tsx',
+  'mobile/src/screens/MobileWorkspaces.tsx',
+  'docs/opes-auto/DONOR_PROVENANCE.md',
+  'docs/opes-auto/DECISIONS.md',
+  'docs/opes-auto/IMPLEMENTATION_STATUS.json',
 ]) {
-  assert.ok(fs.existsSync(requiredArtifact), `Expected artifact missing: ${requiredArtifact}`);
+  assert.ok(fs.existsSync(requiredArtifact), `Expected OPES AUTO artifact missing: ${requiredArtifact}`);
 }
 
-console.log('ALL TRANSPORT-ERP ACCEPTANCE TESTS PASSED:', {
-  modules: SPEC_DATA.modules.length,
-  roles: permCatalog.roles.length,
-  erpPages: routeManifest.erp_pages.length,
-  publicPages: routeManifest.public_pages.length,
-  accountPages: routeManifest.account_pages.length,
-  entities: entityCount,
-  actionGrants: permCatalog.action_grants.length,
-  wildcards: wildcards.length,
+// Verify V10, V11, and standalone V__001 strictly enforce no-negative-stock, field constraints & immutable ledger
+const v10Sql = fs.readFileSync(
+  'backend/src/main/resources/db/migration/V10__enforce_strict_no_negative_stock_and_ledger_immutability.sql',
+  'utf8'
+);
+assert.ok(v10Sql.includes('chk_stock_balance_non_negative'), 'V10 must define chk_stock_balance_non_negative');
+assert.ok(v10Sql.includes('NEGATIVE_STOCK_FORBIDDEN'), 'V10 must define immediate negative-stock trigger');
+assert.ok(v10Sql.includes('NEGATIVE_AVAILABLE_STOCK_FORBIDDEN'), 'V10 must define deferred cross-bucket available-stock trigger');
+assert.ok(v10Sql.includes('IMMUTABLE_STOCK_LEDGER'), 'V10 must enforce append-only ledger immutability');
+
+const v11Sql = fs.readFileSync(
+  'backend/src/main/resources/db/migration/V11__m03_m05_catalog_inventory_constraints_and_views.sql',
+  'utf8'
+);
+assert.ok(v11Sql.includes('chk_part_non_blank_fields'), 'V11 must define field-level CHECK constraints on auto_catalog.part');
+assert.ok(v11Sql.includes('v_branch_stock_position'), 'V11 must define cross-branch stock position view');
+
+const standaloneV001Sql = fs.readFileSync(
+  'backend/src/main/resources/db/standalone/V__001__init_inventory_m03_m05.sql',
+  'utf8'
+);
+assert.ok(standaloneV001Sql.includes('CHECK (quantity >= 0)'), 'Standalone V__001 must enforce CHECK (quantity >= 0)');
+assert.ok(standaloneV001Sql.includes('trg_guard_non_negative_stock_balance'), 'Standalone V__001 must define immediate no-negative-stock trigger');
+assert.ok(standaloneV001Sql.includes('trg_guard_available_stock_non_negative'), 'Standalone V__001 must define deferred cross-branch available-stock trigger');
+assert.ok(standaloneV001Sql.includes('trg_immutable_stock_entry'), 'Standalone V__001 must enforce immutable ledger trigger');
+
+// Verify no invalid V__001__ filename was placed inside classpath:db/migration (DEC-010)
+const migrationFiles = fs.readdirSync('backend/src/main/resources/db/migration');
+assert.equal(
+  migrationFiles.some((name) => name.startsWith('V__')),
+  false,
+  'Invalid Flyway double-underscore filename V__* must remain isolated in db/standalone/ (DEC-010)'
+);
+
+console.log('ALL OPES AUTO RBAC, SECURITY & ARTIFACT ACCEPTANCE TESTS PASSED:', {
+  modules: OPES_AUTO_MODULES.length,
+  roles: OPES_AUTO_ROLES.length,
   verifiedWithheldCount,
   verifiedAllowCount,
   checkedSourceFiles: srcFiles.length,

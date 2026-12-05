@@ -208,6 +208,85 @@ export async function postSyscohadaJournalApi(
   });
 }
 
+export async function requestAutoTransferApi(
+  payload: { sourceLocationId: string; destinationLocationId: string; partId: string; requestedQty: number; reason: string },
+  isOffline: boolean,
+  idempotencyKey = createIdempotencyKey('TRF')
+) {
+  return requestJson<{ transferId: string; reference: string; status: string; version: number }>(
+    '/api/v1/auto/inventory/transfers',
+    {
+      method: 'POST',
+      headers: buildHeaders(isOffline, idempotencyKey),
+      body: JSON.stringify(payload),
+    }
+  );
+}
+
+export async function approveAutoTransferApi(
+  transferId: string,
+  approvedQty: number,
+  expectedVersion: number,
+  isOffline: boolean,
+  idempotencyKey = createIdempotencyKey('TRF-APP')
+) {
+  return requestJson<{ transferId: string; status: string; version: number }>(
+    `/api/v1/auto/inventory/transfers/${encodeURIComponent(transferId)}/approve`,
+    {
+      method: 'POST',
+      headers: buildHeaders(isOffline, idempotencyKey, { 'If-Match': String(expectedVersion) }),
+      body: JSON.stringify({ approvedQty }),
+    }
+  );
+}
+
+export async function dispatchAutoTransferApi(
+  transferId: string,
+  expectedVersion: number,
+  isOffline: boolean,
+  idempotencyKey = createIdempotencyKey('TRF-DSP')
+) {
+  return requestJson<{ transferId: string; transactionId: string; status: string }>(
+    `/api/v1/auto/inventory/transfers/${encodeURIComponent(transferId)}/dispatch`,
+    {
+      method: 'POST',
+      headers: buildHeaders(isOffline, idempotencyKey, { 'If-Match': String(expectedVersion) }),
+    }
+  );
+}
+
+export async function confirmAutoReceiptApi(
+  transferId: string,
+  payload: { goodQty: number; damagedQty: number; missingQty: number; evidenceNote: string },
+  expectedVersion: number,
+  isOffline: boolean,
+  idempotencyKey = createIdempotencyKey('TRF-REC')
+) {
+  return requestJson<{ transferId: string; status: string; discrepancyId?: string }>(
+    `/api/v1/auto/inventory/transfers/${encodeURIComponent(transferId)}/receipt`,
+    {
+      method: 'POST',
+      headers: buildHeaders(isOffline, idempotencyKey, { 'If-Match': String(expectedVersion) }),
+      body: JSON.stringify(payload),
+    }
+  );
+}
+
+export async function approveStrictSaleReleaseApi(
+  saleId: string,
+  expectedVersion: number,
+  isOffline: boolean,
+  idempotencyKey = createIdempotencyKey('REL')
+) {
+  return requestJson<{ saleId: string; releaseStatus: string; glJournalId?: string }>(
+    `/api/v1/auto/commerce/sales/${encodeURIComponent(saleId)}/approve-release`,
+    {
+      method: 'POST',
+      headers: buildHeaders(isOffline, idempotencyKey, { 'If-Match': String(expectedVersion) }),
+    }
+  );
+}
+
 export async function transitionParcelCustodyApi(waybill: string, status: string, isOffline: boolean) {
   return requestJson(`/api/v1/operations/parcels/${encodeURIComponent(waybill)}/custody`, {
     method: 'POST',

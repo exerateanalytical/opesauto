@@ -154,6 +154,8 @@ function pageIdToTab(pageId?: string): AccountingTab {
       return 'FIXED_ASSETS';
     case 'M32-OPERATIONS':
       return 'OPERATIONS';
+    case 'M32-DOC_GENERATOR':
+      return 'DOC_GENERATOR';
     default:
       return 'ANALYTICS';
   }
@@ -261,20 +263,20 @@ export const SyscohadaAccountingSuite: React.FC<SyscohadaAccountingSuiteProps> =
 
   // New Account draft
   const [newAcctOpen, setNewAcctOpen] = useState(false);
-  const [newAcctCode, setNewAcctCode] = useState('622200');
-  const [newAcctName, setNewAcctName] = useState('Locations Gares & Guichets Externes');
+  const [newAcctCode, setNewAcctCode] = useState('622300');
+  const [newAcctName, setNewAcctName] = useState('Locations Entrepôts & Boutiques Pièces');
   const [newAcctClass, setNewAcctClass] = useState<SyscohadaClass>('6');
 
   // Multi-Line Journal Entry Composer
   const [journalCode, setJournalCode] = useState<JournalCode>('OD');
   const [journalDate, setJournalDate] = useState('2026-12-04');
-  const [journalDesc, setJournalDesc] = useState('Écriture de régularisation comptable SYSCOHADA');
+  const [journalDesc, setJournalDesc] = useState('Écriture de régularisation comptable OPES AUTO SYSCOHADA');
   const [journalSourceRef, setJournalSourceRef] = useState('DOC-OD-2026-1204');
   const [draftLines, setDraftLines] = useState<
     { id: string; accountCode: string; label: string; costCenter: string; debit: string; credit: string }[]
   >([
-    { id: 'DL-1', accountCode: '604200', label: 'Approvisionnement gasoil ligne Yaoundé–Douala', costCenter: 'CC-FLEET-OPS', debit: '450000', credit: '' },
-    { id: 'DL-2', accountCode: '571100', label: 'Décaissement caisse agence centrale', costCenter: 'CC-FLEET-OPS', debit: '', credit: '450000' },
+    { id: 'DL-1', accountCode: '601100', label: 'Achat pièces détachées poids lourds (Entrepôt WH1)', costCenter: 'CC-WH-DLA', debit: '450000', credit: '' },
+    { id: 'DL-2', accountCode: '571100', label: 'Décaissement caisse siège Douala', costCenter: 'CC-WH-DLA', debit: '', credit: '450000' },
   ]);
 
   // Period reopen reason
@@ -306,7 +308,7 @@ export const SyscohadaAccountingSuite: React.FC<SyscohadaAccountingSuiteProps> =
     [accounts]
   );
 
-  const canApproveFinance = ['HQ_EXEC', 'FINANCE_MANAGER', 'SYSTEM_ADMIN'].includes(roleCode);
+  const canApproveFinance = ['OWNER', 'FINANCE', 'ACCOUNTANT', 'TREASURY_OFFICER', 'HQ_EXEC', 'FINANCE_MANAGER', 'SYSTEM_ADMIN'].includes(roleCode);
   const isReadOnlyRole = roleCode === 'AUDITOR';
 
   // Multi-line journal totals

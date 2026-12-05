@@ -1,282 +1,136 @@
 import React, { useEffect, useState } from 'react';
 import { View, Text, Pressable, TextInput, ScrollView, StyleSheet } from 'react-native';
 import { CameraView, useCameraPermissions } from 'expo-camera';
-import { TOKENS, MobileLocale, formatXafMobile } from '../theme/tokens';
+import { TOKENS, MobileLocale } from '../theme/tokens';
 import {
-  dispatchMobileFieldCommand,
-  enqueueOfflineT1Scan,
-  fetchPublicCorridors,
-  flushOfflineT1Queue,
-  getMobileAccessToken,
-  initiateMobilePayment,
-  loadOfflineScanQueue,
-  QueuedOfflineScan,
-  trackPublicParcelRedacted,
+  approveSaleReleaseMobile,
+  approveTransferMobile,
+  confirmReceiptMobile,
+  dispatchTransferMobile,
+  enqueueOfflineOp,
+  getLastSyncTimestamp,
+  loadOfflineQueue,
+  QueuedOfflineAutoOp,
+  requestTransferMobile,
+  resolveQuarantinedConflict,
+  searchCatalogMobile,
+  submitLeaveRequestMobile,
+  syncOfflineQueueToServer,
 } from '../api/client';
 
-interface CorridorDisplay {
-  code: string;
-  route: string;
-  time: string;
-  fareXaf: number;
-  seatsLeft: number;
-}
+const DEVICE_ID = 'EXPO-MOBILE-WH1-01';
 
-const FALLBACK_CORRIDORS: CorridorDisplay[] = [
-  { code: 'YAO-DLA', route: 'Yaoundé Mvan -> Douala Akwa', time: '08:00 WAT', fareXaf: 7500, seatsLeft: 38 },
-  { code: 'DLA-BAF', route: 'Douala Akwa -> Bafoussam Central', time: '10:30 WAT', fareXaf: 5500, seatsLeft: 52 },
-  { code: 'YAO-KBI', route: 'Yaoundé Mvan -> Kribi Coastal', time: '13:00 WAT', fareXaf: 6000, seatsLeft: 45 },
-];
-
-export const CustomerMobileScreen: React.FC<{ locale: MobileLocale; isOffline: boolean }> = ({
+export const StockSearchAndTransferMobileScreen: React.FC<{ locale: MobileLocale; isOffline: boolean }> = ({
   locale,
   isOffline,
 }) => {
-  const [corridors, setCorridors] = useState<CorridorDisplay[]>(FALLBACK_CORRIDORS);
-  const [waybill, setWaybill] = useState('WB-YAO-88412');
-  const [parcelResult, setParcelResult] = useState<string>('Status: IN_TRANSIT · Destination: Douala Akwa · Contact: REDACTED');
-  const [notice, setNotice] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (isOffline) return;
-    fetchPublicCorridors()
-      .then((rows) => {
-        if (Array.isArray(rows) && rows.length > 0) {
-          setCorridors(
-            rows.map((r: Record<string, unknown>, idx: number) => ({
-              code: String(r.corridor_code || r.corridorCode || `COR-${idx + 1}`),
-              route: `${String(r.origin || 'Yaoundé')} -> ${String(r.destination || 'Douala')}`,
-              time: 'Scheduled WAT',
-              fareXaf: Number(r.standard_fare_xaf || r.standardFareXaf || 7500),
-              seatsLeft: 40,
-            }))
-          );
-        }
-      })
-      .catch(() => {
-        // Keep cached corridor catalog when local dev server is disconnected
-      });
-  }, [isOffline]);
-
-  const handleCheckoutPress = async (c: CorridorDisplay) => {
-    if (isOffline) {
-      setNotice(
-        'Offline Mode: Ticket purchase and MTN MoMo / Orange Money payments require verified online server hold.'
-      );
-      return;
-    }
-    try {
-      await initiateMobilePayment(getMobileAccessToken(), 'MOMO_MTN', c.fareXaf, '+237677000001', `MOB-${c.code}`);
-      setNotice(`Payment intent submitted for ${c.route}; awaiting PSP webhook callback.`);
-    } catch (err) {
-      const msg =
-        typeof err === 'object' && err !== null && 'detail' in err
-          ? `HTTP ${(err as { status?: number }).status || 503}: ${(err as { detail: string }).detail}`
-          : 'HTTP 503 SERVICE_UNAVAILABLE: MTN MoMo / Orange Money credentials unconfigured or server unreachable.';
-      setNotice(msg);
-    }
-  };
-
-  const handleParcelLookup = async () => {
-    if (isOffline) {
-      setParcelResult('Offline Mode: Live parcel lookup requires network connectivity.');
-      return;
-    }
-    try {
-      const res = await trackPublicParcelRedacted(waybill.trim());
-      setParcelResult(
-        `Status: ${String(res.status || 'IN_TRANSIT')} · Destination: ${String(res.destination || 'Terminal')} · Contact: REDACTED`
-      );
-    } catch {
-      setParcelResult(
-        waybill.toUpperCase() === 'WB-YAO-88412'
-          ? 'Status: IN_TRANSIT · Destination: Douala Akwa · Contact: REDACTED'
-          : 'Waybill lookup returned redacted response or server unavailable.'
-      );
-    }
-  };
-
-  return (
-    <ScrollView contentContainerStyle={styles.container}>
-      <View style={styles.card}>
-        <Text style={styles.sectionTitle}>
-          {locale === 'fr-CM' ? 'Départs publiés (CamTransport)' : 'Published Departures (CamTransport)'}
-        </Text>
-        {corridors.map((c) => (
-          <View key={c.code} style={styles.row}>
-            <View style={{ flex: 1 }}>
-              <Text style={styles.bold}>{c.route}</Text>
-              <Text style={styles.muted}>
-                {c.time} · {c.seatsLeft} seats left
-              </Text>
-            </View>
-            <Pressable
-              accessibilityRole="button"
-              onPress={() => void handleCheckoutPress(c)}
-              style={styles.primaryBtn}
-            >
-              <Text style={styles.primaryBtnText}>{formatXafMobile(c.fareXaf, locale)}</Text>
-            </Pressable>
-          </View>
-        ))}
-      </View>
-
-      {notice && (
-        <View style={styles.warningBanner}>
-          <Text style={styles.warningText}>{notice}</Text>
-        </View>
-      )}
-
-      <View style={styles.card}>
-        <Text style={styles.sectionTitle}>
-          {locale === 'fr-CM' ? 'Suivi Colis Anonymisé' : 'Redacted Parcel Tracking'}
-        </Text>
-        <TextInput
-          value={waybill}
-          onChangeText={setWaybill}
-          accessibilityLabel="Waybill number"
-          style={styles.input}
-        />
-        <Pressable accessibilityRole="button" onPress={() => void handleParcelLookup()} style={styles.secondaryBtn}>
-          <Text style={styles.secondaryBtnText}>
-            {locale === 'fr-CM' ? 'Rechercher colis' : 'Lookup Waybill'}
-          </Text>
-        </Pressable>
-        <Text style={styles.muted}>{parcelResult}</Text>
-      </View>
-    </ScrollView>
-  );
-};
-
-export const StaffFieldMobileScreen: React.FC<{ locale: MobileLocale; isOffline: boolean }> = ({
-  locale,
-  isOffline,
-}) => {
-  const [permission, requestPermission] = useCameraPermissions();
-  const [scannerOpen, setScannerOpen] = useState(false);
-  const [scanCode, setScanCode] = useState('TRP-1042-CM');
-  const [offlineQueue, setOfflineQueue] = useState<QueuedOfflineScan[]>([]);
+  const fr = locale === 'fr-CM';
+  const [query, setQuery] = useState('OA-0001');
+  const [sourceLoc, setSourceLoc] = useState('WH1');
+  const [destLoc, setDestLoc] = useState('SH1');
+  const [qty, setQty] = useState('3');
+  const [reason, setReason] = useState('Réassort comptoir Akwa');
+  const [approveId, setApproveId] = useState('TRF-2026-0001');
   const [feedback, setFeedback] = useState<string | null>(null);
 
-  useEffect(() => {
-    void loadOfflineScanQueue().then(setOfflineQueue);
-  }, []);
-
-  const handleOpenCamera = async () => {
-    if (!permission?.granted) {
-      const res = await requestPermission();
-      if (!res.granted) {
-        setFeedback('Camera permission denied — manual barcode/QR input remains active.');
-        return;
-      }
-    }
-    setScannerOpen((prev) => !prev);
-  };
-
-  const handleVerifyScan = async () => {
+  const handleSearch = async () => {
     if (isOffline) {
-      const next = await enqueueOfflineT1Scan('BOARDING_QR', scanCode);
-      setOfflineQueue(next);
       setFeedback(
-        `T1 Offline Edge Lease scan queued safely in SecureStore for ${scanCode} (${next.length} pending sync).`
+        fr
+          ? 'Hors-ligne : le stock réseau n’est pas synchronisé en temps réel. Utilisez uniquement vos allocations locales signées.'
+          : 'Offline: network-wide stock is stale. Rely only on locally signed stock grants.'
       );
       return;
     }
     try {
-      await dispatchMobileFieldCommand('M08', 'ticketing.m08-p04.scan-ticket', { token: scanCode });
-      setFeedback(`Verified online server scan for ${scanCode} at Yaoundé Mvan Terminal.`);
-    } catch (err) {
+      const results = await searchCatalogMobile(query.trim());
       setFeedback(
-        `Server scan failed closed (${err instanceof Error ? err.message : 'Auth/Network required'}). Toggle Offline T1 Lease or sign in with OIDC.`
+        fr
+          ? `Recherche serveur : ${Array.isArray(results) ? results.length : 0} référence(s) trouvée(s) pour « ${query} ».`
+          : `Server search: ${Array.isArray(results) ? results.length : 0} matching part(s) for "${query}".`
       );
+    } catch (err) {
+      setFeedback(`${fr ? 'Serveur inaccessible' : 'Server unreachable'} (${err instanceof Error ? err.message : 'network'}).`);
     }
   };
 
-  const handleFlushQueue = async () => {
+  const handleRequestTransfer = async () => {
     if (isOffline) {
-      setFeedback('Cannot replay T1 queue while Offline Mode is enabled.');
+      setFeedback(
+        fr
+          ? 'Hors-ligne : soumettez les demandes de transfert dès retour du réseau (aucune fausse réservation locale).'
+          : 'Offline: transfer requests require online connectivity to prevent double-booking.'
+      );
       return;
     }
-    const result = await flushOfflineT1Queue();
-    const updated = await loadOfflineScanQueue();
-    setOfflineQueue(updated);
-    setFeedback(
-      result.remaining === 0
-        ? `Replayed ${result.synced} offline scan(s) cleanly.`
-        : `Synced ${result.synced}, ${result.remaining} remaining (${result.error || 'retry later'}).`
-    );
+    try {
+      await requestTransferMobile(sourceLoc, destLoc, query.trim(), Math.max(1, Number(qty) || 1), reason);
+      setFeedback(fr ? `Demande de transfert soumise (${sourceLoc} → ${destLoc}, ${qty} u. ${query}).` : `Transfer request submitted (${sourceLoc} → ${destLoc}, ${qty} units ${query}).`);
+    } catch (err) {
+      setFeedback(err instanceof Error ? err.message : 'Erreur serveur');
+    }
+  };
+
+  const handleManagerApprove = async () => {
+    if (isOffline) {
+      setFeedback(
+        fr
+          ? 'Bloqué hors-ligne : aucune approbation manager ni réservation atomique n’est autorisée hors-ligne.'
+          : 'Blocked offline: manager transfer approvals and stock reservations are never permitted offline.'
+      );
+      return;
+    }
+    try {
+      await approveTransferMobile(approveId.trim(), 1, Math.max(1, Number(qty) || 1));
+      setFeedback(fr ? `Transfert ${approveId} approuvé et réservé atomiquement.` : `Transfer ${approveId} approved and atomically reserved.`);
+    } catch (err) {
+      setFeedback(err instanceof Error ? err.message : 'Refusé (RBAC / SoD)');
+    }
   };
 
   return (
     <ScrollView contentContainerStyle={styles.container}>
       <View style={styles.card}>
         <Text style={styles.sectionTitle}>
-          {locale === 'fr-CM' ? 'Poste Terrain (Équipage / Logistique / Atelier)' : 'Field Workbench (Crew / Logistics / Workshop)'}
+          {fr ? 'Recherche Pièce OEM & Demande Transfert' : 'OEM Part Lookup & Transfer Request'}
         </Text>
-
-        <Pressable accessibilityRole="button" onPress={() => void handleOpenCamera()} style={styles.secondaryBtn}>
-          <Text style={styles.secondaryBtnText}>
-            {scannerOpen
-              ? locale === 'fr-CM'
-                ? 'Fermer Caméra QR'
-                : 'Close QR Camera'
-              : locale === 'fr-CM'
-              ? 'Scanner QR / Code-barres via Caméra'
-              : 'Open QR / Barcode Camera'}
-          </Text>
+        <Text style={styles.label}>{fr ? 'SKU / OEM / Code-barres / Véhicule' : 'SKU / OEM / Barcode / Vehicle'}</Text>
+        <TextInput value={query} onChangeText={setQuery} style={styles.input} />
+        <Pressable accessibilityRole="button" onPress={() => void handleSearch()} style={styles.secondaryBtn}>
+          <Text style={styles.secondaryBtnText}>{fr ? 'Rechercher au serveur' : 'Search Live Catalog'}</Text>
         </Pressable>
 
-        {scannerOpen && permission?.granted && (
-          <View style={styles.cameraFrame}>
-            <CameraView
-              style={styles.camera}
-              barcodeScannerSettings={{ barcodeTypes: ['qr', 'code128', 'ean13'] }}
-              onBarcodeScanned={({ data }) => {
-                setScanCode(data);
-                setScannerOpen(false);
-                setFeedback(`Captured barcode/QR payload: ${data}`);
-              }}
-            />
+        <View style={styles.row3}>
+          <View style={styles.col}>
+            <Text style={styles.label}>{fr ? 'Source' : 'Source'}</Text>
+            <TextInput value={sourceLoc} onChangeText={setSourceLoc} style={styles.input} />
           </View>
-        )}
+          <View style={styles.col}>
+            <Text style={styles.label}>{fr ? 'Dest.' : 'Dest.'}</Text>
+            <TextInput value={destLoc} onChangeText={setDestLoc} style={styles.input} />
+          </View>
+          <View style={styles.col}>
+            <Text style={styles.label}>{fr ? 'Qté' : 'Qty'}</Text>
+            <TextInput value={qty} onChangeText={setQty} keyboardType="numeric" style={styles.input} />
+          </View>
+        </View>
 
-        <TextInput
-          value={scanCode}
-          onChangeText={setScanCode}
-          accessibilityLabel="Ticket QR or Waybill code"
-          style={styles.input}
-        />
-        <Pressable
-          accessibilityRole="button"
-          onPress={() => void handleVerifyScan()}
-          style={styles.primaryBtn}
-        >
+        <Text style={styles.label}>{fr ? 'Motif' : 'Reason'}</Text>
+        <TextInput value={reason} onChangeText={setReason} style={styles.input} />
+        <Pressable accessibilityRole="button" onPress={() => void handleRequestTransfer()} style={styles.primaryBtn}>
+          <Text style={styles.primaryBtnText}>{fr ? 'Soumettre demande de transfert' : 'Submit Transfer Request'}</Text>
+        </Pressable>
+      </View>
+
+      <View style={styles.card}>
+        <Text style={styles.sectionTitle}>
+          {fr ? 'Approbation Manager Indépendante (En ligne)' : 'Independent Manager Approval (Online Only)'}
+        </Text>
+        <Text style={styles.label}>{fr ? 'Référence transfert' : 'Transfer Reference'}</Text>
+        <TextInput value={approveId} onChangeText={setApproveId} style={styles.input} />
+        <Pressable accessibilityRole="button" onPress={() => void handleManagerApprove()} style={styles.primaryBtn}>
           <Text style={styles.primaryBtnText}>
-            {locale === 'fr-CM' ? 'Valider Scan Embarquement / Colis' : 'Verify Boarding / Custody Scan'}
-          </Text>
-        </Pressable>
-
-        <Pressable
-          accessibilityRole="button"
-          onPress={() => void handleFlushQueue()}
-          style={styles.secondaryBtn}
-        >
-          <Text style={styles.secondaryBtnText}>
-            {locale === 'fr-CM'
-              ? `Synchroniser file T1 (${offlineQueue.length})`
-              : `Flush T1 Offline Queue (${offlineQueue.length})`}
-          </Text>
-        </Pressable>
-
-        <Pressable
-          accessibilityRole="button"
-          onPress={() =>
-            setFeedback('BLOCKED (SoD): Mechanic cannot self-release Bus LT-914-AB; requires independent SAFETY_OFFICER.')
-          }
-          style={styles.secondaryBtn}
-        >
-          <Text style={styles.secondaryBtnText}>
-            {locale === 'fr-CM' ? 'Tester Libération Sécurité (SoD)' : 'Test Workshop Safety Release (SoD)'}
+            {fr ? 'Approuver & Réserver (Manager ≠ Demandeur)' : 'Approve & Reserve (Maker ≠ Checker)'}
           </Text>
         </Pressable>
       </View>
@@ -290,29 +144,555 @@ export const StaffFieldMobileScreen: React.FC<{ locale: MobileLocale; isOffline:
   );
 };
 
+export const WarehouseDispatchMobileScreen: React.FC<{ locale: MobileLocale; isOffline: boolean }> = ({
+  locale,
+  isOffline,
+}) => {
+  const fr = locale === 'fr-CM';
+  const [permission, requestPermission] = useCameraPermissions();
+  const [scannerOpen, setScannerOpen] = useState(false);
+  const [transferId, setTransferId] = useState('TRF-2026-0001');
+  const [skuCode, setSkuCode] = useState('OA-0001');
+  const [dispatchedQty, setDispatchedQty] = useState('4');
+  const [feedback, setFeedback] = useState<string | null>(null);
+
+  const handleOpenCamera = async () => {
+    if (!permission?.granted) {
+      const res = await requestPermission();
+      if (!res.granted) {
+        setFeedback(fr ? 'Caméra refusée — saisie manuelle SKU active.' : 'Camera denied — manual SKU input active.');
+        return;
+      }
+    }
+    setScannerOpen((prev) => !prev);
+  };
+
+  const handleDispatch = async () => {
+    const qty = Math.max(1, Number(dispatchedQty) || 0);
+    if (isOffline) {
+      setFeedback(
+        fr
+          ? 'Hors-ligne : Les approbations et expéditions inter-sites nécessitent une validation serveur en ligne.'
+          : 'Offline: Inter-site approvals and dispatches require online server authority.'
+      );
+      return;
+    }
+    try {
+      await dispatchTransferMobile(transferId.trim(), 1, qty);
+      setFeedback(fr ? `Transfert ${transferId} expédié (${qty} u. ${skuCode}) vers le transit.` : `Transfer ${transferId} dispatched (${qty} units ${skuCode}) into transit.`);
+    } catch (err) {
+      setFeedback(
+        fr
+          ? `Refusé / hors connexion serveur (${err instanceof Error ? err.message : 'réseau'}). Aucune fausse confirmation enregistrée.`
+          : `Server rejected or unreachable (${err instanceof Error ? err.message : 'network'}). No false confirmation recorded.`
+      );
+    }
+  };
+
+  return (
+    <ScrollView contentContainerStyle={styles.container}>
+      <View style={styles.card}>
+        <Text style={styles.sectionTitle}>
+          {fr ? 'Préparation & Expédition Entrepôt (WH1)' : 'Warehouse Pick & Dispatch (WH1)'}
+        </Text>
+        <Text style={styles.muted}>
+          {fr
+            ? 'Scanner un emplacement ou une référence SKU avant remise au transport interne.'
+            : 'Scan a bin or SKU barcode before handing stock into internal transit.'}
+        </Text>
+
+        <Pressable accessibilityRole="button" onPress={() => void handleOpenCamera()} style={styles.secondaryBtn}>
+          <Text style={styles.secondaryBtnText}>
+            {scannerOpen
+              ? fr ? 'Fermer Caméra Code-barres' : 'Close Barcode Camera'
+              : fr ? 'Scanner SKU / Bon de transfert' : 'Scan SKU / Transfer Barcode'}
+          </Text>
+        </Pressable>
+
+        {scannerOpen && permission?.granted && (
+          <View style={styles.cameraFrame}>
+            <CameraView
+              style={styles.camera}
+              barcodeScannerSettings={{ barcodeTypes: ['qr', 'code128', 'ean13'] }}
+              onBarcodeScanned={({ data }) => {
+                if (data.startsWith('TRF-')) {
+                  setTransferId(data);
+                } else {
+                  setSkuCode(data);
+                }
+                setScannerOpen(false);
+                setFeedback(`${fr ? 'Code scanné' : 'Scanned'}: ${data}`);
+              }}
+            />
+          </View>
+        )}
+
+        <Text style={styles.label}>{fr ? 'N° Bon de transfert approuvé' : 'Approved Transfer Ref'}</Text>
+        <TextInput value={transferId} onChangeText={setTransferId} style={styles.input} />
+
+        <Text style={styles.label}>SKU / Code-barres</Text>
+        <TextInput value={skuCode} onChangeText={setSkuCode} style={styles.input} />
+
+        <Text style={styles.label}>{fr ? 'Quantité préparée & expédiée' : 'Picked & Dispatched Qty'}</Text>
+        <TextInput value={dispatchedQty} onChangeText={setDispatchedQty} keyboardType="numeric" style={styles.input} />
+
+        <Pressable accessibilityRole="button" onPress={() => void handleDispatch()} style={styles.primaryBtn}>
+          <Text style={styles.primaryBtnText}>
+            {fr ? 'Confirmer l’expédition (Transit)' : 'Confirm Dispatch (In-Transit)'}
+          </Text>
+        </Pressable>
+      </View>
+
+      {feedback && (
+        <View style={styles.warningBanner}>
+          <Text style={styles.warningText}>{feedback}</Text>
+        </View>
+      )}
+    </ScrollView>
+  );
+};
+
+export const ShopReceiptMobileScreen: React.FC<{ locale: MobileLocale; isOffline: boolean }> = ({
+  locale,
+  isOffline,
+}) => {
+  const fr = locale === 'fr-CM';
+  const [transferId, setTransferId] = useState('TRF-2026-0001');
+  const [goodQty, setGoodQty] = useState('3');
+  const [damagedQty, setDamagedQty] = useState('1');
+  const [missingQty, setMissingQty] = useState('0');
+  const [note, setNote] = useState('');
+  const [feedback, setFeedback] = useState<string | null>(null);
+
+  const handleConfirmReceipt = async () => {
+    const g = Math.max(0, Number(goodQty) || 0);
+    const d = Math.max(0, Number(damagedQty) || 0);
+    const m = Math.max(0, Number(missingQty) || 0);
+
+    if ((d > 0 || m > 0) && note.trim().length < 4) {
+      setFeedback(
+        fr
+          ? 'Un motif d’écart détaillé est obligatoire lorsque des pièces sont avariées ou manquantes (mise en quarantaine).'
+          : 'A discrepancy note is required whenever damaged or missing units are reported (quarantine routing).'
+      );
+      return;
+    }
+
+    if (isOffline) {
+      setFeedback(
+        fr
+          ? 'Hors-ligne : La réception officielle et la création d’écart en quarantaine nécessitent le serveur.'
+          : 'Offline: Official transfer receipt and quarantine discrepancy posting require server connectivity.'
+      );
+      return;
+    }
+
+    try {
+      await confirmReceiptMobile(transferId.trim(), 2, g, d, m, note.trim());
+      setFeedback(
+        fr
+          ? `Réception confirmée pour ${transferId} : ${g} bon(s), ${d} avarié(s), ${m} manquant(s).`
+          : `Receipt confirmed for ${transferId}: ${g} good, ${d} damaged, ${m} missing.`
+      );
+    } catch (err) {
+      setFeedback(
+        fr
+          ? `Échec réception serveur (${err instanceof Error ? err.message : 'SoD / Réseau'}). L’expéditeur ne peut jamais réceptionner son propre transfert.`
+          : `Receipt rejected (${err instanceof Error ? err.message : 'SoD / Network'}). Dispatcher can never self-receive.`
+      );
+    }
+  };
+
+  return (
+    <ScrollView contentContainerStyle={styles.container}>
+      <View style={styles.card}>
+        <Text style={styles.sectionTitle}>
+          {fr ? 'Réception Boutique & Contrôle Écarts (SH1)' : 'Shop Receipt & Discrepancy Check (SH1)'}
+        </Text>
+        <Text style={styles.muted}>
+          {fr
+            ? 'Règle de conservation : Bon + Avarié + Manquant = Quantité expédiée. Tout écart part en quarantaine.'
+            : 'Conservation rule: Good + Damaged + Missing = Dispatched. Any variance routes to quarantine.'}
+        </Text>
+
+        <Text style={styles.label}>{fr ? 'Référence transfert en transit' : 'In-Transit Transfer Ref'}</Text>
+        <TextInput value={transferId} onChangeText={setTransferId} style={styles.input} />
+
+        <View style={styles.row3}>
+          <View style={styles.col}>
+            <Text style={styles.label}>{fr ? 'Bon état' : 'Good'}</Text>
+            <TextInput value={goodQty} onChangeText={setGoodQty} keyboardType="numeric" style={styles.input} />
+          </View>
+          <View style={styles.col}>
+            <Text style={styles.label}>{fr ? 'Avarié' : 'Damaged'}</Text>
+            <TextInput value={damagedQty} onChangeText={setDamagedQty} keyboardType="numeric" style={styles.input} />
+          </View>
+          <View style={styles.col}>
+            <Text style={styles.label}>{fr ? 'Manquant' : 'Missing'}</Text>
+            <TextInput value={missingQty} onChangeText={setMissingQty} keyboardType="numeric" style={styles.input} />
+          </View>
+        </View>
+
+        <Text style={styles.label}>{fr ? 'Constat d’écart / quarantaine' : 'Discrepancy / Quarantine Note'}</Text>
+        <TextInput
+          value={note}
+          onChangeText={setNote}
+          placeholder={fr ? 'Ex: Cartouche fissurée à l’arrivée...' : 'e.g. Cracked housing on arrival...'}
+          style={styles.input}
+        />
+
+        <Pressable accessibilityRole="button" onPress={() => void handleConfirmReceipt()} style={styles.primaryBtn}>
+          <Text style={styles.primaryBtnText}>
+            {fr ? 'Valider la réception indépendante' : 'Confirm Independent Receipt'}
+          </Text>
+        </Pressable>
+      </View>
+
+      {feedback && (
+        <View style={styles.warningBanner}>
+          <Text style={styles.warningText}>{feedback}</Text>
+        </View>
+      )}
+    </ScrollView>
+  );
+};
+
+export const BlindCountAndOfflineSyncScreen: React.FC<{ locale: MobileLocale; isOffline: boolean }> = ({
+  locale,
+  isOffline,
+}) => {
+  const fr = locale === 'fr-CM';
+  const [locationCode, setLocationCode] = useState('SH1');
+  const [sku, setSku] = useState('OA-0002');
+  const [countedQty, setCountedQty] = useState('8');
+  const [queue, setQueue] = useState<QueuedOfflineAutoOp[]>([]);
+  const [lastSync, setLastSync] = useState<string | null>(null);
+  const [feedback, setFeedback] = useState<string | null>(null);
+
+  useEffect(() => {
+    void loadOfflineQueue().then(setQueue);
+    void getLastSyncTimestamp().then(setLastSync);
+  }, []);
+
+  const handleSaveBlindCount = async () => {
+    const qty = Math.max(0, Number(countedQty) || 0);
+    const updated = await enqueueOfflineOp('BLIND_STOCK_COUNT', sku.trim(), locationCode.trim(), {
+      sku: sku.trim(),
+      countedQty: qty,
+      systemQtyHidden: true,
+      storageEngine: 'SQLCIPHER_AND_SECURESTORE',
+    });
+    setQueue(updated);
+    setFeedback(
+      fr
+        ? `Comptage aveugle enregistré dans la file chiffrée (${sku} = ${qty} u. à ${locationCode}). En attente d’approbation indépendante après synchronisation.`
+        : `Blind count saved in encrypted queue (${sku} = ${qty} units at ${locationCode}). Requires independent manager approval after sync.`
+    );
+  };
+
+  const handleSyncNow = async () => {
+    if (isOffline) {
+      setFeedback(fr ? 'Impossible de synchroniser en mode hors-ligne.' : 'Cannot sync while Offline Mode is enabled.');
+      return;
+    }
+    const res = await syncOfflineQueueToServer(DEVICE_ID);
+    const updated = await loadOfflineQueue();
+    setQueue(updated);
+    setLastSync(res.lastSyncIso);
+    setFeedback(
+      fr
+        ? `Synchronisé: ${res.synced} · Conflits quarantaine: ${res.conflicts} · En attente: ${res.remaining}${res.error ? ` (${res.error})` : ''}`
+        : `Synced: ${res.synced} · Quarantined conflicts: ${res.conflicts} · Remaining: ${res.remaining}${res.error ? ` (${res.error})` : ''}`
+    );
+  };
+
+  const handleConflictAction = async (opId: string, action: 'RETRY' | 'DISCARD') => {
+    const updated = await resolveQuarantinedConflict(opId, action);
+    setQueue(updated);
+  };
+
+  const conflicts = queue.filter((q) => q.syncState === 'CONFLICT_QUARANTINED');
+
+  return (
+    <ScrollView contentContainerStyle={styles.container}>
+      <View style={styles.card}>
+        <Text style={styles.sectionTitle}>
+          {fr ? 'Inventaire physique aveugle & File chiffrée' : 'Blind Stock Count & Encrypted Sync Queue'}
+        </Text>
+        <Text style={styles.muted}>
+          {fr
+            ? `Dernière sync : ${lastSync ? lastSync.slice(0, 19).replace('T', ' ') + ' UTC' : 'Jamais'} · Stockage chiffré actif.`
+            : `Last sync: ${lastSync ? lastSync.slice(0, 19).replace('T', ' ') + ' UTC' : 'Never'} · Encrypted local queue active.`}
+        </Text>
+
+        <Text style={styles.label}>{fr ? 'Site / Boutique' : 'Location'}</Text>
+        <TextInput value={locationCode} onChangeText={setLocationCode} style={styles.input} />
+
+        <Text style={styles.label}>SKU</Text>
+        <TextInput value={sku} onChangeText={setSku} style={styles.input} />
+
+        <Text style={styles.label}>{fr ? 'Quantité physique comptée' : 'Physical Counted Qty'}</Text>
+        <TextInput value={countedQty} onChangeText={setCountedQty} keyboardType="numeric" style={styles.input} />
+
+        <Pressable accessibilityRole="button" onPress={() => void handleSaveBlindCount()} style={styles.primaryBtn}>
+          <Text style={styles.primaryBtnText}>
+            {fr ? 'Enregistrer comptage aveugle (File locale)' : 'Record Blind Count (Encrypted Queue)'}
+          </Text>
+        </Pressable>
+
+        <Pressable accessibilityRole="button" onPress={() => void handleSyncNow()} style={styles.secondaryBtn}>
+          <Text style={styles.secondaryBtnText}>
+            {fr ? `Synchroniser la file (${queue.length})` : `Sync Encrypted Queue (${queue.length})`}
+          </Text>
+        </Pressable>
+      </View>
+
+      {conflicts.length > 0 && (
+        <View style={styles.card}>
+          <Text style={styles.sectionTitle}>
+            {fr ? `Conflits en quarantaine (${conflicts.length})` : `Quarantined Sync Conflicts (${conflicts.length})`}
+          </Text>
+          {conflicts.map((c) => (
+            <View key={c.id} style={styles.conflictRow}>
+              <Text style={styles.conflictTitle}>{c.kind} · {c.referenceCode}</Text>
+              <Text style={styles.muted}>{c.conflictReason || 'Conflit serveur'}</Text>
+              <View style={styles.row3}>
+                <Pressable onPress={() => void handleConflictAction(c.id, 'RETRY')} style={[styles.secondaryBtn, { flex: 1 }]}>
+                  <Text style={styles.secondaryBtnText}>{fr ? 'Réessayer' : 'Retry'}</Text>
+                </Pressable>
+                <Pressable onPress={() => void handleConflictAction(c.id, 'DISCARD')} style={[styles.secondaryBtn, { flex: 1 }]}>
+                  <Text style={[styles.secondaryBtnText, { color: TOKENS.dangerText }]}>{fr ? 'Écarter' : 'Discard'}</Text>
+                </Pressable>
+              </View>
+            </View>
+          ))}
+        </View>
+      )}
+
+      {feedback && (
+        <View style={styles.warningBanner}>
+          <Text style={styles.warningText}>{feedback}</Text>
+        </View>
+      )}
+    </ScrollView>
+  );
+};
+
+export const PosAndReleaseMobileScreen: React.FC<{ locale: MobileLocale; isOffline: boolean }> = ({
+  locale,
+  isOffline,
+}) => {
+  const fr = locale === 'fr-CM';
+  const [grantCode, setGrantCode] = useState('GRT-SH1-001');
+  const [sku, setSku] = useState('OA-0001');
+  const [qty, setQty] = useState('1');
+  const [saleId, setSaleId] = useState('SALE-2026-0001');
+  const [feedback, setFeedback] = useState<string | null>(null);
+
+  const handleOfflineGrantSale = async () => {
+    if (!grantCode.trim()) {
+      setFeedback(fr ? 'Une allocation hors-ligne signée et exclusive est obligatoire.' : 'A signed exclusive offline stock grant is required.');
+      return;
+    }
+    await enqueueOfflineOp(
+      'OFFLINE_SALE',
+      sku.trim(),
+      'SH1',
+      { sku: sku.trim(), qty: Math.max(1, Number(qty) || 1), paymentMethod: 'CASH', localReceiptPendingSync: true },
+      grantCode.trim()
+    );
+    setFeedback(
+      fr
+        ? `Vente comptoir locale enregistrée sous allocation signée ${grantCode}. Confirmation centrale après synchronisation serveur.`
+        : `Local counter sale queued under signed grant ${grantCode}. Central confirmation requires server acceptance.`
+    );
+  };
+
+  const handleApproveRelease = async () => {
+    if (isOffline) {
+      setFeedback(
+        fr
+          ? 'Bloqué hors-ligne : la validation manager de sortie de vente exige le serveur en ligne.'
+          : 'Blocked offline: manager sale stock release approval requires online server.'
+      );
+      return;
+    }
+    try {
+      await approveSaleReleaseMobile(saleId.trim(), 1);
+      setFeedback(fr ? `Sortie stock vente ${saleId} approuvée par manager.` : `Sale stock release ${saleId} approved by manager.`);
+    } catch (err) {
+      setFeedback(err instanceof Error ? err.message : 'Refusé');
+    }
+  };
+
+  return (
+    <ScrollView contentContainerStyle={styles.container}>
+      <View style={styles.card}>
+        <Text style={styles.sectionTitle}>
+          {fr ? 'Comptoir POS (Allocation Hors-Ligne Exclusive)' : 'Counter POS (Signed Offline Grant)'}
+        </Text>
+        <Text style={styles.label}>{fr ? 'Code allocation signée (max 8h)' : 'Signed Grant Code (Max 8h)'}</Text>
+        <TextInput value={grantCode} onChangeText={setGrantCode} style={styles.input} />
+        <View style={styles.row3}>
+          <View style={styles.col}>
+            <Text style={styles.label}>SKU</Text>
+            <TextInput value={sku} onChangeText={setSku} style={styles.input} />
+          </View>
+          <View style={styles.col}>
+            <Text style={styles.label}>{fr ? 'Quantité' : 'Qty'}</Text>
+            <TextInput value={qty} onChangeText={setQty} keyboardType="numeric" style={styles.input} />
+          </View>
+        </View>
+        <Pressable accessibilityRole="button" onPress={() => void handleOfflineGrantSale()} style={styles.primaryBtn}>
+          <Text style={styles.primaryBtnText}>
+            {fr ? 'Enregistrer vente sous allocation signée' : 'Record Sale Under Signed Grant'}
+          </Text>
+        </Pressable>
+      </View>
+
+      <View style={styles.card}>
+        <Text style={styles.sectionTitle}>
+          {fr ? 'Approbation Sortie Stock Vente (Pilote Strict)' : 'Approve Sale Stock Release (Strict Pilot)'}
+        </Text>
+        <Text style={styles.label}>{fr ? 'N° Facture / Commande' : 'Sale Order ID'}</Text>
+        <TextInput value={saleId} onChangeText={setSaleId} style={styles.input} />
+        <Pressable accessibilityRole="button" onPress={() => void handleApproveRelease()} style={styles.secondaryBtn}>
+          <Text style={styles.secondaryBtnText}>
+            {fr ? 'Approuver sortie (Manager ≠ Caissier)' : 'Approve Release (Manager ≠ Cashier)'}
+          </Text>
+        </Pressable>
+      </View>
+
+      {feedback && (
+        <View style={styles.warningBanner}>
+          <Text style={styles.warningText}>{feedback}</Text>
+        </View>
+      )}
+    </ScrollView>
+  );
+};
+
+export const EmployeeAndOwnerMobileScreen: React.FC<{ locale: MobileLocale; isOffline: boolean }> = ({
+  locale,
+  isOffline,
+}) => {
+  const fr = locale === 'fr-CM';
+  const [startDate, setStartDate] = useState('2026-08-10');
+  const [endDate, setEndDate] = useState('2026-08-15');
+  const [leaveReason, setLeaveReason] = useState('Congés annuels planifiés');
+  const [feedback, setFeedback] = useState<string | null>(null);
+
+  const handleClockIn = async () => {
+    await enqueueOfflineOp('ATTENDANCE_CLOCK', 'CLOCK-IN', 'SH1', {
+      clockInUtc: new Date().toISOString(),
+      deviceId: DEVICE_ID,
+    });
+    setFeedback(
+      fr
+        ? 'Pointage enregistré localement (horodatage UTC) et mis en file pour synchronisation RH.'
+        : 'Attendance clock-in recorded (UTC timestamp) and queued for HR sync.'
+    );
+  };
+
+  const handleSubmitLeave = async () => {
+    if (isOffline) {
+      setFeedback(fr ? 'Connectez-vous au serveur pour soumettre une demande de congé.' : 'Connect online to submit a leave request.');
+      return;
+    }
+    try {
+      await submitLeaveRequestMobile('ANNUAL', startDate, endDate, leaveReason);
+      setFeedback(fr ? 'Demande de congé soumise au service RH.' : 'Leave request submitted to HR.');
+    } catch (err) {
+      setFeedback(err instanceof Error ? err.message : 'Erreur serveur');
+    }
+  };
+
+  return (
+    <ScrollView contentContainerStyle={styles.container}>
+      <View style={styles.card}>
+        <Text style={styles.sectionTitle}>
+          {fr ? 'Portail Employé : Pointage & Congés' : 'Employee Portal: Attendance & Leave'}
+        </Text>
+        <Pressable accessibilityRole="button" onPress={() => void handleClockIn()} style={styles.primaryBtn}>
+          <Text style={styles.primaryBtnText}>
+            {fr ? 'Enregistrer mon pointage arrivée' : 'Clock In Now'}
+          </Text>
+        </Pressable>
+
+        <View style={styles.row3}>
+          <View style={styles.col}>
+            <Text style={styles.label}>{fr ? 'Début' : 'Start'}</Text>
+            <TextInput value={startDate} onChangeText={setStartDate} style={styles.input} />
+          </View>
+          <View style={styles.col}>
+            <Text style={styles.label}>{fr ? 'Fin' : 'End'}</Text>
+            <TextInput value={endDate} onChangeText={setEndDate} style={styles.input} />
+          </View>
+        </View>
+        <Text style={styles.label}>{fr ? 'Motif congé' : 'Leave Reason'}</Text>
+        <TextInput value={leaveReason} onChangeText={setLeaveReason} style={styles.input} />
+        <Pressable accessibilityRole="button" onPress={() => void handleSubmitLeave()} style={styles.secondaryBtn}>
+          <Text style={styles.secondaryBtnText}>
+            {fr ? 'Soumettre demande de congé' : 'Submit Leave Request'}
+          </Text>
+        </Pressable>
+      </View>
+
+      <View style={styles.card}>
+        <Text style={styles.sectionTitle}>
+          {fr ? 'Pilotage Propriétaire & Verrous' : 'Owner Monitoring & Gates'}
+        </Text>
+        <Text style={styles.muted}>
+          {isOffline
+            ? fr
+              ? 'Hors-ligne : les indicateurs consolidés multi-agences ne sont pas actualisés.'
+              : 'Offline: consolidated multi-branch KPIs are stale until reconnected.'
+            : fr
+              ? 'Connecté à l’API Spring Boot OPES AUTO · 3 Agences · 5 Entrepôts · 3 Boutiques · Verrou Paie CNPS (HTTP 428) actif.'
+              : 'Connected to OPES AUTO Spring Boot API · 3 Branches · 5 Warehouses · 3 Shops · CNPS Payroll Gate (HTTP 428) enforced.'}
+        </Text>
+      </View>
+
+      {feedback && (
+        <View style={styles.warningBanner}>
+          <Text style={styles.warningText}>{feedback}</Text>
+        </View>
+      )}
+    </ScrollView>
+  );
+};
+
 const styles = StyleSheet.create({
-  container: { padding: 16, gap: 16 },
+  container: { padding: TOKENS.pagePaddingDp, gap: 16 },
   card: {
     backgroundColor: TOKENS.surface,
     borderWidth: 1,
     borderColor: TOKENS.line,
     borderRadius: 8,
     padding: 16,
-    gap: 12,
+    gap: 10,
   },
-  sectionTitle: { fontSize: 16, fontWeight: '700', color: TOKENS.ink },
-  row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 8, borderTopWidth: 1, borderTopColor: TOKENS.surfaceMuted },
-  bold: { fontSize: 14, fontWeight: '600', color: TOKENS.ink },
-  muted: { fontSize: 12, color: TOKENS.muted },
-  cameraFrame: { height: 180, borderRadius: 6, overflow: 'hidden', borderWidth: 1, borderColor: TOKENS.line },
+  sectionTitle: { fontSize: 18, fontWeight: '700', color: TOKENS.ink },
+  label: { fontSize: 13, fontWeight: '600', color: TOKENS.muted },
+  muted: { fontSize: 14, color: TOKENS.muted },
+  row3: { flexDirection: 'row', gap: 8 },
+  col: { flex: 1, gap: 4 },
+  cameraFrame: { height: 190, borderRadius: 8, overflow: 'hidden', borderWidth: 1, borderColor: TOKENS.line },
   camera: { flex: 1 },
+  conflictRow: {
+    borderTopWidth: 1,
+    borderTopColor: TOKENS.line,
+    paddingTop: 10,
+    gap: 6,
+  },
+  conflictTitle: { fontSize: 14, fontWeight: '700', color: TOKENS.dangerText },
   input: {
     minHeight: TOKENS.minTouchDp,
     borderWidth: 1,
     borderColor: TOKENS.line,
     borderRadius: 6,
     paddingHorizontal: 12,
-    fontSize: 14,
+    fontSize: TOKENS.bodyFontSize,
     color: TOKENS.ink,
     backgroundColor: TOKENS.surface,
   },
@@ -324,7 +704,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
-  primaryBtnText: { color: TOKENS.primaryText, fontSize: 13, fontWeight: '700' },
+  primaryBtnText: { color: TOKENS.primaryText, fontSize: 15, fontWeight: '700' },
   secondaryBtn: {
     minHeight: TOKENS.minTouchDp,
     backgroundColor: TOKENS.surface,
@@ -335,7 +715,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
-  secondaryBtnText: { color: TOKENS.ink, fontSize: 13, fontWeight: '600' },
+  secondaryBtnText: { color: TOKENS.ink, fontSize: 15, fontWeight: '600' },
   warningBanner: {
     backgroundColor: TOKENS.warningBg,
     borderWidth: 1,
@@ -343,5 +723,5 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     padding: 12,
   },
-  warningText: { fontSize: 12, fontWeight: '600', color: TOKENS.warningText },
+  warningText: { fontSize: 14, fontWeight: '600', color: TOKENS.warningText },
 });

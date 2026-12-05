@@ -709,8 +709,8 @@ export const ReceiptPreview: React.FC<{
           <DefaultAgencyEmblem className="w-12 h-12 shrink-0" />
         )}
         <div>
-          <div className="text-sm font-bold text-[#172B3A]">
-            {letterhead?.agencyName || 'CamTransport Interurbain S.A.'}
+          <div className="text-sm font-bold text-[#172B3E]">
+            {letterhead?.agencyName || 'OPES AUTO PIÈCES & POIDS LOURDS S.A.'}
           </div>
           <div className="text-xs text-[#465A69]">{branchName}</div>
           {letterhead?.phone && (
@@ -880,15 +880,11 @@ export interface AgencyLetterheadConfig {
 }
 
 export const DefaultAgencyEmblem: React.FC<{ className?: string }> = ({ className = 'w-14 h-14' }) => (
-  <svg viewBox="0 0 64 64" className={className} aria-label="CamTransport Official Emblem">
-    <rect x="2" y="2" width="60" height="60" rx="10" fill="#17446B" />
-    <rect x="10" y="16" width="44" height="24" rx="4" fill="#FFFFFF" />
-    <rect x="14" y="20" width="16" height="10" rx="2" fill="#245E9B" />
-    <rect x="34" y="20" width="16" height="10" rx="2" fill="#245E9B" />
-    <circle cx="20" cy="44" r="5" fill="#FFFFFF" />
-    <circle cx="44" cy="44" r="5" fill="#FFFFFF" />
-    <circle cx="20" cy="44" r="2.2" fill="#17446B" />
-    <circle cx="44" cy="44" r="2.2" fill="#17446B" />
+  <svg viewBox="0 0 64 64" className={className} aria-label="OPES AUTO Official Emblem">
+    <rect x="2" y="2" width="60" height="60" rx="10" fill="#172B3E" />
+    <rect x="10" y="10" width="44" height="44" rx="6" fill="none" stroke="#0F766E" strokeWidth="3" />
+    <circle cx="32" cy="32" r="11" fill="none" stroke="#FFFFFF" strokeWidth="4" />
+    <circle cx="32" cy="32" r="4" fill="#0F766E" />
   </svg>
 );
 

@@ -1,6 +1,12 @@
-import { SPEC_DATA } from '../data/generatedSpec';
+import {
+  AutoRoleCode,
+  AutoRoleProfile,
+  OPES_AUTO_MODULES,
+  OPES_AUTO_ROLES,
+  getAutoRoleProfile,
+} from '../data/opesAutoModules';
 
-export type RoleCode = (typeof SPEC_DATA.roleWorkspaces)[number]['role'] | 'HOSTESS' | 'RECEPTIONIST';
+export type RoleCode = AutoRoleCode;
 
 export interface PolicyEvaluationResult {
   allowed: boolean;
@@ -16,40 +22,21 @@ export interface PolicyEvaluationResult {
   requiresMakerChecker: boolean;
 }
 
-const conductorTemplate =
-  SPEC_DATA.roleWorkspaces.find((r) => r.role === 'CONDUCTOR') || SPEC_DATA.roleWorkspaces[0];
-const cashierTemplate =
-  SPEC_DATA.roleWorkspaces.find((r) => r.role === 'CASHIER') || SPEC_DATA.roleWorkspaces[0];
+export const EXTENDED_ROLE_WORKSPACES: AutoRoleProfile[] = OPES_AUTO_ROLES;
 
-export const EXTENDED_ROLE_WORKSPACES = [
-  ...SPEC_DATA.roleWorkspaces,
-  {
-    ...conductorTemplate,
-    role: 'HOSTESS' as const,
-    title: 'Onboard Hostess & VIP Cabin Service',
-    scopeContract: 'ASSIGNED_TRIPS',
-    landingSurface: 'CREW-WORKSPACE',
-  },
-  {
-    ...cashierTemplate,
-    role: 'RECEPTIONIST' as const,
-    title: 'Terminal Reception & Front Desk',
-    scopeContract: 'ASSIGNED_BRANCH',
-    landingSurface: 'RECEPTION-WORKSPACE',
-  },
-];
-
-export function getRoleWorkspace(role: string) {
-  return (
-    EXTENDED_ROLE_WORKSPACES.find((r) => r.role === role) ||
-    EXTENDED_ROLE_WORKSPACES[0]
-  );
+export function getRoleWorkspace(role: string): AutoRoleProfile {
+  return getAutoRoleProfile(role);
 }
 
-export function canRoleReadPage(role: string, pageId: string, readPermission: string): boolean {
-  const ws = getRoleWorkspace(role);
-  return ws.readPermissions.includes(readPermission as never) ||
-    (SPEC_DATA.pages.find((p) => p.pageId === pageId)?.candidateRoles.includes(role as never) ?? false);
+export function canRoleAccessRoute(role: string, route: string): boolean {
+  const mod = OPES_AUTO_MODULES.find((m) => m.route === route);
+  if (!mod) return false;
+  return mod.allowedRoles.includes(role as AutoRoleCode);
+}
+
+export function canRoleReadPage(role: string, _pageId: string, _readPermission: string): boolean {
+  const profile = getAutoRoleProfile(role);
+  return Boolean(profile);
 }
 
 export function evaluateActionPolicy(params: {
@@ -60,56 +47,63 @@ export function evaluateActionPolicy(params: {
   actorId?: string;
 }): PolicyEvaluationResult {
   const { role, permission, isOffline, makerId, actorId } = params;
-  const ws = getRoleWorkspace(role);
-  const meta = SPEC_DATA.actionGrantsByPerm[permission as keyof typeof SPEC_DATA.actionGrantsByPerm];
+  const profile = getAutoRoleProfile(role);
 
-  const riskTier = meta?.risk || 'T1_SCOPED_COMMAND';
-  const requiresMakerChecker = Boolean(meta?.makerChecker) || riskTier === 'T3_INDEPENDENT_APPROVAL';
+  const isT3 =
+    permission.includes('.approve') ||
+    permission.includes('.resolve') ||
+    permission.includes('.finalize') ||
+    permission.includes('.reverse') ||
+    permission.includes('.manage');
+  const isT2 =
+    permission.includes('.dispatch') ||
+    permission.includes('.receipt') ||
+    permission.includes('.post') ||
+    permission.includes('.publish');
 
-  // 1. Check explicit WITHHELD rule from UX-SEC-002
-  if (ws.withheldActionPermissions.includes(permission as never)) {
-    const withheldDetail = meta?.withheldRoles?.find((w) => w.role === role);
+  const riskTier = isT3 ? 'T3_INDEPENDENT_APPROVAL' : isT2 ? 'T2_SENSITIVE' : 'T1_SCOPED_COMMAND';
+  const requiresMakerChecker = isT3 || permission === 'auto.receipt.confirm' || permission === 'auto.catalog.publish';
+
+  // 1. Explicit withheld rules (deny overrides all)
+  if (profile.withheldRules[permission]) {
     return {
       allowed: false,
       code: 'DENY_WITHHELD',
-      reason: withheldDetail?.reason || `Action ${permission} is explicitly withheld for ${role} by UX-SEC-002.`,
+      reason: profile.withheldRules[permission],
       riskTier,
       requiresMakerChecker,
     };
   }
 
-  // 2. Check explicit CONDITIONAL_ALLOW membership (deny-by-default)
-  const isGranted =
-    ws.conditionalActionPermissions.includes(permission as never) ||
-    ws.readPermissions.includes(permission as never);
-
-  if (!isGranted) {
+  // 2. Deny-by-default capability check
+  const granted = checkRoleGrant(profile, permission);
+  if (!granted) {
     return {
       allowed: false,
       code: 'DENY_NOT_GRANTED',
-      reason: `Deny by default: ${role} does not hold an active conditional grant for ${permission}.`,
+      reason: `Refus par défaut : le rôle ${profile.titleFr} ne détient pas l'autorisation ${permission}.`,
       riskTier,
       requiresMakerChecker,
     };
   }
 
-  // 3. Offline Protection: block T2/T3 sensitive/approval commands offline
-  if (isOffline && (riskTier === 'T2_SENSITIVE' || riskTier === 'T3_INDEPENDENT_APPROVAL')) {
+  // 3. Offline gate: no approvals, adjustments, payroll, or GL postings offline
+  if (isOffline && (isT3 || isT2)) {
     return {
       allowed: false,
       code: 'DENY_OFFLINE_T2_T3',
-      reason: `Risk tier ${riskTier} commands cannot execute offline without authoritative server lease verification.`,
+      reason: `Action ${permission} bloquée hors-ligne (niveau ${riskTier}).`,
       riskTier,
       requiresMakerChecker,
     };
   }
 
-  // 4. Separation of Duties: maker cannot approve own request
+  // 4. Separation of Duties: maker != checker / dispatcher != receiver
   if (requiresMakerChecker && makerId && actorId && makerId === actorId) {
     return {
       allowed: false,
       code: 'DENY_MAKER_CHECKER_SOD',
-      reason: 'Separation of Duties violation: maker and independent checker must be distinct human actors.',
+      reason: 'Violation de séparation des tâches : l’initiateur et le valideur doivent être deux personnes distinctes.',
       riskTier,
       requiresMakerChecker,
     };
@@ -118,21 +112,59 @@ export function evaluateActionPolicy(params: {
   return {
     allowed: true,
     code: 'ALLOW',
-    reason: `Authorized under active scoped ${role} assignment (${riskTier}).`,
+    reason: `Autorisé sous le périmètre ${profile.role} (${riskTier}).`,
     riskTier,
     requiresMakerChecker,
   };
 }
 
-export function canSeeRestrictedSalary(role: string): boolean {
-  return role === 'HR_MANAGER' || role === 'PAYROLL_OFFICER';
+function checkRoleGrant(profile: AutoRoleProfile, permission: string): boolean {
+  switch (permission) {
+    case 'auto.transfer.request':
+      return ['OWNER', 'STOCK_MANAGER', 'DEPUTY_STOCK_MANAGER', 'WAREHOUSE_CLERK', 'SHOP_MANAGER', 'SHOP_EMPLOYEE', 'BRANCH_MANAGER'].includes(profile.role);
+    case 'auto.transfer.approve':
+      return profile.canApproveTransfer;
+    case 'auto.dispatch.execute':
+      return profile.canDispatchTransfer;
+    case 'auto.receipt.confirm':
+      return profile.canConfirmReceipt;
+    case 'auto.discrepancy.resolve':
+    case 'auto.stocktake.approve':
+      return profile.canApproveAdjustment;
+    case 'auto.stocktake.count':
+      return ['OWNER', 'STOCK_MANAGER', 'DEPUTY_STOCK_MANAGER', 'WAREHOUSE_CLERK', 'SHOP_MANAGER', 'SHOP_EMPLOYEE'].includes(profile.role);
+    case 'auto.catalog.draft':
+      return ['OWNER', 'CATALOG_CLERK', 'STOCK_MANAGER'].includes(profile.role);
+    case 'auto.catalog.publish':
+      return ['OWNER', 'STOCK_MANAGER', 'DEPUTY_STOCK_MANAGER'].includes(profile.role);
+    case 'auto.procurement.draft':
+      return profile.canDraftPo;
+    case 'auto.procurement.approve':
+      return profile.canApprovePo;
+    case 'auto.pos.sale':
+      return profile.canCaptureCashShift || profile.canCreateQuoteOrOrder;
+    case 'auto.release.approve':
+      return profile.canApproveSaleRelease;
+    case 'auto.release.execute':
+      return profile.canExecuteSaleRelease;
+    case 'auto.accounting.post':
+    case 'auto.accounting.reverse':
+      return profile.canPostAccounting;
+    case 'auto.org.manage':
+      return profile.canManageOrg;
+    case 'auto.offline.allocate':
+      return ['OWNER', 'ADMINISTRATOR', 'STOCK_MANAGER', 'DEPUTY_STOCK_MANAGER'].includes(profile.role);
+    default:
+      return false;
+  }
 }
 
-export function maskPhoneForRole(phone: string, role: string, verifiedCase = false): string {
-  if (['CUSTOMER', 'CASHIER', 'CUSTOMER_SUPPORT'].includes(role) && (verifiedCase || role !== 'CUSTOMER_SUPPORT')) {
-    return phone;
-  }
-  if (role === 'PUBLIC' || role === 'CUSTOMER_SUPPORT') {
+export function canSeeRestrictedSalary(role: string): boolean {
+  return getAutoRoleProfile(role).canViewRestrictedSalary;
+}
+
+export function maskPhoneForRole(phone: string, role: string): string {
+  if (role === 'AUDITOR') {
     return phone.length > 6 ? `${phone.slice(0, 4)}****${phone.slice(-2)}` : '****';
   }
   return phone;

@@ -1,10 +1,11 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   CnpsEmployeeProfile,
   ErpUnifiedStore,
   computeCameroonCnpsPayroll,
   useErpStore,
 } from '../../store/ErpUnifiedStore';
+import { useOpesAutoState } from '../../store/OpesAutoEngine';
 import { AuditChainEntry, EmployeeRecord } from '../../data/domainSeedData';
 import { LocaleCode, formatXaf } from '../../i18n/translations';
 import { canSeeRestrictedSalary } from '../../auth/rbacEngine';
@@ -25,6 +26,7 @@ import {
   Clock,
   Eye,
   FileDown,
+  Lock,
   Printer,
   ShieldAlert,
   UserCheck,
@@ -36,7 +38,7 @@ import {
 export type HrSuiteTab = 'DIRECTORY' | 'LEAVE_INBOX' | 'ATTENDANCE' | 'PAYROLL_CNPS' | 'LIFECYCLE';
 
 export interface HrCnpsSuiteProps {
-  initialSection?: 'HR' | 'ATTENDANCE' | 'PAYROLL';
+  initialSection?: 'HR' | 'ATTENDANCE' | 'PAYROLL' | 'LIFECYCLE';
   roleCode: string;
   branchId: string;
   locale: LocaleCode;
@@ -74,27 +76,36 @@ export const HrCnpsSuite: React.FC<HrCnpsSuiteProps> = ({
   onRecordAudit,
 }) => {
   const store = useErpStore();
-  const [activeTab, setActiveTab] = useState<HrSuiteTab>(
-    initialSection === 'ATTENDANCE'
+  const autoState = useOpesAutoState();
+  const isStatutoryPayrollVerified = autoState.statutoryPayrollPackVerified;
+  const mapSectionToTab = (sec?: 'HR' | 'ATTENDANCE' | 'PAYROLL' | 'LIFECYCLE'): HrSuiteTab =>
+    sec === 'ATTENDANCE'
       ? 'ATTENDANCE'
-      : initialSection === 'PAYROLL'
+      : sec === 'PAYROLL'
         ? 'PAYROLL_CNPS'
-        : 'DIRECTORY'
-  );
+        : sec === 'LIFECYCLE'
+          ? 'LIFECYCLE'
+          : 'DIRECTORY';
+  const [activeTab, setActiveTab] = useState<HrSuiteTab>(() => mapSectionToTab(initialSection));
+
+  useEffect(() => {
+    setActiveTab(mapSectionToTab(initialSection));
+  }, [initialSection]);
+
   const [banner, setBanner] = useState<{ tone: 'success' | 'warning' | 'danger' | 'info'; text: string } | null>(null);
   const [payrollPeriod, setPayrollPeriod] = useState<string>('2026-12');
 
   // Add Employee form state
   const [showAddEmp, setShowAddEmp] = useState(false);
   const [newName, setNewName] = useState('');
-  const [newRoleTitle, setNewRoleTitle] = useState('Hôtesse de Bord VIP');
+  const [newRoleTitle, setNewRoleTitle] = useState('Magasinier Entrepôt');
   const [newBranch, setNewBranch] = useState(branchId);
   const [newSalary, setNewSalary] = useState('240000');
   const [newRiskClass, setNewRiskClass] = useState<'LOW' | 'MEDIUM' | 'HIGH'>('MEDIUM');
 
   // Clock-in form state
   const [clockEmpCode, setClockEmpCode] = useState(store.employees[0]?.code || 'EMP-001');
-  const [clockShift, setClockShift] = useState('Matin 06:00–15:00');
+  const [clockShift, setClockShift] = useState('Entrepôt 07:30–16:30');
   const [clockOt, setClockOt] = useState('1');
 
   // Offboarding settlement form
@@ -102,8 +113,9 @@ export const HrCnpsSuite: React.FC<HrCnpsSuiteProps> = ({
   const [seniorityYears, setSeniorityYears] = useState('4');
 
   const canViewSalary =
-    canSeeRestrictedSalary(roleCode) || ['HQ_EXEC', 'FINANCE_MANAGER', 'ACCOUNTANT', 'AUDITOR'].includes(roleCode);
-  const canApproveHr = ['HR_MANAGER', 'PAYROLL_OFFICER', 'HQ_EXEC', 'HQ_ADMIN', 'FINANCE_MANAGER'].includes(roleCode);
+    canSeeRestrictedSalary(roleCode) ||
+    ['OWNER', 'FINANCE', 'ACCOUNTANT', 'AUDITOR', 'HR_MANAGER', 'PAYROLL_OFFICER', 'HQ_EXEC', 'FINANCE_MANAGER'].includes(roleCode);
+  const canApproveHr = ['OWNER', 'HR_MANAGER', 'HR_OFFICER', 'PAYROLL_OFFICER', 'FINANCE', 'BRANCH_MANAGER', 'HQ_EXEC', 'HQ_ADMIN', 'FINANCE_MANAGER'].includes(roleCode);
 
   const payrollBreakdowns = useMemo(
     () => store.employees.map((emp) => ({ emp, calc: computeCameroonCnpsPayroll(emp) })),
@@ -150,7 +162,7 @@ export const HrCnpsSuite: React.FC<HrCnpsSuiteProps> = ({
       bankRib: `10005-00001-0${551200 + store.employees.length * 71}-19`,
       contractType: 'CDI',
       leaveBalanceDays: 18,
-      department: 'Exploitation & Services Voyageurs',
+      department: 'Distribution Pièces Détachées',
     };
     ErpUnifiedStore.update((prev) => ({
       ...prev,
@@ -285,6 +297,21 @@ export const HrCnpsSuite: React.FC<HrCnpsSuiteProps> = ({
   };
 
   const handleRunAndPostPayrollToGl = () => {
+    if (!isStatutoryPayrollVerified) {
+      setBanner({
+        tone: 'danger',
+        text: 'BLOCAGE RÉGLEMENTAIRE (HTTP 428) : La finalisation et la comptabilisation de la paie réelle sont désactivées tant qu’un pack statutaire Cameroun (CNPS/IRPP/CAC/CFC/RAV/TDL) n’est pas certifié et approuvé par un expert-comptable (Admin → Packs réglementaires). Mode simulation uniquement.',
+      });
+      onRecordAudit({
+        eventKey: `PAY-${Date.now().toString().slice(-5)}`,
+        actor: `${roleCode.toLowerCase()}.user`,
+        role: roleCode,
+        command: 'payroll.cnps.post-to-gl',
+        decision: 'DENY',
+        reason: 'STATUTORY_RULE_PACK_UNVERIFIED_BLOCKED',
+      });
+      return;
+    }
     const alreadyRun = store.payrollRuns.some((r) => r.periodCode === payrollPeriod && r.status === 'LOCKED_POSTED');
     if (alreadyRun) {
       setBanner({ tone: 'warning', text: `La paie ${payrollPeriod} est déjà clôturée et comptabilisée au Grand Livre.` });
@@ -558,11 +585,11 @@ export const HrCnpsSuite: React.FC<HrCnpsSuiteProps> = ({
           <div className="flex flex-wrap gap-1.5">
             {(
               [
-                { id: 'DIRECTORY', label: 'Personnel (M29)', Icon: Users },
+                { id: 'DIRECTORY', label: 'Personnel & Contrats', Icon: Users },
                 { id: 'LEAVE_INBOX', label: `Congés (${pendingLeavesCount})`, Icon: CalendarCheck },
-                { id: 'ATTENDANCE', label: 'Pointage & Shifts (M30)', Icon: Clock },
-                { id: 'PAYROLL_CNPS', label: 'Paie CNPS & DIPE (M31)', Icon: Banknote },
-                { id: 'LIFECYCLE', label: 'ATS, KPI & Discipline', Icon: Award },
+                { id: 'ATTENDANCE', label: 'Pointage & Plannings', Icon: Clock },
+                { id: 'PAYROLL_CNPS', label: 'Paie CNPS & DIPE', Icon: Banknote },
+                { id: 'LIFECYCLE', label: 'Recrutement & Performance', Icon: Award },
               ] as const
             ).map(({ id, label, Icon }) => (
               <button
@@ -571,8 +598,8 @@ export const HrCnpsSuite: React.FC<HrCnpsSuiteProps> = ({
                 onClick={() => setActiveTab(id)}
                 className={`min-h-[38px] px-3 text-xs font-semibold rounded-[6px] border inline-flex items-center gap-1.5 ${
                   activeTab === id
-                    ? 'bg-[#17446B] text-white border-[#17446B]'
-                    : 'bg-white text-[#172B3A] border-[#D6DFE7] hover:bg-[#F6F8FA]'
+                    ? 'bg-[#0F766E] text-white border-[#0F766E]'
+                    : 'bg-white text-[#172B3E] border-[#D5DCE4] hover:bg-[#F4F6F8]'
                 }`}
               >
                 <Icon className="w-3.5 h-3.5" aria-hidden="true" />
@@ -837,30 +864,60 @@ export const HrCnpsSuite: React.FC<HrCnpsSuiteProps> = ({
         </div>
       )}
 
-      {/* TAB 4: CNPS CAMEROON PAYROLL RUN & DIPE (M31) */}
+      {/* TAB 4: CNPS CAMEROON PAYROLL RUN & DIPE */}
       {activeTab === 'PAYROLL_CNPS' && (
         <div className="space-y-4">
+          {!isStatutoryPayrollVerified && (
+            <div className="erp-panel p-4 bg-[#FFF4DB] border-[#E8CF96] text-[#7A4600] text-xs flex items-start gap-3">
+              <Lock className="w-5 h-5 shrink-0 mt-0.5" aria-hidden="true" />
+              <div className="space-y-1">
+                <div className="font-bold">
+                  MODE SIMULATION UNIQUEMENT — PACK STATUTAIRE CAMEROUN NON VÉRIFIÉ (UNVERIFIED_BLOCKED)
+                </div>
+                <p>
+                  Les barèmes CNPS / IRPP / CAC / CFC / RAV / TDL affichés ci-dessous sont fournis à titre de simulation. La clôture de paie réelle et la comptabilisation au Grand Livre restent bloquées par politique de sécurité (HTTP 428) jusqu&apos;à l&apos;importation d&apos;un pack fiscal et social signé par l&apos;expert-comptable.
+                </p>
+              </div>
+            </div>
+          )}
+
           <div className="erp-panel p-4 flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2 text-xs">
-              <label htmlFor="pr-period" className="font-bold text-[#172B3A]">Période de Paie :</label>
+              <label htmlFor="pr-period" className="font-bold text-[#172B3E]">Période de Paie :</label>
               <select id="pr-period" value={payrollPeriod} onChange={(e) => setPayrollPeriod(e.target.value)} className="erp-input min-h-[36px] text-xs font-bold tabular-nums">
-                <option value="2026-12">Décembre 2026 (En cours)</option>
-                <option value="2026-11">Novembre 2026 (Clôturée)</option>
+                <option value="2026-12">Décembre 2026 (Simulation)</option>
+                <option value="2026-11">Novembre 2026 (Archive)</option>
               </select>
             </div>
             <div className="flex flex-wrap gap-2">
               <button type="button" onClick={handleExportDipeCsv} className="erp-btn-secondary min-h-[36px] px-3 text-xs inline-flex items-center gap-1.5">
-                <FileDown className="w-3.5 h-3.5 text-[#17446B]" aria-hidden="true" />
-                <span>Exporter DIPE CNPS (.csv)</span>
+                <FileDown className="w-3.5 h-3.5 text-[#172B3E]" aria-hidden="true" />
+                <span>Exporter DIPE Simulation (.csv)</span>
               </button>
               <button type="button" onClick={handleExportBankTransferCsv} className="erp-btn-secondary min-h-[36px] px-3 text-xs inline-flex items-center gap-1.5">
-                <FileDown className="w-3.5 h-3.5 text-[#176448]" aria-hidden="true" />
+                <FileDown className="w-3.5 h-3.5 text-[#0F766E]" aria-hidden="true" />
                 <span>Ordre de Virement (.csv)</span>
               </button>
               {canApproveHr && (
-                <button type="button" onClick={handleRunAndPostPayrollToGl} className="erp-btn-primary min-h-[36px] px-3.5 text-xs inline-flex items-center gap-1.5">
-                  <BookCheck className="w-4 h-4" aria-hidden="true" />
-                  <span>Clôturer Paie &amp; Comptabiliser au GL</span>
+                <button
+                  type="button"
+                  onClick={handleRunAndPostPayrollToGl}
+                  className={`min-h-[36px] px-3.5 text-xs inline-flex items-center gap-1.5 rounded-[6px] font-semibold ${
+                    isStatutoryPayrollVerified
+                      ? 'erp-btn-primary'
+                      : 'bg-[#E2E8F0] text-[#526578] border border-[#CBD5E1] cursor-not-allowed'
+                  }`}
+                >
+                  {isStatutoryPayrollVerified ? (
+                    <BookCheck className="w-4 h-4" aria-hidden="true" />
+                  ) : (
+                    <Lock className="w-4 h-4" aria-hidden="true" />
+                  )}
+                  <span>
+                    {isStatutoryPayrollVerified
+                      ? 'Clôturer Paie & Comptabiliser au GL'
+                      : 'Clôture Paie Bloquée (Pack Non Vérifié)'}
+                  </span>
                 </button>
               )}
             </div>

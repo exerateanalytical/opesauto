@@ -1,20 +1,26 @@
-// Authoritative UX-SEC-002 flat palette tokens for React Native / Expo
+// Authoritative OPES AUTO mobile design tokens (React Native / Expo — Section 11)
 export const TOKENS = {
-  bg: '#F6F8FA',
+  bg: '#F4F6F8',
   surface: '#FFFFFF',
-  surfaceMuted: '#EDF2F6',
-  ink: '#172B3A',
-  muted: '#465A69',
-  line: '#D6DFE7',
-  primary: '#17446B',
+  surfaceMuted: '#EDF1F5',
+  navy: '#172B3E',
+  ink: '#172B3E',
+  muted: '#4B5E71',
+  line: '#D9E0E7',
+  primary: '#0F766E',
   primaryText: '#FFFFFF',
-  successText: '#176448',
+  successText: '#166534',
   successBg: '#E9F5EF',
-  warningText: '#7A4600',
+  warningText: '#92400E',
   warningBg: '#FFF4DB',
-  dangerText: '#A12222',
+  dangerText: '#B91C1C',
   dangerBg: '#FCECEC',
-  minTouchDp: 44,
+  infoText: '#1D4ED8',
+  infoBg: '#EBF2FE',
+  minTouchDp: 48,
+  headerHeightDp: 56,
+  pagePaddingDp: 16,
+  bodyFontSize: 16,
 } as const;
 
 export type MobileLocale = 'fr-CM' | 'en-CM';
@@ -23,5 +29,5 @@ export function formatXafMobile(amount: number, locale: MobileLocale = 'fr-CM'):
   const formatted = new Intl.NumberFormat(locale === 'fr-CM' ? 'fr-FR' : 'en-GB', {
     maximumFractionDigits: 0,
   }).format(Math.round(amount));
-  return `${formatted} XAF`;
+  return `${formatted} FCFA`;
 }

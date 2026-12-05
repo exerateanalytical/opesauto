@@ -134,11 +134,9 @@ export interface AuditChainEntry {
 }
 
 export const SYNTHETIC_BRANCHES: BranchRecord[] = [
-  { id: 'YAO-MVA', code: 'YAO-MVA', name: 'Yaoundé Mvan Terminal', city: 'Yaoundé', type: 'TERMINAL', status: 'ACTIVE', activeCounters: 8, hours: '04:30 – 22:30' },
-  { id: 'DLA-AKW', code: 'DLA-AKW', name: 'Douala Akwa Hub', city: 'Douala', type: 'TERMINAL', status: 'ACTIVE', activeCounters: 6, hours: '04:30 – 22:30' },
-  { id: 'BAF-CEN', code: 'BAF-CEN', name: 'Bafoussam Central Depot', city: 'Bafoussam', type: 'DEPOT', status: 'ACTIVE', activeCounters: 4, hours: '05:00 – 20:00' },
-  { id: 'GRA-NTH', code: 'GRA-NTH', name: 'Garoua North Station', city: 'Garoua', type: 'TERMINAL', status: 'ACTIVE', activeCounters: 3, hours: '05:30 – 19:30' },
-  { id: 'KBI-PRT', code: 'KBI-PRT', name: 'Kribi Coastal Counter', city: 'Kribi', type: 'COUNTER', status: 'ACTIVE', activeCounters: 2, hours: '06:00 – 19:00' },
+  { id: 'BR-DLA', code: 'BR-DLA', name: 'Douala Siège & Hub Portuaire', city: 'Douala', type: 'HQ', status: 'ACTIVE', activeCounters: 6, hours: '07:30 – 18:30' },
+  { id: 'BR-YDE', code: 'BR-YDE', name: 'Yaoundé Agence Centre', city: 'Yaoundé', type: 'DEPOT', status: 'ACTIVE', activeCounters: 4, hours: '07:30 – 18:30' },
+  { id: 'BR-BFM', code: 'BR-BFM', name: 'Bafoussam Agence Ouest', city: 'Bafoussam', type: 'DEPOT', status: 'ACTIVE', activeCounters: 3, hours: '08:00 – 18:00' },
 ];
 
 export const SYNTHETIC_TRIPS: TripRecord[] = [
@@ -273,20 +271,52 @@ export const SYNTHETIC_PARCELS: ParcelRecord[] = [
 ];
 
 export const SYNTHETIC_EMPLOYEES: EmployeeRecord[] = [
-  { code: 'EMP-0012', fullName: 'Samuel Eto\'o Ndong', roleTitle: 'Senior Coach Driver', branchId: 'YAO-MVA', licenseExpiry: '2027-08-15', baseSalaryXaf: 385000, cnpsRatePct: 4.2, status: 'ACTIVE' },
-  { code: 'EMP-0024', fullName: 'Amina Bello', roleTitle: 'Senior Counter Cashier', branchId: 'YAO-MVA', licenseExpiry: 'N/A', baseSalaryXaf: 245000, cnpsRatePct: 4.2, status: 'ACTIVE' },
-  { code: 'EMP-0039', fullName: 'Alain Kamga', roleTitle: 'Interurban Driver', branchId: 'DLA-AKW', licenseExpiry: '2026-12-20', baseSalaryXaf: 340000, cnpsRatePct: 4.2, status: 'CERT_EXPIRING' },
-  { code: 'EMP-0045', fullName: 'Jean-Paul Talla', roleTitle: 'Lead Diesel Mechanic', branchId: 'DLA-AKW', licenseExpiry: 'N/A', baseSalaryXaf: 310000, cnpsRatePct: 4.2, status: 'ACTIVE' },
+  // Direction & Gouvernance (Douala HQ)
+  { code: 'EMP-0001', fullName: 'Paul-Henri Ndjock', roleTitle: 'Propriétaire / Directeur Général', branchId: 'BR-DLA', licenseExpiry: 'N/A', baseSalaryXaf: 950000, cnpsRatePct: 4.2, status: 'ACTIVE' },
+  { code: 'EMP-0002', fullName: 'Alain-Serge Mballa', roleTitle: 'Directeur Agence Douala Siège', branchId: 'BR-DLA', licenseExpiry: 'N/A', baseSalaryXaf: 620000, cnpsRatePct: 4.2, status: 'ACTIVE' },
+  { code: 'EMP-0003', fullName: 'Josiane Mengue', roleTitle: 'Directrice Agence Yaoundé Centre', branchId: 'BR-YDE', licenseExpiry: 'N/A', baseSalaryXaf: 580000, cnpsRatePct: 4.2, status: 'ACTIVE' },
+  { code: 'EMP-0004', fullName: 'Christian Foko', roleTitle: 'Directeur Agence Bafoussam Ouest', branchId: 'BR-BFM', licenseExpiry: 'N/A', baseSalaryXaf: 540000, cnpsRatePct: 4.2, status: 'ACTIVE' },
+  { code: 'EMP-0005', fullName: 'Gérard Essomba', roleTitle: 'Administrateur Systèmes & Sécurité', branchId: 'BR-DLA', licenseExpiry: 'N/A', baseSalaryXaf: 480000, cnpsRatePct: 4.2, status: 'ACTIVE' },
+  { code: 'EMP-0006', fullName: 'Stéphanie Nlend', roleTitle: 'Auditrice Interne & Conformité', branchId: 'BR-DLA', licenseExpiry: 'N/A', baseSalaryXaf: 495000, cnpsRatePct: 4.2, status: 'ACTIVE' },
+  // Direction des Stocks & 5 Entrepôts (WH1..WH5)
+  { code: 'EMP-0007', fullName: 'Rodrigue Mbarga', roleTitle: 'Responsable Stock Réseau', branchId: 'BR-DLA', licenseExpiry: 'N/A', baseSalaryXaf: 520000, cnpsRatePct: 4.2, status: 'ACTIVE' },
+  { code: 'EMP-0008', fullName: 'Éric Tchinda', roleTitle: 'Adjoint Responsable Stock (Délégation)', branchId: 'BR-DLA', licenseExpiry: 'N/A', baseSalaryXaf: 410000, cnpsRatePct: 4.2, status: 'ACTIVE' },
+  { code: 'EMP-0009', fullName: 'Fabrice Nkoa', roleTitle: 'Magasinier Entrepôt Central WH1', branchId: 'BR-DLA', licenseExpiry: 'N/A', baseSalaryXaf: 295000, cnpsRatePct: 4.2, status: 'ACTIVE' },
+  { code: 'EMP-0010', fullName: 'Thierry Biloa', roleTitle: 'Préparateur Entrepôt Central WH1', branchId: 'BR-DLA', licenseExpiry: 'N/A', baseSalaryXaf: 225000, cnpsRatePct: 4.2, status: 'ACTIVE' },
+  { code: 'EMP-0011', fullName: 'Samuel Mvondo', roleTitle: 'Magasinier Poids Lourds WH2', branchId: 'BR-DLA', licenseExpiry: 'N/A', baseSalaryXaf: 290000, cnpsRatePct: 4.2, status: 'ACTIVE' },
+  { code: 'EMP-0012', fullName: 'Cédric Ateba', roleTitle: 'Magasinier Régional Yaoundé WH3', branchId: 'BR-YDE', licenseExpiry: 'N/A', baseSalaryXaf: 285000, cnpsRatePct: 4.2, status: 'ACTIVE' },
+  { code: 'EMP-0013', fullName: 'Junior Abena', roleTitle: 'Magasinier Filtration & Lubrifiants WH4', branchId: 'BR-YDE', licenseExpiry: 'N/A', baseSalaryXaf: 265000, cnpsRatePct: 4.2, status: 'ACTIVE' },
+  { code: 'EMP-0014', fullName: 'Marcel Kamga', roleTitle: 'Magasinier Entrepôt Ouest WH5', branchId: 'BR-BFM', licenseExpiry: 'N/A', baseSalaryXaf: 270000, cnpsRatePct: 4.2, status: 'ACTIVE' },
+  // 3 Boutiques Comptoir (SH1..SH3), Ventes & Caisses
+  { code: 'EMP-0015', fullName: 'Mireille Kouam', roleTitle: 'Responsable Boutique Douala Akwa SH1', branchId: 'BR-DLA', licenseExpiry: 'N/A', baseSalaryXaf: 365000, cnpsRatePct: 4.2, status: 'ACTIVE' },
+  { code: 'EMP-0016', fullName: 'Kevin Tchatchoua', roleTitle: 'Employé Boutique Comptoir SH1', branchId: 'BR-DLA', licenseExpiry: 'N/A', baseSalaryXaf: 215000, cnpsRatePct: 4.2, status: 'ACTIVE' },
+  { code: 'EMP-0017', fullName: 'Amina Bello', roleTitle: 'Caissière Principale Boutique SH1', branchId: 'BR-DLA', licenseExpiry: 'N/A', baseSalaryXaf: 245000, cnpsRatePct: 4.2, status: 'ACTIVE' },
+  { code: 'EMP-0018', fullName: 'Patrice Onguéné', roleTitle: 'Commercial Pièces Poids Lourds SH1', branchId: 'BR-DLA', licenseExpiry: 'N/A', baseSalaryXaf: 280000, cnpsRatePct: 4.2, status: 'ACTIVE' },
+  { code: 'EMP-0019', fullName: 'Carine Ngo Bassong', roleTitle: 'Responsable Boutique Yaoundé SH2', branchId: 'BR-YDE', licenseExpiry: 'N/A', baseSalaryXaf: 350000, cnpsRatePct: 4.2, status: 'ACTIVE' },
+  { code: 'EMP-0020', fullName: 'Joël Ekani', roleTitle: 'Employé Boutique Yaoundé SH2', branchId: 'BR-YDE', licenseExpiry: 'N/A', baseSalaryXaf: 210000, cnpsRatePct: 4.2, status: 'ON_LEAVE' },
+  { code: 'EMP-0021', fullName: 'Nadine Fopa', roleTitle: 'Caissière Boutique Yaoundé SH2', branchId: 'BR-YDE', licenseExpiry: 'N/A', baseSalaryXaf: 235000, cnpsRatePct: 4.2, status: 'ACTIVE' },
+  { code: 'EMP-0022', fullName: 'Olivier Ngassa', roleTitle: 'Responsable Boutique Bafoussam SH3', branchId: 'BR-BFM', licenseExpiry: 'N/A', baseSalaryXaf: 330000, cnpsRatePct: 4.2, status: 'ACTIVE' },
+  { code: 'EMP-0023', fullName: 'Sandrine Wamba', roleTitle: 'Caissière & Vendeuse Bafoussam SH3', branchId: 'BR-BFM', licenseExpiry: 'N/A', baseSalaryXaf: 220000, cnpsRatePct: 4.2, status: 'ACTIVE' },
+  // Achats, Catalogue & Compatibilité OEM
+  { code: 'EMP-0024', fullName: 'Blaise Fotso', roleTitle: 'Acheteur Pièces Import & Fournisseurs', branchId: 'BR-DLA', licenseExpiry: 'N/A', baseSalaryXaf: 380000, cnpsRatePct: 4.2, status: 'ACTIVE' },
+  { code: 'EMP-0025', fullName: 'Larissa Moukouri', roleTitle: 'Gestionnaire Catalogue OEM & Fitment', branchId: 'BR-DLA', licenseExpiry: 'N/A', baseSalaryXaf: 310000, cnpsRatePct: 4.2, status: 'ACTIVE' },
+  // Finance, Comptabilité SYSCOHADA & Trésorerie
+  { code: 'EMP-0026', fullName: 'Hervé Tchoupo', roleTitle: 'Chef Comptable SYSCOHADA', branchId: 'BR-DLA', licenseExpiry: 'N/A', baseSalaryXaf: 540000, cnpsRatePct: 4.2, status: 'ACTIVE' },
+  { code: 'EMP-0027', fullName: 'Béatrice Ndomo', roleTitle: 'Contrôleuse Financière & Crédit AR/AP', branchId: 'BR-DLA', licenseExpiry: 'N/A', baseSalaryXaf: 460000, cnpsRatePct: 4.2, status: 'ACTIVE' },
+  { code: 'EMP-0028', fullName: 'Armand Yomi', roleTitle: 'Chargé de Trésorerie & Banques', branchId: 'BR-DLA', licenseExpiry: 'N/A', baseSalaryXaf: 390000, cnpsRatePct: 4.2, status: 'ACTIVE' },
+  // Ressources Humaines & Paie
+  { code: 'EMP-0029', fullName: 'Clarisse Ndi', roleTitle: 'Responsable Ressources Humaines', branchId: 'BR-DLA', licenseExpiry: 'N/A', baseSalaryXaf: 470000, cnpsRatePct: 4.2, status: 'ACTIVE' },
+  { code: 'EMP-0030', fullName: 'Yvette Kengne', roleTitle: 'Gestionnaire Paie & CNPS', branchId: 'BR-DLA', licenseExpiry: 'N/A', baseSalaryXaf: 355000, cnpsRatePct: 4.2, status: 'ACTIVE' },
 ];
 
 export const SYNTHETIC_SYSCOHADA_ACCOUNTS: SyscohadaAccount[] = [
-  { code: '571100', name: 'Caisse Agence Centrale XAF', accountClass: 'ASSET', debitTotalXaf: 4250000, creditTotalXaf: 1800000, status: 'ACTIVE' },
+  { code: '571100', name: 'Caisse Boutiques & Agences XAF', accountClass: 'ASSET', debitTotalXaf: 4250000, creditTotalXaf: 1800000, status: 'ACTIVE' },
   { code: '521100', name: 'Banque Locale CEMAC XAF', accountClass: 'ASSET', debitTotalXaf: 24800000, creditTotalXaf: 9400000, status: 'ACTIVE' },
-  { code: '471100', name: 'Attente Mobile Money (MTN/OM Clearing)', accountClass: 'ASSET', debitTotalXaf: 3150000, creditTotalXaf: 2950000, status: 'ACTIVE' },
-  { code: '477100', name: 'Produits constatés d\'avance (Unearned)', accountClass: 'LIABILITY', debitTotalXaf: 1920000, creditTotalXaf: 2780000, status: 'ACTIVE' },
-  { code: '706100', name: 'Ventes Billetterie Passagers', accountClass: 'REVENUE', debitTotalXaf: 0, creditTotalXaf: 18450000, status: 'ACTIVE' },
-  { code: '604200', name: 'Achats Carburant & Lubrifiants', accountClass: 'EXPENSE', debitTotalXaf: 6120000, creditTotalXaf: 0, status: 'ACTIVE' },
-  { code: '624100', name: 'Entretien & Pneumatiques', accountClass: 'EXPENSE', debitTotalXaf: 2340000, creditTotalXaf: 0, status: 'DRAFT_PENDING_APPROVAL' },
+  { code: '311100', name: 'Stocks de marchandises — Pièces Auto & Poids Lourds', accountClass: 'ASSET', debitTotalXaf: 38500000, creditTotalXaf: 14200000, status: 'ACTIVE' },
+  { code: '411100', name: 'Clients — Flottes, Garages & Comptoirs', accountClass: 'ASSET', debitTotalXaf: 9450000, creditTotalXaf: 6100000, status: 'ACTIVE' },
+  { code: '401100', name: 'Fournisseurs — Pièces Import & Locaux', accountClass: 'LIABILITY', debitTotalXaf: 7200000, creditTotalXaf: 15800000, status: 'ACTIVE' },
+  { code: '701100', name: 'Ventes de marchandises — Pièces détachées', accountClass: 'REVENUE', debitTotalXaf: 0, creditTotalXaf: 28450000, status: 'ACTIVE' },
+  { code: '603100', name: 'Variations des stocks de marchandises (COGS)', accountClass: 'EXPENSE', debitTotalXaf: 17900000, creditTotalXaf: 0, status: 'ACTIVE' },
 ];
 
 export const SYNTHETIC_VEHICLES: VehicleRecord[] = [
@@ -335,22 +365,22 @@ export const INITIAL_AUDIT_CHAIN: AuditChainEntry[] = [
   {
     seq: 1,
     eventKey: 'AUD-1001',
-    actor: 'dispatch.yao',
-    role: 'DISPATCHER',
-    command: 'routes.m03-p03.suspend',
+    actor: 'ACT-SHPEMP-01',
+    role: 'SHOP_EMPLOYEE',
+    command: 'auto.transfer.approve',
     decision: 'DENY',
-    reason: 'WITHHELD_BY_SUPPLEMENT',
+    reason: 'WITHHELD_INDEPENDENT_STOCK_MANAGER_REQUIRED',
     digest: '8a4f2c901b7e4d3a19e2c11f8492a003',
     timestampIso: '2026-12-03T07:14:22+01:00',
   },
   {
     seq: 2,
     eventKey: 'AUD-1002',
-    actor: 'cashier.yao',
+    actor: 'ACT-CASH-01',
     role: 'CASHIER',
-    command: 'cash.m33-p01.open',
+    command: 'auto.cash_shift.open',
     decision: 'ALLOW',
-    reason: 'OPEN_SHIFT_VERIFIED',
+    reason: 'OPEN_REGISTER_SH1_REG1_VERIFIED',
     digest: '3c9e71b4d8a2051f6e33a44b91c07219',
     timestampIso: '2026-12-03T07:30:05+01:00',
   },

@@ -1,0 +1,261 @@
+openapi: 3.1.0
+info:
+  title: OPES AUTO ERP — Production API Contract
+  version: 1.2.0
+  description: >
+    Standalone, single-legal-entity, multi-branch automotive and truck spare-parts ERP.
+    Enforces OIDC Bearer JWT authentication, deny-by-default 20-role RBAC, Maker != Checker SoD,
+    Idempotency-Key + If-Match optimistic concurrency, revised SYSCOHADA double-entry accounting,
+    and fail-closed Cameroon statutory payroll & PSP gates.
+servers:
+  - url: https://api.opes-auto.internal
+    description: Standalone OPES AUTO Spring Boot 3 / Java 21 Backend
+security:
+  - oidcBearer: []
+
+components:
+  securitySchemes:
+    oidcBearer:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  parameters:
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: true
+      schema:
+        type: string
+        minLength: 8
+    IfMatchVersion:
+      name: If-Match
+      in: header
+      required: true
+      schema:
+        type: integer
+        format: int64
+  schemas:
+    ProblemDetails:
+      type: object
+      properties:
+        type: { type: string }
+        title: { type: string }
+        status: { type: integer }
+        detail: { type: string }
+
+paths:
+  /api/v1/auto/catalog/parts:
+    get:
+      summary: Rapid search spare parts by SKU, OEM, MPN, cross-reference or vehicle fitment
+      parameters:
+        - name: q
+          in: query
+          schema: { type: string }
+        - name: limit
+          in: query
+          schema: { type: integer, default: 50, maximum: 200 }
+      responses:
+        '200': { description: Matching spare-part records (costs redacted unless authorized) }
+        '403': { description: Denied by RBAC }
+
+  /api/v1/auto/catalog/parts/draft:
+    post:
+      summary: Create draft spare-part SKU (requires independent review to publish)
+      responses:
+        '200': { description: Draft SKU created }
+        '403': { description: Denied by RBAC }
+
+  /api/v1/auto/catalog/parts/{partId}/publish:
+    post:
+      summary: Independently review and publish draft SKU (Maker != Checker)
+      parameters:
+        - name: partId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200': { description: SKU published }
+        '403': { description: Denied by RBAC or SoD self-publish violation }
+
+  /api/v1/auto/transfers:
+    post:
+      summary: Submit stock transfer request between warehouses/shops
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      responses:
+        '200': { description: Transfer request submitted }
+
+  /api/v1/auto/transfers/{transferId}/approve:
+    post:
+      summary: Manager approves transfer and atomically reserves source stock (Requester != Approver)
+      parameters:
+        - name: transferId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/IfMatchVersion'
+      responses:
+        '200': { description: Approved and atomically reserved }
+        '403': { description: Shop employee blocked or SoD violation }
+        '409': { description: Insufficient sellable stock or version conflict }
+
+  /api/v1/auto/transfers/{transferId}/dispatch:
+    post:
+      summary: Warehouse dispatches reserved transfer stock into IN_TRANSIT
+      parameters:
+        - name: transferId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/IfMatchVersion'
+      responses:
+        '200': { description: Dispatched in transit }
+
+  /api/v1/auto/transfers/{transferId}/receive:
+    post:
+      summary: Independent destination receiver confirms good, damaged, and missing quantities (Dispatcher != Receiver)
+      parameters:
+        - name: transferId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/IfMatchVersion'
+      responses:
+        '200': { description: Received OK or Discrepancy Opened into Quarantine }
+
+  /api/v1/auto/commerce/sales/{saleId}/approve-release:
+    post:
+      summary: Approve counter sale stock release under strict pilot policy (Cashier != Approver) and post SYSCOHADA revenue + COGS
+      parameters:
+        - name: saleId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/IfMatchVersion'
+      responses:
+        '200': { description: Sale release approved and SYSCOHADA journal posted }
+        '403': { description: Denied or Cashier self-approval blocked }
+
+  /api/v1/auto/procurement/purchase-orders:
+    post:
+      summary: Create draft supplier purchase order
+      responses:
+        '200': { description: PO submitted for independent approval }
+
+  /api/v1/auto/procurement/purchase-orders/{poId}/approve:
+    post:
+      summary: Independently approve supplier purchase order (Buyer != Approver)
+      parameters:
+        - name: poId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - $ref: '#/components/parameters/IfMatchVersion'
+      responses:
+        '200': { description: PO approved }
+
+  /api/v1/auto/procurement/purchase-orders/{poId}/receive-grn:
+    post:
+      summary: Receive supplier goods (GRN) and post balanced SYSCOHADA 311100 / 401100 entry
+      parameters:
+        - name: poId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - $ref: '#/components/parameters/IdempotencyKey'
+      responses:
+        '200': { description: GRN posted }
+
+  /api/v1/auto/procurement/supplier-invoices/{invoiceId}/match-and-pay:
+    post:
+      summary: 3-Way match PO/GRN/Invoice and post AP bank settlement (Maker != Checker)
+      parameters:
+        - name: invoiceId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - $ref: '#/components/parameters/IdempotencyKey'
+      responses:
+        '200': { description: Supplier invoice paid and posted to GL }
+        '409': { description: 3-Way variance mismatch }
+
+  /api/v1/auto/procurement/replenishment/alerts:
+    get:
+      summary: List min/max replenishment alerts factoring available plus in-transit stock
+      responses:
+        '200': { description: Active replenishment alerts }
+
+  /api/v1/auto/hr/employees:
+    get:
+      summary: List OPES AUTO employees (base_salary_xaf redacted unless auto.hr.salary.read granted)
+      responses:
+        '200': { description: Employee roster }
+
+  /api/v1/auto/hr/self/profile:
+    get:
+      summary: Return strictly self-scoped Employee Self-Service profile
+      responses:
+        '200': { description: Caller personal profile }
+
+  /api/v1/auto/hr/leave-requests:
+    post:
+      summary: Submit personal leave request
+      responses:
+        '200': { description: Leave request created }
+
+  /api/v1/auto/hr/payroll/runs/{runId}/finalize:
+    post:
+      summary: Finalize Cameroon payroll run (fail-closed HTTP 428 without VERIFIED_ACTIVE statutory CNPS/IRPP pack)
+      parameters:
+        - name: runId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200': { description: Payroll finalized with verified statutory rule pack }
+        '428': { description: Blocked — no VERIFIED_ACTIVE Cameroon statutory rule pack configured }
+
+  /api/v1/auto/finance/fixed-assets:
+    get:
+      summary: List fixed assets register
+      responses:
+        '200': { description: Fixed assets }
+
+  /api/v1/auto/finance/fixed-assets/{assetId}/depreciate:
+    post:
+      summary: Post monthly SYSCOHADA depreciation (681300 Dr / 284500 Cr)
+      parameters:
+        - name: assetId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200': { description: Depreciation posted }
+
+  /api/v1/auto/finance/budgets:
+    get:
+      summary: List branch and cost-centre budgets vs actuals
+      responses:
+        '200': { description: Budget variance report }
+
+  /api/v1/auto/finance/treasury/reconcile:
+    post:
+      summary: Record treasury bank reconciliation and variance lock
+      responses:
+        '200': { description: Bank reconciliation saved }
+
+  /api/v1/auto/offline/grants:
+    post:
+      summary: Issue signed exclusive quantity-bound offline stock grant (max 8h)
+      responses:
+        '200': { description: Signed offline grant issued }
+
+  /api/v1/auto/offline/sync:
+    post:
+      summary: Reconcile encrypted mobile offline commands with signature, expiry, and replay protection
+      responses:
+        '200': { description: Sync batch reconciled or conflicts quarantined }

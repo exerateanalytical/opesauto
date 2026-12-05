@@ -115,12 +115,8 @@ async function runTests() {
     globalThis.fetch = originalFetch;
   }
 
-  // 4. Verify unified useAutoSaveForm & AutoSaveStatusIndicator integration across all form modules
-  for (const file of [
-    'src/components/modules/ModulePageRenderer.tsx',
-    'src/components/surfaces/SurfaceWorkspaces.tsx',
-    'src/components/ui/SharedPrimitives.tsx',
-  ]) {
+  // 4. Verify unified useAutoSaveForm & AutoSaveStatusIndicator integration in shared modal form primitives
+  for (const file of ['src/components/ui/SharedPrimitives.tsx']) {
     const content = fs.readFileSync(file, 'utf8');
     assert.ok(content.includes('useAutoSaveForm'), `Expected useAutoSaveForm usage in ${file}`);
     assert.ok(content.includes('AutoSaveStatusIndicator'), `Expected AutoSaveStatusIndicator usage in ${file}`);

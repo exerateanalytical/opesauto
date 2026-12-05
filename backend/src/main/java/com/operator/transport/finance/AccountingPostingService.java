@@ -126,11 +126,25 @@ public class AccountingPostingService {
 
             UUID lineBranchId = actor.branchId();
             if (line.branchCode() != null && !line.branchCode().isBlank()) {
-                lineBranchId = jdbc.sql("SELECT id FROM branches.branch WHERE code = :bcode OR id::text = :bcode LIMIT 1")
+                var branchOpt = jdbc.sql("SELECT id FROM branches.branch WHERE code = :bcode OR id::text = :bcode LIMIT 1")
                     .param("bcode", line.branchCode())
                     .query(UUID.class)
-                    .optional()
-                    .orElse(actor.branchId());
+                    .optional();
+                if (branchOpt.isEmpty()) {
+                    throw new ResponseStatusException(
+                        HttpStatus.UNPROCESSABLE_ENTITY,
+                        "Invalid branch code on journal line: " + line.branchCode()
+                    );
+                }
+                lineBranchId = branchOpt.get();
+                if (actor.scopeType() != null
+                        && actor.scopeType().startsWith("ASSIGNED_BRANCH")
+                        && !lineBranchId.equals(actor.branchId())) {
+                    throw new ResponseStatusException(
+                        HttpStatus.FORBIDDEN,
+                        "Unauthorized cross-branch journal line override rejected for branch " + line.branchCode()
+                    );
+                }
             }
             resolved.add(new ResolvedLine(acct.getKey(), lineBranchId, line.debitXaf(), line.creditXaf()));
         }
@@ -235,6 +249,16 @@ public class AccountingPostingService {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Original journal not found for Contre-Passation.");
         }
         String revRef = "REV-" + originalJournalId.toString().substring(0, 8).toUpperCase();
+        Integer existingReversals = jdbc.sql("SELECT COUNT(*) FROM accounting.journal_entry WHERE journal_no = :revRef")
+            .param("revRef", revRef)
+            .query(Integer.class)
+            .single();
+        if (existingReversals != null && existingReversals > 0) {
+            throw new ResponseStatusException(
+                HttpStatus.CONFLICT,
+                "Journal " + originalJournalId + " has already been reversed (one-time linked reversal enforced)."
+            );
+        }
         UUID reversalId = postBalancedJournal(actor, revRef, "Contre-passation SYSCOHADA: " + (reason == null ? "" : reason), originalLines);
         audit.recordDecision(actor, "accounting.m32-p02.reverse", originalJournalId.toString(), "ALLOW", "CONTRE_PASSATION_" + reversalId, corrId, reason == null ? "" : reason);
         return Map.of("originalJournalId", originalJournalId, "reversalJournalId", reversalId, "journalNo", revRef, "status", "POSTED");

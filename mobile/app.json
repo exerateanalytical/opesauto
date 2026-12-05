@@ -1,27 +1,28 @@
 {
   "expo": {
-    "name": "CamTransport ERP Mobile",
-    "slug": "camtransport-erp-mobile",
+    "name": "OPES AUTO Mobile",
+    "slug": "opes-auto-mobile",
     "version": "1.0.0",
     "orientation": "portrait",
-    "scheme": "camtransport",
+    "scheme": "opesauto",
     "userInterfaceStyle": "light",
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.operator.transport.erp"
+      "bundleIdentifier": "com.opesauto.erp.mobile"
     },
     "android": {
-      "package": "com.operator.transport.erp",
+      "package": "com.opesauto.erp.mobile",
       "permissions": [
         "CAMERA"
       ]
     },
     "plugins": [
       "expo-secure-store",
+      "expo-sqlite",
       [
         "expo-camera",
         {
-          "cameraPermission": "Allow CamTransport Mobile to scan passenger boarding QR codes and parcel waybill barcodes."
+          "cameraPermission": "Autoriser OPES AUTO Mobile à scanner les codes-barres SKU, emplacements d'entrepôt et bons de transfert."
         }
       ]
     ]

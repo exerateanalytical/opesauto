@@ -1056,52 +1056,17 @@ class ErpUnifiedStoreManager {
       customerLoyaltyPoints: 2450,
     };
 
-    this.state = this.hydrateFromStorage(seedState);
+    this.state = seedState;
     this.syncBudgetAlerts();
-  }
-
-  private hydrateFromStorage(fallback: ErpUnifiedState): ErpUnifiedState {
-    if (typeof window === 'undefined') return fallback;
-    try {
-      const raw = window.localStorage.getItem(STORAGE_KEY);
-      if (!raw) return fallback;
-      const parsed = JSON.parse(raw) as Partial<ErpUnifiedState>;
-      if (!parsed || typeof parsed !== 'object') return fallback;
-      return {
-        ...fallback,
-        ...parsed,
-        customerPass: parsed.customerPass ? { ...fallback.customerPass, ...parsed.customerPass } : fallback.customerPass,
-        vehicles: Array.isArray(parsed.vehicles) && parsed.vehicles.length > 0 ? parsed.vehicles : fallback.vehicles,
-        expenseClaims: Array.isArray(parsed.expenseClaims) && parsed.expenseClaims.length > 0 ? parsed.expenseClaims : fallback.expenseClaims,
-        promoCampaigns: Array.isArray(parsed.promoCampaigns) && parsed.promoCampaigns.length > 0 ? parsed.promoCampaigns : fallback.promoCampaigns,
-      };
-    } catch {
-      return fallback;
-    }
-  }
-
-  private persistToStorage(): void {
-    if (typeof window === 'undefined') return;
-    try {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(this.state));
-    } catch {
-      // Ignore storage quota errors in restricted iframe modes
-    }
   }
 
   resetPersistedData(): void {
     if (typeof window !== 'undefined') {
-      try {
-        window.localStorage.removeItem(STORAGE_KEY);
-        window.location.reload();
-      } catch {
-        // Ignore
-      }
+      window.location.reload();
     }
   }
 
   private emit(): void {
-    this.persistToStorage();
     this.listeners.forEach((fn) => fn());
   }
 

@@ -69,7 +69,7 @@ export const EMPLOYEE_PORTAL_SECTIONS: {
 }[] = [
   { id: 'OVERVIEW', label: 'My 360° Profile', group: 'My Workspace' },
   { id: 'SHIFTS', label: 'Shifts & Roster', group: 'My Workspace' },
-  { id: 'ASSIGNMENTS', label: 'Trip Assignments', group: 'My Workspace' },
+  { id: 'ASSIGNMENTS', label: 'Site & Shift Assignments', group: 'My Workspace' },
   { id: 'TASKS', label: 'My Tasks & Checklists', group: 'My Workspace' },
   { id: 'SALARY', label: 'Salary & Payslips', group: 'Pay & Career' },
   { id: 'ACHIEVEMENTS', label: 'Achievements & Certs', group: 'Pay & Career' },
@@ -138,8 +138,8 @@ export const EmployeePortalWorkspace: React.FC<{
     formKey: 'EMP_SELF_CONTACT',
     initialValues: {
       phone: baseDetail?.phone || '+237 677 41 88 10',
-      email: baseDetail?.email || 's.ndong@camtransport.cm',
-      emergencyContact: baseDetail?.emergencyContact || 'Mme Clarisse Ndong (+237 677 10 24 89)',
+      email: baseDetail?.email || 'r.mbarga@opesauto.cm',
+      emergencyContact: baseDetail?.emergencyContact || 'Mme Clarisse Mbarga (+237 677 10 24 89)',
       bankAccount: baseDetail?.bankAccount || 'Afriland First Bank · 10005-00214-084912201-48',
     },
     persistedValues: formDrafts?.EMP_SELF_CONTACT,
@@ -404,8 +404,8 @@ export const EmployeePortalWorkspace: React.FC<{
               <span aria-hidden="true"> · </span>
               <span>{baseDetail?.department}</span>
             </div>
-            <div className="text-xs text-[#176448] font-semibold">
-              {baseDetail?.contractType} · Yaoundé Mvan Terminal
+            <div className="text-xs text-[#0F766E] font-semibold">
+              {baseDetail?.contractType || 'CDI'} · OPES AUTO Douala Siège
             </div>
           </div>
         </div>

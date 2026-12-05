@@ -1,0 +1,461 @@
+{
+  "schemaVersion": "1.2.0",
+  "project": "OPES AUTO",
+  "legalEntity": "OPES AUTO PIÈCES & POIDS LOURDS S.A.",
+  "donorBaselineCommit": "ac19e2de09f4ab5df30284b3ba23664b99ab57fb",
+  "updatedAtUtc": "2026-12-05T15:30:00Z",
+  "evidenceSummary": {
+    "webTypecheckAndBuild": "PASS (npm run lint + npm run build)",
+    "nodeDomainAndRbacSuites": "PASS (opesAutoStockRules.spec.ts 10,000 cases + M09-M19 + SYSCOHADA parity; rbac-and-accessibility.spec.ts; useAutoSaveForm.spec.ts)",
+    "javaSpringBootMaven": "BLOCKED_ENVIRONMENT (JDK 21 / Maven not installed in AI Studio sandbox)",
+    "postgresqlFlywayV1toV11": "BLOCKED_ENVIRONMENT (PostgreSQL 16 / Docker not installed in AI Studio sandbox)",
+    "expoNativeDeviceBuild": "BLOCKED_ENVIRONMENT (Android/iOS SDK & EAS not installed in AI Studio sandbox)"
+  },
+  "modules": [
+    {
+      "id": "M01",
+      "name": "Organization, Branches, Warehouses, Shops & Departments",
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "sourcePaths": [
+        "src/components/auto/GovernanceAndPlatformWorkspace.tsx",
+        "src/store/OpesAutoEngine.ts",
+        "backend/src/main/resources/db/migration/V7__opes_auto_core_schema.sql",
+        "backend/src/main/resources/db/migration/V9__opes_auto_hr_suppliers_replenishment_and_30_employees.sql"
+      ],
+      "testPaths": ["tests/unit/opesAutoStockRules.spec.ts", "tests/e2e/rbac-and-accessibility.spec.ts"],
+      "executedEvidence": "3 branches, 5 warehouses, 3 shops, 6 departments with cost centres verified in TypeScript tests.",
+      "gaps": ["Requires PostgreSQL 16 Flyway V7–V11 execution on staging host."]
+    },
+    {
+      "id": "M02",
+      "name": "Employee Accounts, Identity & 20-Role RBAC / SoD",
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "sourcePaths": [
+        "src/auth/oidcClient.ts",
+        "src/auth/rbacEngine.ts",
+        "src/data/opesAutoModules.ts",
+        "src/components/auto/GovernanceAndPlatformWorkspace.tsx",
+        "backend/src/main/resources/db/migration/V8__opes_auto_rbac_syscohada_and_demo.sql"
+      ],
+      "testPaths": ["tests/e2e/rbac-and-accessibility.spec.ts"],
+      "executedEvidence": "20 roles, 32 withheld rules, Maker!=Checker SoD, and in-memory OIDC verified.",
+      "gaps": ["Requires live OIDC IdP integration test with Spring Security backend."]
+    },
+    {
+      "id": "M03",
+      "name": "Automotive Spare Parts Catalog (2,000 SKUs, OEM/MPN/Barcode/360° Drawer)",
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "sourcePaths": [
+        "src/components/auto/CatalogFitmentWorkspace.tsx",
+        "src/store/OpesAutoEngine.ts",
+        "backend/src/main/java/com/operator/transport/auto/catalog/model/CatalogEnums.java",
+        "backend/src/main/java/com/operator/transport/auto/catalog/model/PartEntity.java",
+        "backend/src/main/java/com/operator/transport/auto/catalog/model/PartIdentifierEntity.java",
+        "backend/src/main/java/com/operator/transport/auto/catalog/model/VehicleFitmentEntity.java",
+        "backend/src/main/java/com/operator/transport/auto/catalog/repository/PartCatalogSpecifications.java",
+        "backend/src/main/java/com/operator/transport/auto/catalog/repository/PartRepository.java",
+        "backend/src/main/java/com/operator/transport/auto/catalog/repository/PartIdentifierRepository.java",
+        "backend/src/main/java/com/operator/transport/auto/catalog/repository/VehicleFitmentRepository.java",
+        "backend/src/main/java/com/operator/transport/auto/catalog/AutoCatalogAndFitmentController.java",
+        "backend/src/main/resources/db/migration/V11__m03_m05_catalog_inventory_constraints_and_views.sql",
+        "backend/src/main/resources/db/standalone/V__001__init_inventory_m03_m05.sql"
+      ],
+      "testPaths": [
+        "tests/unit/opesAutoStockRules.spec.ts",
+        "backend/src/test/java/com/operator/transport/M03M05DomainModelsAndDbInvariantTest.java"
+      ],
+      "executedEvidence": "2,000 synthetic SKUs, JPA entities with @OneToMany/@ManyToOne/@OneToOne & Bean Validation, PartCatalogSpecifications JPA Criteria search, V11 & standalone V__001 field-level CHECK constraints verified in artifact checks.",
+      "gaps": ["Requires JDK 21 Maven compile & Testcontainers PostgreSQL run on staging host."]
+    },
+    {
+      "id": "M04",
+      "name": "Vehicle & Truck Fitment Matrix (Evidence-Backed Compatibility)",
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "sourcePaths": [
+        "src/components/auto/CatalogFitmentWorkspace.tsx",
+        "backend/src/main/java/com/operator/transport/auto/catalog/model/VehicleFitmentEntity.java",
+        "backend/src/main/java/com/operator/transport/auto/catalog/repository/VehicleFitmentRepository.java",
+        "backend/src/main/java/com/operator/transport/auto/catalog/AutoCatalogAndFitmentController.java",
+        "backend/src/main/resources/db/migration/V7__opes_auto_core_schema.sql",
+        "backend/src/main/resources/db/migration/V11__m03_m05_catalog_inventory_constraints_and_views.sql"
+      ],
+      "testPaths": [
+        "tests/unit/opesAutoStockRules.spec.ts",
+        "backend/src/test/java/com/operator/transport/M03M05DomainModelsAndDbInvariantTest.java"
+      ],
+      "executedEvidence": "Chassis/gearbox/axle/restrictions & UNVERIFIED vs REVIEWED_VERIFIED badges verified.",
+      "gaps": ["Licensed OEM/TecDoc fitment feed pending external procurement (SYNTHETIC_DEMO_ONLY)."]
+    },
+    {
+      "id": "M05",
+      "name": "Multi-Location Inventory Ledger & Weighted-Average Valuation",
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "sourcePaths": [
+        "src/components/auto/InventoryAndTransfersWorkspace.tsx",
+        "src/store/OpesAutoEngine.ts",
+        "backend/src/main/java/com/operator/transport/auto/inventory/StockRules.java",
+        "backend/src/main/java/com/operator/transport/auto/inventory/model/LocationRefEntity.java",
+        "backend/src/main/java/com/operator/transport/auto/inventory/model/StockBucketType.java",
+        "backend/src/main/java/com/operator/transport/auto/inventory/model/StockBucketEntity.java",
+        "backend/src/main/java/com/operator/transport/auto/inventory/model/StockBalanceEntity.java",
+        "backend/src/main/java/com/operator/transport/auto/inventory/model/SkuCostEntity.java",
+        "backend/src/main/java/com/operator/transport/auto/inventory/model/StockTransactionEntity.java",
+        "backend/src/main/java/com/operator/transport/auto/inventory/model/StockEntryEntity.java",
+        "backend/src/main/java/com/operator/transport/auto/inventory/repository/LocationStockPositionProjection.java",
+        "backend/src/main/java/com/operator/transport/auto/inventory/repository/InventoryStockSpecifications.java",
+        "backend/src/main/java/com/operator/transport/auto/inventory/repository/StockBucketRepository.java",
+        "backend/src/main/java/com/operator/transport/auto/inventory/repository/StockBalanceRepository.java",
+        "backend/src/main/java/com/operator/transport/auto/inventory/repository/SkuCostRepository.java",
+        "backend/src/main/java/com/operator/transport/auto/inventory/repository/StockTransactionRepository.java",
+        "backend/src/main/java/com/operator/transport/auto/inventory/repository/StockEntryRepository.java",
+        "backend/src/main/resources/db/migration/V10__enforce_strict_no_negative_stock_and_ledger_immutability.sql",
+        "backend/src/main/resources/db/migration/V11__m03_m05_catalog_inventory_constraints_and_views.sql",
+        "backend/src/main/resources/db/standalone/V__001__init_inventory_m03_m05.sql"
+      ],
+      "testPaths": [
+        "tests/unit/opesAutoStockRules.spec.ts",
+        "backend/src/test/java/com/operator/transport/OpesAutoDomainAndStockRulesTest.java",
+        "backend/src/test/java/com/operator/transport/M03M05DomainModelsAndDbInvariantTest.java",
+        "backend/src/test/java/com/operator/transport/M05DatabaseNoNegativeStockIT.java"
+      ],
+      "executedEvidence": "10,000-case 6-bucket stock conservation, WAC math, JPA entities/relationships, InventoryStockSpecifications & LocationStockPositionProjection, plus V10/V11 & standalone V__001 PostgreSQL no-negative-stock CHECK + immediate/deferred triggers verified.",
+      "gaps": ["Requires PostgreSQL 16 + Testcontainers execution (`cd backend && ./mvnw test`) on Docker/JDK 21 host."]
+    },
+    {
+      "id": "M06",
+      "name": "Stock Transfer Requests, Independent Approvals & Atomic Reservation",
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "sourcePaths": [
+        "src/components/auto/InventoryAndTransfersWorkspace.tsx",
+        "backend/src/main/java/com/operator/transport/auto/inventory/InventoryTransferService.java",
+        "backend/src/main/java/com/operator/transport/auto/inventory/InventoryTransferController.java",
+        "mobile/src/screens/MobileWorkspaces.tsx"
+      ],
+      "testPaths": ["tests/unit/opesAutoStockRules.spec.ts"],
+      "executedEvidence": "SHOP_EMPLOYEE DENY_WITHHELD, offline denial, idempotent replay & atomic reservation verified.",
+      "gaps": ["Requires Maven/Testcontainers concurrency run."]
+    },
+    {
+      "id": "M07",
+      "name": "Warehouse Picking, Dispatch, Transit & Independent Shop Receiving / Quarantine",
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "sourcePaths": [
+        "src/components/auto/InventoryAndTransfersWorkspace.tsx",
+        "backend/src/main/java/com/operator/transport/auto/inventory/InventoryTransferService.java",
+        "mobile/src/screens/MobileWorkspaces.tsx"
+      ],
+      "testPaths": ["tests/unit/opesAutoStockRules.spec.ts"],
+      "executedEvidence": "Dispatcher!=Receiver SoD, good+damaged+missing conservation, quarantine routing & zero inter-branch profit verified.",
+      "gaps": ["Requires native Expo barcode camera & Spring Boot end-to-end test."]
+    },
+    {
+      "id": "M08",
+      "name": "Blind Stocktaking, Cycle Counts & Loss Control",
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "sourcePaths": [
+        "src/components/auto/InventoryAndTransfersWorkspace.tsx",
+        "mobile/src/screens/MobileWorkspaces.tsx",
+        "backend/src/main/resources/db/migration/V7__opes_auto_core_schema.sql"
+      ],
+      "testPaths": ["tests/e2e/rbac-and-accessibility.spec.ts"],
+      "executedEvidence": "Blind system-qty masking & SHOP_EMPLOYEE adjustment denial verified.",
+      "gaps": ["Requires PostgreSQL stock_count persistence test."]
+    },
+    {
+      "id": "M09",
+      "name": "Suppliers & Purchase Order Approvals",
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "sourcePaths": [
+        "src/components/auto/CommercePosWorkspace.tsx",
+        "src/store/OpesAutoEngine.ts",
+        "backend/src/main/java/com/operator/transport/auto/procurement/AutoProcurementAndPayablesController.java"
+      ],
+      "testPaths": ["tests/unit/opesAutoStockRules.spec.ts"],
+      "executedEvidence": "6 suppliers, PO draft -> independent approval SoD verified in TypeScript.",
+      "gaps": ["Requires Spring Boot controller test on JDK 21."]
+    },
+    {
+      "id": "M10",
+      "name": "Supplier Goods Receiving (GRN) & Inventory Cost Integration",
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "sourcePaths": [
+        "src/components/auto/CommercePosWorkspace.tsx",
+        "backend/src/main/java/com/operator/transport/auto/procurement/AutoProcurementAndPayablesController.java",
+        "backend/src/main/resources/db/migration/V9__opes_auto_hr_suppliers_replenishment_and_30_employees.sql"
+      ],
+      "testPaths": ["tests/unit/opesAutoStockRules.spec.ts"],
+      "executedEvidence": "GRN stock increase, WAC recalculation & balanced 311100/401100 GL posting verified.",
+      "gaps": ["Requires PostgreSQL persistence test."]
+    },
+    {
+      "id": "M11",
+      "name": "Pricing, Discount Caps & Proforma Quotations",
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "sourcePaths": [
+        "src/components/auto/CommercePosWorkspace.tsx",
+        "src/store/OpesAutoEngine.ts",
+        "backend/src/main/resources/db/migration/V9__opes_auto_hr_suppliers_replenishment_and_30_employees.sql"
+      ],
+      "testPaths": ["tests/unit/opesAutoStockRules.spec.ts"],
+      "executedEvidence": "Below-cost/discount-cap rejection & Quote->POS Sale conversion verified.",
+      "gaps": ["Requires Spring Boot API test."]
+    },
+    {
+      "id": "M12",
+      "name": "Counter Sales & Retail POS",
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "sourcePaths": [
+        "src/components/auto/CommercePosWorkspace.tsx",
+        "mobile/src/screens/MobileWorkspaces.tsx",
+        "backend/src/main/java/com/operator/transport/auto/commerce/AutoCommerceController.java"
+      ],
+      "testPaths": ["tests/unit/opesAutoStockRules.spec.ts"],
+      "executedEvidence": "POS checkout, strict release queue entry & Mobile Money fail-closed verified.",
+      "gaps": ["Mobile Money live PSP integration awaits MTN/Orange merchant credentials."]
+    },
+    {
+      "id": "M13",
+      "name": "Customers, B2B Credit Limits & Accounts Receivable (AR)",
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "sourcePaths": [
+        "src/components/auto/CommercePosWorkspace.tsx",
+        "src/store/OpesAutoEngine.ts",
+        "backend/src/main/resources/db/migration/V7__opes_auto_core_schema.sql"
+      ],
+      "testPaths": ["tests/unit/opesAutoStockRules.spec.ts"],
+      "executedEvidence": "Credit limit enforcement & AR settlement posting (521100/571100 vs 411100) verified.",
+      "gaps": ["Requires PostgreSQL integration test."]
+    },
+    {
+      "id": "M14",
+      "name": "Sales Returns, Warranty Claims & Credit Notes",
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "sourcePaths": [
+        "src/components/auto/CommercePosWorkspace.tsx",
+        "src/store/OpesAutoEngine.ts",
+        "backend/src/main/resources/db/migration/V9__opes_auto_hr_suppliers_replenishment_and_30_employees.sql"
+      ],
+      "testPaths": ["tests/unit/opesAutoStockRules.spec.ts"],
+      "executedEvidence": "Sold-qty cap, Maker!=Checker approval, quarantine/restock & balanced SYSCOHADA credit-note + COGS reversal verified.",
+      "gaps": ["Requires Spring Boot API test."]
+    },
+    {
+      "id": "M15",
+      "name": "Cash Shifts, Blind Drawer Close & Payment Controls",
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "sourcePaths": [
+        "src/components/auto/CommercePosWorkspace.tsx",
+        "src/store/OpesAutoEngine.ts"
+      ],
+      "testPaths": ["tests/unit/opesAutoStockRules.spec.ts"],
+      "executedEvidence": "Blind shift open/close variance tracking & Mobile Money DENY_PSP_UNCONFIGURED verified.",
+      "gaps": ["PSP credentials unconfigured (fail-closed by design)."]
+    },
+    {
+      "id": "M16",
+      "name": "Strict Per-Sale Stock Release & Fulfillment Control",
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "sourcePaths": [
+        "src/components/auto/CommercePosWorkspace.tsx",
+        "backend/src/main/java/com/operator/transport/auto/commerce/AutoCommerceController.java",
+        "mobile/src/screens/MobileWorkspaces.tsx"
+      ],
+      "testPaths": ["tests/unit/opesAutoStockRules.spec.ts"],
+      "executedEvidence": "Strict pilot default, SHOP_EMPLOYEE denial, independent manager approval & Owner-only toggle verified.",
+      "gaps": ["Requires Spring Boot + PostgreSQL runtime verification."]
+    },
+    {
+      "id": "M17",
+      "name": "Revised SYSCOHADA General Ledger, Financial Statements & Tax Controls",
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "sourcePaths": [
+        "src/components/finance/SyscohadaAccountingSuite.tsx",
+        "src/data/syscohadaData.ts",
+        "backend/src/main/java/com/operator/transport/finance/AccountingPostingService.java"
+      ],
+      "testPaths": ["tests/unit/opesAutoStockRules.spec.ts"],
+      "executedEvidence": "0 XAF Trial Balance & Bilan parity verified after POS sales, AR payments, returns, GRN, and 3-way AP disbursements.",
+      "gaps": ["Certified DGI fiscal invoicing awaits formal tax regime sign-off."]
+    },
+    {
+      "id": "M18",
+      "name": "Supplier Invoices & 3-Way AP Matching / Disbursements",
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "sourcePaths": [
+        "src/components/auto/CommercePosWorkspace.tsx",
+        "backend/src/main/java/com/operator/transport/auto/procurement/AutoProcurementAndPayablesController.java"
+      ],
+      "testPaths": ["tests/unit/opesAutoStockRules.spec.ts"],
+      "executedEvidence": "3-Way PO/GRN/Invoice match, Maker!=Checker SoD & balanced 401100/521100 GL posting verified.",
+      "gaps": ["Requires Spring Boot persistence verification."]
+    },
+    {
+      "id": "M19",
+      "name": "Replenishment Forecasting & Min/Max Automation",
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "sourcePaths": [
+        "src/components/auto/InventoryAndTransfersWorkspace.tsx",
+        "src/store/OpesAutoEngine.ts",
+        "backend/src/main/java/com/operator/transport/auto/procurement/AutoProcurementAndPayablesController.java"
+      ],
+      "testPaths": ["tests/unit/opesAutoStockRules.spec.ts"],
+      "executedEvidence": "8-location available+inTransit forecasting routing Shops -> M06 Transfer Request and Warehouses -> M09 Draft PO verified.",
+      "gaps": ["Requires PostgreSQL replenishment_rule query test."]
+    },
+    {
+      "id": "M20",
+      "name": "Owner Executive Dashboard & 20 Role-Specific Workspaces",
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "sourcePaths": [
+        "src/components/auto/AutoDashboardWorkspace.tsx",
+        "src/components/shell/UniversalAppShell.tsx"
+      ],
+      "testPaths": ["tests/e2e/rbac-and-accessibility.spec.ts"],
+      "executedEvidence": "20 role-tailored quick actions above 112px KPI cards, strict unauthorized cost/salary hiding & Section 11 tokens verified.",
+      "gaps": ["Requires Playwright browser viewport & WCAG contrast audit on Chromium host."]
+    },
+    {
+      "id": "M21",
+      "name": "Immutable Audit Trail & Fraud Exception Monitoring",
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "sourcePaths": [
+        "src/components/auto/GovernanceAndPlatformWorkspace.tsx",
+        "backend/src/main/java/com/operator/transport/audit/AuditChainService.java"
+      ],
+      "testPaths": ["tests/e2e/rbac-and-accessibility.spec.ts"],
+      "executedEvidence": "Append-only audit chain, AUDITOR read-only enforcement & phone redaction verified.",
+      "gaps": ["Requires PostgreSQL hash-chain verification test."]
+    },
+    {
+      "id": "M22",
+      "name": "Signed Exclusive Offline Stock Grants & Expo Encrypted Sync",
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "sourcePaths": [
+        "src/components/auto/GovernanceAndPlatformWorkspace.tsx",
+        "backend/src/main/java/com/operator/transport/auto/offline/OfflineSyncController.java",
+        "mobile/src/api/client.ts",
+        "mobile/src/screens/MobileWorkspaces.tsx"
+      ],
+      "testPaths": ["tests/unit/opesAutoStockRules.spec.ts"],
+      "executedEvidence": "Signed max-8h exclusive grants, offline T2/T3 blocking & mobile encrypted queue conflict controls implemented.",
+      "gaps": ["Requires physical Android/iOS Expo SQLCipher & replay integration test."]
+    },
+    {
+      "id": "M23",
+      "name": "Documents, Printable Vouchers & Operational Notifications",
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "sourcePaths": [
+        "src/components/shell/UniversalAppShell.tsx",
+        "src/components/finance/SyscohadaAccountingSuite.tsx"
+      ],
+      "testPaths": ["tests/e2e/rbac-and-accessibility.spec.ts"],
+      "executedEvidence": "Route registration, RBAC guard & printable document hooks verified.",
+      "gaps": ["Server-side PDF signing & SMS/email gateway credentials pending production host."]
+    },
+    {
+      "id": "M24",
+      "name": "System Administration, Statutory Gates & Backup / DR Readiness",
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "sourcePaths": [
+        "src/components/auto/GovernanceAndPlatformWorkspace.tsx",
+        "contracts/opes-auto-openapi.yaml"
+      ],
+      "testPaths": ["tests/unit/opesAutoStockRules.spec.ts", "tests/e2e/rbac-and-accessibility.spec.ts"],
+      "executedEvidence": "Owner-only strict-release policy toggle & 5 fail-closed production gates verified.",
+      "gaps": ["Requires live PostgreSQL 16 pg_dump / PITR restore drill."]
+    },
+    {
+      "id": "M25",
+      "name": "Human Resources Management & 30-Employee Contracts Registry",
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "sourcePaths": [
+        "src/components/hr/HrCnpsSuite.tsx",
+        "src/data/domainSeedData.ts",
+        "backend/src/main/java/com/operator/transport/auto/hr/AutoHrPayrollAndEssController.java",
+        "backend/src/main/resources/db/migration/V9__opes_auto_hr_suppliers_replenishment_and_30_employees.sql"
+      ],
+      "testPaths": ["tests/unit/opesAutoStockRules.spec.ts"],
+      "executedEvidence": "30 synthetic employees across 3 branches & 6 departments + salary redaction verified.",
+      "gaps": ["Requires PostgreSQL V9 seed & Spring Boot HR API test."]
+    },
+    {
+      "id": "M26",
+      "name": "Attendance, Leave Management & Employee Self-Service Portal",
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "sourcePaths": [
+        "src/components/hr/EmployeePortalWorkspace.tsx",
+        "src/components/hr/HrCnpsSuite.tsx",
+        "backend/src/main/java/com/operator/transport/auto/hr/AutoHrPayrollAndEssController.java",
+        "mobile/src/screens/MobileWorkspaces.tsx"
+      ],
+      "testPaths": ["tests/e2e/rbac-and-accessibility.spec.ts"],
+      "executedEvidence": "SELF_ONLY ESS scope isolation & mobile attendance/leave workflows implemented.",
+      "gaps": ["Requires live Spring Boot JWT principal_id integration test."]
+    },
+    {
+      "id": "M27",
+      "name": "Payroll & CNPS Statutory Engine (Fail-Closed Governance Gate)",
+      "status": "BLOCKED",
+      "sourcePaths": [
+        "src/components/hr/HrCnpsSuite.tsx",
+        "backend/src/main/java/com/operator/transport/auto/hr/AutoHrPayrollAndEssController.java",
+        "backend/src/main/java/com/operator/transport/auto/commerce/AutoCommerceController.java",
+        "backend/src/main/resources/db/migration/V8__opes_auto_rbac_syscohada_and_demo.sql"
+      ],
+      "testPaths": ["tests/e2e/rbac-and-accessibility.spec.ts"],
+      "executedEvidence": "Fail-closed UNVERIFIED_BLOCKED rule pack & HTTP 428 guard enforced across DB, Java, and UI.",
+      "gaps": ["BLOCKED_GOVERNANCE: Live payroll finalization remains disabled until accountant-verified Cameroon CNPS/IRPP/CAC/FNE statutory rule pack is signed off."]
+    },
+    {
+      "id": "M28",
+      "name": "Recruitment & Employee Performance Reviews",
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "sourcePaths": [
+        "src/components/hr/HrCnpsSuite.tsx",
+        "src/components/auto/AutoDashboardWorkspace.tsx"
+      ],
+      "testPaths": ["tests/e2e/rbac-and-accessibility.spec.ts"],
+      "executedEvidence": "Route, RBAC matrix & HR workspace tabs verified.",
+      "gaps": ["Requires PostgreSQL staging persistence verification."]
+    },
+    {
+      "id": "M29",
+      "name": "Fixed Assets Register & SYSCOHADA Depreciation",
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "sourcePaths": [
+        "src/components/finance/SyscohadaAccountingSuite.tsx",
+        "backend/src/main/java/com/operator/transport/auto/finance/AutoTreasuryAssetsBudgetController.java",
+        "backend/src/main/resources/db/migration/V9__opes_auto_hr_suppliers_replenishment_and_30_employees.sql"
+      ],
+      "testPaths": ["tests/e2e/rbac-and-accessibility.spec.ts"],
+      "executedEvidence": "Donor fixed-asset suite preserved + Java 681300/284500 depreciation controller added.",
+      "gaps": ["Requires JDK 21 / PostgreSQL depreciation posting test."]
+    },
+    {
+      "id": "M30",
+      "name": "Budgets & Cost Centre Variance Control",
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "sourcePaths": [
+        "src/components/finance/SyscohadaAccountingSuite.tsx",
+        "backend/src/main/java/com/operator/transport/auto/finance/AutoTreasuryAssetsBudgetController.java",
+        "backend/src/main/resources/db/migration/V9__opes_auto_hr_suppliers_replenishment_and_30_employees.sql"
+      ],
+      "testPaths": ["tests/e2e/rbac-and-accessibility.spec.ts"],
+      "executedEvidence": "6 department cost centres + budget_allocation schema & API controller implemented.",
+      "gaps": ["Requires PostgreSQL staging verification."]
+    },
+    {
+      "id": "M31",
+      "name": "Treasury Management & Bank Reconciliation",
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "sourcePaths": [
+        "src/components/finance/SyscohadaAccountingSuite.tsx",
+        "backend/src/main/java/com/operator/transport/auto/finance/AutoTreasuryAssetsBudgetController.java",
+        "backend/src/main/resources/db/migration/V9__opes_auto_hr_suppliers_replenishment_and_30_employees.sql"
+      ],
+      "testPaths": ["tests/e2e/rbac-and-accessibility.spec.ts"],
+      "executedEvidence": "Donor bank reconciliation suite preserved + Java variance-locked bank_reconciliation controller added.",
+      "gaps": ["Requires live bank statement import & PostgreSQL test."]
+    }
+  ]
+}

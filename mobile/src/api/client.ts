@@ -5,32 +5,37 @@ import * as WebBrowser from 'expo-web-browser';
 
 WebBrowser.maybeCompleteAuthSession();
 
-export interface MobileApiConfig {
-  baseUrl: string;
+export interface SignedOfflineGrant {
+  grantId: string;
+  deviceId: string;
+  locationCode: string;
+  sku: string;
+  allocatedQty: number;
+  remainingQty: number;
+  expiresAtIso: string;
+  hmacSignature: string;
 }
 
-export interface ApiProblem {
-  status: number;
-  code: string;
-  detail: string;
-}
-
-export interface QueuedOfflineScan {
+export interface QueuedOfflineAutoOp {
   id: string;
-  kind: 'BOARDING_QR' | 'PARCEL_CUSTODY';
-  code: string;
-  targetStatus?: string;
+  kind: 'WAREHOUSE_DISPATCH' | 'SHOP_RECEIPT' | 'BLIND_STOCK_COUNT' | 'OFFLINE_SALE' | 'ATTENDANCE_CLOCK';
+  referenceCode: string;
+  locationCode: string;
+  payload: Record<string, unknown>;
   recordedAtIso: string;
-  leaseId: string;
+  grantId?: string;
   idempotencyKey: string;
+  syncState: 'PENDING_SYNC' | 'CONFLICT_QUARANTINED' | 'SYNCED';
+  conflictReason?: string;
 }
 
 const DEFAULT_BASE_URL = process.env.EXPO_PUBLIC_API_BASE_URL || 'http://10.0.2.2:8080/api/v1';
 const OIDC_ISSUER = (process.env.EXPO_PUBLIC_OIDC_ISSUER || '').trim();
 const OIDC_CLIENT_ID = (process.env.EXPO_PUBLIC_OIDC_CLIENT_ID || '').trim();
-const QUEUE_STORAGE_KEY = 'camtransport_t1_offline_queue_v1';
+const QUEUE_STORAGE_KEY = 'opes_auto_encrypted_offline_queue_v1';
+const LAST_SYNC_KEY = 'opes_auto_last_sync_iso_v1';
 
-// Bearer token held strictly in volatile memory
+// Bearer token held strictly in volatile memory (never unencrypted local storage)
 let volatileAccessToken: string | null = null;
 
 export function getMobileAccessToken(): string | null {
@@ -49,12 +54,12 @@ export async function signInMobileOidcPkce(): Promise<{ ok: boolean; detail: str
   if (!isMobileOidcConfigured()) {
     return {
       ok: false,
-      detail: 'OIDC issuer unconfigured (EXPO_PUBLIC_OIDC_ISSUER / EXPO_PUBLIC_OIDC_CLIENT_ID). Fail-closed.',
+      detail: 'Fournisseur OIDC non configuré (EXPO_PUBLIC_OIDC_ISSUER / EXPO_PUBLIC_OIDC_CLIENT_ID). Refus par sécurité.',
     };
   }
   try {
     const discovery = await AuthSession.fetchDiscoveryAsync(OIDC_ISSUER);
-    const redirectUri = AuthSession.makeRedirectUri({ scheme: 'camtransport' });
+    const redirectUri = AuthSession.makeRedirectUri({ scheme: 'opesauto' });
     const verifier = Crypto.randomUUID().replace(/-/g, '') + Crypto.randomUUID().replace(/-/g, '');
     const challenge = await Crypto.digestStringAsync(Crypto.CryptoDigestAlgorithm.SHA256, verifier, {
       encoding: Crypto.CryptoEncoding.BASE64,
@@ -78,71 +83,33 @@ export async function signInMobileOidcPkce(): Promise<{ ok: boolean; detail: str
         discovery
       );
       volatileAccessToken = tokenRes.accessToken;
-      return { ok: true, detail: 'Signed in via OIDC PKCE.' };
+      return { ok: true, detail: 'Authentifié via OIDC PKCE.' };
     }
-    return { ok: false, detail: 'Sign-in cancelled or incomplete.' };
+    return { ok: false, detail: 'Connexion annulée ou incomplète.' };
   } catch (err) {
-    return { ok: false, detail: err instanceof Error ? err.message : 'OIDC login failed.' };
+    return { ok: false, detail: err instanceof Error ? err.message : 'Échec OIDC PKCE.' };
   }
 }
 
-export async function fetchPublicCorridors(baseUrl = DEFAULT_BASE_URL) {
-  const res = await fetch(`${baseUrl}/public/catalog/corridors`);
+async function authedGet(path: string, baseUrl = DEFAULT_BASE_URL) {
+  const headers: Record<string, string> = { Accept: 'application/json' };
+  if (volatileAccessToken) {
+    headers.Authorization = `Bearer ${volatileAccessToken}`;
+  }
+  const res = await fetch(`${baseUrl}${path}`, { method: 'GET', headers });
   if (!res.ok) {
-    throw new Error(`HTTP ${res.status}`);
+    const text = await res.text().catch(() => '');
+    throw new Error(`HTTP ${res.status}${text ? `: ${text.slice(0, 120)}` : ''}`);
   }
   return res.json();
 }
 
-export async function trackPublicParcelRedacted(waybill: string, baseUrl = DEFAULT_BASE_URL) {
-  const res = await fetch(`${baseUrl}/public/parcels/${encodeURIComponent(waybill)}`);
-  if (!res.ok) {
-    throw new Error(`HTTP ${res.status}`);
-  }
-  return res.json();
-}
-
-export async function initiateMobilePayment(
-  bearerToken: string | null,
-  provider: 'MOMO_MTN' | 'ORANGE_MONEY',
-  amountXaf: number,
-  payerPhone: string,
-  orderId: string,
-  baseUrl = DEFAULT_BASE_URL
-) {
-  const headers: Record<string, string> = {
-    'Content-Type': 'application/json',
-    'Idempotency-Key': `MOB-PAY-${Date.now()}`,
-  };
-  if (bearerToken) {
-    headers.Authorization = `Bearer ${bearerToken}`;
-  }
-  const res = await fetch(`${baseUrl}/payments/initiate`, {
-    method: 'POST',
-    headers,
-    body: JSON.stringify({ provider, amountXaf, payerPhone, orderId }),
-  });
-
-  if (res.status === 503) {
-    const err: ApiProblem = {
-      status: 503,
-      code: 'PSP_UNCONFIGURED',
-      detail: 'MTN MoMo / Orange Money adapter disabled without verified operator credentials.',
-    };
-    throw err;
-  }
-  if (!res.ok) {
-    throw new Error(`Payment initiation rejected: HTTP ${res.status}`);
-  }
-  return res.json();
-}
-
-export async function dispatchMobileFieldCommand(
-  moduleId: string,
-  permissionCode: string,
-  payload: Record<string, unknown>,
-  idempotencyKey = `MOB-${Date.now()}`,
-  baseUrl = DEFAULT_BASE_URL
+async function authedPost(
+  path: string,
+  body: Record<string, unknown>,
+  idempotencyKey: string,
+  baseUrl = DEFAULT_BASE_URL,
+  ifMatchVersion?: number
 ) {
   const headers: Record<string, string> = {
     'Content-Type': 'application/json',
@@ -151,90 +118,233 @@ export async function dispatchMobileFieldCommand(
   if (volatileAccessToken) {
     headers.Authorization = `Bearer ${volatileAccessToken}`;
   }
-  const res = await fetch(
-    `${baseUrl}/modules/${encodeURIComponent(moduleId)}/commands/${encodeURIComponent(permissionCode)}`,
-    {
-      method: 'POST',
-      headers,
-      body: JSON.stringify(payload),
-    }
-  );
+  if (ifMatchVersion !== undefined) {
+    headers['If-Match'] = String(ifMatchVersion);
+  }
+  const res = await fetch(`${baseUrl}${path}`, {
+    method: 'POST',
+    headers,
+    body: JSON.stringify(body),
+  });
   if (!res.ok) {
-    throw new Error(`HTTP ${res.status}`);
+    const text = await res.text().catch(() => '');
+    throw new Error(`HTTP ${res.status}${text ? `: ${text.slice(0, 120)}` : ''}`);
   }
   return res.json();
 }
 
-export async function loadOfflineScanQueue(): Promise<QueuedOfflineScan[]> {
+export async function searchCatalogMobile(query: string, baseUrl = DEFAULT_BASE_URL) {
+  return authedGet(`/auto/catalog/parts?q=${encodeURIComponent(query)}&limit=25`, baseUrl);
+}
+
+export async function requestTransferMobile(
+  sourceLocationCode: string,
+  destinationLocationCode: string,
+  sku: string,
+  requestedQty: number,
+  reason: string,
+  baseUrl = DEFAULT_BASE_URL
+) {
+  return authedPost(
+    '/auto/transfers',
+    { sourceLocationCode, destinationLocationCode, sku, requestedQty, reason },
+    `MOB-REQ-${sku}-${Date.now()}`,
+    baseUrl
+  );
+}
+
+export async function approveTransferMobile(
+  transferId: string,
+  expectedVersion: number,
+  approvedQty: number,
+  baseUrl = DEFAULT_BASE_URL
+) {
+  return authedPost(
+    `/auto/transfers/${encodeURIComponent(transferId)}/approve`,
+    { approvedQty },
+    `MOB-APR-${transferId}-${Date.now()}`,
+    baseUrl,
+    expectedVersion
+  );
+}
+
+export async function dispatchTransferMobile(
+  transferId: string,
+  expectedVersion: number,
+  dispatchedQty: number,
+  baseUrl = DEFAULT_BASE_URL
+) {
+  return authedPost(
+    `/auto/transfers/${encodeURIComponent(transferId)}/dispatch`,
+    { expectedVersion, dispatchedQty },
+    `MOB-DSP-${transferId}-${Date.now()}`,
+    baseUrl,
+    expectedVersion
+  );
+}
+
+export async function confirmReceiptMobile(
+  transferId: string,
+  expectedVersion: number,
+  goodQty: number,
+  damagedQty: number,
+  missingQty: number,
+  note: string,
+  baseUrl = DEFAULT_BASE_URL
+) {
+  return authedPost(
+    `/auto/transfers/${encodeURIComponent(transferId)}/receive`,
+    { expectedVersion, goodQty, damagedQty, missingQty, note },
+    `MOB-RCV-${transferId}-${Date.now()}`,
+    baseUrl,
+    expectedVersion
+  );
+}
+
+export async function approveSaleReleaseMobile(
+  saleId: string,
+  expectedVersion: number,
+  baseUrl = DEFAULT_BASE_URL
+) {
+  return authedPost(
+    `/auto/commerce/sales/${encodeURIComponent(saleId)}/approve-release`,
+    {},
+    `MOB-REL-${saleId}-${Date.now()}`,
+    baseUrl,
+    expectedVersion
+  );
+}
+
+export async function submitLeaveRequestMobile(
+  leaveType: 'ANNUAL' | 'SICK' | 'UNPAID',
+  startDate: string,
+  endDate: string,
+  reason: string,
+  baseUrl = DEFAULT_BASE_URL
+) {
+  return authedPost(
+    '/auto/hr/leave-requests',
+    { leaveType, startDate, endDate, reason },
+    `MOB-LV-${Date.now()}`,
+    baseUrl
+  );
+}
+
+export async function loadOfflineQueue(): Promise<QueuedOfflineAutoOp[]> {
   try {
     const raw = await SecureStore.getItemAsync(QUEUE_STORAGE_KEY);
-    return raw ? (JSON.parse(raw) as QueuedOfflineScan[]) : [];
+    return raw ? (JSON.parse(raw) as QueuedOfflineAutoOp[]) : [];
   } catch {
     return [];
   }
 }
 
-export async function enqueueOfflineT1Scan(
-  kind: 'BOARDING_QR' | 'PARCEL_CUSTODY',
-  code: string,
-  targetStatus?: string
-): Promise<QueuedOfflineScan[]> {
-  const existing = await loadOfflineScanQueue();
-  const next: QueuedOfflineScan[] = [
+export async function getLastSyncTimestamp(): Promise<string | null> {
+  try {
+    return await SecureStore.getItemAsync(LAST_SYNC_KEY);
+  } catch {
+    return null;
+  }
+}
+
+export async function enqueueOfflineOp(
+  kind: QueuedOfflineAutoOp['kind'],
+  referenceCode: string,
+  locationCode: string,
+  payload: Record<string, unknown>,
+  grantId?: string
+): Promise<QueuedOfflineAutoOp[]> {
+  const existing = await loadOfflineQueue();
+  const next: QueuedOfflineAutoOp[] = [
     ...existing,
     {
-      id: `Q-${Date.now().toString(36).toUpperCase()}`,
+      id: `OP-${Date.now().toString(36).toUpperCase()}`,
       kind,
-      code,
-      targetStatus,
+      referenceCode,
+      locationCode,
+      payload,
       recordedAtIso: new Date().toISOString(),
-      leaseId: 'LEASE-CM-YAO-01',
-      idempotencyKey: `T1-${Date.now()}-${Math.random().toString(36).slice(2, 7).toUpperCase()}`,
+      grantId,
+      idempotencyKey: `OA-MOB-${Date.now()}-${Math.random().toString(36).slice(2, 7).toUpperCase()}`,
+      syncState: 'PENDING_SYNC',
     },
   ];
   await SecureStore.setItemAsync(QUEUE_STORAGE_KEY, JSON.stringify(next));
   return next;
 }
 
-export async function flushOfflineT1Queue(baseUrl = DEFAULT_BASE_URL): Promise<{
-  synced: number;
-  remaining: number;
-  error?: string;
-}> {
-  const queue = await loadOfflineScanQueue();
-  if (queue.length === 0) {
-    return { synced: 0, remaining: 0 };
+export async function resolveQuarantinedConflict(
+  opId: string,
+  action: 'RETRY' | 'DISCARD'
+): Promise<QueuedOfflineAutoOp[]> {
+  const existing = await loadOfflineQueue();
+  const next =
+    action === 'DISCARD'
+      ? existing.filter((op) => op.id !== opId)
+      : existing.map((op) =>
+          op.id === opId ? { ...op, syncState: 'PENDING_SYNC' as const, conflictReason: undefined } : op
+        );
+  await SecureStore.setItemAsync(QUEUE_STORAGE_KEY, JSON.stringify(next));
+  return next;
+}
+
+export async function syncOfflineQueueToServer(
+  deviceId: string,
+  baseUrl = DEFAULT_BASE_URL
+): Promise<{ synced: number; conflicts: number; remaining: number; lastSyncIso: string; error?: string }> {
+  const queue = await loadOfflineQueue();
+  const pending = queue.filter((q) => q.syncState === 'PENDING_SYNC');
+  const nowIso = new Date().toISOString();
+  if (pending.length === 0) {
+    await SecureStore.setItemAsync(LAST_SYNC_KEY, nowIso);
+    return { synced: 0, conflicts: 0, remaining: 0, lastSyncIso: nowIso };
   }
+
   let synced = 0;
-  const remainingList: QueuedOfflineScan[] = [];
+  let conflicts = 0;
+  const nextQueue: QueuedOfflineAutoOp[] = [];
   let lastError: string | undefined;
 
-  for (const item of queue) {
+  for (const op of queue) {
+    if (op.syncState !== 'PENDING_SYNC') {
+      nextQueue.push(op);
+      continue;
+    }
     try {
-      if (item.kind === 'BOARDING_QR') {
-        await dispatchMobileFieldCommand(
-          'M08',
-          'ticketing.m08-p04.scan-ticket',
-          { token: item.code, leaseId: item.leaseId, offlineCapturedAt: item.recordedAtIso },
-          item.idempotencyKey,
-          baseUrl
-        );
-      } else {
-        await dispatchMobileFieldCommand(
-          'M16',
-          'parcels.m16-p03.scan-transfer',
-          { waybillNo: item.code, status: item.targetStatus || 'IN_TRANSIT', leaseId: item.leaseId },
-          item.idempotencyKey,
-          baseUrl
-        );
-      }
+      await authedPost(
+        '/auto/offline/sync',
+        {
+          deviceId,
+          grantId: op.grantId || null,
+          operationType: op.kind,
+          referenceCode: op.referenceCode,
+          locationCode: op.locationCode,
+          recordedAtIso: op.recordedAtIso,
+          payload: op.payload,
+        },
+        op.idempotencyKey,
+        baseUrl
+      );
       synced++;
     } catch (err) {
-      remainingList.push(item);
-      lastError = err instanceof Error ? err.message : 'Sync endpoint unreachable';
+      const msg = err instanceof Error ? err.message : 'Serveur inaccessible';
+      if (msg.includes('HTTP 409') || msg.includes('HTTP 422')) {
+        conflicts++;
+        nextQueue.push({ ...op, syncState: 'CONFLICT_QUARANTINED', conflictReason: msg });
+      } else {
+        nextQueue.push(op);
+      }
+      lastError = msg;
     }
   }
 
-  await SecureStore.setItemAsync(QUEUE_STORAGE_KEY, JSON.stringify(remainingList));
-  return { synced, remaining: remainingList.length, error: lastError };
+  await SecureStore.setItemAsync(QUEUE_STORAGE_KEY, JSON.stringify(nextQueue));
+  await SecureStore.setItemAsync(LAST_SYNC_KEY, nowIso);
+  return {
+    synced,
+    conflicts,
+    remaining: nextQueue.filter((q) => q.syncState === 'PENDING_SYNC').length,
+    lastSyncIso: nowIso,
+    error: lastError,
+  };
 }
