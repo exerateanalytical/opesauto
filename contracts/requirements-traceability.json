@@ -1,0 +1,2354 @@
+{
+  "parent_spec": "TRANSPORT-ERP-SRS-001",
+  "supplement_spec": "TRANSPORT-ERP-UX-SEC-002",
+  "parent_sha256": "b9c27ac64ffa891070914a06c6335be790ab8439e9f9628af9d0e2ed49494753",
+  "modules": [
+    {
+      "id": "M01",
+      "key": "executive",
+      "name": "Executive management",
+      "roles": [
+        "AUDITOR",
+        "FINANCE_MANAGER",
+        "HQ_EXEC",
+        "OPERATIONS_MANAGER"
+      ],
+      "pages": [
+        "M01-P01",
+        "M01-P02",
+        "M01-P03"
+      ],
+      "workflows": [
+        "M01-W01"
+      ],
+      "entities": [
+        "executive.management_action",
+        "executive.metric_snapshot"
+      ],
+      "reports": [
+        "Daily management pack",
+        "branch ranking",
+        "route contribution",
+        "cash variance",
+        "service reliability",
+        "overdue actions"
+      ]
+    },
+    {
+      "id": "M02",
+      "key": "branches",
+      "name": "Branch and terminal management",
+      "roles": [
+        "AUDITOR",
+        "BRANCH_MANAGER",
+        "HQ_ADMIN",
+        "OPERATIONS_MANAGER"
+      ],
+      "pages": [
+        "M02-P01",
+        "M02-P02",
+        "M02-P03",
+        "M02-P04"
+      ],
+      "workflows": [
+        "M02-W01"
+      ],
+      "entities": [
+        "branches.company_profile",
+        "branches.branch",
+        "branches.terminal",
+        "branches.counter",
+        "branches.gate",
+        "branches.branch_calendar",
+        "branches.branch_assignment",
+        "branches.counter_shift_assignment"
+      ],
+      "reports": [
+        "Branch directory",
+        "operating hours",
+        "counter and device register",
+        "staff assignment history"
+      ]
+    },
+    {
+      "id": "M03",
+      "key": "routes",
+      "name": "Route and stop management",
+      "roles": [
+        "AUDITOR",
+        "BRANCH_MANAGER",
+        "DISPATCHER",
+        "OPERATIONS_MANAGER"
+      ],
+      "pages": [
+        "M03-P01",
+        "M03-P02",
+        "M03-P03",
+        "M03-P04"
+      ],
+      "workflows": [
+        "M03-W01"
+      ],
+      "entities": [
+        "routes.stop",
+        "routes.route",
+        "routes.route_version",
+        "routes.route_stop",
+        "routes.service_calendar",
+        "routes.calendar_exception",
+        "routes.route_detour"
+      ],
+      "reports": [
+        "Route catalogue",
+        "distance and duration",
+        "stop usage",
+        "service calendar",
+        "route changes"
+      ]
+    },
+    {
+      "id": "M04",
+      "key": "trips",
+      "name": "Trip scheduling and operations",
+      "roles": [
+        "AUDITOR",
+        "BRANCH_MANAGER",
+        "CONDUCTOR",
+        "DISPATCHER",
+        "DRIVER",
+        "OPERATIONS_MANAGER"
+      ],
+      "pages": [
+        "M04-P01",
+        "M04-P02",
+        "M04-P03",
+        "M04-P04"
+      ],
+      "workflows": [
+        "M04-W01",
+        "M04-W02"
+      ],
+      "entities": [
+        "trips.trip_template",
+        "trips.trip",
+        "trips.trip_stop",
+        "trips.trip_assignment",
+        "trips.trip_disruption",
+        "trips.trip_state_transition",
+        "trips.trip_cost_allocation"
+      ],
+      "reports": [
+        "Departures and arrivals",
+        "on-time performance",
+        "vehicle utilization",
+        "trip exceptions",
+        "cancelled trips",
+        "occupancy by segment"
+      ]
+    },
+    {
+      "id": "M05",
+      "key": "fleet",
+      "name": "Fleet and vehicle registry",
+      "roles": [
+        "AUDITOR",
+        "DISPATCHER",
+        "FLEET_MANAGER",
+        "MECHANIC",
+        "OPERATIONS_MANAGER"
+      ],
+      "pages": [
+        "M05-P01",
+        "M05-P02",
+        "M05-P03"
+      ],
+      "workflows": [
+        "M05-W01"
+      ],
+      "entities": [
+        "fleet.vehicle",
+        "fleet.vehicle_document",
+        "fleet.odometer_reading",
+        "fleet.vehicle_block"
+      ],
+      "reports": [
+        "Fleet register",
+        "availability",
+        "document expiry",
+        "odometer anomalies",
+        "ownership/lease register",
+        "vehicle costs"
+      ]
+    },
+    {
+      "id": "M06",
+      "key": "seats",
+      "name": "Seat layouts and inventory",
+      "roles": [
+        "CASHIER",
+        "DISPATCHER",
+        "FLEET_MANAGER",
+        "OPERATIONS_MANAGER"
+      ],
+      "pages": [
+        "M06-P01",
+        "M06-P02",
+        "M06-P03",
+        "M06-P04"
+      ],
+      "workflows": [
+        "M06-W01",
+        "M06-W02"
+      ],
+      "entities": [
+        "seats.seat_layout",
+        "seats.layout_seat",
+        "seats.trip_seat",
+        "seats.seat_claim",
+        "seats.offline_lease",
+        "seats.edge_lease_sale"
+      ],
+      "reports": [
+        "Seat occupancy by segment",
+        "blocked seats",
+        "hold expiry",
+        "channel allocation",
+        "unsettled leases"
+      ]
+    },
+    {
+      "id": "M07",
+      "key": "reservations",
+      "name": "Reservations and passenger orders",
+      "roles": [
+        "BRANCH_MANAGER",
+        "CASHIER",
+        "CUSTOMER",
+        "CUSTOMER_SUPPORT",
+        "OPERATIONS_MANAGER"
+      ],
+      "pages": [
+        "M07-P01",
+        "M07-P02",
+        "M07-P03",
+        "M07-P04",
+        "M07-P05"
+      ],
+      "workflows": [
+        "M07-W01",
+        "M07-W02"
+      ],
+      "entities": [
+        "reservations.booking",
+        "reservations.booking_passenger",
+        "reservations.booking_leg",
+        "reservations.waitlist_entry",
+        "reservations.booking_change",
+        "reservations.booking_status_history",
+        "reservations.guest_access_grant"
+      ],
+      "reports": [
+        "Reservations by channel",
+        "conversion",
+        "hold expiry",
+        "waitlist age",
+        "group bookings",
+        "rebooking and cancellation trends"
+      ]
+    },
+    {
+      "id": "M08",
+      "key": "ticketing",
+      "name": "Ticketing, payments and POS",
+      "roles": [
+        "BRANCH_MANAGER",
+        "CASHIER",
+        "CUSTOMER",
+        "CUSTOMER_SUPPORT",
+        "FINANCE_MANAGER"
+      ],
+      "pages": [
+        "M08-P01",
+        "M08-P02",
+        "M08-P03",
+        "M08-P04",
+        "M08-P05"
+      ],
+      "workflows": [
+        "M08-W01",
+        "M08-W02"
+      ],
+      "entities": [
+        "ticketing.ticket",
+        "ticketing.payment_intent",
+        "ticketing.payment_transaction",
+        "ticketing.payment_allocation",
+        "ticketing.provider_webhook",
+        "ticketing.refund",
+        "ticketing.fiscal_document",
+        "ticketing.payment_exception",
+        "ticketing.payment_settlement",
+        "ticketing.fiscal_document_line",
+        "ticketing.refund_attempt"
+      ],
+      "reports": [
+        "Sales by counter/channel/route",
+        "payments by tender",
+        "outstanding intents",
+        "refunds",
+        "chargebacks",
+        "receipt sequence",
+        "provider settlement discrepancies"
+      ]
+    },
+    {
+      "id": "M09",
+      "key": "pricing",
+      "name": "Fares, tariffs and promotions",
+      "roles": [
+        "CASHIER",
+        "CUSTOMER",
+        "FINANCE_MANAGER",
+        "HQ_EXEC",
+        "OPERATIONS_MANAGER"
+      ],
+      "pages": [
+        "M09-P01",
+        "M09-P02",
+        "M09-P03",
+        "M09-P04"
+      ],
+      "workflows": [
+        "M09-W01"
+      ],
+      "entities": [
+        "pricing.fare_table",
+        "pricing.pricing_rule",
+        "pricing.tax_profile",
+        "pricing.price_quote"
+      ],
+      "reports": [
+        "Fare changes",
+        "price audit",
+        "discount usage",
+        "tax/fee summary",
+        "quote conversion"
+      ]
+    },
+    {
+      "id": "M10",
+      "key": "boarding",
+      "name": "Boarding and ticket validation",
+      "roles": [
+        "BRANCH_MANAGER",
+        "CASHIER",
+        "CONDUCTOR",
+        "DISPATCHER"
+      ],
+      "pages": [
+        "M10-P01",
+        "M10-P02",
+        "M10-P03"
+      ],
+      "workflows": [
+        "M10-W01"
+      ],
+      "entities": [
+        "boarding.boarding_gate_session",
+        "boarding.ticket_scan",
+        "boarding.boarding_record",
+        "boarding.boarding_exception"
+      ],
+      "reports": [
+        "Boarded versus sold",
+        "no-shows",
+        "duplicate scans",
+        "gate productivity",
+        "assistance requirements",
+        "denied boarding"
+      ]
+    },
+    {
+      "id": "M11",
+      "key": "manifests",
+      "name": "Passenger manifests and stop reconciliation",
+      "roles": [
+        "AUDITOR",
+        "BRANCH_MANAGER",
+        "CONDUCTOR",
+        "DISPATCHER",
+        "DRIVER",
+        "SAFETY_OFFICER"
+      ],
+      "pages": [
+        "M11-P01",
+        "M11-P02",
+        "M11-P03"
+      ],
+      "workflows": [
+        "M11-W01"
+      ],
+      "entities": [
+        "manifests.manifest_version",
+        "manifests.manifest_entry",
+        "manifests.manifest_reconciliation"
+      ],
+      "reports": [
+        "Departure manifest",
+        "arrival manifest",
+        "stop count reconciliation",
+        "no-show report",
+        "controlled manifest export log"
+      ]
+    },
+    {
+      "id": "M12",
+      "key": "customers",
+      "name": "Customer and passenger profiles",
+      "roles": [
+        "BRANCH_MANAGER",
+        "CASHIER",
+        "CUSTOMER",
+        "CUSTOMER_SUPPORT",
+        "PRIVACY_OFFICER"
+      ],
+      "pages": [
+        "M12-P01",
+        "M12-P02",
+        "M12-P03",
+        "M12-P04"
+      ],
+      "workflows": [
+        "M12-W01"
+      ],
+      "entities": [
+        "customers.customer",
+        "customers.customer_contact",
+        "customers.consent_record",
+        "customers.privacy_request",
+        "customers.customer_merge",
+        "customers.contact_record",
+        "customers.verification_challenge"
+      ],
+      "reports": [
+        "Verified accounts",
+        "repeat travellers",
+        "consent audit",
+        "privacy request SLA",
+        "duplicate merge log"
+      ]
+    },
+    {
+      "id": "M13",
+      "key": "travel-cards",
+      "name": "Company travel cards and passes",
+      "roles": [
+        "BRANCH_MANAGER",
+        "CASHIER",
+        "CUSTOMER",
+        "CUSTOMER_SUPPORT",
+        "FINANCE_MANAGER"
+      ],
+      "pages": [
+        "M13-P01",
+        "M13-P02",
+        "M13-P03",
+        "M13-P04"
+      ],
+      "workflows": [
+        "M13-W01"
+      ],
+      "entities": [
+        "travel_cards.travel_card",
+        "travel_cards.pass_product",
+        "travel_cards.pass_entitlement",
+        "travel_cards.pass_redemption"
+      ],
+      "reports": [
+        "Cards issued",
+        "lost/replaced cards",
+        "pass liabilities",
+        "redemption by route",
+        "expired entitlements"
+      ]
+    },
+    {
+      "id": "M14",
+      "key": "loyalty",
+      "name": "Loyalty and rewards",
+      "roles": [
+        "CASHIER",
+        "CUSTOMER",
+        "CUSTOMER_SUPPORT",
+        "FINANCE_MANAGER",
+        "MARKETING_MANAGER"
+      ],
+      "pages": [
+        "M14-P01",
+        "M14-P02",
+        "M14-P03",
+        "M14-P04"
+      ],
+      "workflows": [
+        "M14-W01"
+      ],
+      "entities": [
+        "loyalty.loyalty_program_version",
+        "loyalty.loyalty_account",
+        "loyalty.points_entry",
+        "loyalty.reward_hold"
+      ],
+      "reports": [
+        "Members by tier",
+        "earned/redeemed/expired points",
+        "reward cost",
+        "manual adjustments",
+        "fraud exceptions"
+      ]
+    },
+    {
+      "id": "M15",
+      "key": "corporate",
+      "name": "Corporate and group travel",
+      "roles": [
+        "CASHIER",
+        "CORPORATE_BOOKER",
+        "CORPORATE_MANAGER",
+        "CUSTOMER_SUPPORT",
+        "FINANCE_MANAGER"
+      ],
+      "pages": [
+        "M15-P01",
+        "M15-P02",
+        "M15-P03",
+        "M15-P04"
+      ],
+      "workflows": [
+        "M15-W01"
+      ],
+      "entities": [
+        "corporate.corporate_account",
+        "corporate.corporate_contract",
+        "corporate.corporate_traveller",
+        "corporate.corporate_credit_hold",
+        "corporate.corporate_invoice"
+      ],
+      "reports": [
+        "Corporate exposure",
+        "aging",
+        "contract usage",
+        "group allotments",
+        "unbilled travel",
+        "collections"
+      ]
+    },
+    {
+      "id": "M16",
+      "key": "parcels",
+      "name": "Parcel and courier management",
+      "roles": [
+        "BRANCH_MANAGER",
+        "CONDUCTOR",
+        "CUSTOMER",
+        "CUSTOMER_SUPPORT",
+        "FINANCE_MANAGER",
+        "PARCEL_OFFICER",
+        "WAREHOUSE_OFFICER"
+      ],
+      "pages": [
+        "M16-P01",
+        "M16-P02",
+        "M16-P03",
+        "M16-P04",
+        "M16-P05"
+      ],
+      "workflows": [
+        "M16-W01",
+        "M16-W02"
+      ],
+      "entities": [
+        "parcels.shipment",
+        "parcels.shipment_piece",
+        "parcels.custody_event",
+        "parcels.parcel_claim",
+        "parcels.shipment_route_leg",
+        "parcels.shipment_state_history"
+      ],
+      "reports": [
+        "Parcel volumes and revenue",
+        "custody gaps",
+        "delivery SLA",
+        "aging unclaimed",
+        "loss and damage claims",
+        "weight versus vehicle capacity"
+      ]
+    },
+    {
+      "id": "M17",
+      "key": "cargo",
+      "name": "Cargo and freight operations",
+      "roles": [
+        "BRANCH_MANAGER",
+        "CARGO_MANAGER",
+        "DISPATCHER",
+        "FINANCE_MANAGER",
+        "PARCEL_OFFICER",
+        "WAREHOUSE_OFFICER"
+      ],
+      "pages": [
+        "M17-P01",
+        "M17-P02",
+        "M17-P03",
+        "M17-P04"
+      ],
+      "workflows": [
+        "M17-W01"
+      ],
+      "entities": [
+        "cargo.consignment",
+        "cargo.freight_piece",
+        "cargo.cargo_allocation",
+        "cargo.load_plan",
+        "cargo.waybill",
+        "cargo.cargo_capacity_segment"
+      ],
+      "reports": [
+        "Cargo utilization",
+        "waybills",
+        "freight revenue",
+        "overweight attempts",
+        "partial delivery",
+        "cargo load discrepancies"
+      ]
+    },
+    {
+      "id": "M18",
+      "key": "baggage",
+      "name": "Passenger luggage and lost property",
+      "roles": [
+        "BRANCH_MANAGER",
+        "CASHIER",
+        "CONDUCTOR",
+        "CUSTOMER_SUPPORT",
+        "DISPATCHER",
+        "PARCEL_OFFICER"
+      ],
+      "pages": [
+        "M18-P01",
+        "M18-P02",
+        "M18-P03"
+      ],
+      "workflows": [
+        "M18-W01"
+      ],
+      "entities": [
+        "baggage.baggage_piece",
+        "baggage.baggage_event",
+        "baggage.lost_property"
+      ],
+      "reports": [
+        "Baggage by trip",
+        "excess fee revenue",
+        "missing bags",
+        "lost property aging",
+        "weight variance"
+      ]
+    },
+    {
+      "id": "M19",
+      "key": "warehouses",
+      "name": "Warehousing and agency stock custody",
+      "roles": [
+        "AUDITOR",
+        "BRANCH_MANAGER",
+        "CARGO_MANAGER",
+        "PARCEL_OFFICER",
+        "WAREHOUSE_OFFICER"
+      ],
+      "pages": [
+        "M19-P01",
+        "M19-P02",
+        "M19-P03",
+        "M19-P04"
+      ],
+      "workflows": [
+        "M19-W01"
+      ],
+      "entities": [
+        "warehouses.warehouse",
+        "warehouses.storage_bin",
+        "warehouses.custody_location",
+        "warehouses.warehouse_transfer",
+        "warehouses.custody_count",
+        "warehouses.custody_count_line"
+      ],
+      "reports": [
+        "Warehouse occupancy",
+        "inventory on hand by custodian",
+        "staging backlog",
+        "unclaimed and quarantined pieces",
+        "count discrepancies"
+      ]
+    },
+    {
+      "id": "M20",
+      "key": "delivery",
+      "name": "Pickup and last-mile delivery",
+      "roles": [
+        "BRANCH_MANAGER",
+        "CARGO_MANAGER",
+        "CUSTOMER",
+        "CUSTOMER_SUPPORT",
+        "DELIVERY_AGENT",
+        "PARCEL_OFFICER"
+      ],
+      "pages": [
+        "M20-P01",
+        "M20-P02",
+        "M20-P03",
+        "M20-P04"
+      ],
+      "workflows": [
+        "M20-W01"
+      ],
+      "entities": [
+        "delivery.delivery_job",
+        "delivery.delivery_zone",
+        "delivery.delivery_attempt",
+        "delivery.delivery_proof"
+      ],
+      "reports": [
+        "On-time delivery",
+        "first-attempt success",
+        "agent workload",
+        "failed attempts",
+        "returns",
+        "delivery revenue"
+      ]
+    },
+    {
+      "id": "M21",
+      "key": "tracking",
+      "name": "GPS, telematics and journey monitoring",
+      "roles": [
+        "DISPATCHER",
+        "DRIVER",
+        "FLEET_MANAGER",
+        "HQ_ADMIN",
+        "OPERATIONS_MANAGER",
+        "SAFETY_OFFICER"
+      ],
+      "pages": [
+        "M21-P01",
+        "M21-P02",
+        "M21-P03",
+        "M21-P04"
+      ],
+      "workflows": [
+        "M21-W01"
+      ],
+      "entities": [
+        "tracking.gps_device",
+        "tracking.telemetry_position",
+        "tracking.geofence",
+        "tracking.telematics_alert"
+      ],
+      "reports": [
+        "Vehicle trace",
+        "device uptime",
+        "route deviations",
+        "speed alerts",
+        "ETA accuracy",
+        "stale feed",
+        "distance summaries"
+      ]
+    },
+    {
+      "id": "M22",
+      "key": "dispatch",
+      "name": "Dispatch, departure control and terminal operations",
+      "roles": [
+        "BRANCH_MANAGER",
+        "CONDUCTOR",
+        "DISPATCHER",
+        "FLEET_MANAGER",
+        "SAFETY_OFFICER"
+      ],
+      "pages": [
+        "M22-P01",
+        "M22-P02",
+        "M22-P03"
+      ],
+      "workflows": [
+        "M22-W01"
+      ],
+      "entities": [
+        "dispatch.bay_assignment",
+        "dispatch.dispatch_checklist",
+        "dispatch.dispatch_release"
+      ],
+      "reports": [
+        "Departure readiness",
+        "blocked releases",
+        "bay utilization",
+        "checklist failures",
+        "release audit"
+      ]
+    },
+    {
+      "id": "M23",
+      "key": "drivers",
+      "name": "Drivers and crew management",
+      "roles": [
+        "CONDUCTOR",
+        "DISPATCHER",
+        "DRIVER",
+        "HR_MANAGER",
+        "OPERATIONS_MANAGER",
+        "SAFETY_OFFICER"
+      ],
+      "pages": [
+        "M23-P01",
+        "M23-P02",
+        "M23-P03",
+        "M23-P04"
+      ],
+      "workflows": [
+        "M23-W01"
+      ],
+      "entities": [
+        "drivers.crew_profile",
+        "drivers.crew_qualification",
+        "drivers.duty_record",
+        "drivers.crew_restriction"
+      ],
+      "reports": [
+        "Crew roster",
+        "licence expiry",
+        "duty/rest compliance",
+        "trip performance",
+        "training due"
+      ]
+    },
+    {
+      "id": "M24",
+      "key": "fuel",
+      "name": "Fuel, consumption and fuel cards",
+      "roles": [
+        "CASHIER",
+        "DRIVER",
+        "FINANCE_MANAGER",
+        "FLEET_MANAGER",
+        "FUEL_OFFICER"
+      ],
+      "pages": [
+        "M24-P01",
+        "M24-P02",
+        "M24-P03",
+        "M24-P04"
+      ],
+      "workflows": [
+        "M24-W01"
+      ],
+      "entities": [
+        "fuel.fuel_authorization",
+        "fuel.fuel_transaction",
+        "fuel.fuel_tank",
+        "fuel.fuel_card",
+        "fuel.fuel_reconciliation",
+        "fuel.tank_movement"
+      ],
+      "reports": [
+        "Fuel cost/km",
+        "litres per vehicle/route",
+        "station statements",
+        "voucher use",
+        "tank stock",
+        "anomaly register"
+      ]
+    },
+    {
+      "id": "M25",
+      "key": "maintenance",
+      "name": "Fleet maintenance and preventive service",
+      "roles": [
+        "DISPATCHER",
+        "DRIVER",
+        "FLEET_MANAGER",
+        "MECHANIC",
+        "SAFETY_OFFICER"
+      ],
+      "pages": [
+        "M25-P01",
+        "M25-P02",
+        "M25-P03",
+        "M25-P04"
+      ],
+      "workflows": [
+        "M25-W01"
+      ],
+      "entities": [
+        "maintenance.maintenance_plan",
+        "maintenance.maintenance_due",
+        "maintenance.vehicle_fault",
+        "maintenance.maintenance_release"
+      ],
+      "reports": [
+        "Due services",
+        "downtime",
+        "repair cost",
+        "MTBF/MTTR",
+        "repeat faults",
+        "maintenance compliance"
+      ]
+    },
+    {
+      "id": "M26",
+      "key": "workshop",
+      "name": "Workshop and repair work orders",
+      "roles": [
+        "FINANCE_MANAGER",
+        "FLEET_MANAGER",
+        "MECHANIC",
+        "PROCUREMENT_OFFICER",
+        "WORKSHOP_MANAGER"
+      ],
+      "pages": [
+        "M26-P01",
+        "M26-P02",
+        "M26-P03"
+      ],
+      "workflows": [
+        "M26-W01"
+      ],
+      "entities": [
+        "workshop.work_order",
+        "workshop.work_order_task",
+        "workshop.work_order_labor",
+        "workshop.work_order_part",
+        "workshop.external_repair"
+      ],
+      "reports": [
+        "Open work orders",
+        "technician workload",
+        "parts consumption",
+        "repair turnaround",
+        "external repairs",
+        "estimate variance"
+      ]
+    },
+    {
+      "id": "M27",
+      "key": "inventory",
+      "name": "Spare parts, tyres and consumables inventory",
+      "roles": [
+        "AUDITOR",
+        "FINANCE_MANAGER",
+        "FUEL_OFFICER",
+        "PROCUREMENT_OFFICER",
+        "STOCK_OFFICER",
+        "WORKSHOP_MANAGER"
+      ],
+      "pages": [
+        "M27-P01",
+        "M27-P02",
+        "M27-P03",
+        "M27-P04"
+      ],
+      "workflows": [
+        "M27-W01"
+      ],
+      "entities": [
+        "inventory.stock_item",
+        "inventory.stock_balance",
+        "inventory.stock_movement",
+        "inventory.tyre_asset",
+        "inventory.stock_count",
+        "inventory.stock_count_line",
+        "inventory.stock_store",
+        "inventory.stock_transfer",
+        "inventory.stock_transfer_line"
+      ],
+      "reports": [
+        "Stock on hand and value",
+        "low stock",
+        "movement ledger",
+        "tyre lifecycle",
+        "slow movers",
+        "count variances"
+      ]
+    },
+    {
+      "id": "M28",
+      "key": "procurement",
+      "name": "Procurement and supplier management",
+      "roles": [
+        "BRANCH_MANAGER",
+        "FINANCE_MANAGER",
+        "HQ_EXEC",
+        "PROCUREMENT_OFFICER",
+        "STOCK_OFFICER"
+      ],
+      "pages": [
+        "M28-P01",
+        "M28-P02",
+        "M28-P03",
+        "M28-P04"
+      ],
+      "workflows": [
+        "M28-W01"
+      ],
+      "entities": [
+        "procurement.supplier",
+        "procurement.purchase_requisition",
+        "procurement.requisition_line",
+        "procurement.supplier_quote",
+        "procurement.purchase_order",
+        "procurement.purchase_order_line",
+        "procurement.goods_receipt",
+        "procurement.goods_receipt_line",
+        "procurement.supplier_invoice_match"
+      ],
+      "reports": [
+        "Spend by supplier/category",
+        "open POs",
+        "lead time",
+        "match exceptions",
+        "budget commitments",
+        "supplier performance"
+      ]
+    },
+    {
+      "id": "M29",
+      "key": "hr",
+      "name": "Human resources and employee lifecycle",
+      "roles": [
+        "AUDITOR",
+        "BRANCH_MANAGER",
+        "EMPLOYEE",
+        "HQ_ADMIN",
+        "HR_MANAGER"
+      ],
+      "pages": [
+        "M29-P01",
+        "M29-P02",
+        "M29-P03",
+        "M29-P04",
+        "M29-P05"
+      ],
+      "workflows": [
+        "M29-W01"
+      ],
+      "entities": [
+        "hr.employee",
+        "hr.employment_contract",
+        "hr.department",
+        "hr.position",
+        "hr.leave_request",
+        "hr.leave_entry",
+        "hr.hr_case",
+        "hr.employee_checklist"
+      ],
+      "reports": [
+        "Headcount",
+        "contract expiry",
+        "turnover",
+        "leave balances",
+        "training due",
+        "offboarding exceptions"
+      ]
+    },
+    {
+      "id": "M30",
+      "key": "attendance",
+      "name": "Attendance, shifts and timesheets",
+      "roles": [
+        "BRANCH_MANAGER",
+        "EMPLOYEE",
+        "HR_MANAGER",
+        "PAYROLL_OFFICER"
+      ],
+      "pages": [
+        "M30-P01",
+        "M30-P02",
+        "M30-P03"
+      ],
+      "workflows": [
+        "M30-W01"
+      ],
+      "entities": [
+        "attendance.shift_template",
+        "attendance.shift_assignment",
+        "attendance.attendance_event",
+        "attendance.timesheet",
+        "attendance.attendance_correction"
+      ],
+      "reports": [
+        "Attendance",
+        "absence",
+        "overtime",
+        "late arrivals",
+        "missing punches",
+        "approved payroll hours"
+      ]
+    },
+    {
+      "id": "M31",
+      "key": "payroll",
+      "name": "Payroll and employee compensation",
+      "roles": [
+        "EMPLOYEE",
+        "FINANCE_MANAGER",
+        "HQ_EXEC",
+        "HR_MANAGER",
+        "PAYROLL_OFFICER"
+      ],
+      "pages": [
+        "M31-P01",
+        "M31-P02",
+        "M31-P03",
+        "M31-P04"
+      ],
+      "workflows": [
+        "M31-W01"
+      ],
+      "entities": [
+        "payroll.pay_profile",
+        "payroll.pay_rule_version",
+        "payroll.payroll_run",
+        "payroll.payroll_line",
+        "payroll.payslip"
+      ],
+      "reports": [
+        "Payroll register",
+        "gross-to-net",
+        "statutory liabilities",
+        "allowances",
+        "payment reconciliation",
+        "variance analysis"
+      ]
+    },
+    {
+      "id": "M32",
+      "key": "accounting",
+      "name": "General ledger and financial reporting",
+      "roles": [
+        "ACCOUNTANT",
+        "AUDITOR",
+        "FINANCE_MANAGER",
+        "HQ_EXEC"
+      ],
+      "pages": [
+        "M32-P01",
+        "M32-P02",
+        "M32-P03",
+        "M32-P04",
+        "M32-P05"
+      ],
+      "workflows": [
+        "M32-W01"
+      ],
+      "entities": [
+        "accounting.gl_account",
+        "accounting.fiscal_period",
+        "accounting.cost_center",
+        "accounting.posting_rule",
+        "accounting.journal_entry",
+        "accounting.journal_line",
+        "accounting.subledger_item",
+        "accounting.subledger_allocation",
+        "accounting.accounting_posting_attempt",
+        "accounting.financial_opening_batch"
+      ],
+      "reports": [
+        "General ledger",
+        "trial balance",
+        "balance sheet",
+        "income statement",
+        "cash flow",
+        "AR/AP aging",
+        "tax summary",
+        "trip/route contribution",
+        "interbranch clearing"
+      ]
+    },
+    {
+      "id": "M33",
+      "key": "cash",
+      "name": "Cashier shifts, cash and collections",
+      "roles": [
+        "ACCOUNTANT",
+        "AUDITOR",
+        "BRANCH_MANAGER",
+        "CASHIER",
+        "FINANCE_MANAGER",
+        "PARCEL_OFFICER"
+      ],
+      "pages": [
+        "M33-P01",
+        "M33-P02",
+        "M33-P03",
+        "M33-P04"
+      ],
+      "workflows": [
+        "M33-W01"
+      ],
+      "entities": [
+        "cash.cash_drawer",
+        "cash.cash_shift",
+        "cash.cash_movement",
+        "cash.cash_count",
+        "cash.cash_remittance"
+      ],
+      "reports": [
+        "Daily collection",
+        "cash expected vs counted",
+        "shift variance",
+        "deposit outstanding",
+        "branch remittance",
+        "cash-in-transit"
+      ]
+    },
+    {
+      "id": "M34",
+      "key": "treasury",
+      "name": "Treasury, banking and settlements",
+      "roles": [
+        "ACCOUNTANT",
+        "AUDITOR",
+        "FINANCE_MANAGER",
+        "HQ_EXEC"
+      ],
+      "pages": [
+        "M34-P01",
+        "M34-P02",
+        "M34-P03",
+        "M34-P04",
+        "M34-P05"
+      ],
+      "workflows": [
+        "M34-W01"
+      ],
+      "entities": [
+        "treasury.treasury_account",
+        "treasury.payment_batch",
+        "treasury.payment_batch_line",
+        "treasury.statement_import",
+        "treasury.bank_statement_line",
+        "treasury.reconciliation_match"
+      ],
+      "reports": [
+        "Cash position",
+        "bank reconciliation",
+        "provider settlement",
+        "unmatched items",
+        "payment batches",
+        "cash forecast"
+      ]
+    },
+    {
+      "id": "M35",
+      "key": "expenses",
+      "name": "Expenses, advances and reimbursement",
+      "roles": [
+        "ACCOUNTANT",
+        "BRANCH_MANAGER",
+        "DRIVER",
+        "EMPLOYEE",
+        "FINANCE_MANAGER"
+      ],
+      "pages": [
+        "M35-P01",
+        "M35-P02",
+        "M35-P03"
+      ],
+      "workflows": [
+        "M35-W01"
+      ],
+      "entities": [
+        "expenses.expense_claim",
+        "expenses.expense_line",
+        "expenses.cash_advance",
+        "expenses.advance_settlement"
+      ],
+      "reports": [
+        "Expense by trip/branch/category",
+        "outstanding advances",
+        "reimbursement aging",
+        "policy violations",
+        "receipt exceptions"
+      ]
+    },
+    {
+      "id": "M36",
+      "key": "budgets",
+      "name": "Budgeting and expenditure control",
+      "roles": [
+        "ACCOUNTANT",
+        "BRANCH_MANAGER",
+        "FINANCE_MANAGER",
+        "HQ_EXEC"
+      ],
+      "pages": [
+        "M36-P01",
+        "M36-P02",
+        "M36-P03"
+      ],
+      "workflows": [
+        "M36-W01"
+      ],
+      "entities": [
+        "budgets.budget_version",
+        "budgets.budget_line",
+        "budgets.budget_commitment",
+        "budgets.budget_revision"
+      ],
+      "reports": [
+        "Budget vs actual",
+        "available budget",
+        "commitments",
+        "forecast variance",
+        "override history"
+      ]
+    },
+    {
+      "id": "M37",
+      "key": "assets",
+      "name": "Fixed assets and depreciation",
+      "roles": [
+        "ACCOUNTANT",
+        "AUDITOR",
+        "BRANCH_MANAGER",
+        "FINANCE_MANAGER",
+        "FLEET_MANAGER"
+      ],
+      "pages": [
+        "M37-P01",
+        "M37-P02",
+        "M37-P03"
+      ],
+      "workflows": [
+        "M37-W01"
+      ],
+      "entities": [
+        "assets.fixed_asset",
+        "assets.asset_movement",
+        "assets.depreciation_run",
+        "assets.depreciation_line",
+        "assets.asset_disposal"
+      ],
+      "reports": [
+        "Asset register",
+        "depreciation schedule",
+        "net book value",
+        "asset location",
+        "disposal gains/losses",
+        "verification exceptions"
+      ]
+    },
+    {
+      "id": "M38",
+      "key": "insurance",
+      "name": "Insurance policies and claims",
+      "roles": [
+        "CLAIMS_OFFICER",
+        "FINANCE_MANAGER",
+        "FLEET_MANAGER",
+        "SAFETY_OFFICER"
+      ],
+      "pages": [
+        "M38-P01",
+        "M38-P02",
+        "M38-P03"
+      ],
+      "workflows": [
+        "M38-W01"
+      ],
+      "entities": [
+        "insurance.insurance_policy",
+        "insurance.insurance_coverage",
+        "insurance.insurance_claim"
+      ],
+      "reports": [
+        "Coverage expiry",
+        "uninsured vehicles",
+        "premiums",
+        "open claims",
+        "claim recovery aging"
+      ]
+    },
+    {
+      "id": "M39",
+      "key": "safety",
+      "name": "Safety, incidents and emergency management",
+      "roles": [
+        "BRANCH_MANAGER",
+        "CONDUCTOR",
+        "DISPATCHER",
+        "DRIVER",
+        "FLEET_MANAGER",
+        "HQ_EXEC",
+        "SAFETY_OFFICER"
+      ],
+      "pages": [
+        "M39-P01",
+        "M39-P02",
+        "M39-P03"
+      ],
+      "workflows": [
+        "M39-W01"
+      ],
+      "entities": [
+        "safety.safety_incident",
+        "safety.incident_action",
+        "safety.safety_inspection",
+        "safety.corrective_action"
+      ],
+      "reports": [
+        "Incident trends",
+        "critical actions overdue",
+        "inspection compliance",
+        "response times",
+        "recurrence",
+        "restricted incident export audit"
+      ]
+    },
+    {
+      "id": "M40",
+      "key": "compliance",
+      "name": "Regulatory compliance and policy register",
+      "roles": [
+        "AUDITOR",
+        "COMPLIANCE_OFFICER",
+        "FINANCE_MANAGER",
+        "HQ_ADMIN",
+        "HR_MANAGER",
+        "SAFETY_OFFICER"
+      ],
+      "pages": [
+        "M40-P01",
+        "M40-P02",
+        "M40-P03",
+        "M40-P04"
+      ],
+      "workflows": [
+        "M40-W01"
+      ],
+      "entities": [
+        "compliance.compliance_obligation",
+        "compliance.permit",
+        "compliance.policy_pack",
+        "compliance.filing",
+        "compliance.policy_approval",
+        "compliance.retention_policy"
+      ],
+      "reports": [
+        "Expiry calendar",
+        "compliance matrix",
+        "policy versions",
+        "filing status",
+        "missing evidence",
+        "reviewer signoffs"
+      ]
+    },
+    {
+      "id": "M41",
+      "key": "support",
+      "name": "Customer support, refunds and disputes",
+      "roles": [
+        "BRANCH_MANAGER",
+        "CUSTOMER",
+        "CUSTOMER_SUPPORT",
+        "FINANCE_MANAGER",
+        "PARCEL_OFFICER"
+      ],
+      "pages": [
+        "M41-P01",
+        "M41-P02",
+        "M41-P03",
+        "M41-P04"
+      ],
+      "workflows": [
+        "M41-W01"
+      ],
+      "entities": [
+        "support.support_case",
+        "support.case_message",
+        "support.case_resolution",
+        "support.knowledge_article"
+      ],
+      "reports": [
+        "Case volume",
+        "SLA breach",
+        "resolution time",
+        "refund reasons",
+        "customer satisfaction",
+        "repeat complaints"
+      ]
+    },
+    {
+      "id": "M42",
+      "key": "marketing",
+      "name": "Marketing, promotions and communications",
+      "roles": [
+        "CUSTOMER_SUPPORT",
+        "FINANCE_MANAGER",
+        "HQ_EXEC",
+        "MARKETING_MANAGER"
+      ],
+      "pages": [
+        "M42-P01",
+        "M42-P02",
+        "M42-P03",
+        "M42-P04"
+      ],
+      "workflows": [
+        "M42-W01"
+      ],
+      "entities": [
+        "marketing.campaign",
+        "marketing.voucher",
+        "marketing.voucher_redemption",
+        "marketing.message_template",
+        "marketing.campaign_delivery"
+      ],
+      "reports": [
+        "Campaign reach",
+        "delivery and opt-out",
+        "voucher usage",
+        "discount cost",
+        "conversion attribution limitations"
+      ]
+    },
+    {
+      "id": "M43",
+      "key": "documents",
+      "name": "Document management and records",
+      "roles": [
+        "AUDITOR",
+        "BRANCH_MANAGER",
+        "COMPLIANCE_OFFICER",
+        "FINANCE_MANAGER",
+        "HQ_ADMIN",
+        "HR_MANAGER",
+        "PRIVACY_OFFICER"
+      ],
+      "pages": [
+        "M43-P01",
+        "M43-P02",
+        "M43-P03"
+      ],
+      "workflows": [
+        "M43-W01"
+      ],
+      "entities": [
+        "documents.document_object",
+        "documents.document_record",
+        "documents.document_version",
+        "documents.legal_hold",
+        "documents.document_access_log"
+      ],
+      "reports": [
+        "Document expiry",
+        "access logs",
+        "quarantine queue",
+        "retention due",
+        "legal holds",
+        "version history"
+      ]
+    },
+    {
+      "id": "M44",
+      "key": "analytics",
+      "name": "Business intelligence, reports and exports",
+      "roles": [
+        "AUDITOR",
+        "BRANCH_MANAGER",
+        "FINANCE_MANAGER",
+        "HQ_EXEC",
+        "OPERATIONS_MANAGER",
+        "REPORT_ANALYST"
+      ],
+      "pages": [
+        "M44-P01",
+        "M44-P02",
+        "M44-P03",
+        "M44-P04"
+      ],
+      "workflows": [
+        "M44-W01"
+      ],
+      "entities": [
+        "analytics.report_definition",
+        "analytics.report_job",
+        "analytics.report_schedule",
+        "analytics.data_quality_issue"
+      ],
+      "reports": [
+        "Occupancy by segment",
+        "revenue earned vs collected",
+        "trip contribution",
+        "route/branch performance",
+        "delivery SLA",
+        "fleet uptime",
+        "GL reconciliation",
+        "data quality"
+      ]
+    },
+    {
+      "id": "M45",
+      "key": "administration",
+      "name": "Administration, security and integrations",
+      "roles": [
+        "AUDITOR",
+        "COMPLIANCE_OFFICER",
+        "CUSTOMER_SUPPORT",
+        "HQ_ADMIN",
+        "INTEGRATION_ADMIN",
+        "PRIVACY_OFFICER",
+        "SECURITY_ADMIN"
+      ],
+      "pages": [
+        "M45-P01",
+        "M45-P02",
+        "M45-P03",
+        "M45-P04",
+        "M45-P05",
+        "M45-P06",
+        "M45-P07",
+        "M45-P08"
+      ],
+      "workflows": [
+        "M45-W01",
+        "M45-W02"
+      ],
+      "entities": [
+        "administration.app_user",
+        "administration.role_definition",
+        "administration.permission_definition",
+        "administration.role_permission",
+        "administration.access_grant",
+        "administration.device_registration",
+        "administration.integration_config",
+        "administration.notification",
+        "administration.outbox_event",
+        "administration.inbox_event",
+        "administration.idempotency_record",
+        "administration.audit_event",
+        "administration.sync_envelope",
+        "administration.approval_request",
+        "administration.approval_decision",
+        "administration.sync_conflict",
+        "administration.notification_attempt",
+        "administration.configuration_version",
+        "administration.number_sequence",
+        "administration.resource_ref"
+      ],
+      "reports": [
+        "Access grants",
+        "privilege review",
+        "security events",
+        "device inventory",
+        "webhook failures",
+        "outbox lag",
+        "notification delivery",
+        "backup and restore evidence"
+      ]
+    }
+  ],
+  "roles": [
+    {
+      "role": "HQ_EXEC",
+      "title": "Executive command centre",
+      "entry": "/erp/workspace/hq-exec",
+      "read_permissions_count": 12,
+      "conditional_actions_count": 23,
+      "withheld_actions_count": 0,
+      "acceptance": [
+        "HQ_EXEC: landing shows only approved role and scope, quick action opens correct authorized surface or task, no leaked aggregate.",
+        "HQ_EXEC: execute all eligible workflow steps with real backend and actual state, verify blocked command and handoff cases.",
+        "HQ_EXEC: run mobile 320/390 and desktop 1280/1920 screenshots, keyboard and EN/FR tests.",
+        "HQ_EXEC: test own vs foreign resource, inactive assignment, role switch and withheld grant; prove API denies independently of UI."
+      ]
+    },
+    {
+      "role": "HQ_ADMIN",
+      "title": "Organisation administration",
+      "entry": "/erp/workspace/hq-admin",
+      "read_permissions_count": 14,
+      "conditional_actions_count": 57,
+      "withheld_actions_count": 3,
+      "acceptance": [
+        "HQ_ADMIN: landing shows only approved role and scope, quick action opens correct authorized surface or task, no leaked aggregate.",
+        "HQ_ADMIN: execute all eligible workflow steps with real backend and actual state, verify blocked command and handoff cases.",
+        "HQ_ADMIN: run mobile 320/390 and desktop 1280/1920 screenshots, keyboard and EN/FR tests.",
+        "HQ_ADMIN: test own vs foreign resource, inactive assignment, role switch and withheld grant; prove API denies independently of UI."
+      ]
+    },
+    {
+      "role": "SECURITY_ADMIN",
+      "title": "Security operations",
+      "entry": "/erp/workspace/security-admin",
+      "read_permissions_count": 7,
+      "conditional_actions_count": 33,
+      "withheld_actions_count": 1,
+      "acceptance": [
+        "SECURITY_ADMIN: landing shows only approved role and scope, quick action opens correct authorized surface or task, no leaked aggregate.",
+        "SECURITY_ADMIN: execute all eligible workflow steps with real backend and actual state, verify blocked command and handoff cases.",
+        "SECURITY_ADMIN: run mobile 320/390 and desktop 1280/1920 screenshots, keyboard and EN/FR tests.",
+        "SECURITY_ADMIN: test own vs foreign resource, inactive assignment, role switch and withheld grant; prove API denies independently of UI."
+      ]
+    },
+    {
+      "role": "INTEGRATION_ADMIN",
+      "title": "Integration control centre",
+      "entry": "/erp/workspace/integration-admin",
+      "read_permissions_count": 4,
+      "conditional_actions_count": 17,
+      "withheld_actions_count": 1,
+      "acceptance": [
+        "INTEGRATION_ADMIN: landing shows only approved role and scope, quick action opens correct authorized surface or task, no leaked aggregate.",
+        "INTEGRATION_ADMIN: execute all eligible workflow steps with real backend and actual state, verify blocked command and handoff cases.",
+        "INTEGRATION_ADMIN: run mobile 320/390 and desktop 1280/1920 screenshots, keyboard and EN/FR tests.",
+        "INTEGRATION_ADMIN: test own vs foreign resource, inactive assignment, role switch and withheld grant; prove API denies independently of UI."
+      ]
+    },
+    {
+      "role": "OPERATIONS_MANAGER",
+      "title": "Operations control centre",
+      "entry": "/erp/workspace/operations-manager",
+      "read_permissions_count": 22,
+      "conditional_actions_count": 93,
+      "withheld_actions_count": 0,
+      "acceptance": [
+        "OPERATIONS_MANAGER: landing shows only approved role and scope, quick action opens correct authorized surface or task, no leaked aggregate.",
+        "OPERATIONS_MANAGER: execute all eligible workflow steps with real backend and actual state, verify blocked command and handoff cases.",
+        "OPERATIONS_MANAGER: run mobile 320/390 and desktop 1280/1920 screenshots, keyboard and EN/FR tests.",
+        "OPERATIONS_MANAGER: test own vs foreign resource, inactive assignment, role switch and withheld grant; prove API denies independently of UI."
+      ]
+    },
+    {
+      "role": "BRANCH_MANAGER",
+      "title": "Branch operations desk",
+      "entry": "/erp/workspace/branch-manager",
+      "read_permissions_count": 45,
+      "conditional_actions_count": 175,
+      "withheld_actions_count": 5,
+      "acceptance": [
+        "BRANCH_MANAGER: landing shows only approved role and scope, quick action opens correct authorized surface or task, no leaked aggregate.",
+        "BRANCH_MANAGER: execute all eligible workflow steps with real backend and actual state, verify blocked command and handoff cases.",
+        "BRANCH_MANAGER: run mobile 320/390 and desktop 1280/1920 screenshots, keyboard and EN/FR tests.",
+        "BRANCH_MANAGER: test own vs foreign resource, inactive assignment, role switch and withheld grant; prove API denies independently of UI."
+      ]
+    },
+    {
+      "role": "DISPATCHER",
+      "title": "Terminal dispatch board",
+      "entry": "/erp/workspace/dispatcher",
+      "read_permissions_count": 27,
+      "conditional_actions_count": 102,
+      "withheld_actions_count": 5,
+      "acceptance": [
+        "DISPATCHER: landing shows only approved role and scope, quick action opens correct authorized surface or task, no leaked aggregate.",
+        "DISPATCHER: execute all eligible workflow steps with real backend and actual state, verify blocked command and handoff cases.",
+        "DISPATCHER: run mobile 320/390 and desktop 1280/1920 screenshots, keyboard and EN/FR tests.",
+        "DISPATCHER: test own vs foreign resource, inactive assignment, role switch and withheld grant; prove API denies independently of UI."
+      ]
+    },
+    {
+      "role": "FLEET_MANAGER",
+      "title": "Fleet availability and maintenance",
+      "entry": "/erp/workspace/fleet-manager",
+      "read_permissions_count": 21,
+      "conditional_actions_count": 88,
+      "withheld_actions_count": 3,
+      "acceptance": [
+        "FLEET_MANAGER: landing shows only approved role and scope, quick action opens correct authorized surface or task, no leaked aggregate.",
+        "FLEET_MANAGER: execute all eligible workflow steps with real backend and actual state, verify blocked command and handoff cases.",
+        "FLEET_MANAGER: run mobile 320/390 and desktop 1280/1920 screenshots, keyboard and EN/FR tests.",
+        "FLEET_MANAGER: test own vs foreign resource, inactive assignment, role switch and withheld grant; prove API denies independently of UI."
+      ]
+    },
+    {
+      "role": "CASHIER",
+      "title": "Ticket counter",
+      "entry": "/erp/workspace/cashier",
+      "read_permissions_count": 20,
+      "conditional_actions_count": 75,
+      "withheld_actions_count": 4,
+      "acceptance": [
+        "CASHIER: landing shows only approved role and scope, quick action opens correct authorized surface or task, no leaked aggregate.",
+        "CASHIER: execute all eligible workflow steps with real backend and actual state, verify blocked command and handoff cases.",
+        "CASHIER: run mobile 320/390 and desktop 1280/1920 screenshots, keyboard and EN/FR tests.",
+        "CASHIER: test own vs foreign resource, inactive assignment, role switch and withheld grant; prove API denies independently of UI."
+      ]
+    },
+    {
+      "role": "PARCEL_OFFICER",
+      "title": "Parcel counter",
+      "entry": "/erp/workspace/parcel-officer",
+      "read_permissions_count": 11,
+      "conditional_actions_count": 50,
+      "withheld_actions_count": 2,
+      "acceptance": [
+        "PARCEL_OFFICER: landing shows only approved role and scope, quick action opens correct authorized surface or task, no leaked aggregate.",
+        "PARCEL_OFFICER: execute all eligible workflow steps with real backend and actual state, verify blocked command and handoff cases.",
+        "PARCEL_OFFICER: run mobile 320/390 and desktop 1280/1920 screenshots, keyboard and EN/FR tests.",
+        "PARCEL_OFFICER: test own vs foreign resource, inactive assignment, role switch and withheld grant; prove API denies independently of UI."
+      ]
+    },
+    {
+      "role": "WAREHOUSE_OFFICER",
+      "title": "Warehouse custody",
+      "entry": "/logistics",
+      "read_permissions_count": 7,
+      "conditional_actions_count": 28,
+      "withheld_actions_count": 1,
+      "acceptance": [
+        "WAREHOUSE_OFFICER: landing shows only approved role and scope, quick action opens correct authorized surface or task, no leaked aggregate.",
+        "WAREHOUSE_OFFICER: execute all eligible workflow steps with real backend and actual state, verify blocked command and handoff cases.",
+        "WAREHOUSE_OFFICER: run mobile 320/390 and desktop 1280/1920 screenshots, keyboard and EN/FR tests.",
+        "WAREHOUSE_OFFICER: test own vs foreign resource, inactive assignment, role switch and withheld grant; prove API denies independently of UI."
+      ]
+    },
+    {
+      "role": "CARGO_MANAGER",
+      "title": "Freight and delivery control",
+      "entry": "/erp/workspace/cargo-manager",
+      "read_permissions_count": 7,
+      "conditional_actions_count": 32,
+      "withheld_actions_count": 0,
+      "acceptance": [
+        "CARGO_MANAGER: landing shows only approved role and scope, quick action opens correct authorized surface or task, no leaked aggregate.",
+        "CARGO_MANAGER: execute all eligible workflow steps with real backend and actual state, verify blocked command and handoff cases.",
+        "CARGO_MANAGER: run mobile 320/390 and desktop 1280/1920 screenshots, keyboard and EN/FR tests.",
+        "CARGO_MANAGER: test own vs foreign resource, inactive assignment, role switch and withheld grant; prove API denies independently of UI."
+      ]
+    },
+    {
+      "role": "DELIVERY_AGENT",
+      "title": "My delivery jobs",
+      "entry": "/logistics",
+      "read_permissions_count": 1,
+      "conditional_actions_count": 6,
+      "withheld_actions_count": 0,
+      "acceptance": [
+        "DELIVERY_AGENT: landing shows only approved role and scope, quick action opens correct authorized surface or task, no leaked aggregate.",
+        "DELIVERY_AGENT: execute all eligible workflow steps with real backend and actual state, verify blocked command and handoff cases.",
+        "DELIVERY_AGENT: run mobile 320/390 and desktop 1280/1920 screenshots, keyboard and EN/FR tests.",
+        "DELIVERY_AGENT: test own vs foreign resource, inactive assignment, role switch and withheld grant; prove API denies independently of UI."
+      ]
+    },
+    {
+      "role": "DRIVER",
+      "title": "My assigned journey",
+      "entry": "/crew",
+      "read_permissions_count": 9,
+      "conditional_actions_count": 24,
+      "withheld_actions_count": 6,
+      "acceptance": [
+        "DRIVER: landing shows only approved role and scope, quick action opens correct authorized surface or task, no leaked aggregate.",
+        "DRIVER: execute all eligible workflow steps with real backend and actual state, verify blocked command and handoff cases.",
+        "DRIVER: run mobile 320/390 and desktop 1280/1920 screenshots, keyboard and EN/FR tests.",
+        "DRIVER: test own vs foreign resource, inactive assignment, role switch and withheld grant; prove API denies independently of UI."
+      ]
+    },
+    {
+      "role": "CONDUCTOR",
+      "title": "Boarding and baggage",
+      "entry": "/crew",
+      "read_permissions_count": 11,
+      "conditional_actions_count": 39,
+      "withheld_actions_count": 3,
+      "acceptance": [
+        "CONDUCTOR: landing shows only approved role and scope, quick action opens correct authorized surface or task, no leaked aggregate.",
+        "CONDUCTOR: execute all eligible workflow steps with real backend and actual state, verify blocked command and handoff cases.",
+        "CONDUCTOR: run mobile 320/390 and desktop 1280/1920 screenshots, keyboard and EN/FR tests.",
+        "CONDUCTOR: test own vs foreign resource, inactive assignment, role switch and withheld grant; prove API denies independently of UI."
+      ]
+    },
+    {
+      "role": "MECHANIC",
+      "title": "My workshop jobs",
+      "entry": "/workshop",
+      "read_permissions_count": 5,
+      "conditional_actions_count": 21,
+      "withheld_actions_count": 2,
+      "acceptance": [
+        "MECHANIC: landing shows only approved role and scope, quick action opens correct authorized surface or task, no leaked aggregate.",
+        "MECHANIC: execute all eligible workflow steps with real backend and actual state, verify blocked command and handoff cases.",
+        "MECHANIC: run mobile 320/390 and desktop 1280/1920 screenshots, keyboard and EN/FR tests.",
+        "MECHANIC: test own vs foreign resource, inactive assignment, role switch and withheld grant; prove API denies independently of UI."
+      ]
+    },
+    {
+      "role": "WORKSHOP_MANAGER",
+      "title": "Workshop supervisor",
+      "entry": "/erp/workspace/workshop-manager",
+      "read_permissions_count": 4,
+      "conditional_actions_count": 20,
+      "withheld_actions_count": 2,
+      "acceptance": [
+        "WORKSHOP_MANAGER: landing shows only approved role and scope, quick action opens correct authorized surface or task, no leaked aggregate.",
+        "WORKSHOP_MANAGER: execute all eligible workflow steps with real backend and actual state, verify blocked command and handoff cases.",
+        "WORKSHOP_MANAGER: run mobile 320/390 and desktop 1280/1920 screenshots, keyboard and EN/FR tests.",
+        "WORKSHOP_MANAGER: test own vs foreign resource, inactive assignment, role switch and withheld grant; prove API denies independently of UI."
+      ]
+    },
+    {
+      "role": "FUEL_OFFICER",
+      "title": "Fuel issuance desk",
+      "entry": "/erp/workspace/fuel-officer",
+      "read_permissions_count": 3,
+      "conditional_actions_count": 9,
+      "withheld_actions_count": 4,
+      "acceptance": [
+        "FUEL_OFFICER: landing shows only approved role and scope, quick action opens correct authorized surface or task, no leaked aggregate.",
+        "FUEL_OFFICER: execute all eligible workflow steps with real backend and actual state, verify blocked command and handoff cases.",
+        "FUEL_OFFICER: run mobile 320/390 and desktop 1280/1920 screenshots, keyboard and EN/FR tests.",
+        "FUEL_OFFICER: test own vs foreign resource, inactive assignment, role switch and withheld grant; prove API denies independently of UI."
+      ]
+    },
+    {
+      "role": "STOCK_OFFICER",
+      "title": "Parts inventory desk",
+      "entry": "/erp/workspace/stock-officer",
+      "read_permissions_count": 5,
+      "conditional_actions_count": 23,
+      "withheld_actions_count": 0,
+      "acceptance": [
+        "STOCK_OFFICER: landing shows only approved role and scope, quick action opens correct authorized surface or task, no leaked aggregate.",
+        "STOCK_OFFICER: execute all eligible workflow steps with real backend and actual state, verify blocked command and handoff cases.",
+        "STOCK_OFFICER: run mobile 320/390 and desktop 1280/1920 screenshots, keyboard and EN/FR tests.",
+        "STOCK_OFFICER: test own vs foreign resource, inactive assignment, role switch and withheld grant; prove API denies independently of UI."
+      ]
+    },
+    {
+      "role": "PROCUREMENT_OFFICER",
+      "title": "Purchasing workbench",
+      "entry": "/erp/workspace/procurement-officer",
+      "read_permissions_count": 5,
+      "conditional_actions_count": 18,
+      "withheld_actions_count": 2,
+      "acceptance": [
+        "PROCUREMENT_OFFICER: landing shows only approved role and scope, quick action opens correct authorized surface or task, no leaked aggregate.",
+        "PROCUREMENT_OFFICER: execute all eligible workflow steps with real backend and actual state, verify blocked command and handoff cases.",
+        "PROCUREMENT_OFFICER: run mobile 320/390 and desktop 1280/1920 screenshots, keyboard and EN/FR tests.",
+        "PROCUREMENT_OFFICER: test own vs foreign resource, inactive assignment, role switch and withheld grant; prove API denies independently of UI."
+      ]
+    },
+    {
+      "role": "HR_MANAGER",
+      "title": "People operations",
+      "entry": "/erp/workspace/hr-manager",
+      "read_permissions_count": 13,
+      "conditional_actions_count": 59,
+      "withheld_actions_count": 0,
+      "acceptance": [
+        "HR_MANAGER: landing shows only approved role and scope, quick action opens correct authorized surface or task, no leaked aggregate.",
+        "HR_MANAGER: execute all eligible workflow steps with real backend and actual state, verify blocked command and handoff cases.",
+        "HR_MANAGER: run mobile 320/390 and desktop 1280/1920 screenshots, keyboard and EN/FR tests.",
+        "HR_MANAGER: test own vs foreign resource, inactive assignment, role switch and withheld grant; prove API denies independently of UI."
+      ]
+    },
+    {
+      "role": "PAYROLL_OFFICER",
+      "title": "Payroll preparation",
+      "entry": "/erp/workspace/payroll-officer",
+      "read_permissions_count": 5,
+      "conditional_actions_count": 12,
+      "withheld_actions_count": 6,
+      "acceptance": [
+        "PAYROLL_OFFICER: landing shows only approved role and scope, quick action opens correct authorized surface or task, no leaked aggregate.",
+        "PAYROLL_OFFICER: execute all eligible workflow steps with real backend and actual state, verify blocked command and handoff cases.",
+        "PAYROLL_OFFICER: run mobile 320/390 and desktop 1280/1920 screenshots, keyboard and EN/FR tests.",
+        "PAYROLL_OFFICER: test own vs foreign resource, inactive assignment, role switch and withheld grant; prove API denies independently of UI."
+      ]
+    },
+    {
+      "role": "ACCOUNTANT",
+      "title": "Accounting desk",
+      "entry": "/erp/workspace/accountant",
+      "read_permissions_count": 12,
+      "conditional_actions_count": 48,
+      "withheld_actions_count": 0,
+      "acceptance": [
+        "ACCOUNTANT: landing shows only approved role and scope, quick action opens correct authorized surface or task, no leaked aggregate.",
+        "ACCOUNTANT: execute all eligible workflow steps with real backend and actual state, verify blocked command and handoff cases.",
+        "ACCOUNTANT: run mobile 320/390 and desktop 1280/1920 screenshots, keyboard and EN/FR tests.",
+        "ACCOUNTANT: test own vs foreign resource, inactive assignment, role switch and withheld grant; prove API denies independently of UI."
+      ]
+    },
+    {
+      "role": "FINANCE_MANAGER",
+      "title": "Financial control centre",
+      "entry": "/erp/workspace/finance-manager",
+      "read_permissions_count": 61,
+      "conditional_actions_count": 284,
+      "withheld_actions_count": 0,
+      "acceptance": [
+        "FINANCE_MANAGER: landing shows only approved role and scope, quick action opens correct authorized surface or task, no leaked aggregate.",
+        "FINANCE_MANAGER: execute all eligible workflow steps with real backend and actual state, verify blocked command and handoff cases.",
+        "FINANCE_MANAGER: run mobile 320/390 and desktop 1280/1920 screenshots, keyboard and EN/FR tests.",
+        "FINANCE_MANAGER: test own vs foreign resource, inactive assignment, role switch and withheld grant; prove API denies independently of UI."
+      ]
+    },
+    {
+      "role": "SAFETY_OFFICER",
+      "title": "Safety and incident command",
+      "entry": "/erp/workspace/safety-officer",
+      "read_permissions_count": 18,
+      "conditional_actions_count": 76,
+      "withheld_actions_count": 3,
+      "acceptance": [
+        "SAFETY_OFFICER: landing shows only approved role and scope, quick action opens correct authorized surface or task, no leaked aggregate.",
+        "SAFETY_OFFICER: execute all eligible workflow steps with real backend and actual state, verify blocked command and handoff cases.",
+        "SAFETY_OFFICER: run mobile 320/390 and desktop 1280/1920 screenshots, keyboard and EN/FR tests.",
+        "SAFETY_OFFICER: test own vs foreign resource, inactive assignment, role switch and withheld grant; prove API denies independently of UI."
+      ]
+    },
+    {
+      "role": "COMPLIANCE_OFFICER",
+      "title": "Compliance and policy desk",
+      "entry": "/erp/workspace/compliance-officer",
+      "read_permissions_count": 8,
+      "conditional_actions_count": 36,
+      "withheld_actions_count": 1,
+      "acceptance": [
+        "COMPLIANCE_OFFICER: landing shows only approved role and scope, quick action opens correct authorized surface or task, no leaked aggregate.",
+        "COMPLIANCE_OFFICER: execute all eligible workflow steps with real backend and actual state, verify blocked command and handoff cases.",
+        "COMPLIANCE_OFFICER: run mobile 320/390 and desktop 1280/1920 screenshots, keyboard and EN/FR tests.",
+        "COMPLIANCE_OFFICER: test own vs foreign resource, inactive assignment, role switch and withheld grant; prove API denies independently of UI."
+      ]
+    },
+    {
+      "role": "PRIVACY_OFFICER",
+      "title": "Privacy request desk",
+      "entry": "/erp/workspace/privacy-officer",
+      "read_permissions_count": 3,
+      "conditional_actions_count": 12,
+      "withheld_actions_count": 1,
+      "acceptance": [
+        "PRIVACY_OFFICER: landing shows only approved role and scope, quick action opens correct authorized surface or task, no leaked aggregate.",
+        "PRIVACY_OFFICER: execute all eligible workflow steps with real backend and actual state, verify blocked command and handoff cases.",
+        "PRIVACY_OFFICER: run mobile 320/390 and desktop 1280/1920 screenshots, keyboard and EN/FR tests.",
+        "PRIVACY_OFFICER: test own vs foreign resource, inactive assignment, role switch and withheld grant; prove API denies independently of UI."
+      ]
+    },
+    {
+      "role": "CLAIMS_OFFICER",
+      "title": "Insurance and claims desk",
+      "entry": "/erp/workspace/claims-officer",
+      "read_permissions_count": 2,
+      "conditional_actions_count": 9,
+      "withheld_actions_count": 0,
+      "acceptance": [
+        "CLAIMS_OFFICER: landing shows only approved role and scope, quick action opens correct authorized surface or task, no leaked aggregate.",
+        "CLAIMS_OFFICER: execute all eligible workflow steps with real backend and actual state, verify blocked command and handoff cases.",
+        "CLAIMS_OFFICER: run mobile 320/390 and desktop 1280/1920 screenshots, keyboard and EN/FR tests.",
+        "CLAIMS_OFFICER: test own vs foreign resource, inactive assignment, role switch and withheld grant; prove API denies independently of UI."
+      ]
+    },
+    {
+      "role": "CUSTOMER_SUPPORT",
+      "title": "Customer support inbox",
+      "entry": "/erp/workspace/customer-support",
+      "read_permissions_count": 19,
+      "conditional_actions_count": 66,
+      "withheld_actions_count": 10,
+      "acceptance": [
+        "CUSTOMER_SUPPORT: landing shows only approved role and scope, quick action opens correct authorized surface or task, no leaked aggregate.",
+        "CUSTOMER_SUPPORT: execute all eligible workflow steps with real backend and actual state, verify blocked command and handoff cases.",
+        "CUSTOMER_SUPPORT: run mobile 320/390 and desktop 1280/1920 screenshots, keyboard and EN/FR tests.",
+        "CUSTOMER_SUPPORT: test own vs foreign resource, inactive assignment, role switch and withheld grant; prove API denies independently of UI."
+      ]
+    },
+    {
+      "role": "MARKETING_MANAGER",
+      "title": "Campaign and loyalty studio",
+      "entry": "/erp/workspace/marketing-manager",
+      "read_permissions_count": 7,
+      "conditional_actions_count": 23,
+      "withheld_actions_count": 3,
+      "acceptance": [
+        "MARKETING_MANAGER: landing shows only approved role and scope, quick action opens correct authorized surface or task, no leaked aggregate.",
+        "MARKETING_MANAGER: execute all eligible workflow steps with real backend and actual state, verify blocked command and handoff cases.",
+        "MARKETING_MANAGER: run mobile 320/390 and desktop 1280/1920 screenshots, keyboard and EN/FR tests.",
+        "MARKETING_MANAGER: test own vs foreign resource, inactive assignment, role switch and withheld grant; prove API denies independently of UI."
+      ]
+    },
+    {
+      "role": "CORPORATE_MANAGER",
+      "title": "Corporate accounts desk",
+      "entry": "/erp/workspace/corporate-manager",
+      "read_permissions_count": 4,
+      "conditional_actions_count": 11,
+      "withheld_actions_count": 0,
+      "acceptance": [
+        "CORPORATE_MANAGER: landing shows only approved role and scope, quick action opens correct authorized surface or task, no leaked aggregate.",
+        "CORPORATE_MANAGER: execute all eligible workflow steps with real backend and actual state, verify blocked command and handoff cases.",
+        "CORPORATE_MANAGER: run mobile 320/390 and desktop 1280/1920 screenshots, keyboard and EN/FR tests.",
+        "CORPORATE_MANAGER: test own vs foreign resource, inactive assignment, role switch and withheld grant; prove API denies independently of UI."
+      ]
+    },
+    {
+      "role": "CORPORATE_BOOKER",
+      "title": "My company travel bookings",
+      "entry": "/account/corporate",
+      "read_permissions_count": 1,
+      "conditional_actions_count": 3,
+      "withheld_actions_count": 0,
+      "acceptance": [
+        "CORPORATE_BOOKER: landing shows only approved role and scope, quick action opens correct authorized surface or task, no leaked aggregate.",
+        "CORPORATE_BOOKER: execute all eligible workflow steps with real backend and actual state, verify blocked command and handoff cases.",
+        "CORPORATE_BOOKER: run mobile 320/390 and desktop 1280/1920 screenshots, keyboard and EN/FR tests.",
+        "CORPORATE_BOOKER: test own vs foreign resource, inactive assignment, role switch and withheld grant; prove API denies independently of UI."
+      ]
+    },
+    {
+      "role": "REPORT_ANALYST",
+      "title": "Analytics and data quality",
+      "entry": "/erp/workspace/report-analyst",
+      "read_permissions_count": 4,
+      "conditional_actions_count": 16,
+      "withheld_actions_count": 2,
+      "acceptance": [
+        "REPORT_ANALYST: landing shows only approved role and scope, quick action opens correct authorized surface or task, no leaked aggregate.",
+        "REPORT_ANALYST: execute all eligible workflow steps with real backend and actual state, verify blocked command and handoff cases.",
+        "REPORT_ANALYST: run mobile 320/390 and desktop 1280/1920 screenshots, keyboard and EN/FR tests.",
+        "REPORT_ANALYST: test own vs foreign resource, inactive assignment, role switch and withheld grant; prove API denies independently of UI."
+      ]
+    },
+    {
+      "role": "AUDITOR",
+      "title": "Audit evidence workspace",
+      "entry": "/erp/workspace/auditor",
+      "read_permissions_count": 10,
+      "conditional_actions_count": 14,
+      "withheld_actions_count": 0,
+      "acceptance": [
+        "AUDITOR: landing shows only approved role and scope, quick action opens correct authorized surface or task, no leaked aggregate.",
+        "AUDITOR: execute all eligible workflow steps with real backend and actual state, verify blocked command and handoff cases.",
+        "AUDITOR: run mobile 320/390 and desktop 1280/1920 screenshots, keyboard and EN/FR tests.",
+        "AUDITOR: test own vs foreign resource, inactive assignment, role switch and withheld grant; prove API denies independently of UI."
+      ]
+    },
+    {
+      "role": "EMPLOYEE",
+      "title": "My work and pay",
+      "entry": "/employee",
+      "read_permissions_count": 5,
+      "conditional_actions_count": 13,
+      "withheld_actions_count": 1,
+      "acceptance": [
+        "EMPLOYEE: landing shows only approved role and scope, quick action opens correct authorized surface or task, no leaked aggregate.",
+        "EMPLOYEE: execute all eligible workflow steps with real backend and actual state, verify blocked command and handoff cases.",
+        "EMPLOYEE: run mobile 320/390 and desktop 1280/1920 screenshots, keyboard and EN/FR tests.",
+        "EMPLOYEE: test own vs foreign resource, inactive assignment, role switch and withheld grant; prove API denies independently of UI."
+      ]
+    },
+    {
+      "role": "CUSTOMER",
+      "title": "My journeys and parcels",
+      "entry": "/account",
+      "read_permissions_count": 10,
+      "conditional_actions_count": 39,
+      "withheld_actions_count": 2,
+      "acceptance": [
+        "CUSTOMER: landing shows only approved role and scope, quick action opens correct authorized surface or task, no leaked aggregate.",
+        "CUSTOMER: execute all eligible workflow steps with real backend and actual state, verify blocked command and handoff cases.",
+        "CUSTOMER: run mobile 320/390 and desktop 1280/1920 screenshots, keyboard and EN/FR tests.",
+        "CUSTOMER: test own vs foreign resource, inactive assignment, role switch and withheld grant; prove API denies independently of UI."
+      ]
+    },
+    {
+      "role": "PUBLIC",
+      "title": "Public booking and service home",
+      "entry": "/",
+      "read_permissions_count": 0,
+      "conditional_actions_count": 0,
+      "withheld_actions_count": 0,
+      "acceptance": [
+        "PUBLIC: landing shows only approved role and scope, quick action opens correct authorized surface or task, no leaked aggregate.",
+        "PUBLIC: execute all eligible workflow steps with real backend and actual state, verify blocked command and handoff cases.",
+        "PUBLIC: run mobile 320/390 and desktop 1280/1920 screenshots, keyboard and EN/FR tests.",
+        "PUBLIC: test own vs foreign resource, inactive assignment, role switch and withheld grant; prove API denies independently of UI."
+      ]
+    }
+  ],
+  "acceptance_gates": [
+    {
+      "id": "G-01",
+      "gate": "Source traceability",
+      "criteria": "45 module IDs, 176 ERP page IDs, 793 exact action IDs and 37 role codes match parent; all route/icon/permission links resolve; no duplicate permission or endpoint definitions. Base hash verified.",
+      "evidence": "Machine validation + generated manifest diff; explicit review on parent changes."
+    },
+    {
+      "id": "G-02",
+      "gate": "Universal shell",
+      "criteria": "All nine surfaces use approved shell/route contracts. No unauthorized nav, prefetch, cached data or route flash; role/scope switching clears old cache; no dead links.",
+      "evidence": "Playwright routes × roles, direct URL and role switch tests, screen recordings."
+    },
+    {
+      "id": "G-03",
+      "gate": "Responsive and accessibility",
+      "criteria": "Every page tested at specified breakpoints; no page overflow, 44px primary touch targets, keyboard focus, screen reader labels, EN/FR, actual token contrast, no glow/gradient or semantic collision; 200% zoom and 320px reflow.",
+      "evidence": "Automated axe plus manual keyboard/screen reader and screenshot regression on real browser/device."
+    },
+    {
+      "id": "G-04",
+      "gate": "Role workspaces",
+      "criteria": "All 37 role profiles render scoped quick actions, tasks and real metrics; all mapped workflows have exact parent command or explicit handoff; no unauthorized actions/counts, no fake metrics.",
+      "evidence": "Role-based e2e and source query reconciliation, all negative role tests."
+    },
+    {
+      "id": "G-05",
+      "gate": "RBAC enforcement",
+      "criteria": "Every explicit conditional grant is tested with approved assignment, own scope and legal state; every withheld/non-candidate denial verified at API; role switch cannot bypass same-human approval. Include foreign object, field, export and job scopes.",
+      "evidence": "Generated parameterized tests for all role-action combinations (37 × 793 = 29,341 combinations) plus read page/scope tests and approval permutations; run both integration and selected end-to-end tests."
+    },
+    {
+      "id": "G-06",
+      "gate": "Security",
+      "criteria": "Applicable ASVS L2 and selected L3 verification recorded; threat model and SEC-01..12 tests pass; no unresolved exploitable critical/high vulnerability; secrets, SBOM, signed build, protected audit and restore test.",
+      "evidence": "SAST/SCA/DAST, independent penetration report and remediation, ASVS checklist, CI artifacts."
+    },
+    {
+      "id": "G-07",
+      "gate": "Critical business invariants",
+      "criteria": "No double seat sale, duplicate posting/payment, unverified parcel delivery, self approval or unsafe trip release under concurrent/failed/offline conditions.",
+      "evidence": "Testcontainers PostgreSQL, PSP sandbox/replay, controlled offline lease/receipt simulation, business invariant reconciliation."
+    },
+    {
+      "id": "G-08",
+      "gate": "Sustainability and resilience",
+      "criteria": "Performance budgets and parent SLO targets measured; low-bandwidth behavior, backup restore, degraded providers, outage simulation, rollback and cost/ownership register documented.",
+      "evidence": "Load tests, bundle report, isolated restore evidence (RPO/RTO), runbooks and monitoring screenshots."
+    },
+    {
+      "id": "G-09",
+      "gate": "Operator and regulatory readiness",
+      "criteria": "Approved operator policies, safety/transport, legal/privacy retention, accounting/tax/payroll, PSP contracts, staffing and authority limits, brand and actual devices validated; no live action enabled without required policy.",
+      "evidence": "Signed policy pack, qualified local reviews, sandbox/field pilot and go-live authorization."
+    }
+  ],
+  "end_to_end_flows": [
+    {
+      "id": "E2E-01",
+      "name": "Online passenger trip",
+      "sequence": [
+        "M03 route/stop version + M04 published trip",
+        "M06 available segment seat, M09 quote",
+        "M07 hold all legs and verify passenger contact",
+        "M08 create payment intent; provider callback verified; allocate funds and confirm booking/ticket",
+        "M11 manifest generated; M10 gate scans once; M18 baggage",
+        "M22 authorized release; M04 stop arrivals and final arrival",
+        "M32 recognize earned revenue; M33/M34 reconcile; M44 report"
+      ],
+      "failure": "Seat conflict 409; late/wrong payment review; provider pending status; cancelled trip re-accommodation/refund; no ticket before confirmed entitlement."
+    },
+    {
+      "id": "E2E-02",
+      "name": "Counter ticket and cash close",
+      "sequence": [
+        "M33 open drawer",
+        "M07 quote/hold from POS",
+        "M08 collect cash and calculate change; issue ticket/receipt and movement in same transaction",
+        "M10 scan",
+        "M33 blind count and independent variance review",
+        "M34 deposit reconciliation; M32 journal and trip cost report"
+      ],
+      "failure": "No open shift blocks sale; retry idempotent; variance not deleted; offline only assigned lease."
+    },
+    {
+      "id": "E2E-03",
+      "name": "Parcel agency to agency or last mile",
+      "sequence": [
+        "M16 quote, physical goods screen, weigh/accept and payment",
+        "M19 scan putaway",
+        "M17 reserve segment payload, approve load plan",
+        "M22 dispatch; M16 custody transfer to conductor",
+        "M19 receive, reconcile pieces, notify recipient",
+        "M20 verify delivery or M16 pickup OTP; store proof",
+        "M32 service revenue and fees, M41 claim if exception"
+      ],
+      "failure": "Prohibited item rejected; overload blocked; missing item exception, not delivered; failed OTP retains custody."
+    },
+    {
+      "id": "E2E-04",
+      "name": "Vehicle maintenance and procurement",
+      "sequence": [
+        "M05 vehicle/M25 due or driver fault",
+        "M25 hard safety block if critical",
+        "M26 work order; M27 reserve parts",
+        "M28 requisition/approval/PO/receipt if shortage; M36 commitment",
+        "M26 repair/task/actual costs; M25 independent safety release",
+        "M32 asset/expense/stock journal; M05 availability restored"
+      ],
+      "failure": "No negative stock, no dispatch critical defect, no self-release of own safety-critical repair."
+    },
+    {
+      "id": "E2E-05",
+      "name": "Staff and payroll",
+      "sequence": [
+        "M29 verified hire + branch/job assignment; M45 role grant",
+        "M30 shift and approved attendance; M23 duty logs",
+        "M31 pay profile/rules, calculation, approval and posting",
+        "M34 disbursement and statement reconciliation",
+        "M31 private payslip; M29 termination revokes M45 access"
+      ],
+      "failure": "Unapproved tax pack blocks live payroll, missing hours exceptions, maker-checker, duplicate run denied."
+    },
+    {
+      "id": "E2E-06",
+      "name": "Trip disruption or cancellation",
+      "sequence": [
+        "M04 freeze sales and assess affected tickets/cargo",
+        "M05 compatible substitute or cancel",
+        "M06 atomic claim migration; M07 replacement offer or refund request",
+        "M08 void old ticket version, issue replacement/obligation and provider refund if needed",
+        "M11 regenerate manifest; M16/M17 reroute parcel custody",
+        "M45 notify FR/EN; M32 reconcile financial consequences"
+      ],
+      "failure": "Do not silently drop accessible seat or parcel; if provider refund pending display obligation; no trip close with unresolved exceptions."
+    },
+    {
+      "id": "E2E-07",
+      "name": "Travel card and loyalty",
+      "sequence": [
+        "M12 verified customer",
+        "M13 pass purchase and digital/physical identifier",
+        "M07 quote + seat hold, M13 reserve entitlement or M14 reward",
+        "M08 issue ticket with authorized allocation; commit reservation once",
+        "M04/M10 fulfilled journey, M14 earn once",
+        "M32 post liability/revenue according to approved policy"
+      ],
+      "failure": "Lost card revoked; concurrent last unit one success; no cash-out; cancelled eligible redemption reverses once."
+    },
+    {
+      "id": "E2E-08",
+      "name": "Branch internet failure",
+      "sequence": [
+        "M45 verified edge enrollment and scope",
+        "M06 central allocates signed limited seat lease and fiscal reference range",
+        "M33 edge opens authorized local shift, accepts cash only within lease",
+        "M10 single authority gate with signed current manifest where allowed",
+        "M45 upload signed sequential envelopes, detect gaps/conflicts",
+        "M06 central atomically settles lease; M08/M32/M33 idempotent tickets/payments/ledger/cash reconciliation"
+      ],
+      "failure": "No lease no offline sale. Expiry prevents new sale; central seats remain quarantined until evidence settlement; no invented digital payment confirmation."
+    },
+    {
+      "id": "E2E-09",
+      "name": "Period close and audit",
+      "sequence": [
+        "M08 payment/refund exceptions resolved",
+        "M33 cash/branch remittance reconciled; M34 bank/provider statements matched",
+        "M27 stock and M37 asset reconciliations; M31 payroll and M28 AP reviewed",
+        "M32 all source events posted, AR/AP and control accounts match, trial balance validates",
+        "Independent close approval; freeze period; M44 statements and audit evidence"
+      ],
+      "failure": "Closed period rejects edits; reversal/adjustment in approved open period; no unexplained differences silently accepted."
+    }
+  ]
+}

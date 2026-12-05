@@ -1,0 +1,6 @@
+{
+  "name": "Transport ERP Enterprise",
+  "description": "Enterprise Interurban Transport ERP System - Complete 45-Module Operations Suite",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

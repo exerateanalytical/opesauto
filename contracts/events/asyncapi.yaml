@@ -1,0 +1,63 @@
+asyncapi: 3.0.0
+info:
+  title: Transport ERP Transactional Outbox & Domain Events (SRS-001)
+  version: 1.0.0
+  description: >
+    Authoritative CloudEvents schema for transactional outbox messages produced by
+    the Java 21 Spring Boot backend after PostgreSQL transaction commits. Zero raw PII.
+channels:
+  transport.reservations.seat-held.v1:
+    address: transport.reservations.seat-held.v1
+    messages:
+      SeatHeldEvent:
+        payload:
+          type: object
+          required: [eventId, claimId, tripId, originStopOrder, destStopOrder, expiresAtUtc]
+          properties:
+            eventId: { type: string, format: uuid }
+            claimId: { type: string, format: uuid }
+            tripId: { type: string, format: uuid }
+            originStopOrder: { type: integer }
+            destStopOrder: { type: integer }
+            expiresAtUtc: { type: string, format: date-time }
+  transport.payments.collection-pending.v1:
+    address: transport.payments.collection-pending.v1
+    messages:
+      PaymentCollectionPendingEvent:
+        payload:
+          type: object
+          required: [eventId, orderId, provider, amountXaf, currency, status]
+          properties:
+            eventId: { type: string, format: uuid }
+            orderId: { type: string, format: uuid }
+            provider: { type: string, enum: [MOMO_MTN, ORANGE_MONEY] }
+            amountXaf: { type: integer }
+            currency: { type: string, const: XAF }
+            status: { type: string, enum: [PENDING, CONFIRMED, FAILED, EXPIRED] }
+  transport.approvals.decided.v1:
+    address: transport.approvals.decided.v1
+    messages:
+      ApprovalDecidedEvent:
+        payload:
+          type: object
+          required: [eventId, approvalId, decision, makerId, checkerId, payloadDigest]
+          properties:
+            eventId: { type: string, format: uuid }
+            approvalId: { type: string, format: uuid }
+            decision: { type: string, enum: [APPROVED, REJECTED, CONSUMED] }
+            makerId: { type: string, format: uuid }
+            checkerId: { type: string, format: uuid }
+            payloadDigest: { type: string }
+  transport.audit.checkpoint-appended.v1:
+    address: transport.audit.checkpoint-appended.v1
+    messages:
+      AuditCheckpointEvent:
+        payload:
+          type: object
+          required: [eventKey, commandCode, decision, reasonCode, checkpointDigest]
+          properties:
+            eventKey: { type: string }
+            commandCode: { type: string }
+            decision: { type: string, enum: [ALLOW, DENY] }
+            reasonCode: { type: string }
+            checkpointDigest: { type: string }

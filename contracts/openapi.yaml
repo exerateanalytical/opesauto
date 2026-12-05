@@ -1,0 +1,231 @@
+openapi: 3.1.0
+info:
+  title: Transport ERP Enterprise API Specification (SRS-001 + UX-SEC-002)
+  version: 1.0.0
+  description: |
+    Authoritative Java 21 Spring Boot + PostgreSQL API specification covering all 45 modules,
+    37 role workspaces, universal application shell contracts, deny-by-default RBAC,
+    Separation of Duties approvals, GIST seat reservation concurrency, SYSCOHADA accounting,
+    MTN/Orange Money PSP adapters, and sustainability telemetry.
+servers:
+  - url: /api/v1
+    description: Same-origin API Gateway / Reverse Proxy
+security:
+  - bearerAuth: []
+paths:
+  /workspace/context:
+    get:
+      summary: Resolve server-side active acting role, branch scope, policy revision and capabilities
+      responses:
+        '200':
+          description: Active ShellContext
+        '401':
+          description: RFC 9457 ProblemDetails
+  /workspace/context/switch:
+    post:
+      summary: Switch active acting role/branch assignment (never merges authority across roles)
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Updated ShellContext
+        '403':
+          description: Assignment not active or unapproved
+  /workspace/navigation:
+    get:
+      summary: Scoped route manifest and read capabilities for current acting role
+      responses:
+        '200':
+          description: Filtered navigation groups and 176 ERP page capabilities
+  /workspace/dashboard:
+    get:
+      summary: Role-specific dashboard payload with freshness timestamp and scoped KPIs
+      responses:
+        '200':
+          description: Role-scoped DashboardResponse
+  /workspace/tasks:
+    get:
+      summary: Scoped paginated workflow tasks assigned to current role/branch
+      responses:
+        '200':
+          description: Paginated tasks
+  /workspace/tasks/{id}/claim:
+    post:
+      summary: Compare-and-set workflow task claim
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: If-Match
+          in: header
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Task claimed
+        '409':
+          description: Version conflict
+  /workspace/capabilities:
+    get:
+      summary: Exact permitted next actions and disabled/withheld reasons for page/subject
+      responses:
+        '200':
+          description: Capability list
+  /workspace/preferences:
+    get:
+      summary: Own locale and shell preferences
+      responses:
+        '200':
+          description: Preference object
+    put:
+      summary: Update own locale/layout preferences
+      responses:
+        '200':
+          description: Saved preference
+  /approvals:
+    post:
+      summary: Submit T3 immutable approval request (maker)
+      responses:
+        '201':
+          description: Approval created in PENDING state
+  /approvals/{id}/decide:
+    post:
+      summary: Independent checker approve/reject (enforces maker != checker)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Decision recorded
+        '403':
+          description: Separation of Duties violation (maker cannot approve own request)
+  /reservations/holds:
+    post:
+      summary: Atomic PostgreSQL GIST segment seat hold with TTL and Idempotency-Key
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema:
+            type: string
+      responses:
+        '201':
+          description: Seat hold created
+        '409':
+          description: SEAT_UNAVAILABLE (SQLSTATE 23P01 exclusion violation)
+  /payments/initiate:
+    post:
+      summary: Initiate MTN MoMo or Orange Money payment intent (fail-closed if PSP unconfigured)
+      responses:
+        '202':
+          description: Payment intent PENDING verification
+        '503':
+          description: PSP adapter disabled or missing verified operator credentials
+  /accounting/journals/post:
+    post:
+      summary: Balanced SYSCOHADA double-entry journal posting
+      responses:
+        '201':
+          description: Immutable journal posted
+        '422':
+          description: Unbalanced debit/credit or unapproved chart of accounts
+  /cash/shifts/{shiftId}/blind-count:
+    post:
+      summary: Submit physical drawer count (expected total hidden prior to submission)
+      parameters:
+        - name: shiftId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Blind count recorded; routed for independent Branch Manager variance check
+  /operations/parcels/{waybill}/custody:
+    post:
+      summary: Record custody state transition for parcel waybill
+      parameters:
+        - name: waybill
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Custody transition audited
+  /hr/employees/summary:
+    get:
+      summary: Role-projected employee summary (salary masked except HR_MANAGER/PAYROLL_OFFICER)
+      responses:
+        '200':
+          description: Field-projected employee summary
+  /governance/sustainability:
+    get:
+      summary: Tank-to-wheel gCO2e/pkm efficiency metrics using benchmark factor
+      responses:
+        '200':
+          description: Sustainability intensity payload
+  /public/catalog/corridors:
+    get:
+      summary: Public read-only published company corridors and fares
+      security: []
+      responses:
+        '200':
+          description: Published company corridors
+  /public/parcels/{waybill}:
+    get:
+      summary: Redacted public parcel tracking status without PII
+      security: []
+      parameters:
+        - name: waybill
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Redacted parcel state
+  /audit/events:
+    get:
+      summary: Scoped read of tamper-evident append-only audit log chain
+      responses:
+        '200':
+          description: Redacted audit trail
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    ProblemDetails:
+      type: object
+      properties:
+        type:
+          type: string
+        title:
+          type: string
+        status:
+          type: integer
+        code:
+          type: string
+        correlationId:
+          type: string
+        detail:
+          type: string
+        fieldErrors:
+          type: array
+          items:
+            type: object

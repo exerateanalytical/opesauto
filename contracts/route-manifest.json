@@ -1,0 +1,2863 @@
+{
+  "surfaces": [
+    {
+      "id": "WEB-ERP",
+      "shell": "StaffShell",
+      "entry": "/erp",
+      "desktop": "248px sidebar (64px collapsed), 64px header, breadcrumbs, work area, optional 352px inspector, 24px gutters",
+      "mobile": "56px header, drawer, optional task tabs Home/Tasks/Search/More, full-screen detail; branch/role visible; no sidebar permanently occupying screen",
+      "nav": "Parent groups filtered by current role and assignment; label + icon + current section; search only scoped results"
+    },
+    {
+      "id": "AGENCY-POS",
+      "shell": "PosShell",
+      "entry": "/erp/ticketing/pos",
+      "desktop": "48–56px context bar, shift and counter; left journey search and seat map, right order/price/payment summary, lower keyboard/touch actions; printer and sync status",
+      "mobile": "Search → select → passenger → tender → receipt sequential screens; totals and next action sticky, no overlap",
+      "nav": "Ticketing / parcels / cash / boarding where allowed; no unrelated modules in transaction mode"
+    },
+    {
+      "id": "PUBLIC-WEB",
+      "shell": "PublicShell",
+      "entry": "/",
+      "desktop": "Logo, Book ticket, Routes, Track parcel, Travel cards, Branches, Help, language, sign in; search hero is functional form, footer contact/terms/privacy/accessibility",
+      "mobile": "Compact header and drawer; large journey search; no staff links; no unsolicited popups",
+      "nav": "Published company-only data; guest quote and guest proof flow"
+    },
+    {
+      "id": "CUSTOMER-PWA",
+      "shell": "CustomerShell",
+      "entry": "/account",
+      "desktop": "Account nav, upcoming trip and ticket shortcuts, bookings/parcels/pass/support; no staff sidebar",
+      "mobile": "Bottom tabs Home/Tickets/Parcels/Pass/Account, upcoming trip card, primary book action; native safe areas",
+      "nav": "Customer-owned records only; no staff menu"
+    },
+    {
+      "id": "CREW-WORKSPACE",
+      "shell": "TaskShell",
+      "entry": "/crew",
+      "desktop": "Assigned trip list, readiness, manifest and task detail; context pinned",
+      "mobile": "Today/Trips/Tasks/More, large checklist and scan targets; disable distracting driver actions while vehicle moving",
+      "nav": "Assignment-specific; aliases open canonical owning page, no duplicate command"
+    },
+    {
+      "id": "LOGISTICS-WORKSPACE",
+      "shell": "TaskShell",
+      "entry": "/logistics",
+      "desktop": "Scanner workbench, inbound/outbound queues, custody timeline",
+      "mobile": "Scan / Tasks / History / More; single-hand capture, explicit destination and confirmation",
+      "nav": "Assigned shipments, locations and delivery runs"
+    },
+    {
+      "id": "WORKSHOP-WORKSPACE",
+      "shell": "TaskShell",
+      "entry": "/workshop",
+      "desktop": "Jobs, faults, parts and verification queues; side detail",
+      "mobile": "Jobs / Scan / Tasks / More; work evidence and parts capture",
+      "nav": "Assigned workshop tasks and vehicle context"
+    },
+    {
+      "id": "EMPLOYEE-SELF-SERVICE",
+      "shell": "SelfServiceShell",
+      "entry": "/employee",
+      "desktop": "Personal requests, roster, pay documents, profile; no management data",
+      "mobile": "Home/Attendance/Requests/Profile; payslip available from own profile",
+      "nav": "Own record only; employee role separate from privileged acting role"
+    },
+    {
+      "id": "NATIVE-MOBILE",
+      "shell": "NativeShell",
+      "entry": "Expo role-aware routes",
+      "desktop": "Not required; tablet adaptive two-pane",
+      "mobile": "Reuse design tokens and API; native secure storage; deep links resolve authorization; customer and staff profiles isolated",
+      "nav": "CustomerShell/TaskShell equivalents, no WebView business-logic duplication"
+    }
+  ],
+  "navigation_groups": [
+    {
+      "label": "Overview",
+      "modules": [
+        "M01",
+        "M44"
+      ]
+    },
+    {
+      "label": "Transport operations",
+      "modules": [
+        "M03",
+        "M04",
+        "M06",
+        "M10",
+        "M11",
+        "M21",
+        "M22",
+        "M23"
+      ]
+    },
+    {
+      "label": "Sales and customers",
+      "modules": [
+        "M07",
+        "M08",
+        "M09",
+        "M12",
+        "M13",
+        "M14",
+        "M15",
+        "M41",
+        "M42"
+      ]
+    },
+    {
+      "label": "Parcels and logistics",
+      "modules": [
+        "M16",
+        "M17",
+        "M18",
+        "M19",
+        "M20"
+      ]
+    },
+    {
+      "label": "Fleet and resources",
+      "modules": [
+        "M05",
+        "M24",
+        "M25",
+        "M26",
+        "M27",
+        "M28",
+        "M37",
+        "M38"
+      ]
+    },
+    {
+      "label": "People",
+      "modules": [
+        "M29",
+        "M30",
+        "M31"
+      ]
+    },
+    {
+      "label": "Finance",
+      "modules": [
+        "M32",
+        "M33",
+        "M34",
+        "M35",
+        "M36"
+      ]
+    },
+    {
+      "label": "Governance and settings",
+      "modules": [
+        "M02",
+        "M39",
+        "M40",
+        "M43",
+        "M45"
+      ]
+    }
+  ],
+  "erp_pages": [
+    {
+      "module_id": "M01",
+      "page_id": "M01-P01",
+      "route": "/erp/executive/overview",
+      "title": "Executive overview",
+      "icon": "layout-dashboard",
+      "pattern": "dashboard",
+      "read_permission": "executive.m01-p01.read",
+      "candidate_roles": [
+        "HQ_EXEC",
+        "FINANCE_MANAGER",
+        "OPERATIONS_MANAGER",
+        "AUDITOR"
+      ],
+      "action_count": 2
+    },
+    {
+      "module_id": "M01",
+      "page_id": "M01-P02",
+      "route": "/erp/executive/performance",
+      "title": "Performance explorer",
+      "icon": "layout-dashboard",
+      "pattern": "report",
+      "read_permission": "executive.m01-p02.read",
+      "candidate_roles": [
+        "HQ_EXEC",
+        "FINANCE_MANAGER",
+        "OPERATIONS_MANAGER",
+        "AUDITOR"
+      ],
+      "action_count": 3
+    },
+    {
+      "module_id": "M01",
+      "page_id": "M01-P03",
+      "route": "/erp/executive/actions",
+      "title": "Management action register",
+      "icon": "layout-dashboard",
+      "pattern": "workbench",
+      "read_permission": "executive.m01-p03.read",
+      "candidate_roles": [
+        "HQ_EXEC",
+        "OPERATIONS_MANAGER",
+        "FINANCE_MANAGER"
+      ],
+      "action_count": 4
+    },
+    {
+      "module_id": "M02",
+      "page_id": "M02-P01",
+      "route": "/erp/branches/company",
+      "title": "Company profile",
+      "icon": "building-2",
+      "pattern": "form",
+      "read_permission": "branches.m02-p01.read",
+      "candidate_roles": [
+        "HQ_ADMIN"
+      ],
+      "action_count": 2
+    },
+    {
+      "module_id": "M02",
+      "page_id": "M02-P02",
+      "route": "/erp/branches/locations",
+      "title": "Branches and terminals",
+      "icon": "building-2",
+      "pattern": "registry",
+      "read_permission": "branches.m02-p02.read",
+      "candidate_roles": [
+        "HQ_ADMIN",
+        "OPERATIONS_MANAGER"
+      ],
+      "action_count": 5
+    },
+    {
+      "module_id": "M02",
+      "page_id": "M02-P03",
+      "route": "/erp/branches/counters",
+      "title": "Counters and facilities",
+      "icon": "building-2",
+      "pattern": "registry",
+      "read_permission": "branches.m02-p03.read",
+      "candidate_roles": [
+        "HQ_ADMIN",
+        "BRANCH_MANAGER"
+      ],
+      "action_count": 3
+    },
+    {
+      "module_id": "M02",
+      "page_id": "M02-P04",
+      "route": "/erp/branches/scope",
+      "title": "Branch assignments",
+      "icon": "building-2",
+      "pattern": "workbench",
+      "read_permission": "branches.m02-p04.read",
+      "candidate_roles": [
+        "HQ_ADMIN",
+        "BRANCH_MANAGER"
+      ],
+      "action_count": 3
+    },
+    {
+      "module_id": "M03",
+      "page_id": "M03-P01",
+      "route": "/erp/routes/routes",
+      "title": "Route registry",
+      "icon": "route",
+      "pattern": "registry",
+      "read_permission": "routes.m03-p01.read",
+      "candidate_roles": [
+        "OPERATIONS_MANAGER"
+      ],
+      "action_count": 4
+    },
+    {
+      "module_id": "M03",
+      "page_id": "M03-P02",
+      "route": "/erp/routes/routes/:id/stops",
+      "title": "Route editor",
+      "icon": "route",
+      "pattern": "editor",
+      "read_permission": "routes.m03-p02.read",
+      "candidate_roles": [
+        "OPERATIONS_MANAGER"
+      ],
+      "action_count": 4
+    },
+    {
+      "module_id": "M03",
+      "page_id": "M03-P03",
+      "route": "/erp/routes/calendars",
+      "title": "Service calendars",
+      "icon": "route",
+      "pattern": "registry",
+      "read_permission": "routes.m03-p03.read",
+      "candidate_roles": [
+        "OPERATIONS_MANAGER",
+        "DISPATCHER"
+      ],
+      "action_count": 4
+    },
+    {
+      "module_id": "M03",
+      "page_id": "M03-P04",
+      "route": "/erp/routes/detours",
+      "title": "Detours and closures",
+      "icon": "route",
+      "pattern": "workbench",
+      "read_permission": "routes.m03-p04.read",
+      "candidate_roles": [
+        "OPERATIONS_MANAGER",
+        "DISPATCHER"
+      ],
+      "action_count": 4
+    },
+    {
+      "module_id": "M04",
+      "page_id": "M04-P01",
+      "route": "/erp/trips/calendar",
+      "title": "Departure calendar",
+      "icon": "calendar-days",
+      "pattern": "calendar",
+      "read_permission": "trips.m04-p01.read",
+      "candidate_roles": [
+        "OPERATIONS_MANAGER",
+        "DISPATCHER"
+      ],
+      "action_count": 4
+    },
+    {
+      "module_id": "M04",
+      "page_id": "M04-P02",
+      "route": "/erp/trips/trips",
+      "title": "Trip list",
+      "icon": "calendar-days",
+      "pattern": "registry",
+      "read_permission": "trips.m04-p02.read",
+      "candidate_roles": [
+        "OPERATIONS_MANAGER",
+        "DISPATCHER",
+        "BRANCH_MANAGER"
+      ],
+      "action_count": 4
+    },
+    {
+      "module_id": "M04",
+      "page_id": "M04-P03",
+      "route": "/erp/trips/trips/:id",
+      "title": "Trip control centre",
+      "icon": "calendar-days",
+      "pattern": "detail",
+      "read_permission": "trips.m04-p03.read",
+      "candidate_roles": [
+        "OPERATIONS_MANAGER",
+        "DISPATCHER",
+        "CONDUCTOR",
+        "DRIVER"
+      ],
+      "action_count": 8
+    },
+    {
+      "module_id": "M04",
+      "page_id": "M04-P04",
+      "route": "/erp/trips/disruptions",
+      "title": "Disruption workbench",
+      "icon": "calendar-days",
+      "pattern": "workbench",
+      "read_permission": "trips.m04-p04.read",
+      "candidate_roles": [
+        "OPERATIONS_MANAGER",
+        "DISPATCHER",
+        "BRANCH_MANAGER"
+      ],
+      "action_count": 6
+    },
+    {
+      "module_id": "M05",
+      "page_id": "M05-P01",
+      "route": "/erp/fleet/vehicles",
+      "title": "Vehicle register",
+      "icon": "bus-front",
+      "pattern": "registry",
+      "read_permission": "fleet.m05-p01.read",
+      "candidate_roles": [
+        "FLEET_MANAGER"
+      ],
+      "action_count": 5
+    },
+    {
+      "module_id": "M05",
+      "page_id": "M05-P02",
+      "route": "/erp/fleet/vehicles/:id",
+      "title": "Vehicle dossier",
+      "icon": "bus-front",
+      "pattern": "detail",
+      "read_permission": "fleet.m05-p02.read",
+      "candidate_roles": [
+        "FLEET_MANAGER",
+        "MECHANIC",
+        "DISPATCHER"
+      ],
+      "action_count": 4
+    },
+    {
+      "module_id": "M05",
+      "page_id": "M05-P03",
+      "route": "/erp/fleet/availability",
+      "title": "Availability board",
+      "icon": "bus-front",
+      "pattern": "workbench",
+      "read_permission": "fleet.m05-p03.read",
+      "candidate_roles": [
+        "FLEET_MANAGER",
+        "DISPATCHER"
+      ],
+      "action_count": 3
+    },
+    {
+      "module_id": "M06",
+      "page_id": "M06-P01",
+      "route": "/erp/seats/layouts",
+      "title": "Seat layout library",
+      "icon": "armchair",
+      "pattern": "registry",
+      "read_permission": "seats.m06-p01.read",
+      "candidate_roles": [
+        "FLEET_MANAGER"
+      ],
+      "action_count": 5
+    },
+    {
+      "module_id": "M06",
+      "page_id": "M06-P02",
+      "route": "/erp/seats/layouts/:id/editor",
+      "title": "Seat layout editor",
+      "icon": "armchair",
+      "pattern": "editor",
+      "read_permission": "seats.m06-p02.read",
+      "candidate_roles": [
+        "FLEET_MANAGER"
+      ],
+      "action_count": 4
+    },
+    {
+      "module_id": "M06",
+      "page_id": "M06-P03",
+      "route": "/erp/seats/trips/:id/inventory",
+      "title": "Trip seat inventory",
+      "icon": "armchair",
+      "pattern": "workbench",
+      "read_permission": "seats.m06-p03.read",
+      "candidate_roles": [
+        "DISPATCHER",
+        "CASHIER",
+        "OPERATIONS_MANAGER"
+      ],
+      "action_count": 4
+    },
+    {
+      "module_id": "M06",
+      "page_id": "M06-P04",
+      "route": "/erp/seats/leases",
+      "title": "Offline allocation desk",
+      "icon": "armchair",
+      "pattern": "workbench",
+      "read_permission": "seats.m06-p04.read",
+      "candidate_roles": [
+        "OPERATIONS_MANAGER",
+        "DISPATCHER"
+      ],
+      "action_count": 6
+    },
+    {
+      "module_id": "M07",
+      "page_id": "M07-P01",
+      "route": "/erp/reservations/search",
+      "title": "Trip search and quote",
+      "icon": "calendar-check",
+      "pattern": "search",
+      "read_permission": "reservations.m07-p01.read",
+      "candidate_roles": [
+        "CASHIER",
+        "CUSTOMER",
+        "CUSTOMER_SUPPORT"
+      ],
+      "action_count": 3
+    },
+    {
+      "module_id": "M07",
+      "page_id": "M07-P02",
+      "route": "/erp/reservations/bookings/new",
+      "title": "Reservation checkout",
+      "icon": "calendar-check",
+      "pattern": "wizard",
+      "read_permission": "reservations.m07-p02.read",
+      "candidate_roles": [
+        "CASHIER",
+        "CUSTOMER"
+      ],
+      "action_count": 5
+    },
+    {
+      "module_id": "M07",
+      "page_id": "M07-P03",
+      "route": "/erp/reservations/bookings",
+      "title": "Booking register",
+      "icon": "calendar-check",
+      "pattern": "registry",
+      "read_permission": "reservations.m07-p03.read",
+      "candidate_roles": [
+        "CASHIER",
+        "BRANCH_MANAGER",
+        "CUSTOMER_SUPPORT"
+      ],
+      "action_count": 4
+    },
+    {
+      "module_id": "M07",
+      "page_id": "M07-P04",
+      "route": "/erp/reservations/bookings/:id",
+      "title": "Booking details and changes",
+      "icon": "calendar-check",
+      "pattern": "detail",
+      "read_permission": "reservations.m07-p04.read",
+      "candidate_roles": [
+        "CASHIER",
+        "CUSTOMER",
+        "CUSTOMER_SUPPORT"
+      ],
+      "action_count": 4
+    },
+    {
+      "module_id": "M07",
+      "page_id": "M07-P05",
+      "route": "/erp/reservations/waitlist",
+      "title": "Waitlist",
+      "icon": "calendar-check",
+      "pattern": "workbench",
+      "read_permission": "reservations.m07-p05.read",
+      "candidate_roles": [
+        "CASHIER",
+        "CUSTOMER",
+        "OPERATIONS_MANAGER"
+      ],
+      "action_count": 5
+    },
+    {
+      "module_id": "M08",
+      "page_id": "M08-P01",
+      "route": "/erp/ticketing/pos",
+      "title": "Ticket sales POS",
+      "icon": "ticket",
+      "pattern": "workbench",
+      "read_permission": "ticketing.m08-p01.read",
+      "candidate_roles": [
+        "CASHIER"
+      ],
+      "action_count": 6
+    },
+    {
+      "module_id": "M08",
+      "page_id": "M08-P02",
+      "route": "/erp/ticketing/tickets",
+      "title": "Ticket register",
+      "icon": "ticket",
+      "pattern": "registry",
+      "read_permission": "ticketing.m08-p02.read",
+      "candidate_roles": [
+        "CASHIER",
+        "BRANCH_MANAGER",
+        "CUSTOMER_SUPPORT"
+      ],
+      "action_count": 5
+    },
+    {
+      "module_id": "M08",
+      "page_id": "M08-P03",
+      "route": "/erp/ticketing/payments",
+      "title": "Payment monitor",
+      "icon": "ticket",
+      "pattern": "workbench",
+      "read_permission": "ticketing.m08-p03.read",
+      "candidate_roles": [
+        "FINANCE_MANAGER",
+        "CASHIER",
+        "BRANCH_MANAGER"
+      ],
+      "action_count": 5
+    },
+    {
+      "module_id": "M08",
+      "page_id": "M08-P04",
+      "route": "/erp/ticketing/refunds",
+      "title": "Refunds and disputes",
+      "icon": "ticket",
+      "pattern": "workbench",
+      "read_permission": "ticketing.m08-p04.read",
+      "candidate_roles": [
+        "CASHIER",
+        "BRANCH_MANAGER",
+        "FINANCE_MANAGER",
+        "CUSTOMER_SUPPORT"
+      ],
+      "action_count": 6
+    },
+    {
+      "module_id": "M08",
+      "page_id": "M08-P05",
+      "route": "/erp/ticketing/receipts",
+      "title": "Receipt and invoice register",
+      "icon": "ticket",
+      "pattern": "registry",
+      "read_permission": "ticketing.m08-p05.read",
+      "candidate_roles": [
+        "CASHIER",
+        "FINANCE_MANAGER"
+      ],
+      "action_count": 5
+    },
+    {
+      "module_id": "M09",
+      "page_id": "M09-P01",
+      "route": "/erp/pricing/fare-tables",
+      "title": "Fare catalogue",
+      "icon": "tags",
+      "pattern": "registry",
+      "read_permission": "pricing.m09-p01.read",
+      "candidate_roles": [
+        "OPERATIONS_MANAGER",
+        "FINANCE_MANAGER"
+      ],
+      "action_count": 5
+    },
+    {
+      "module_id": "M09",
+      "page_id": "M09-P02",
+      "route": "/erp/pricing/rules",
+      "title": "Pricing rules",
+      "icon": "tags",
+      "pattern": "editor",
+      "read_permission": "pricing.m09-p02.read",
+      "candidate_roles": [
+        "OPERATIONS_MANAGER",
+        "FINANCE_MANAGER"
+      ],
+      "action_count": 4
+    },
+    {
+      "module_id": "M09",
+      "page_id": "M09-P03",
+      "route": "/erp/pricing/tax-fees",
+      "title": "Tax and fee profiles",
+      "icon": "tags",
+      "pattern": "registry",
+      "read_permission": "pricing.m09-p03.read",
+      "candidate_roles": [
+        "FINANCE_MANAGER"
+      ],
+      "action_count": 4
+    },
+    {
+      "module_id": "M09",
+      "page_id": "M09-P04",
+      "route": "/erp/pricing/quotes",
+      "title": "Quote simulator and audit",
+      "icon": "tags",
+      "pattern": "workbench",
+      "read_permission": "pricing.m09-p04.read",
+      "candidate_roles": [
+        "OPERATIONS_MANAGER",
+        "FINANCE_MANAGER",
+        "CASHIER"
+      ],
+      "action_count": 3
+    },
+    {
+      "module_id": "M10",
+      "page_id": "M10-P01",
+      "route": "/erp/boarding/boarding",
+      "title": "Gate workbench",
+      "icon": "scan-line",
+      "pattern": "workbench",
+      "read_permission": "boarding.m10-p01.read",
+      "candidate_roles": [
+        "CONDUCTOR",
+        "DISPATCHER"
+      ],
+      "action_count": 7
+    },
+    {
+      "module_id": "M10",
+      "page_id": "M10-P02",
+      "route": "/erp/boarding/exceptions",
+      "title": "Boarding exceptions",
+      "icon": "scan-line",
+      "pattern": "workbench",
+      "read_permission": "boarding.m10-p02.read",
+      "candidate_roles": [
+        "DISPATCHER",
+        "BRANCH_MANAGER"
+      ],
+      "action_count": 4
+    },
+    {
+      "module_id": "M10",
+      "page_id": "M10-P03",
+      "route": "/erp/boarding/scans",
+      "title": "Scan history",
+      "icon": "scan-line",
+      "pattern": "registry",
+      "read_permission": "boarding.m10-p03.read",
+      "candidate_roles": [
+        "DISPATCHER",
+        "BRANCH_MANAGER"
+      ],
+      "action_count": 3
+    },
+    {
+      "module_id": "M11",
+      "page_id": "M11-P01",
+      "route": "/erp/manifests/manifests",
+      "title": "Manifest register",
+      "icon": "clipboard-list",
+      "pattern": "registry",
+      "read_permission": "manifests.m11-p01.read",
+      "candidate_roles": [
+        "DISPATCHER",
+        "CONDUCTOR",
+        "DRIVER",
+        "SAFETY_OFFICER"
+      ],
+      "action_count": 4
+    },
+    {
+      "module_id": "M11",
+      "page_id": "M11-P02",
+      "route": "/erp/manifests/manifests/:id",
+      "title": "Manifest detail",
+      "icon": "clipboard-list",
+      "pattern": "detail",
+      "read_permission": "manifests.m11-p02.read",
+      "candidate_roles": [
+        "DISPATCHER",
+        "CONDUCTOR",
+        "DRIVER"
+      ],
+      "action_count": 4
+    },
+    {
+      "module_id": "M11",
+      "page_id": "M11-P03",
+      "route": "/erp/manifests/reconciliation",
+      "title": "Stop and arrival reconciliation",
+      "icon": "clipboard-list",
+      "pattern": "workbench",
+      "read_permission": "manifests.m11-p03.read",
+      "candidate_roles": [
+        "DISPATCHER",
+        "CONDUCTOR",
+        "BRANCH_MANAGER"
+      ],
+      "action_count": 4
+    },
+    {
+      "module_id": "M12",
+      "page_id": "M12-P01",
+      "route": "/erp/customers/directory",
+      "title": "Customer directory",
+      "icon": "contact-round",
+      "pattern": "registry",
+      "read_permission": "customers.m12-p01.read",
+      "candidate_roles": [
+        "CASHIER",
+        "CUSTOMER_SUPPORT",
+        "BRANCH_MANAGER"
+      ],
+      "action_count": 4
+    },
+    {
+      "module_id": "M12",
+      "page_id": "M12-P02",
+      "route": "/erp/customers/customers/:id",
+      "title": "Customer dossier",
+      "icon": "contact-round",
+      "pattern": "detail",
+      "read_permission": "customers.m12-p02.read",
+      "candidate_roles": [
+        "CUSTOMER_SUPPORT",
+        "PRIVACY_OFFICER"
+      ],
+      "action_count": 4
+    },
+    {
+      "module_id": "M12",
+      "page_id": "M12-P03",
+      "route": "/erp/customers/my-profile",
+      "title": "My account",
+      "icon": "contact-round",
+      "pattern": "form",
+      "read_permission": "customers.m12-p03.read",
+      "candidate_roles": [
+        "CUSTOMER"
+      ],
+      "action_count": 5
+    },
+    {
+      "module_id": "M12",
+      "page_id": "M12-P04",
+      "route": "/erp/customers/privacy-requests",
+      "title": "Data rights and deduplication",
+      "icon": "contact-round",
+      "pattern": "workbench",
+      "read_permission": "customers.m12-p04.read",
+      "candidate_roles": [
+        "PRIVACY_OFFICER"
+      ],
+      "action_count": 5
+    },
+    {
+      "module_id": "M13",
+      "page_id": "M13-P01",
+      "route": "/erp/travel-cards/cards",
+      "title": "Card register",
+      "icon": "credit-card",
+      "pattern": "registry",
+      "read_permission": "travel-cards.m13-p01.read",
+      "candidate_roles": [
+        "CASHIER",
+        "CUSTOMER_SUPPORT",
+        "BRANCH_MANAGER"
+      ],
+      "action_count": 6
+    },
+    {
+      "module_id": "M13",
+      "page_id": "M13-P02",
+      "route": "/erp/travel-cards/pass-products",
+      "title": "Travel pass catalogue",
+      "icon": "credit-card",
+      "pattern": "registry",
+      "read_permission": "travel-cards.m13-p02.read",
+      "candidate_roles": [
+        "FINANCE_MANAGER",
+        "BRANCH_MANAGER"
+      ],
+      "action_count": 4
+    },
+    {
+      "module_id": "M13",
+      "page_id": "M13-P03",
+      "route": "/erp/travel-cards/my-pass",
+      "title": "Customer travel card",
+      "icon": "credit-card",
+      "pattern": "detail",
+      "read_permission": "travel-cards.m13-p03.read",
+      "candidate_roles": [
+        "CUSTOMER"
+      ],
+      "action_count": 4
+    },
+    {
+      "module_id": "M13",
+      "page_id": "M13-P04",
+      "route": "/erp/travel-cards/redemptions",
+      "title": "Pass redemption desk",
+      "icon": "credit-card",
+      "pattern": "workbench",
+      "read_permission": "travel-cards.m13-p04.read",
+      "candidate_roles": [
+        "CASHIER",
+        "BRANCH_MANAGER"
+      ],
+      "action_count": 4
+    },
+    {
+      "module_id": "M14",
+      "page_id": "M14-P01",
+      "route": "/erp/loyalty/programs",
+      "title": "Loyalty programme",
+      "icon": "award",
+      "pattern": "editor",
+      "read_permission": "loyalty.m14-p01.read",
+      "candidate_roles": [
+        "MARKETING_MANAGER",
+        "FINANCE_MANAGER"
+      ],
+      "action_count": 4
+    },
+    {
+      "module_id": "M14",
+      "page_id": "M14-P02",
+      "route": "/erp/loyalty/members",
+      "title": "Members and tiers",
+      "icon": "award",
+      "pattern": "registry",
+      "read_permission": "loyalty.m14-p02.read",
+      "candidate_roles": [
+        "CUSTOMER_SUPPORT",
+        "MARKETING_MANAGER"
+      ],
+      "action_count": 3
+    },
+    {
+      "module_id": "M14",
+      "page_id": "M14-P03",
+      "route": "/erp/loyalty/my-rewards",
+      "title": "My rewards",
+      "icon": "award",
+      "pattern": "detail",
+      "read_permission": "loyalty.m14-p03.read",
+      "candidate_roles": [
+        "CUSTOMER"
+      ],
+      "action_count": 3
+    },
+    {
+      "module_id": "M14",
+      "page_id": "M14-P04",
+      "route": "/erp/loyalty/adjustments",
+      "title": "Points adjustment queue",
+      "icon": "award",
+      "pattern": "workbench",
+      "read_permission": "loyalty.m14-p04.read",
+      "candidate_roles": [
+        "FINANCE_MANAGER",
+        "MARKETING_MANAGER"
+      ],
+      "action_count": 3
+    },
+    {
+      "module_id": "M15",
+      "page_id": "M15-P01",
+      "route": "/erp/corporate/accounts",
+      "title": "Corporate accounts",
+      "icon": "briefcase-business",
+      "pattern": "registry",
+      "read_permission": "corporate.m15-p01.read",
+      "candidate_roles": [
+        "CORPORATE_MANAGER",
+        "FINANCE_MANAGER"
+      ],
+      "action_count": 4
+    },
+    {
+      "module_id": "M15",
+      "page_id": "M15-P02",
+      "route": "/erp/corporate/contracts",
+      "title": "Contracts and travellers",
+      "icon": "briefcase-business",
+      "pattern": "editor",
+      "read_permission": "corporate.m15-p02.read",
+      "candidate_roles": [
+        "CORPORATE_MANAGER",
+        "FINANCE_MANAGER"
+      ],
+      "action_count": 3
+    },
+    {
+      "module_id": "M15",
+      "page_id": "M15-P03",
+      "route": "/erp/corporate/group-bookings",
+      "title": "Group bookings",
+      "icon": "briefcase-business",
+      "pattern": "workbench",
+      "read_permission": "corporate.m15-p03.read",
+      "candidate_roles": [
+        "CORPORATE_BOOKER",
+        "CASHIER",
+        "CORPORATE_MANAGER"
+      ],
+      "action_count": 4
+    },
+    {
+      "module_id": "M15",
+      "page_id": "M15-P04",
+      "route": "/erp/corporate/billing",
+      "title": "Corporate billing and statements",
+      "icon": "briefcase-business",
+      "pattern": "report",
+      "read_permission": "corporate.m15-p04.read",
+      "candidate_roles": [
+        "FINANCE_MANAGER",
+        "CORPORATE_MANAGER"
+      ],
+      "action_count": 4
+    },
+    {
+      "module_id": "M16",
+      "page_id": "M16-P01",
+      "route": "/erp/parcels/acceptance",
+      "title": "Parcel acceptance POS",
+      "icon": "package",
+      "pattern": "wizard",
+      "read_permission": "parcels.m16-p01.read",
+      "candidate_roles": [
+        "PARCEL_OFFICER"
+      ],
+      "action_count": 7
+    },
+    {
+      "module_id": "M16",
+      "page_id": "M16-P02",
+      "route": "/erp/parcels/shipments",
+      "title": "Parcel register",
+      "icon": "package",
+      "pattern": "registry",
+      "read_permission": "parcels.m16-p02.read",
+      "candidate_roles": [
+        "PARCEL_OFFICER",
+        "BRANCH_MANAGER",
+        "CUSTOMER_SUPPORT"
+      ],
+      "action_count": 4
+    },
+    {
+      "module_id": "M16",
+      "page_id": "M16-P03",
+      "route": "/erp/parcels/shipments/:id",
+      "title": "Parcel detail and custody",
+      "icon": "package",
+      "pattern": "detail",
+      "read_permission": "parcels.m16-p03.read",
+      "candidate_roles": [
+        "PARCEL_OFFICER",
+        "WAREHOUSE_OFFICER",
+        "CONDUCTOR"
+      ],
+      "action_count": 5
+    },
+    {
+      "module_id": "M16",
+      "page_id": "M16-P04",
+      "route": "/erp/parcels/tracking",
+      "title": "Customer parcel tracking",
+      "icon": "package",
+      "pattern": "search",
+      "read_permission": "parcels.m16-p04.read",
+      "candidate_roles": [
+        "CUSTOMER",
+        "CUSTOMER_SUPPORT"
+      ],
+      "action_count": 3
+    },
+    {
+      "module_id": "M16",
+      "page_id": "M16-P05",
+      "route": "/erp/parcels/claims",
+      "title": "Parcel claims and unclaimed goods",
+      "icon": "package",
+      "pattern": "workbench",
+      "read_permission": "parcels.m16-p05.read",
+      "candidate_roles": [
+        "CUSTOMER_SUPPORT",
+        "BRANCH_MANAGER",
+        "FINANCE_MANAGER"
+      ],
+      "action_count": 5
+    },
+    {
+      "module_id": "M17",
+      "page_id": "M17-P01",
+      "route": "/erp/cargo/consignments",
+      "title": "Freight orders",
+      "icon": "truck",
+      "pattern": "registry",
+      "read_permission": "cargo.m17-p01.read",
+      "candidate_roles": [
+        "CARGO_MANAGER",
+        "PARCEL_OFFICER"
+      ],
+      "action_count": 6
+    },
+    {
+      "module_id": "M17",
+      "page_id": "M17-P02",
+      "route": "/erp/cargo/load-plans",
+      "title": "Load planning",
+      "icon": "truck",
+      "pattern": "editor",
+      "read_permission": "cargo.m17-p02.read",
+      "candidate_roles": [
+        "CARGO_MANAGER",
+        "DISPATCHER",
+        "WAREHOUSE_OFFICER"
+      ],
+      "action_count": 4
+    },
+    {
+      "module_id": "M17",
+      "page_id": "M17-P03",
+      "route": "/erp/cargo/waybills",
+      "title": "Waybill and freight manifest",
+      "icon": "truck",
+      "pattern": "detail",
+      "read_permission": "cargo.m17-p03.read",
+      "candidate_roles": [
+        "CARGO_MANAGER",
+        "WAREHOUSE_OFFICER",
+        "DISPATCHER"
+      ],
+      "action_count": 4
+    },
+    {
+      "module_id": "M17",
+      "page_id": "M17-P04",
+      "route": "/erp/cargo/exceptions",
+      "title": "Freight exceptions",
+      "icon": "truck",
+      "pattern": "workbench",
+      "read_permission": "cargo.m17-p04.read",
+      "candidate_roles": [
+        "CARGO_MANAGER",
+        "BRANCH_MANAGER"
+      ],
+      "action_count": 4
+    },
+    {
+      "module_id": "M18",
+      "page_id": "M18-P01",
+      "route": "/erp/baggage/check-in",
+      "title": "Baggage check-in",
+      "icon": "luggage",
+      "pattern": "workbench",
+      "read_permission": "baggage.m18-p01.read",
+      "candidate_roles": [
+        "CONDUCTOR",
+        "PARCEL_OFFICER",
+        "CASHIER"
+      ],
+      "action_count": 5
+    },
+    {
+      "module_id": "M18",
+      "page_id": "M18-P02",
+      "route": "/erp/baggage/baggage-manifest",
+      "title": "Baggage manifest",
+      "icon": "luggage",
+      "pattern": "detail",
+      "read_permission": "baggage.m18-p02.read",
+      "candidate_roles": [
+        "CONDUCTOR",
+        "DISPATCHER"
+      ],
+      "action_count": 4
+    },
+    {
+      "module_id": "M18",
+      "page_id": "M18-P03",
+      "route": "/erp/baggage/lost-property",
+      "title": "Lost property and claims",
+      "icon": "luggage",
+      "pattern": "workbench",
+      "read_permission": "baggage.m18-p03.read",
+      "candidate_roles": [
+        "CUSTOMER_SUPPORT",
+        "PARCEL_OFFICER",
+        "BRANCH_MANAGER"
+      ],
+      "action_count": 4
+    },
+    {
+      "module_id": "M19",
+      "page_id": "M19-P01",
+      "route": "/erp/warehouses/locations",
+      "title": "Warehouse and bin registry",
+      "icon": "warehouse",
+      "pattern": "registry",
+      "read_permission": "warehouses.m19-p01.read",
+      "candidate_roles": [
+        "WAREHOUSE_OFFICER",
+        "BRANCH_MANAGER"
+      ],
+      "action_count": 4
+    },
+    {
+      "module_id": "M19",
+      "page_id": "M19-P02",
+      "route": "/erp/warehouses/receiving",
+      "title": "Inbound and putaway",
+      "icon": "warehouse",
+      "pattern": "workbench",
+      "read_permission": "warehouses.m19-p02.read",
+      "candidate_roles": [
+        "WAREHOUSE_OFFICER"
+      ],
+      "action_count": 4
+    },
+    {
+      "module_id": "M19",
+      "page_id": "M19-P03",
+      "route": "/erp/warehouses/transfers",
+      "title": "Internal transfer and staging",
+      "icon": "warehouse",
+      "pattern": "workbench",
+      "read_permission": "warehouses.m19-p03.read",
+      "candidate_roles": [
+        "WAREHOUSE_OFFICER",
+        "PARCEL_OFFICER"
+      ],
+      "action_count": 5
+    },
+    {
+      "module_id": "M19",
+      "page_id": "M19-P04",
+      "route": "/erp/warehouses/counts",
+      "title": "Inventory counts and discrepancies",
+      "icon": "warehouse",
+      "pattern": "workbench",
+      "read_permission": "warehouses.m19-p04.read",
+      "candidate_roles": [
+        "WAREHOUSE_OFFICER",
+        "BRANCH_MANAGER",
+        "AUDITOR"
+      ],
+      "action_count": 5
+    },
+    {
+      "module_id": "M20",
+      "page_id": "M20-P01",
+      "route": "/erp/delivery/requests",
+      "title": "Pickup/delivery requests",
+      "icon": "map-pin",
+      "pattern": "registry",
+      "read_permission": "delivery.m20-p01.read",
+      "candidate_roles": [
+        "PARCEL_OFFICER",
+        "CUSTOMER",
+        "CARGO_MANAGER"
+      ],
+      "action_count": 5
+    },
+    {
+      "module_id": "M20",
+      "page_id": "M20-P02",
+      "route": "/erp/delivery/dispatch",
+      "title": "Delivery dispatch board",
+      "icon": "map-pin",
+      "pattern": "workbench",
+      "read_permission": "delivery.m20-p02.read",
+      "candidate_roles": [
+        "CARGO_MANAGER",
+        "PARCEL_OFFICER"
+      ],
+      "action_count": 5
+    },
+    {
+      "module_id": "M20",
+      "page_id": "M20-P03",
+      "route": "/erp/delivery/my-jobs",
+      "title": "Delivery agent jobs",
+      "icon": "map-pin",
+      "pattern": "workbench",
+      "read_permission": "delivery.m20-p03.read",
+      "candidate_roles": [
+        "DELIVERY_AGENT"
+      ],
+      "action_count": 6
+    },
+    {
+      "module_id": "M20",
+      "page_id": "M20-P04",
+      "route": "/erp/delivery/proofs",
+      "title": "Proof and failed delivery",
+      "icon": "map-pin",
+      "pattern": "workbench",
+      "read_permission": "delivery.m20-p04.read",
+      "candidate_roles": [
+        "CARGO_MANAGER",
+        "CUSTOMER_SUPPORT"
+      ],
+      "action_count": 4
+    },
+    {
+      "module_id": "M21",
+      "page_id": "M21-P01",
+      "route": "/erp/tracking/live-map",
+      "title": "Fleet live map",
+      "icon": "satellite",
+      "pattern": "map",
+      "read_permission": "tracking.m21-p01.read",
+      "candidate_roles": [
+        "DISPATCHER",
+        "OPERATIONS_MANAGER",
+        "FLEET_MANAGER",
+        "SAFETY_OFFICER"
+      ],
+      "action_count": 4
+    },
+    {
+      "module_id": "M21",
+      "page_id": "M21-P02",
+      "route": "/erp/tracking/devices",
+      "title": "GPS device register",
+      "icon": "satellite",
+      "pattern": "registry",
+      "read_permission": "tracking.m21-p02.read",
+      "candidate_roles": [
+        "FLEET_MANAGER",
+        "HQ_ADMIN"
+      ],
+      "action_count": 5
+    },
+    {
+      "module_id": "M21",
+      "page_id": "M21-P03",
+      "route": "/erp/tracking/geofences",
+      "title": "Geofences and alert rules",
+      "icon": "satellite",
+      "pattern": "editor",
+      "read_permission": "tracking.m21-p03.read",
+      "candidate_roles": [
+        "FLEET_MANAGER",
+        "SAFETY_OFFICER"
+      ],
+      "action_count": 5
+    },
+    {
+      "module_id": "M21",
+      "page_id": "M21-P04",
+      "route": "/erp/tracking/history",
+      "title": "Journey playback and alerts",
+      "icon": "satellite",
+      "pattern": "workbench",
+      "read_permission": "tracking.m21-p04.read",
+      "candidate_roles": [
+        "DISPATCHER",
+        "SAFETY_OFFICER",
+        "FLEET_MANAGER"
+      ],
+      "action_count": 4
+    },
+    {
+      "module_id": "M22",
+      "page_id": "M22-P01",
+      "route": "/erp/dispatch/dispatch-board",
+      "title": "Dispatch board",
+      "icon": "clipboard-check",
+      "pattern": "workbench",
+      "read_permission": "dispatch.m22-p01.read",
+      "candidate_roles": [
+        "DISPATCHER",
+        "BRANCH_MANAGER"
+      ],
+      "action_count": 5
+    },
+    {
+      "module_id": "M22",
+      "page_id": "M22-P02",
+      "route": "/erp/dispatch/checklists",
+      "title": "Pre-departure checklist",
+      "icon": "clipboard-check",
+      "pattern": "form",
+      "read_permission": "dispatch.m22-p02.read",
+      "candidate_roles": [
+        "DISPATCHER",
+        "CONDUCTOR",
+        "SAFETY_OFFICER"
+      ],
+      "action_count": 5
+    },
+    {
+      "module_id": "M22",
+      "page_id": "M22-P03",
+      "route": "/erp/dispatch/releases",
+      "title": "Release and exceptions",
+      "icon": "clipboard-check",
+      "pattern": "workbench",
+      "read_permission": "dispatch.m22-p03.read",
+      "candidate_roles": [
+        "DISPATCHER",
+        "SAFETY_OFFICER",
+        "BRANCH_MANAGER"
+      ],
+      "action_count": 4
+    },
+    {
+      "module_id": "M23",
+      "page_id": "M23-P01",
+      "route": "/erp/drivers/crew",
+      "title": "Driver and crew registry",
+      "icon": "id-card",
+      "pattern": "registry",
+      "read_permission": "drivers.m23-p01.read",
+      "candidate_roles": [
+        "HR_MANAGER",
+        "SAFETY_OFFICER"
+      ],
+      "action_count": 4
+    },
+    {
+      "module_id": "M23",
+      "page_id": "M23-P02",
+      "route": "/erp/drivers/roster",
+      "title": "Crew roster and assignments",
+      "icon": "id-card",
+      "pattern": "calendar",
+      "read_permission": "drivers.m23-p02.read",
+      "candidate_roles": [
+        "DISPATCHER",
+        "OPERATIONS_MANAGER"
+      ],
+      "action_count": 5
+    },
+    {
+      "module_id": "M23",
+      "page_id": "M23-P03",
+      "route": "/erp/drivers/my-trips",
+      "title": "Crew self-service",
+      "icon": "id-card",
+      "pattern": "workbench",
+      "read_permission": "drivers.m23-p03.read",
+      "candidate_roles": [
+        "DRIVER",
+        "CONDUCTOR"
+      ],
+      "action_count": 4
+    },
+    {
+      "module_id": "M23",
+      "page_id": "M23-P04",
+      "route": "/erp/drivers/qualifications",
+      "title": "Qualification and rest compliance",
+      "icon": "id-card",
+      "pattern": "workbench",
+      "read_permission": "drivers.m23-p04.read",
+      "candidate_roles": [
+        "HR_MANAGER",
+        "SAFETY_OFFICER"
+      ],
+      "action_count": 4
+    },
+    {
+      "module_id": "M24",
+      "page_id": "M24-P01",
+      "route": "/erp/fuel/requests",
+      "title": "Fuel requests and authorizations",
+      "icon": "fuel",
+      "pattern": "workbench",
+      "read_permission": "fuel.m24-p01.read",
+      "candidate_roles": [
+        "DRIVER",
+        "FUEL_OFFICER",
+        "FLEET_MANAGER"
+      ],
+      "action_count": 4
+    },
+    {
+      "module_id": "M24",
+      "page_id": "M24-P02",
+      "route": "/erp/fuel/transactions",
+      "title": "Fuel transactions",
+      "icon": "fuel",
+      "pattern": "registry",
+      "read_permission": "fuel.m24-p02.read",
+      "candidate_roles": [
+        "FUEL_OFFICER",
+        "FINANCE_MANAGER"
+      ],
+      "action_count": 4
+    },
+    {
+      "module_id": "M24",
+      "page_id": "M24-P03",
+      "route": "/erp/fuel/tanks-cards",
+      "title": "Tank and fuel card control",
+      "icon": "fuel",
+      "pattern": "registry",
+      "read_permission": "fuel.m24-p03.read",
+      "candidate_roles": [
+        "FUEL_OFFICER",
+        "FLEET_MANAGER"
+      ],
+      "action_count": 5
+    },
+    {
+      "module_id": "M24",
+      "page_id": "M24-P04",
+      "route": "/erp/fuel/reconciliation",
+      "title": "Fuel reconciliation and exceptions",
+      "icon": "fuel",
+      "pattern": "workbench",
+      "read_permission": "fuel.m24-p04.read",
+      "candidate_roles": [
+        "FLEET_MANAGER",
+        "FINANCE_MANAGER"
+      ],
+      "action_count": 4
+    },
+    {
+      "module_id": "M25",
+      "page_id": "M25-P01",
+      "route": "/erp/maintenance/maintenance-board",
+      "title": "Maintenance dashboard",
+      "icon": "wrench",
+      "pattern": "workbench",
+      "read_permission": "maintenance.m25-p01.read",
+      "candidate_roles": [
+        "FLEET_MANAGER",
+        "MECHANIC"
+      ],
+      "action_count": 4
+    },
+    {
+      "module_id": "M25",
+      "page_id": "M25-P02",
+      "route": "/erp/maintenance/plans",
+      "title": "Maintenance plans",
+      "icon": "wrench",
+      "pattern": "editor",
+      "read_permission": "maintenance.m25-p02.read",
+      "candidate_roles": [
+        "FLEET_MANAGER",
+        "SAFETY_OFFICER"
+      ],
+      "action_count": 4
+    },
+    {
+      "module_id": "M25",
+      "page_id": "M25-P03",
+      "route": "/erp/maintenance/faults",
+      "title": "Fault and breakdown reports",
+      "icon": "wrench",
+      "pattern": "workbench",
+      "read_permission": "maintenance.m25-p03.read",
+      "candidate_roles": [
+        "DRIVER",
+        "MECHANIC",
+        "FLEET_MANAGER",
+        "SAFETY_OFFICER"
+      ],
+      "action_count": 5
+    },
+    {
+      "module_id": "M25",
+      "page_id": "M25-P04",
+      "route": "/erp/maintenance/release",
+      "title": "Maintenance verification and release",
+      "icon": "wrench",
+      "pattern": "detail",
+      "read_permission": "maintenance.m25-p04.read",
+      "candidate_roles": [
+        "FLEET_MANAGER",
+        "SAFETY_OFFICER"
+      ],
+      "action_count": 3
+    },
+    {
+      "module_id": "M26",
+      "page_id": "M26-P01",
+      "route": "/erp/workshop/work-orders",
+      "title": "Workshop job board",
+      "icon": "hammer",
+      "pattern": "workbench",
+      "read_permission": "workshop.m26-p01.read",
+      "candidate_roles": [
+        "WORKSHOP_MANAGER",
+        "MECHANIC",
+        "FLEET_MANAGER"
+      ],
+      "action_count": 7
+    },
+    {
+      "module_id": "M26",
+      "page_id": "M26-P02",
+      "route": "/erp/workshop/work-orders/:id",
+      "title": "Job card",
+      "icon": "hammer",
+      "pattern": "detail",
+      "read_permission": "workshop.m26-p02.read",
+      "candidate_roles": [
+        "MECHANIC",
+        "WORKSHOP_MANAGER"
+      ],
+      "action_count": 5
+    },
+    {
+      "module_id": "M26",
+      "page_id": "M26-P03",
+      "route": "/erp/workshop/external-repairs",
+      "title": "External repair and warranties",
+      "icon": "hammer",
+      "pattern": "registry",
+      "read_permission": "workshop.m26-p03.read",
+      "candidate_roles": [
+        "WORKSHOP_MANAGER",
+        "PROCUREMENT_OFFICER",
+        "FINANCE_MANAGER"
+      ],
+      "action_count": 4
+    },
+    {
+      "module_id": "M27",
+      "page_id": "M27-P01",
+      "route": "/erp/inventory/items",
+      "title": "Item and tyre catalogue",
+      "icon": "boxes",
+      "pattern": "registry",
+      "read_permission": "inventory.m27-p01.read",
+      "candidate_roles": [
+        "STOCK_OFFICER",
+        "FINANCE_MANAGER"
+      ],
+      "action_count": 4
+    },
+    {
+      "module_id": "M27",
+      "page_id": "M27-P02",
+      "route": "/erp/inventory/stock",
+      "title": "Stock balance and movement",
+      "icon": "boxes",
+      "pattern": "workbench",
+      "read_permission": "inventory.m27-p02.read",
+      "candidate_roles": [
+        "STOCK_OFFICER"
+      ],
+      "action_count": 6
+    },
+    {
+      "module_id": "M27",
+      "page_id": "M27-P03",
+      "route": "/erp/inventory/tyres",
+      "title": "Tyre lifecycle",
+      "icon": "boxes",
+      "pattern": "registry",
+      "read_permission": "inventory.m27-p03.read",
+      "candidate_roles": [
+        "STOCK_OFFICER",
+        "WORKSHOP_MANAGER"
+      ],
+      "action_count": 6
+    },
+    {
+      "module_id": "M27",
+      "page_id": "M27-P04",
+      "route": "/erp/inventory/counts",
+      "title": "Cycle count and adjustment",
+      "icon": "boxes",
+      "pattern": "workbench",
+      "read_permission": "inventory.m27-p04.read",
+      "candidate_roles": [
+        "STOCK_OFFICER",
+        "FINANCE_MANAGER",
+        "AUDITOR"
+      ],
+      "action_count": 4
+    },
+    {
+      "module_id": "M28",
+      "page_id": "M28-P01",
+      "route": "/erp/procurement/suppliers",
+      "title": "Supplier register",
+      "icon": "shopping-cart",
+      "pattern": "registry",
+      "read_permission": "procurement.m28-p01.read",
+      "candidate_roles": [
+        "PROCUREMENT_OFFICER",
+        "FINANCE_MANAGER"
+      ],
+      "action_count": 5
+    },
+    {
+      "module_id": "M28",
+      "page_id": "M28-P02",
+      "route": "/erp/procurement/requisitions",
+      "title": "Purchase requisitions",
+      "icon": "shopping-cart",
+      "pattern": "workbench",
+      "read_permission": "procurement.m28-p02.read",
+      "candidate_roles": [
+        "PROCUREMENT_OFFICER",
+        "BRANCH_MANAGER",
+        "FINANCE_MANAGER"
+      ],
+      "action_count": 4
+    },
+    {
+      "module_id": "M28",
+      "page_id": "M28-P03",
+      "route": "/erp/procurement/orders",
+      "title": "RFQ and purchase orders",
+      "icon": "shopping-cart",
+      "pattern": "workbench",
+      "read_permission": "procurement.m28-p03.read",
+      "candidate_roles": [
+        "PROCUREMENT_OFFICER",
+        "FINANCE_MANAGER",
+        "HQ_EXEC"
+      ],
+      "action_count": 7
+    },
+    {
+      "module_id": "M28",
+      "page_id": "M28-P04",
+      "route": "/erp/procurement/receipts",
+      "title": "Goods/service receipt and matching",
+      "icon": "shopping-cart",
+      "pattern": "workbench",
+      "read_permission": "procurement.m28-p04.read",
+      "candidate_roles": [
+        "STOCK_OFFICER",
+        "PROCUREMENT_OFFICER",
+        "FINANCE_MANAGER"
+      ],
+      "action_count": 6
+    },
+    {
+      "module_id": "M29",
+      "page_id": "M29-P01",
+      "route": "/erp/hr/employees",
+      "title": "Employee directory",
+      "icon": "users-round",
+      "pattern": "registry",
+      "read_permission": "hr.m29-p01.read",
+      "candidate_roles": [
+        "HR_MANAGER"
+      ],
+      "action_count": 5
+    },
+    {
+      "module_id": "M29",
+      "page_id": "M29-P02",
+      "route": "/erp/hr/employees/:id",
+      "title": "Employee dossier",
+      "icon": "users-round",
+      "pattern": "detail",
+      "read_permission": "hr.m29-p02.read",
+      "candidate_roles": [
+        "HR_MANAGER",
+        "EMPLOYEE"
+      ],
+      "action_count": 4
+    },
+    {
+      "module_id": "M29",
+      "page_id": "M29-P03",
+      "route": "/erp/hr/organization",
+      "title": "Departments, positions and hierarchy",
+      "icon": "users-round",
+      "pattern": "editor",
+      "read_permission": "hr.m29-p03.read",
+      "candidate_roles": [
+        "HR_MANAGER",
+        "HQ_ADMIN"
+      ],
+      "action_count": 4
+    },
+    {
+      "module_id": "M29",
+      "page_id": "M29-P04",
+      "route": "/erp/hr/leave",
+      "title": "Leave and HR requests",
+      "icon": "users-round",
+      "pattern": "workbench",
+      "read_permission": "hr.m29-p04.read",
+      "candidate_roles": [
+        "EMPLOYEE",
+        "BRANCH_MANAGER",
+        "HR_MANAGER"
+      ],
+      "action_count": 4
+    },
+    {
+      "module_id": "M29",
+      "page_id": "M29-P05",
+      "route": "/erp/hr/offboarding",
+      "title": "Onboarding and offboarding",
+      "icon": "users-round",
+      "pattern": "workbench",
+      "read_permission": "hr.m29-p05.read",
+      "candidate_roles": [
+        "HR_MANAGER",
+        "HQ_ADMIN",
+        "BRANCH_MANAGER"
+      ],
+      "action_count": 4
+    },
+    {
+      "module_id": "M30",
+      "page_id": "M30-P01",
+      "route": "/erp/attendance/shift-roster",
+      "title": "Shift roster",
+      "icon": "clock",
+      "pattern": "calendar",
+      "read_permission": "attendance.m30-p01.read",
+      "candidate_roles": [
+        "HR_MANAGER",
+        "BRANCH_MANAGER"
+      ],
+      "action_count": 4
+    },
+    {
+      "module_id": "M30",
+      "page_id": "M30-P02",
+      "route": "/erp/attendance/clock",
+      "title": "Clock-in and out",
+      "icon": "clock",
+      "pattern": "workbench",
+      "read_permission": "attendance.m30-p02.read",
+      "candidate_roles": [
+        "EMPLOYEE"
+      ],
+      "action_count": 3
+    },
+    {
+      "module_id": "M30",
+      "page_id": "M30-P03",
+      "route": "/erp/attendance/timesheets",
+      "title": "Timesheet approvals",
+      "icon": "clock",
+      "pattern": "workbench",
+      "read_permission": "attendance.m30-p03.read",
+      "candidate_roles": [
+        "BRANCH_MANAGER",
+        "HR_MANAGER",
+        "PAYROLL_OFFICER"
+      ],
+      "action_count": 5
+    },
+    {
+      "module_id": "M31",
+      "page_id": "M31-P01",
+      "route": "/erp/payroll/pay-profiles",
+      "title": "Compensation and payroll rules",
+      "icon": "wallet",
+      "pattern": "editor",
+      "read_permission": "payroll.m31-p01.read",
+      "candidate_roles": [
+        "PAYROLL_OFFICER",
+        "HR_MANAGER",
+        "FINANCE_MANAGER"
+      ],
+      "action_count": 5
+    },
+    {
+      "module_id": "M31",
+      "page_id": "M31-P02",
+      "route": "/erp/payroll/runs",
+      "title": "Payroll runs",
+      "icon": "wallet",
+      "pattern": "workbench",
+      "read_permission": "payroll.m31-p02.read",
+      "candidate_roles": [
+        "PAYROLL_OFFICER",
+        "FINANCE_MANAGER",
+        "HQ_EXEC"
+      ],
+      "action_count": 7
+    },
+    {
+      "module_id": "M31",
+      "page_id": "M31-P03",
+      "route": "/erp/payroll/payslips",
+      "title": "Payslip and self-service",
+      "icon": "wallet",
+      "pattern": "detail",
+      "read_permission": "payroll.m31-p03.read",
+      "candidate_roles": [
+        "EMPLOYEE",
+        "PAYROLL_OFFICER"
+      ],
+      "action_count": 3
+    },
+    {
+      "module_id": "M31",
+      "page_id": "M31-P04",
+      "route": "/erp/payroll/payments",
+      "title": "Payroll disbursement and filings",
+      "icon": "wallet",
+      "pattern": "workbench",
+      "read_permission": "payroll.m31-p04.read",
+      "candidate_roles": [
+        "PAYROLL_OFFICER",
+        "FINANCE_MANAGER"
+      ],
+      "action_count": 4
+    },
+    {
+      "module_id": "M32",
+      "page_id": "M32-P01",
+      "route": "/erp/accounting/chart",
+      "title": "Chart of accounts and dimensions",
+      "icon": "calculator",
+      "pattern": "registry",
+      "read_permission": "accounting.m32-p01.read",
+      "candidate_roles": [
+        "ACCOUNTANT",
+        "FINANCE_MANAGER"
+      ],
+      "action_count": 5
+    },
+    {
+      "module_id": "M32",
+      "page_id": "M32-P02",
+      "route": "/erp/accounting/journals",
+      "title": "Journal register and posting",
+      "icon": "calculator",
+      "pattern": "workbench",
+      "read_permission": "accounting.m32-p02.read",
+      "candidate_roles": [
+        "ACCOUNTANT",
+        "FINANCE_MANAGER"
+      ],
+      "action_count": 6
+    },
+    {
+      "module_id": "M32",
+      "page_id": "M32-P03",
+      "route": "/erp/accounting/receivables-payables",
+      "title": "AR/AP subledgers",
+      "icon": "calculator",
+      "pattern": "workbench",
+      "read_permission": "accounting.m32-p03.read",
+      "candidate_roles": [
+        "ACCOUNTANT",
+        "FINANCE_MANAGER"
+      ],
+      "action_count": 4
+    },
+    {
+      "module_id": "M32",
+      "page_id": "M32-P04",
+      "route": "/erp/accounting/periods",
+      "title": "Fiscal periods and close",
+      "icon": "calculator",
+      "pattern": "workbench",
+      "read_permission": "accounting.m32-p04.read",
+      "candidate_roles": [
+        "FINANCE_MANAGER"
+      ],
+      "action_count": 5
+    },
+    {
+      "module_id": "M32",
+      "page_id": "M32-P05",
+      "route": "/erp/accounting/statements",
+      "title": "Financial statements",
+      "icon": "calculator",
+      "pattern": "report",
+      "read_permission": "accounting.m32-p05.read",
+      "candidate_roles": [
+        "ACCOUNTANT",
+        "FINANCE_MANAGER",
+        "HQ_EXEC",
+        "AUDITOR"
+      ],
+      "action_count": 6
+    },
+    {
+      "module_id": "M33",
+      "page_id": "M33-P01",
+      "route": "/erp/cash/shifts",
+      "title": "Cashier shift workbench",
+      "icon": "banknote",
+      "pattern": "workbench",
+      "read_permission": "cash.m33-p01.read",
+      "candidate_roles": [
+        "CASHIER",
+        "PARCEL_OFFICER",
+        "BRANCH_MANAGER"
+      ],
+      "action_count": 4
+    },
+    {
+      "module_id": "M33",
+      "page_id": "M33-P02",
+      "route": "/erp/cash/movements",
+      "title": "Cash movements",
+      "icon": "banknote",
+      "pattern": "registry",
+      "read_permission": "cash.m33-p02.read",
+      "candidate_roles": [
+        "CASHIER",
+        "PARCEL_OFFICER",
+        "BRANCH_MANAGER"
+      ],
+      "action_count": 3
+    },
+    {
+      "module_id": "M33",
+      "page_id": "M33-P03",
+      "route": "/erp/cash/closing",
+      "title": "Blind cash count and reconciliation",
+      "icon": "banknote",
+      "pattern": "workbench",
+      "read_permission": "cash.m33-p03.read",
+      "candidate_roles": [
+        "CASHIER",
+        "BRANCH_MANAGER",
+        "FINANCE_MANAGER"
+      ],
+      "action_count": 5
+    },
+    {
+      "module_id": "M33",
+      "page_id": "M33-P04",
+      "route": "/erp/cash/remittances",
+      "title": "Cash remittance and deposit",
+      "icon": "banknote",
+      "pattern": "workbench",
+      "read_permission": "cash.m33-p04.read",
+      "candidate_roles": [
+        "BRANCH_MANAGER",
+        "ACCOUNTANT",
+        "FINANCE_MANAGER"
+      ],
+      "action_count": 5
+    },
+    {
+      "module_id": "M34",
+      "page_id": "M34-P01",
+      "route": "/erp/treasury/accounts",
+      "title": "Bank and settlement accounts",
+      "icon": "landmark",
+      "pattern": "registry",
+      "read_permission": "treasury.m34-p01.read",
+      "candidate_roles": [
+        "FINANCE_MANAGER"
+      ],
+      "action_count": 4
+    },
+    {
+      "module_id": "M34",
+      "page_id": "M34-P02",
+      "route": "/erp/treasury/payment-batches",
+      "title": "Disbursement batches",
+      "icon": "landmark",
+      "pattern": "workbench",
+      "read_permission": "treasury.m34-p02.read",
+      "candidate_roles": [
+        "ACCOUNTANT",
+        "FINANCE_MANAGER",
+        "HQ_EXEC"
+      ],
+      "action_count": 6
+    },
+    {
+      "module_id": "M34",
+      "page_id": "M34-P03",
+      "route": "/erp/treasury/statements",
+      "title": "Statement import",
+      "icon": "landmark",
+      "pattern": "workbench",
+      "read_permission": "treasury.m34-p03.read",
+      "candidate_roles": [
+        "ACCOUNTANT",
+        "FINANCE_MANAGER"
+      ],
+      "action_count": 5
+    },
+    {
+      "module_id": "M34",
+      "page_id": "M34-P04",
+      "route": "/erp/treasury/reconciliation",
+      "title": "Bank and provider reconciliation",
+      "icon": "landmark",
+      "pattern": "workbench",
+      "read_permission": "treasury.m34-p04.read",
+      "candidate_roles": [
+        "ACCOUNTANT",
+        "FINANCE_MANAGER"
+      ],
+      "action_count": 5
+    },
+    {
+      "module_id": "M34",
+      "page_id": "M34-P05",
+      "route": "/erp/treasury/forecast",
+      "title": "Cash position and forecast",
+      "icon": "landmark",
+      "pattern": "report",
+      "read_permission": "treasury.m34-p05.read",
+      "candidate_roles": [
+        "FINANCE_MANAGER",
+        "HQ_EXEC"
+      ],
+      "action_count": 3
+    },
+    {
+      "module_id": "M35",
+      "page_id": "M35-P01",
+      "route": "/erp/expenses/claims",
+      "title": "Expense claims",
+      "icon": "receipt-text",
+      "pattern": "workbench",
+      "read_permission": "expenses.m35-p01.read",
+      "candidate_roles": [
+        "EMPLOYEE",
+        "DRIVER",
+        "BRANCH_MANAGER"
+      ],
+      "action_count": 4
+    },
+    {
+      "module_id": "M35",
+      "page_id": "M35-P02",
+      "route": "/erp/expenses/advances",
+      "title": "Trip advances and petty cash",
+      "icon": "receipt-text",
+      "pattern": "workbench",
+      "read_permission": "expenses.m35-p02.read",
+      "candidate_roles": [
+        "DRIVER",
+        "BRANCH_MANAGER",
+        "FINANCE_MANAGER"
+      ],
+      "action_count": 5
+    },
+    {
+      "module_id": "M35",
+      "page_id": "M35-P03",
+      "route": "/erp/expenses/approvals",
+      "title": "Expense review and reimbursement",
+      "icon": "receipt-text",
+      "pattern": "workbench",
+      "read_permission": "expenses.m35-p03.read",
+      "candidate_roles": [
+        "FINANCE_MANAGER",
+        "ACCOUNTANT",
+        "BRANCH_MANAGER"
+      ],
+      "action_count": 5
+    },
+    {
+      "module_id": "M36",
+      "page_id": "M36-P01",
+      "route": "/erp/budgets/budgets",
+      "title": "Budget versions",
+      "icon": "chart-pie",
+      "pattern": "editor",
+      "read_permission": "budgets.m36-p01.read",
+      "candidate_roles": [
+        "FINANCE_MANAGER",
+        "HQ_EXEC"
+      ],
+      "action_count": 5
+    },
+    {
+      "module_id": "M36",
+      "page_id": "M36-P02",
+      "route": "/erp/budgets/commitments",
+      "title": "Commitment control",
+      "icon": "chart-pie",
+      "pattern": "workbench",
+      "read_permission": "budgets.m36-p02.read",
+      "candidate_roles": [
+        "FINANCE_MANAGER",
+        "BRANCH_MANAGER"
+      ],
+      "action_count": 4
+    },
+    {
+      "module_id": "M36",
+      "page_id": "M36-P03",
+      "route": "/erp/budgets/variances",
+      "title": "Budget variance and revisions",
+      "icon": "chart-pie",
+      "pattern": "report",
+      "read_permission": "budgets.m36-p03.read",
+      "candidate_roles": [
+        "FINANCE_MANAGER",
+        "HQ_EXEC",
+        "BRANCH_MANAGER"
+      ],
+      "action_count": 4
+    },
+    {
+      "module_id": "M37",
+      "page_id": "M37-P01",
+      "route": "/erp/assets/assets",
+      "title": "Asset register",
+      "icon": "building",
+      "pattern": "registry",
+      "read_permission": "assets.m37-p01.read",
+      "candidate_roles": [
+        "ACCOUNTANT",
+        "FINANCE_MANAGER",
+        "FLEET_MANAGER"
+      ],
+      "action_count": 6
+    },
+    {
+      "module_id": "M37",
+      "page_id": "M37-P02",
+      "route": "/erp/assets/depreciation",
+      "title": "Depreciation runs",
+      "icon": "building",
+      "pattern": "workbench",
+      "read_permission": "assets.m37-p02.read",
+      "candidate_roles": [
+        "ACCOUNTANT",
+        "FINANCE_MANAGER"
+      ],
+      "action_count": 5
+    },
+    {
+      "module_id": "M37",
+      "page_id": "M37-P03",
+      "route": "/erp/assets/verification",
+      "title": "Asset verification and disposal",
+      "icon": "building",
+      "pattern": "workbench",
+      "read_permission": "assets.m37-p03.read",
+      "candidate_roles": [
+        "BRANCH_MANAGER",
+        "ACCOUNTANT",
+        "FINANCE_MANAGER",
+        "AUDITOR"
+      ],
+      "action_count": 5
+    },
+    {
+      "module_id": "M38",
+      "page_id": "M38-P01",
+      "route": "/erp/insurance/policies",
+      "title": "Insurance policy register",
+      "icon": "shield-check",
+      "pattern": "registry",
+      "read_permission": "insurance.m38-p01.read",
+      "candidate_roles": [
+        "CLAIMS_OFFICER",
+        "FLEET_MANAGER",
+        "FINANCE_MANAGER"
+      ],
+      "action_count": 5
+    },
+    {
+      "module_id": "M38",
+      "page_id": "M38-P02",
+      "route": "/erp/insurance/coverage",
+      "title": "Coverage and renewal desk",
+      "icon": "shield-check",
+      "pattern": "workbench",
+      "read_permission": "insurance.m38-p02.read",
+      "candidate_roles": [
+        "FLEET_MANAGER",
+        "SAFETY_OFFICER"
+      ],
+      "action_count": 3
+    },
+    {
+      "module_id": "M38",
+      "page_id": "M38-P03",
+      "route": "/erp/insurance/claims",
+      "title": "Insurance claims",
+      "icon": "shield-check",
+      "pattern": "workbench",
+      "read_permission": "insurance.m38-p03.read",
+      "candidate_roles": [
+        "CLAIMS_OFFICER",
+        "FINANCE_MANAGER",
+        "SAFETY_OFFICER"
+      ],
+      "action_count": 6
+    },
+    {
+      "module_id": "M39",
+      "page_id": "M39-P01",
+      "route": "/erp/safety/incidents",
+      "title": "Incident register",
+      "icon": "siren",
+      "pattern": "registry",
+      "read_permission": "safety.m39-p01.read",
+      "candidate_roles": [
+        "DRIVER",
+        "CONDUCTOR",
+        "SAFETY_OFFICER",
+        "DISPATCHER"
+      ],
+      "action_count": 4
+    },
+    {
+      "module_id": "M39",
+      "page_id": "M39-P02",
+      "route": "/erp/safety/incidents/:id",
+      "title": "Emergency response workbench",
+      "icon": "siren",
+      "pattern": "detail",
+      "read_permission": "safety.m39-p02.read",
+      "candidate_roles": [
+        "SAFETY_OFFICER",
+        "DISPATCHER",
+        "BRANCH_MANAGER"
+      ],
+      "action_count": 5
+    },
+    {
+      "module_id": "M39",
+      "page_id": "M39-P03",
+      "route": "/erp/safety/audits",
+      "title": "Safety inspection and corrective actions",
+      "icon": "siren",
+      "pattern": "workbench",
+      "read_permission": "safety.m39-p03.read",
+      "candidate_roles": [
+        "SAFETY_OFFICER",
+        "FLEET_MANAGER"
+      ],
+      "action_count": 5
+    },
+    {
+      "module_id": "M40",
+      "page_id": "M40-P01",
+      "route": "/erp/compliance/obligations",
+      "title": "Obligation and legal register",
+      "icon": "file-check",
+      "pattern": "registry",
+      "read_permission": "compliance.m40-p01.read",
+      "candidate_roles": [
+        "COMPLIANCE_OFFICER"
+      ],
+      "action_count": 4
+    },
+    {
+      "module_id": "M40",
+      "page_id": "M40-P02",
+      "route": "/erp/compliance/permits",
+      "title": "Permits and operating licences",
+      "icon": "file-check",
+      "pattern": "workbench",
+      "read_permission": "compliance.m40-p02.read",
+      "candidate_roles": [
+        "COMPLIANCE_OFFICER",
+        "SAFETY_OFFICER"
+      ],
+      "action_count": 5
+    },
+    {
+      "module_id": "M40",
+      "page_id": "M40-P03",
+      "route": "/erp/compliance/policy-packs",
+      "title": "Versioned policy configuration",
+      "icon": "file-check",
+      "pattern": "editor",
+      "read_permission": "compliance.m40-p03.read",
+      "candidate_roles": [
+        "COMPLIANCE_OFFICER",
+        "FINANCE_MANAGER",
+        "HR_MANAGER",
+        "SAFETY_OFFICER"
+      ],
+      "action_count": 6
+    },
+    {
+      "module_id": "M40",
+      "page_id": "M40-P04",
+      "route": "/erp/compliance/filings",
+      "title": "Reporting calendar and evidence",
+      "icon": "file-check",
+      "pattern": "workbench",
+      "read_permission": "compliance.m40-p04.read",
+      "candidate_roles": [
+        "COMPLIANCE_OFFICER",
+        "FINANCE_MANAGER"
+      ],
+      "action_count": 5
+    },
+    {
+      "module_id": "M41",
+      "page_id": "M41-P01",
+      "route": "/erp/support/cases",
+      "title": "Support inbox",
+      "icon": "headset",
+      "pattern": "workbench",
+      "read_permission": "support.m41-p01.read",
+      "candidate_roles": [
+        "CUSTOMER_SUPPORT",
+        "BRANCH_MANAGER"
+      ],
+      "action_count": 5
+    },
+    {
+      "module_id": "M41",
+      "page_id": "M41-P02",
+      "route": "/erp/support/cases/:id",
+      "title": "Case detail",
+      "icon": "headset",
+      "pattern": "detail",
+      "read_permission": "support.m41-p02.read",
+      "candidate_roles": [
+        "CUSTOMER_SUPPORT",
+        "BRANCH_MANAGER",
+        "FINANCE_MANAGER"
+      ],
+      "action_count": 5
+    },
+    {
+      "module_id": "M41",
+      "page_id": "M41-P03",
+      "route": "/erp/support/my-requests",
+      "title": "Customer help centre",
+      "icon": "headset",
+      "pattern": "workbench",
+      "read_permission": "support.m41-p03.read",
+      "candidate_roles": [
+        "CUSTOMER"
+      ],
+      "action_count": 5
+    },
+    {
+      "module_id": "M41",
+      "page_id": "M41-P04",
+      "route": "/erp/support/knowledge",
+      "title": "Knowledge base and templates",
+      "icon": "headset",
+      "pattern": "editor",
+      "read_permission": "support.m41-p04.read",
+      "candidate_roles": [
+        "CUSTOMER_SUPPORT",
+        "BRANCH_MANAGER"
+      ],
+      "action_count": 4
+    },
+    {
+      "module_id": "M42",
+      "page_id": "M42-P01",
+      "route": "/erp/marketing/campaigns",
+      "title": "Campaign manager",
+      "icon": "megaphone",
+      "pattern": "editor",
+      "read_permission": "marketing.m42-p01.read",
+      "candidate_roles": [
+        "MARKETING_MANAGER"
+      ],
+      "action_count": 6
+    },
+    {
+      "module_id": "M42",
+      "page_id": "M42-P02",
+      "route": "/erp/marketing/vouchers",
+      "title": "Voucher management",
+      "icon": "megaphone",
+      "pattern": "workbench",
+      "read_permission": "marketing.m42-p02.read",
+      "candidate_roles": [
+        "MARKETING_MANAGER",
+        "FINANCE_MANAGER"
+      ],
+      "action_count": 5
+    },
+    {
+      "module_id": "M42",
+      "page_id": "M42-P03",
+      "route": "/erp/marketing/templates",
+      "title": "Announcements and message templates",
+      "icon": "megaphone",
+      "pattern": "editor",
+      "read_permission": "marketing.m42-p03.read",
+      "candidate_roles": [
+        "MARKETING_MANAGER",
+        "CUSTOMER_SUPPORT"
+      ],
+      "action_count": 4
+    },
+    {
+      "module_id": "M42",
+      "page_id": "M42-P04",
+      "route": "/erp/marketing/analytics",
+      "title": "Campaign analytics",
+      "icon": "megaphone",
+      "pattern": "report",
+      "read_permission": "marketing.m42-p04.read",
+      "candidate_roles": [
+        "MARKETING_MANAGER",
+        "HQ_EXEC"
+      ],
+      "action_count": 3
+    },
+    {
+      "module_id": "M43",
+      "page_id": "M43-P01",
+      "route": "/erp/documents/library",
+      "title": "Document library",
+      "icon": "folder-open",
+      "pattern": "registry",
+      "read_permission": "documents.m43-p01.read",
+      "candidate_roles": [
+        "HQ_ADMIN",
+        "COMPLIANCE_OFFICER",
+        "HR_MANAGER",
+        "FINANCE_MANAGER",
+        "BRANCH_MANAGER"
+      ],
+      "action_count": 5
+    },
+    {
+      "module_id": "M43",
+      "page_id": "M43-P02",
+      "route": "/erp/documents/documents/:id",
+      "title": "Document detail",
+      "icon": "folder-open",
+      "pattern": "detail",
+      "read_permission": "documents.m43-p02.read",
+      "candidate_roles": [
+        "HQ_ADMIN",
+        "COMPLIANCE_OFFICER",
+        "HR_MANAGER",
+        "FINANCE_MANAGER"
+      ],
+      "action_count": 4
+    },
+    {
+      "module_id": "M43",
+      "page_id": "M43-P03",
+      "route": "/erp/documents/retention",
+      "title": "Retention and legal hold",
+      "icon": "folder-open",
+      "pattern": "workbench",
+      "read_permission": "documents.m43-p03.read",
+      "candidate_roles": [
+        "COMPLIANCE_OFFICER",
+        "PRIVACY_OFFICER"
+      ],
+      "action_count": 4
+    },
+    {
+      "module_id": "M44",
+      "page_id": "M44-P01",
+      "route": "/erp/analytics/catalogue",
+      "title": "Report catalogue",
+      "icon": "chart-no-axes-combined",
+      "pattern": "registry",
+      "read_permission": "analytics.m44-p01.read",
+      "candidate_roles": [
+        "REPORT_ANALYST",
+        "HQ_EXEC",
+        "FINANCE_MANAGER",
+        "OPERATIONS_MANAGER",
+        "BRANCH_MANAGER",
+        "AUDITOR"
+      ],
+      "action_count": 4
+    },
+    {
+      "module_id": "M44",
+      "page_id": "M44-P02",
+      "route": "/erp/analytics/explorer",
+      "title": "Report explorer",
+      "icon": "chart-no-axes-combined",
+      "pattern": "report",
+      "read_permission": "analytics.m44-p02.read",
+      "candidate_roles": [
+        "REPORT_ANALYST",
+        "FINANCE_MANAGER",
+        "OPERATIONS_MANAGER",
+        "BRANCH_MANAGER",
+        "AUDITOR"
+      ],
+      "action_count": 5
+    },
+    {
+      "module_id": "M44",
+      "page_id": "M44-P03",
+      "route": "/erp/analytics/definitions",
+      "title": "Metric and data quality register",
+      "icon": "chart-no-axes-combined",
+      "pattern": "editor",
+      "read_permission": "analytics.m44-p03.read",
+      "candidate_roles": [
+        "REPORT_ANALYST",
+        "FINANCE_MANAGER"
+      ],
+      "action_count": 5
+    },
+    {
+      "module_id": "M44",
+      "page_id": "M44-P04",
+      "route": "/erp/analytics/exports",
+      "title": "Scheduled export and audit",
+      "icon": "chart-no-axes-combined",
+      "pattern": "workbench",
+      "read_permission": "analytics.m44-p04.read",
+      "candidate_roles": [
+        "REPORT_ANALYST",
+        "FINANCE_MANAGER",
+        "AUDITOR"
+      ],
+      "action_count": 4
+    },
+    {
+      "module_id": "M45",
+      "page_id": "M45-P01",
+      "route": "/erp/administration/users",
+      "title": "Users and access",
+      "icon": "settings",
+      "pattern": "workbench",
+      "read_permission": "administration.m45-p01.read",
+      "candidate_roles": [
+        "HQ_ADMIN",
+        "SECURITY_ADMIN"
+      ],
+      "action_count": 6
+    },
+    {
+      "module_id": "M45",
+      "page_id": "M45-P02",
+      "route": "/erp/administration/roles",
+      "title": "Roles and permissions",
+      "icon": "settings",
+      "pattern": "editor",
+      "read_permission": "administration.m45-p02.read",
+      "candidate_roles": [
+        "SECURITY_ADMIN",
+        "HQ_ADMIN"
+      ],
+      "action_count": 5
+    },
+    {
+      "module_id": "M45",
+      "page_id": "M45-P03",
+      "route": "/erp/administration/devices",
+      "title": "Device and edge enrollment",
+      "icon": "settings",
+      "pattern": "workbench",
+      "read_permission": "administration.m45-p03.read",
+      "candidate_roles": [
+        "SECURITY_ADMIN",
+        "HQ_ADMIN"
+      ],
+      "action_count": 5
+    },
+    {
+      "module_id": "M45",
+      "page_id": "M45-P04",
+      "route": "/erp/administration/integrations",
+      "title": "Integration and credential configuration",
+      "icon": "settings",
+      "pattern": "workbench",
+      "read_permission": "administration.m45-p04.read",
+      "candidate_roles": [
+        "INTEGRATION_ADMIN",
+        "SECURITY_ADMIN"
+      ],
+      "action_count": 5
+    },
+    {
+      "module_id": "M45",
+      "page_id": "M45-P05",
+      "route": "/erp/administration/notifications",
+      "title": "Notification operations",
+      "icon": "settings",
+      "pattern": "workbench",
+      "read_permission": "administration.m45-p05.read",
+      "candidate_roles": [
+        "INTEGRATION_ADMIN",
+        "CUSTOMER_SUPPORT"
+      ],
+      "action_count": 4
+    },
+    {
+      "module_id": "M45",
+      "page_id": "M45-P06",
+      "route": "/erp/administration/audit",
+      "title": "Audit and security events",
+      "icon": "settings",
+      "pattern": "report",
+      "read_permission": "administration.m45-p06.read",
+      "candidate_roles": [
+        "AUDITOR",
+        "SECURITY_ADMIN",
+        "COMPLIANCE_OFFICER"
+      ],
+      "action_count": 4
+    },
+    {
+      "module_id": "M45",
+      "page_id": "M45-P07",
+      "route": "/erp/administration/sync",
+      "title": "Offline synchronization and recovery",
+      "icon": "settings",
+      "pattern": "workbench",
+      "read_permission": "administration.m45-p07.read",
+      "candidate_roles": [
+        "HQ_ADMIN",
+        "INTEGRATION_ADMIN",
+        "SECURITY_ADMIN"
+      ],
+      "action_count": 5
+    },
+    {
+      "module_id": "M45",
+      "page_id": "M45-P08",
+      "route": "/erp/administration/health",
+      "title": "System health and backup operations",
+      "icon": "settings",
+      "pattern": "workbench",
+      "read_permission": "administration.m45-p08.read",
+      "candidate_roles": [
+        "HQ_ADMIN",
+        "SECURITY_ADMIN",
+        "INTEGRATION_ADMIN"
+      ],
+      "action_count": 4
+    }
+  ],
+  "public_pages": [
+    {
+      "route": "/",
+      "title": "Company home",
+      "icon": "bus-front",
+      "components": "Company logo, bilingual header, origin/destination/date/passengers search, quick actions Book ticket / Track parcel / Find branch, service classes, notices and contacts; no fabricated ratings."
+    },
+    {
+      "route": "/travel/search",
+      "title": "Search departures",
+      "icon": "search",
+      "components": "Only published company trips; stop-to-stop fare, date, class, accessibility, remaining availability, flexible date and loading/empty state."
+    },
+    {
+      "route": "/travel/:tripId/seats",
+      "title": "Select seats",
+      "icon": "armchair",
+      "components": "Accessible graphical + list mode, board/alight stops, exact price, disabled blocked/occupied seats, selected seat summary, server TTL countdown."
+    },
+    {
+      "route": "/checkout",
+      "title": "Passenger details and checkout",
+      "icon": "ticket",
+      "components": "Guest or account, traveller list, validated contact, baggage/assistance request, quote breakdown, terms, payment choices, save pending reference, retry inquiry not duplicate order."
+    },
+    {
+      "route": "/payment/status/:reference",
+      "title": "Payment status",
+      "icon": "credit-card",
+      "components": "Pending/success/failed/expired/review states polled from server; verified ticket link only if issued; clear late-payment instructions."
+    },
+    {
+      "route": "/booking/lookup",
+      "title": "Find booking",
+      "icon": "ticket-check",
+      "components": "Reference plus one-time verified contact challenge; no direct ID access."
+    },
+    {
+      "route": "/parcel/send",
+      "title": "Request parcel quote",
+      "icon": "package-plus",
+      "components": "Origin, destination, pieces, dimensions, goods category, sender/recipient contacts, provisional quote and acceptance terms; physical verification required."
+    },
+    {
+      "route": "/parcel/track",
+      "title": "Track parcel",
+      "icon": "package-search",
+      "components": "Redacted status and coarse location, no personal contact or contents; verified customer detail separately."
+    },
+    {
+      "route": "/routes",
+      "title": "Destinations and timetable",
+      "icon": "route",
+      "components": "Published route/stop schedules; availability not guaranteed until hold."
+    },
+    {
+      "route": "/branches",
+      "title": "Branches and terminals",
+      "icon": "map-pin",
+      "components": "Approved addresses, hours, phone, accessibility; map with accessible list."
+    },
+    {
+      "route": "/travel-cards",
+      "title": "Travel cards and passes",
+      "icon": "credit-card",
+      "components": "Approved products, benefits, price and policy; purchase after verified sign-in."
+    },
+    {
+      "route": "/help",
+      "title": "Help centre",
+      "icon": "headset",
+      "components": "Search approved articles, contact channels and create case."
+    },
+    {
+      "route": "/terms",
+      "title": "Terms and refund policy",
+      "icon": "file-text",
+      "components": "Effective-dated operator-approved terms; archive version; no invented legal terms."
+    },
+    {
+      "route": "/privacy",
+      "title": "Privacy notice and choices",
+      "icon": "shield-check",
+      "components": "Approved notice, rights channel, consent/preferences; no compulsory marketing consent."
+    },
+    {
+      "route": "/accessibility",
+      "title": "Accessibility",
+      "icon": "accessibility",
+      "components": "Service accommodations, accessible booking alternate, contact and feedback."
+    },
+    {
+      "route": "/sign-in",
+      "title": "Sign in",
+      "icon": "log-in",
+      "components": "OIDC redirect, account recovery and safe error messages; no custom password storage."
+    }
+  ],
+  "account_pages": [
+    {
+      "route": "/account",
+      "title": "Account home",
+      "icon": "layout-dashboard",
+      "components": "Upcoming journeys, Buy ticket, Track parcel, Show pass quick actions before recent activity."
+    },
+    {
+      "route": "/account/bookings",
+      "title": "My bookings",
+      "icon": "ticket",
+      "components": "Own booking list, payment status, cancellation/change request and itinerary."
+    },
+    {
+      "route": "/account/tickets/:id",
+      "title": "My ticket",
+      "icon": "qr-code",
+      "components": "Signed QR, route/stops, seat, boarding time, print/save accessible ticket, change/refund eligibility."
+    },
+    {
+      "route": "/account/parcels",
+      "title": "My parcels",
+      "icon": "package",
+      "components": "Verified sent/received parcel history, full allowed tracking, collection instructions, claims."
+    },
+    {
+      "route": "/account/pass",
+      "title": "My travel pass",
+      "icon": "credit-card",
+      "components": "Digital identifier, entitlements, buy/renew, loss and replacement."
+    },
+    {
+      "route": "/account/rewards",
+      "title": "My rewards",
+      "icon": "award",
+      "components": "Points ledger, tiers, expiration, available rewards."
+    },
+    {
+      "route": "/account/profile",
+      "title": "Profile and preferences",
+      "icon": "user-round",
+      "components": "Verified contacts, language, consent, privacy requests and session control."
+    },
+    {
+      "route": "/account/support",
+      "title": "My requests",
+      "icon": "message-square",
+      "components": "Case list, new request, evidence, replies and status."
+    },
+    {
+      "route": "/account/notifications",
+      "title": "Notifications",
+      "icon": "bell",
+      "components": "Service messages, preferences, read/unread and contextual link."
+    }
+  ],
+  "shared_routes": [
+    "/erp (role landing and quick actions)",
+    "/erp/search (scoped search)",
+    "/erp/me (profile, preferences and sessions)",
+    "/erp/notifications (inbox)",
+    "/erp/403 (permission denied)",
+    "/erp/404 (not found)",
+    "/erp/offline (limited mode)",
+    "/erp/maintenance (service unavailable)"
+  ]
+}

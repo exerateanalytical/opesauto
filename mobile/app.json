@@ -1,0 +1,29 @@
+{
+  "expo": {
+    "name": "CamTransport ERP Mobile",
+    "slug": "camtransport-erp-mobile",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "scheme": "camtransport",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.operator.transport.erp"
+    },
+    "android": {
+      "package": "com.operator.transport.erp",
+      "permissions": [
+        "CAMERA"
+      ]
+    },
+    "plugins": [
+      "expo-secure-store",
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Allow CamTransport Mobile to scan passenger boarding QR codes and parcel waybill barcodes."
+        }
+      ]
+    ]
+  }
+}
