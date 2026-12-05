@@ -17,6 +17,7 @@ import {
 import { ErpUnifiedStore } from '../../src/store/ErpUnifiedStore';
 import { computeSyscohadaStatements } from '../../src/data/syscohadaData';
 import { SYNTHETIC_EMPLOYEES } from '../../src/data/domainSeedData';
+import { parseScannedPartCode } from '../../src/components/auto/InventoryQrScannerModal';
 
 function totalBuckets(b: StockBucketBalance): number {
   return b.sellable + b.inTransit + b.quarantine + b.damaged;
@@ -429,6 +430,64 @@ function runEndToEndWorkflows() {
   });
   assert.equal(grantRes.ok, true);
   assert.equal(grantRes.data?.status, 'ACTIVE');
+
+  // 13. Batch Category Reclassification & Governed Batch Warehouse Relocation (RBAC + Offline + Stock Conservation)
+  const batchSkus = ['OA-0003', 'OA-0004'];
+  const shopEmpBatchCat = OpesAutoEngine.batchUpdatePartCategories({
+    role: 'SHOP_EMPLOYEE',
+    isOffline: false,
+    skus: batchSkus,
+    targetCategory: 'Transmission Lourde',
+  });
+  assert.equal(shopEmpBatchCat.ok, false, 'SHOP_EMPLOYEE must not batch-edit catalog categories');
+
+  const offlineBatchCat = OpesAutoEngine.batchUpdatePartCategories({
+    role: 'STOCK_MANAGER',
+    isOffline: true,
+    skus: batchSkus,
+    targetCategory: 'Transmission Lourde',
+  });
+  assert.equal(offlineBatchCat.ok, false);
+  assert.equal(offlineBatchCat.code, 'DENY_OFFLINE_T2_T3');
+
+  const okBatchCat = OpesAutoEngine.batchUpdatePartCategories({
+    role: 'STOCK_MANAGER',
+    isOffline: false,
+    skus: batchSkus,
+    targetCategory: 'Transmission Lourde',
+  });
+  assert.equal(okBatchCat.ok, true);
+  assert.equal(okBatchCat.data?.updatedSkus.length, 2);
+  for (const sku of batchSkus) {
+    assert.equal(OpesAutoEngine.getPartBySku(sku)?.category, 'Transmission Lourde');
+  }
+
+  const wh1BeforeBatchMove = OpesAutoEngine.getBalance('WH1', 'OA-0003').sellable;
+  const batchMoveRes = OpesAutoEngine.batchRelocateStockToLocation({
+    role: 'STOCK_MANAGER',
+    isOffline: false,
+    sourceLocationCode: 'WH1',
+    destinationLocationCode: 'WH2',
+    skus: batchSkus,
+    quantityMode: 'FIXED',
+    fixedQty: 2,
+    reason: 'Rééquilibrage groupé WH1 -> WH2',
+  });
+  assert.equal(batchMoveRes.ok, true);
+  assert.equal(batchMoveRes.data?.createdTransfers.length, 2);
+  assert.equal(batchMoveRes.data?.createdTransfers[0].status, 'SUBMITTED');
+  assert.equal(
+    OpesAutoEngine.getBalance('WH1', 'OA-0003').sellable,
+    wh1BeforeBatchMove,
+    'Batch warehouse relocation must enter approval queue rather than silently deducting stock'
+  );
+
+  // 14. QR Label Scanner Payload Parser
+  assert.equal(parseScannedPartCode('OA-0001'), 'OA-0001');
+  assert.equal(parseScannedPartCode('{"sku":"OA-0004","app":"OPES-AUTO"}'), 'OA-0004');
+  assert.equal(parseScannedPartCode('https://opesauto.cm/?verify=OA-0002&type=PART'), 'OA-0002');
+  assert.equal(parseScannedPartCode('opesauto://part/OA-0005'), 'OA-0005');
+  assert.equal(parseScannedPartCode('OPES AUTO\nSKU: OA-0003\nBIN: A-04'), 'OA-0003');
 }
 
 runStockConservation10k();

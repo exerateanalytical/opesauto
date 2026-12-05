@@ -225,7 +225,11 @@ for (const expectedTable of ['CREATE TABLE IF NOT EXISTS warehouses', 'CREATE TA
 }
 assert.ok(v001Sql.includes('quantity_on_hand >= 0'), 'V__001 must enforce quantity_on_hand >= 0 CHECK constraint');
 assert.ok(v001Sql.includes('trg_inventory_enforce_non_negative_stock'), 'V__001 must define SQL trigger preventing negative quantity_on_hand');
+assert.ok(v001Sql.includes('trg_stock_movements_enforce_non_negative_balance'), 'V__001 must define BEFORE INSERT trigger validating non-negative inventory on every stock movement');
+assert.ok(v001Sql.includes('fk_stock_movements_inventory_part_loc'), 'V__001 must enforce composite FK from stock_movements to inventory(id, part_id, location_id)');
 assert.ok(v001Sql.includes('trg_stock_movements_immutable'), 'V__001 must enforce immutable stock_movements trigger');
+const m05ItSrc = fs.readFileSync('backend/src/test/java/com/operator/transport/M05DatabaseNoNegativeStockIT.java', 'utf8');
+assert.ok(m05ItSrc.includes('m03M05InventoryTriggerRejectsNegativeStockAndEnforcesOptimisticLocking'), 'M05DatabaseNoNegativeStockIT must cover V__001 triggers and @Version optimistic locking');
 
 // Verify @Version optimistic locking on SparePart, Warehouse, Inventory, @ManyToOne on Inventory, and @EntityScan wiring
 for (const versionedEntity of [

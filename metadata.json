@@ -1,7 +1,9 @@
 {
   "name": "OPES AUTO ERP",
   "description": "Standalone multi-branch automotive and truck spare-parts ERP with inventory control, POS, SYSCOHADA accounting, treasury, fixed assets, budgets, and HR/payroll.",
-  "requestFramePermissions": [],
+  "requestFramePermissions": [
+    "camera"
+  ],
   "majorCapabilities": [
     "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
   ]

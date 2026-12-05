@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeftRight,
   CheckCircle2,
@@ -7,8 +7,15 @@ import {
   AlertTriangle,
   ClipboardCheck,
   RefreshCw,
+  Search,
+  X,
+  Layers,
+  Download,
+  History,
+  QrCode,
 } from 'lucide-react';
 import {
+  AutoPart,
   OpesAutoEngine,
   availableQty,
   physicalOnHandQty,
@@ -17,6 +24,8 @@ import {
 import { AutoRoleCode, getAutoRoleProfile } from '../../data/opesAutoModules';
 import { LocaleCode, formatDoualaDateTime, formatXaf } from '../../i18n/translations';
 import { FeedbackBanner, StatusLabel } from '../ui/SharedPrimitives';
+import { exportStatementCsv } from '../../utils/documentExporters';
+import { InventoryQrScannerModal } from './InventoryQrScannerModal';
 
 interface InventoryAndTransfersWorkspaceProps {
   activeSection: 'INVENTORY' | 'TRANSFERS' | 'DISPATCH' | 'STOCKTAKE' | 'REPLENISHMENT';
@@ -37,6 +46,368 @@ export const InventoryAndTransfersWorkspace: React.FC<InventoryAndTransfersWorks
 
   const [feedback, setFeedback] = useState<{ tone: 'success' | 'danger' | 'warning' | 'info'; text: string } | null>(null);
   const [selectedLoc, setSelectedLoc] = useState<string>(profile.defaultLocationCode || 'WH1');
+  const [inventorySearch, setInventorySearch] = useState('');
+  const [inventoryCategory, setInventoryCategory] = useState('ALL');
+  const [lowStockOnly, setLowStockOnly] = useState(false);
+
+  const selectedLocationMeta = useMemo(
+    () => state.locations.find((l) => l.code === selectedLoc),
+    [state.locations, selectedLoc]
+  );
+
+  const getLowStockThreshold = (minStock: number): number =>
+    selectedLocationMeta?.type === 'WAREHOUSE' ? Math.round(minStock * 1.5) : minStock;
+
+  const inventoryCategories = useMemo(() => {
+    const unique = Array.from(new Set(state.parts.map((p) => p.category))).sort((a, b) => a.localeCompare(b));
+    return ['ALL', ...unique];
+  }, [state.parts]);
+
+  const inventoryRows = useMemo(() => {
+    const q = inventorySearch.trim().toLowerCase();
+    return state.parts
+      .filter((part) => {
+        if (inventoryCategory !== 'ALL' && part.category !== inventoryCategory) {
+          return false;
+        }
+        if (!q) return true;
+        return (
+          part.sku.toLowerCase().includes(q) ||
+          part.nameFr.toLowerCase().includes(q) ||
+          part.nameEn.toLowerCase().includes(q) ||
+          part.category.toLowerCase().includes(q) ||
+          part.oemRef.toLowerCase().includes(q) ||
+          part.manufacturerRef.toLowerCase().includes(q) ||
+          part.barcode.toLowerCase().includes(q) ||
+          part.brand.toLowerCase().includes(q)
+        );
+      })
+      .map((part) => {
+        const balance = OpesAutoEngine.getBalance(selectedLoc, part.sku);
+        const quantityOnHand = physicalOnHandQty(balance);
+        const available = availableQty(balance);
+        const threshold = getLowStockThreshold(part.minStock);
+        const isOutOfStock = quantityOnHand === 0;
+        const isLowStock = quantityOnHand < threshold;
+        return {
+          part,
+          balance,
+          quantityOnHand,
+          available,
+          threshold,
+          isOutOfStock,
+          isLowStock,
+        };
+      });
+  }, [state.parts, state.balances, selectedLoc, selectedLocationMeta, inventorySearch, inventoryCategory]);
+
+  const lowStockCount = useMemo(
+    () => inventoryRows.filter((row) => row.isLowStock).length,
+    [inventoryRows]
+  );
+
+  const filteredInventoryRows = useMemo(
+    () => (lowStockOnly ? inventoryRows.filter((row) => row.isLowStock) : inventoryRows),
+    [inventoryRows, lowStockOnly]
+  );
+
+  const visibleInventoryRows = filteredInventoryRows.slice(0, 50);
+  const hasActiveInventoryFilter =
+    inventorySearch.trim().length > 0 || inventoryCategory !== 'ALL' || lowStockOnly;
+
+  // Batch update state for M05 Inventory view
+  const [selectedSkus, setSelectedSkus] = useState<string[]>([]);
+  const [batchAction, setBatchAction] = useState<'CATEGORY' | 'WAREHOUSE'>('CATEGORY');
+  const [batchCategory, setBatchCategory] = useState<string>('Freinage');
+  const [batchCustomCategory, setBatchCustomCategory] = useState<string>('');
+  const [batchDestLoc, setBatchDestLoc] = useState<string>('WH2');
+  const [batchQtyMode, setBatchQtyMode] = useState<'ALL_AVAILABLE' | 'FIXED'>('FIXED');
+  const [batchFixedQty, setBatchFixedQty] = useState<string>('5');
+  const [batchReason, setBatchReason] = useState<string>('Réaffectation groupée d’entrepôt');
+  const selectAllRef = useRef<HTMLInputElement | null>(null);
+
+  const availableDestinationLocations = useMemo(
+    () => state.locations.filter((l) => l.code !== selectedLoc),
+    [state.locations, selectedLoc]
+  );
+
+  useEffect(() => {
+    if (availableDestinationLocations.length > 0 && !availableDestinationLocations.some((l) => l.code === batchDestLoc)) {
+      setBatchDestLoc(availableDestinationLocations[0].code);
+    }
+  }, [availableDestinationLocations, batchDestLoc]);
+
+  useEffect(() => {
+    const firstCategory = inventoryCategories.find((cat) => cat !== 'ALL');
+    if (firstCategory && batchCategory !== '__CUSTOM__' && !inventoryCategories.includes(batchCategory)) {
+      setBatchCategory(firstCategory);
+    }
+  }, [inventoryCategories, batchCategory]);
+
+  const selectedSkuSet = useMemo(() => new Set(selectedSkus), [selectedSkus]);
+  const visibleSkus = useMemo(() => visibleInventoryRows.map((row) => row.part.sku), [visibleInventoryRows]);
+  const selectedVisibleCount = useMemo(
+    () => visibleSkus.filter((sku) => selectedSkuSet.has(sku)).length,
+    [visibleSkus, selectedSkuSet]
+  );
+  const allVisibleSelected = visibleSkus.length > 0 && selectedVisibleCount === visibleSkus.length;
+  const someVisibleSelected = selectedVisibleCount > 0 && selectedVisibleCount < visibleSkus.length;
+
+  useEffect(() => {
+    if (selectAllRef.current) {
+      selectAllRef.current.indeterminate = someVisibleSelected;
+    }
+  }, [someVisibleSelected]);
+
+  const toggleSkuSelection = (sku: string) => {
+    setSelectedSkus((prev) => (prev.includes(sku) ? prev.filter((item) => item !== sku) : [...prev, sku]));
+  };
+
+  const toggleSelectAllVisible = () => {
+    if (allVisibleSelected) {
+      const visibleSet = new Set(visibleSkus);
+      setSelectedSkus((prev) => prev.filter((sku) => !visibleSet.has(sku)));
+    } else {
+      setSelectedSkus((prev) => Array.from(new Set([...prev, ...visibleSkus])));
+    }
+  };
+
+  const handleBatchUpdateSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (selectedSkus.length === 0) return;
+
+    if (batchAction === 'CATEGORY') {
+      const targetCategory = batchCategory === '__CUSTOM__' ? batchCustomCategory.trim() : batchCategory;
+      const res = OpesAutoEngine.batchUpdatePartCategories({
+        role,
+        isOffline,
+        skus: selectedSkus,
+        targetCategory,
+      });
+      setFeedback({ tone: res.ok ? 'success' : 'danger', text: res.message });
+      if (res.ok) {
+        setSelectedSkus([]);
+        setBatchCustomCategory('');
+      }
+      return;
+    }
+
+    const res = OpesAutoEngine.batchRelocateStockToLocation({
+      role,
+      isOffline,
+      sourceLocationCode: selectedLoc,
+      destinationLocationCode: batchDestLoc,
+      skus: selectedSkus,
+      quantityMode: batchQtyMode,
+      fixedQty: batchQtyMode === 'FIXED' ? Number(batchFixedQty) : undefined,
+      reason: batchReason,
+    });
+    setFeedback({
+      tone: res.ok ? (res.data && res.data.skippedSkus.length > 0 ? 'warning' : 'success') : 'danger',
+      text: res.message,
+    });
+    if (res.ok) {
+      setSelectedSkus([]);
+    }
+  };
+
+  // Stock Movement History modal state, QR Scanner modal state & CSV export handler
+  const [historyPart, setHistoryPart] = useState<AutoPart | null>(null);
+  const [historyScope, setHistoryScope] = useState<'LOCATION' | 'ALL'>('LOCATION');
+  const [qrScannerOpen, setQrScannerOpen] = useState(false);
+
+  const sampleQrSkus = useMemo(
+    () =>
+      state.parts.slice(0, 6).map((p) => ({
+        sku: p.sku,
+        label: fr ? p.nameFr : p.nameEn,
+      })),
+    [state.parts, fr]
+  );
+
+  const handleQrCodeScanned = (scannedCode: string) => {
+    const normalized = scannedCode.trim().toLowerCase();
+    const matchedPart = state.parts.find(
+      (p) =>
+        p.sku.toLowerCase() === normalized ||
+        p.barcode.toLowerCase() === normalized ||
+        p.oemRef.toLowerCase() === normalized ||
+        p.manufacturerRef.toLowerCase() === normalized
+    );
+
+    setQrScannerOpen(false);
+    setInventoryCategory('ALL');
+    setLowStockOnly(false);
+
+    if (matchedPart) {
+      setInventorySearch(matchedPart.sku);
+      const b = OpesAutoEngine.getBalance(selectedLoc, matchedPart.sku);
+      const phys = physicalOnHandQty(b);
+      const avail = availableQty(b);
+      setFeedback({
+        tone: 'success',
+        text: fr
+          ? `Étiquette scannée : ${matchedPart.sku} — ${matchedPart.nameFr} (Site ${selectedLoc} : ${phys} physique, ${avail} disponible).`
+          : `Label scanned: ${matchedPart.sku} — ${matchedPart.nameEn} (${selectedLoc}: ${phys} on hand, ${avail} available).`,
+      });
+    } else {
+      setInventorySearch(scannedCode.trim());
+      setFeedback({
+        tone: 'warning',
+        text: fr
+          ? `Code scanné « ${scannedCode.trim()} » appliqué au filtre, aucune correspondance exacte SKU/code-barres trouvée.`
+          : `Scanned code "${scannedCode.trim()}" applied to search; no exact SKU/barcode match found.`,
+      });
+    }
+  };
+
+  useEffect(() => {
+    if (!historyPart) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setHistoryPart(null);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [historyPart]);
+
+  const canExportInventoryCsv =
+    profile.canApproveTransfer ||
+    profile.canConfirmReceipt ||
+    profile.canApproveAdjustment ||
+    profile.canViewCostAndFinance ||
+    role === 'AUDITOR';
+
+  const handleExportInventoryCsv = () => {
+    if (!canExportInventoryCsv) {
+      setFeedback({
+        tone: 'danger',
+        text: fr
+          ? `Export refusé : le rôle ${profile.titleFr} ne dispose pas des droits d’exportation des rapports de stock.`
+          : `Export denied: role ${profile.titleEn} is not authorized to download stock reports.`,
+      });
+      return;
+    }
+    if (filteredInventoryRows.length === 0) {
+      setFeedback({
+        tone: 'warning',
+        text: fr
+          ? 'Aucune ligne de stock à exporter pour les filtres actuels.'
+          : 'No inventory rows match the active filters for CSV export.',
+      });
+      return;
+    }
+
+    const headers = [
+      'SKU',
+      fr ? 'Désignation' : 'Part Name',
+      fr ? 'Réf. OEM' : 'OEM Ref',
+      fr ? 'Marque' : 'Brand',
+      fr ? 'Catégorie' : 'Category',
+      fr ? 'Site' : 'Location',
+      fr ? 'Statut Alerte' : 'Stock Alert',
+      fr ? 'Physique (quantity_on_hand)' : 'On Hand (quantity_on_hand)',
+      fr ? 'Seuil Min' : 'Min Threshold',
+      fr ? 'Vendable' : 'Sellable',
+      fr ? 'Réservé' : 'Reserved',
+      fr ? 'Hors-ligne' : 'Offline Allocated',
+      fr ? 'Disponible' : 'Available',
+      fr ? 'En Transit' : 'In Transit',
+      fr ? 'Quarantaine' : 'Quarantine',
+      ...(profile.canViewCostAndFinance ? [fr ? 'Valeur CMP (XAF)' : 'WAC Value (XAF)'] : []),
+    ];
+
+    const rows = filteredInventoryRows.map(
+      ({ part, balance: b, quantityOnHand: phys, available: avail, threshold, isOutOfStock, isLowStock }) => [
+        part.sku,
+        fr ? part.nameFr : part.nameEn,
+        part.oemRef,
+        part.brand,
+        part.category,
+        selectedLoc,
+        isOutOfStock
+          ? fr
+            ? 'Rupture'
+            : 'Out of Stock'
+          : isLowStock
+            ? fr
+              ? 'Stock bas'
+              : 'Low Stock'
+            : 'Normal',
+        phys,
+        threshold,
+        b.sellable,
+        b.reserved,
+        b.offlineAllocated,
+        avail,
+        b.inTransit,
+        b.quarantine,
+        ...(profile.canViewCostAndFinance ? [(phys + b.inTransit) * part.movingAvgCostXaf] : []),
+      ]
+    );
+
+    const dateStamp = new Date().toISOString().slice(0, 10);
+    const filename = `opes-auto-stock-${selectedLoc.toLowerCase()}-${dateStamp}.csv`;
+    exportStatementCsv(filename, headers, rows);
+    setFeedback({
+      tone: 'success',
+      text: fr
+        ? `Rapport CSV téléchargé : ${rows.length} ligne(s) pour le site ${selectedLoc} (${filename}).`
+        : `CSV stock report downloaded: ${rows.length} row(s) for ${selectedLoc} (${filename}).`,
+    });
+  };
+
+  const partAllMovements = useMemo(() => {
+    if (!historyPart) return [];
+    return state.movements
+      .filter((m) => m.sku === historyPart.sku)
+      .sort((a, b) => b.timestampIso.localeCompare(a.timestampIso));
+  }, [state.movements, historyPart]);
+
+  const partVisibleMovements = useMemo(() => {
+    if (historyScope === 'ALL') return partAllMovements;
+    return partAllMovements.filter((m) => m.locationCode === selectedLoc);
+  }, [partAllMovements, historyScope, selectedLoc]);
+
+  const handleExportPartHistoryCsv = () => {
+    if (!historyPart || partVisibleMovements.length === 0) return;
+    if (!canExportInventoryCsv) {
+      setFeedback({
+        tone: 'danger',
+        text: fr
+          ? `Export refusé : le rôle ${profile.titleFr} ne dispose pas des droits d’exportation.`
+          : `Export denied: role ${profile.titleEn} is not authorized to export stock history.`,
+      });
+      return;
+    }
+    const headers = [
+      fr ? 'Horodatage (Douala)' : 'Timestamp (Douala)',
+      fr ? 'Type Mouvement' : 'Movement Type',
+      fr ? 'Réf. Document' : 'Document Ref',
+      fr ? 'Réf. Autorisation' : 'Authorization Ref',
+      fr ? 'Site' : 'Location',
+      fr ? 'Compartiment' : 'Bucket',
+      fr ? 'Quantité Signée' : 'Signed Qty',
+      fr ? 'Acteur' : 'Actor',
+      fr ? 'Rôle' : 'Role',
+      ...(profile.canViewCostAndFinance ? [fr ? 'Coût Unit. (XAF)' : 'Unit Cost (XAF)'] : []),
+    ];
+    const rows = partVisibleMovements.map((m) => [
+      formatDoualaDateTime(m.timestampIso, locale),
+      m.documentType,
+      m.documentRef,
+      m.authorizationRef,
+      m.locationCode,
+      m.bucket,
+      m.signedQty,
+      m.actorName,
+      m.actorRole,
+      ...(profile.canViewCostAndFinance ? [m.unitCostXaf] : []),
+    ]);
+    const dateStamp = new Date().toISOString().slice(0, 10);
+    exportStatementCsv(`opes-auto-movements-${historyPart.sku.toLowerCase()}-${dateStamp}.csv`, headers, rows);
+  };
 
   // Transfer request form
   const [reqSrc, setReqSrc] = useState('WH1');
@@ -196,38 +567,360 @@ export const InventoryAndTransfersWorkspace: React.FC<InventoryAndTransfersWorks
       {/* M05: INVENTORY BALANCES BY 6 BUCKETS */}
       {activeSection === 'INVENTORY' && (
         <div className="space-y-4">
-          <div className="erp-panel p-4 flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-3">
-              <label htmlFor="inv-loc-select" className="text-[13px] font-semibold text-[#172B3E]">
-                {fr ? 'Site physique :' : 'Physical Location:'}
-              </label>
-              <select
-                id="inv-loc-select"
-                value={selectedLoc}
-                onChange={(e) => setSelectedLoc(e.target.value)}
-                className="erp-input"
+          <div className="erp-panel p-4 space-y-3">
+            <div className="flex flex-wrap items-center gap-3">
+              <div className="relative flex-1 min-w-[240px]">
+                <label htmlFor="inv-part-search" className="sr-only">
+                  {fr ? 'Rechercher par SKU, désignation ou catégorie' : 'Search by SKU, part name, or category'}
+                </label>
+                <Search
+                  className="w-4 h-4 text-[#4B5E71] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+                  aria-hidden="true"
+                />
+                <input
+                  id="inv-part-search"
+                  type="search"
+                  value={inventorySearch}
+                  onChange={(e) => setInventorySearch(e.target.value)}
+                  placeholder={
+                    fr
+                      ? 'Rechercher une pièce par SKU, désignation ou catégorie...'
+                      : 'Filter spare parts by SKU, name, or category...'
+                  }
+                  className="erp-input w-full pl-9 pr-9"
+                />
+                {inventorySearch && (
+                  <button
+                    type="button"
+                    onClick={() => setInventorySearch('')}
+                    aria-label={fr ? 'Effacer la recherche' : 'Clear search'}
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-[#4B5E71] hover:text-[#172B3E] rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]"
+                  >
+                    <X className="w-4 h-4" aria-hidden="true" />
+                  </button>
+                )}
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setQrScannerOpen(true)}
+                className="erp-btn-primary inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
               >
-                {state.locations.map((l) => (
-                  <option key={l.id} value={l.code}>
-                    {l.code} — {l.name}
-                  </option>
-                ))}
-              </select>
+                <QrCode className="w-4 h-4 shrink-0" aria-hidden="true" />
+                <span>{fr ? 'Scanner QR' : 'Scan QR'}</span>
+              </button>
+
+              <div className="flex items-center gap-2 shrink-0">
+                <label htmlFor="inv-category-select" className="sr-only">
+                  {fr ? 'Catégorie' : 'Category'}
+                </label>
+                <select
+                  id="inv-category-select"
+                  value={inventoryCategory}
+                  onChange={(e) => setInventoryCategory(e.target.value)}
+                  className="erp-input"
+                >
+                  {inventoryCategories.map((cat) => (
+                    <option key={cat} value={cat}>
+                      {cat === 'ALL' ? (fr ? 'Toutes catégories' : 'All Categories') : cat}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="flex items-center gap-2 shrink-0">
+                <label htmlFor="inv-loc-select" className="text-[13px] font-semibold text-[#172B3E] whitespace-nowrap">
+                  {fr ? 'Site :' : 'Location:'}
+                </label>
+                <select
+                  id="inv-loc-select"
+                  value={selectedLoc}
+                  onChange={(e) => setSelectedLoc(e.target.value)}
+                  className="erp-input"
+                >
+                  {state.locations.map((l) => (
+                    <option key={l.id} value={l.code}>
+                      {l.code} — {l.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <button
+                type="button"
+                aria-pressed={lowStockOnly}
+                onClick={() => setLowStockOnly((prev) => !prev)}
+                className={`inline-flex items-center gap-1.5 min-h-[40px] px-3 py-2 text-[13px] font-semibold rounded-[8px] border transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E] ${
+                  lowStockOnly
+                    ? 'bg-[#FFF4DB] border-[#D97706] text-[#7A4600]'
+                    : 'bg-white border-[#CBD5E1] text-[#172B3E] hover:bg-[#F8FAFC]'
+                }`}
+              >
+                <AlertTriangle
+                  className={`w-4 h-4 shrink-0 ${lowStockOnly || lowStockCount > 0 ? 'text-[#B45309]' : 'text-[#4B5E71]'}`}
+                  aria-hidden="true"
+                />
+                <span className="tabular-nums">
+                  {fr ? `Stock bas (${lowStockCount})` : `Low Stock (${lowStockCount})`}
+                </span>
+              </button>
+
+              {hasActiveInventoryFilter && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setInventorySearch('');
+                    setInventoryCategory('ALL');
+                    setLowStockOnly(false);
+                  }}
+                  className="erp-btn-secondary whitespace-nowrap shrink-0"
+                >
+                  {fr ? 'Réinitialiser' : 'Reset'}
+                </button>
+              )}
+
+              <button
+                type="button"
+                onClick={handleExportInventoryCsv}
+                className="erp-btn-secondary inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
+              >
+                <Download className="w-4 h-4 shrink-0" aria-hidden="true" />
+                <span>{fr ? 'Exporter CSV' : 'Export CSV'}</span>
+              </button>
             </div>
-            <div className="text-[12px] text-[#4B5E71]">
-              {fr
-                ? 'Physique = Vendable + Quarantaine + Avarié · Disponible = Vendable − Réservé − Hors-ligne'
-                : 'Physical = Sellable + Quarantine + Damaged · Available = Sellable − Reserved − Offline'}
+
+            <div className="flex flex-wrap items-center justify-between gap-2 text-[12px] text-[#4B5E71] border-t border-[#EAEEF3] pt-2.5">
+              <div className="flex flex-wrap items-center gap-2 tabular-nums">
+                <span>
+                  {fr
+                    ? `Affichage de ${visibleInventoryRows.length} sur ${filteredInventoryRows.length} pièce(s)`
+                    : `Showing ${visibleInventoryRows.length} of ${filteredInventoryRows.length} part(s)`}
+                </span>
+                <span aria-hidden="true">·</span>
+                <span className={lowStockCount > 0 ? 'font-semibold text-[#7A4600]' : 'text-[#4B5E71]'}>
+                  {fr
+                    ? `${lowStockCount} alerte(s) stock bas (< seuil site ${selectedLoc})`
+                    : `${lowStockCount} low-stock alert(s) (< ${selectedLoc} threshold)`}
+                </span>
+              </div>
+              <span>
+                {fr
+                  ? 'Physique = Vendable + Quarantaine + Avarié · Disponible = Vendable − Réservé − Hors-ligne'
+                  : 'Physical = Sellable + Quarantine + Damaged · Available = Sellable − Reserved − Offline'}
+              </span>
             </div>
           </div>
+
+          {/* Contextual Batch Update Bar (Category Reclassification or Governed Warehouse Transfer) */}
+          {selectedSkus.length > 0 && (
+            <form
+              onSubmit={handleBatchUpdateSubmit}
+              className="erp-panel p-4 border-[#0F766E] bg-[#F8FAFC] space-y-3"
+              aria-label={fr ? 'Mise à jour groupée de l’inventaire' : 'Batch inventory update'}
+            >
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="flex flex-wrap items-center gap-3">
+                  <div className="inline-flex items-center gap-2 text-[14px] font-semibold text-[#172B3E]">
+                    <Layers className="w-4 h-4 text-[#0F766E] shrink-0" aria-hidden="true" />
+                    <span className="tabular-nums">
+                      {fr
+                        ? `${selectedSkus.length} pièce(s) sélectionnée(s)`
+                        : `${selectedSkus.length} item(s) selected`}
+                    </span>
+                  </div>
+                  <div
+                    role="group"
+                    aria-label={fr ? 'Type d’action groupée' : 'Batch update mode'}
+                    className="inline-flex items-center gap-1 p-1 bg-[#E6ECF2] rounded-md"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => setBatchAction('CATEGORY')}
+                      className={`px-3 py-1.5 text-[12px] font-semibold rounded whitespace-nowrap transition-colors ${
+                        batchAction === 'CATEGORY'
+                          ? 'bg-white text-[#172B3E] shadow-xs'
+                          : 'text-[#4B5E71] hover:text-[#172B3E]'
+                      }`}
+                    >
+                      {fr ? 'Mettre à jour la catégorie' : 'Update Category'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setBatchAction('WAREHOUSE')}
+                      className={`px-3 py-1.5 text-[12px] font-semibold rounded whitespace-nowrap transition-colors ${
+                        batchAction === 'WAREHOUSE'
+                          ? 'bg-white text-[#172B3E] shadow-xs'
+                          : 'text-[#4B5E71] hover:text-[#172B3E]'
+                      }`}
+                    >
+                      {fr ? 'Transférer vers un entrepôt' : 'Move to Warehouse'}
+                    </button>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setSelectedSkus([])}
+                  className="text-[12px] font-semibold text-[#4B5E71] hover:text-[#172B3E] whitespace-nowrap"
+                >
+                  {fr ? 'Tout désélectionner' : 'Clear Selection'}
+                </button>
+              </div>
+
+              {batchAction === 'CATEGORY' ? (
+                <div className="flex flex-wrap items-end gap-3">
+                  <label className="space-y-1 text-[12px] min-w-[220px]">
+                    <span className="font-semibold text-[#172B3E]">
+                      {fr ? 'Nouvelle catégorie cible' : 'Target Category'}
+                    </span>
+                    <select
+                      value={batchCategory}
+                      onChange={(e) => setBatchCategory(e.target.value)}
+                      className="erp-input w-full"
+                    >
+                      {inventoryCategories
+                        .filter((cat) => cat !== 'ALL')
+                        .map((cat) => (
+                          <option key={cat} value={cat}>
+                            {cat}
+                          </option>
+                        ))}
+                      <option value="__CUSTOM__">
+                        {fr ? '+ Nouvelle catégorie personnalisée...' : '+ Custom category...'}
+                      </option>
+                    </select>
+                  </label>
+                  {batchCategory === '__CUSTOM__' && (
+                    <label className="space-y-1 text-[12px] min-w-[220px]">
+                      <span className="font-semibold text-[#172B3E]">
+                        {fr ? 'Nom de la catégorie' : 'Custom Category Name'}
+                      </span>
+                      <input
+                        type="text"
+                        value={batchCustomCategory}
+                        onChange={(e) => setBatchCustomCategory(e.target.value)}
+                        placeholder={fr ? 'Ex: Suspension lourde' : 'e.g. Heavy Suspension'}
+                        className="erp-input w-full"
+                        required
+                      />
+                    </label>
+                  )}
+                  <button type="submit" className="erp-btn-primary whitespace-nowrap shrink-0">
+                    {fr
+                      ? `Appliquer la catégorie (${selectedSkus.length})`
+                      : `Apply Category (${selectedSkus.length})`}
+                  </button>
+                </div>
+              ) : (
+                <div className="space-y-2.5">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-end">
+                    <label className="space-y-1 text-[12px]">
+                      <span className="font-semibold text-[#172B3E]">
+                        {fr ? `Site destination (depuis ${selectedLoc})` : `Destination Warehouse (from ${selectedLoc})`}
+                      </span>
+                      <select
+                        value={batchDestLoc}
+                        onChange={(e) => setBatchDestLoc(e.target.value)}
+                        className="erp-input w-full"
+                      >
+                        {availableDestinationLocations.map((l) => (
+                          <option key={l.id} value={l.code}>
+                            {l.code} — {l.name}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+
+                    <label className="space-y-1 text-[12px]">
+                      <span className="font-semibold text-[#172B3E]">
+                        {fr ? 'Quantité à transférer' : 'Quantity Mode'}
+                      </span>
+                      <select
+                        value={batchQtyMode}
+                        onChange={(e) => setBatchQtyMode(e.target.value as 'ALL_AVAILABLE' | 'FIXED')}
+                        className="erp-input w-full"
+                      >
+                        <option value="FIXED">
+                          {fr ? 'Quantité fixe par pièce' : 'Fixed qty per item'}
+                        </option>
+                        <option value="ALL_AVAILABLE">
+                          {fr ? 'Tout le stock disponible' : 'All available stock'}
+                        </option>
+                      </select>
+                    </label>
+
+                    {batchQtyMode === 'FIXED' ? (
+                      <label className="space-y-1 text-[12px]">
+                        <span className="font-semibold text-[#172B3E]">
+                          {fr ? 'Qté par pièce' : 'Qty per Item'}
+                        </span>
+                        <input
+                          type="number"
+                          min={1}
+                          step={1}
+                          value={batchFixedQty}
+                          onChange={(e) => setBatchFixedQty(e.target.value)}
+                          className="erp-input w-full tabular-nums"
+                          required
+                        />
+                      </label>
+                    ) : (
+                      <div className="text-[12px] text-[#4B5E71] pb-2">
+                        {fr
+                          ? `Chaque SKU transférera son solde disponible sur ${selectedLoc}.`
+                          : `Each SKU will request its full available balance at ${selectedLoc}.`}
+                      </div>
+                    )}
+
+                    <label className="space-y-1 text-[12px]">
+                      <span className="font-semibold text-[#172B3E]">
+                        {fr ? 'Motif du transfert' : 'Transfer Reason'}
+                      </span>
+                      <input
+                        type="text"
+                        value={batchReason}
+                        onChange={(e) => setBatchReason(e.target.value)}
+                        className="erp-input w-full"
+                        required
+                      />
+                    </label>
+                  </div>
+
+                  <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+                    <span className="text-[12px] text-[#4B5E71]">
+                      {fr
+                        ? 'Chaque réaffectation d’entrepôt crée une demande de transfert soumise à validation indépendante du Responsable Stock.'
+                        : 'Each warehouse relocation creates a governed transfer request awaiting independent Stock Manager approval.'}
+                    </span>
+                    <button type="submit" className="erp-btn-primary whitespace-nowrap shrink-0">
+                      {fr
+                        ? `Soumettre les transferts (${selectedSkus.length})`
+                        : `Submit Transfers (${selectedSkus.length})`}
+                    </button>
+                  </div>
+                </div>
+              )}
+            </form>
+          )}
 
           <div className="erp-panel overflow-x-auto">
             <table className="erp-table">
               <thead>
                 <tr>
+                  <th className="w-10 text-center">
+                    <input
+                      ref={selectAllRef}
+                      type="checkbox"
+                      checked={allVisibleSelected}
+                      onChange={toggleSelectAllVisible}
+                      disabled={visibleSkus.length === 0}
+                      aria-label={fr ? 'Sélectionner toutes les pièces affichées' : 'Select all visible spare parts'}
+                      className="w-4 h-4 accent-[#0F766E] rounded cursor-pointer"
+                    />
+                  </th>
                   <th>SKU</th>
-                  <th>{fr ? 'Désignation' : 'Part Name'}</th>
-                  <th className="text-right">{fr ? 'Physique' : 'Physical'}</th>
+                  <th>{fr ? 'Désignation & Catégorie' : 'Part Name & Category'}</th>
+                  <th>{fr ? 'Alerte Stock' : 'Stock Alert'}</th>
+                  <th className="text-right">{fr ? 'Physique / Seuil' : 'On Hand / Min'}</th>
                   <th className="text-right">{fr ? 'Vendable' : 'Sellable'}</th>
                   <th className="text-right">{fr ? 'Réservé' : 'Reserved'}</th>
                   <th className="text-right">{fr ? 'Hors-ligne' : 'Offline'}</th>
@@ -235,21 +928,103 @@ export const InventoryAndTransfersWorkspace: React.FC<InventoryAndTransfersWorks
                   <th className="text-right">{fr ? 'Transit' : 'Transit'}</th>
                   <th className="text-right">{fr ? 'Quarantaine' : 'Quarantine'}</th>
                   {profile.canViewCostAndFinance && <th className="text-right">{fr ? 'Valeur CMP' : 'WAC Value'}</th>}
+                  <th className="text-right">{fr ? 'Historique' : 'History'}</th>
                 </tr>
               </thead>
               <tbody>
-                {state.parts.slice(0, 30).map((part) => {
-                  const b = OpesAutoEngine.getBalance(selectedLoc, part.sku);
-                  const avail = availableQty(b);
-                  const phys = physicalOnHandQty(b);
-                  return (
-                    <tr key={part.id}>
+                {visibleInventoryRows.length === 0 ? (
+                  <tr>
+                    <td colSpan={profile.canViewCostAndFinance ? 13 : 12} className="py-10 text-center">
+                      <div className="space-y-2">
+                        <p className="text-[14px] font-medium text-[#172B3E]">
+                          {lowStockOnly
+                            ? fr
+                              ? `Aucune alerte de stock bas sur ${selectedLoc} pour les critères sélectionnés.`
+                              : `No low-stock items at ${selectedLoc} for the current filter.`
+                            : fr
+                              ? 'Aucune pièce de rechange ne correspond à votre filtre.'
+                              : 'No spare parts match your search or category filter.'}
+                        </p>
+                        <p className="text-[13px] text-[#4B5E71]">
+                          {fr
+                            ? 'Essayez un autre SKU, une désignation ou réinitialisez les filtres actifs.'
+                            : 'Try another SKU, part name, or reset the active filters.'}
+                        </p>
+                        {hasActiveInventoryFilter && (
+                          <div className="pt-1">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setInventorySearch('');
+                                setInventoryCategory('ALL');
+                                setLowStockOnly(false);
+                              }}
+                              className="erp-btn-secondary whitespace-nowrap"
+                            >
+                              {fr ? 'Réinitialiser les filtres' : 'Reset Filters'}
+                            </button>
+                          </div>
+                        )}
+                      </div>
+                    </td>
+                  </tr>
+                ) : (
+                  visibleInventoryRows.map(({ part, balance: b, quantityOnHand: phys, available: avail, threshold, isOutOfStock, isLowStock }) => {
+                    const isSelected = selectedSkuSet.has(part.sku);
+                    return (
+                    <tr
+                      key={part.id}
+                      className={
+                        isSelected
+                          ? 'bg-[#F0FDFA] hover:bg-[#CCFBF1]/60'
+                          : isOutOfStock
+                            ? 'bg-[#FEF2F2]/70 hover:bg-[#FEE2E2]/70'
+                            : isLowStock
+                              ? 'bg-[#FFFBEB]/80 hover:bg-[#FEF3C7]/70'
+                              : undefined
+                      }
+                    >
+                      <td className="text-center">
+                        <input
+                          type="checkbox"
+                          checked={isSelected}
+                          onChange={() => toggleSkuSelection(part.sku)}
+                          aria-label={fr ? `Sélectionner ${part.sku}` : `Select ${part.sku}`}
+                          className="w-4 h-4 accent-[#0F766E] rounded cursor-pointer"
+                        />
+                      </td>
                       <td className="font-semibold tabular-nums">{part.sku}</td>
                       <td>
                         <div className="font-medium text-[#172B3E]">{fr ? part.nameFr : part.nameEn}</div>
-                        <div className="text-[12px] text-[#4B5E71]">{part.oemRef} · {part.brand}</div>
+                        <div className="text-[12px] text-[#4B5E71]">
+                          {part.oemRef} · {part.brand} · {part.category}
+                        </div>
                       </td>
-                      <td className="text-right tabular-nums">{phys}</td>
+                      <td>
+                        {isOutOfStock ? (
+                          <StatusLabel tone="danger" label={fr ? 'Rupture' : 'Out of Stock'} />
+                        ) : isLowStock ? (
+                          <StatusLabel tone="warning" label={fr ? 'Stock bas' : 'Low Stock'} />
+                        ) : (
+                          <span className="text-[12px] text-[#4B5E71] whitespace-nowrap">
+                            {fr ? 'Normal' : 'Normal'}
+                          </span>
+                        )}
+                      </td>
+                      <td className="text-right tabular-nums whitespace-nowrap">
+                        <span
+                          className={
+                            isOutOfStock
+                              ? 'font-bold text-[#A12222]'
+                              : isLowStock
+                                ? 'font-bold text-[#92400E]'
+                                : 'font-medium text-[#172B3E]'
+                          }
+                        >
+                          {phys}
+                        </span>
+                        <span className="text-[12px] text-[#4B5E71]"> / {threshold}</span>
+                      </td>
                       <td className="text-right tabular-nums">{b.sellable}</td>
                       <td className="text-right tabular-nums text-[#92400E]">{b.reserved}</td>
                       <td className="text-right tabular-nums text-[#1D4ED8]">{b.offlineAllocated}</td>
@@ -259,12 +1034,244 @@ export const InventoryAndTransfersWorkspace: React.FC<InventoryAndTransfersWorks
                       {profile.canViewCostAndFinance && (
                         <td className="text-right tabular-nums">{formatXaf((phys + b.inTransit) * part.movingAvgCostXaf, locale)}</td>
                       )}
+                      <td className="text-right">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setHistoryScope('LOCATION');
+                            setHistoryPart(part);
+                          }}
+                          className="erp-btn-secondary !min-h-[34px] !py-1 !px-2.5 text-[12px] inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
+                        >
+                          <History className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                          <span>{fr ? 'Voir historique' : 'View History'}</span>
+                        </button>
+                      </td>
                     </tr>
-                  );
-                })}
+                    );
+                  })
+                )}
               </tbody>
             </table>
           </div>
+
+          {/* Stock Movements History Modal */}
+          {historyPart && (() => {
+            const modalBalance = OpesAutoEngine.getBalance(selectedLoc, historyPart.sku);
+            const modalOnHand = physicalOnHandQty(modalBalance);
+            const modalAvailable = availableQty(modalBalance);
+            return (
+              <div
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="stock-history-modal-title"
+                className="fixed inset-0 z-50 flex items-center justify-center bg-[#172B3E]/50 p-4"
+                onClick={(e) => {
+                  if (e.target === e.currentTarget) {
+                    setHistoryPart(null);
+                  }
+                }}
+              >
+                <div className="bg-white border border-[#D5DCE4] rounded-[8px] w-full max-w-4xl max-h-[85vh] flex flex-col shadow-lg">
+                  <div className="flex items-start justify-between gap-4 p-4 border-b border-[#D5DCE4]">
+                    <div className="space-y-1 min-w-0">
+                      <h2 id="stock-history-modal-title" className="text-[18px] font-bold text-[#172B3E] tabular-nums">
+                        {fr ? 'Historique des mouvements de stock' : 'Stock Movement History'} — {historyPart.sku}
+                      </h2>
+                      <p className="text-[13px] text-[#4B5E71] truncate">
+                        {fr ? historyPart.nameFr : historyPart.nameEn} · {historyPart.oemRef} · {historyPart.brand} · {historyPart.category}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setHistoryPart(null)}
+                      aria-label={fr ? 'Fermer l’historique' : 'Close history modal'}
+                      className="p-2 text-[#4B5E71] hover:text-[#172B3E] rounded-[8px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E] shrink-0"
+                    >
+                      <X className="w-5 h-5" aria-hidden="true" />
+                    </button>
+                  </div>
+
+                  <div className="px-4 py-3 bg-[#F4F6F8] border-b border-[#EAEEF3] flex flex-wrap items-center justify-between gap-3">
+                    <div className="flex flex-wrap items-center gap-3 text-[12px] text-[#172B3E] tabular-nums">
+                      <span>
+                        {fr ? `Site ${selectedLoc} — Physique : ` : `Location ${selectedLoc} — On Hand: `}
+                        <strong>{modalOnHand}</strong>
+                      </span>
+                      <span aria-hidden="true">·</span>
+                      <span>
+                        {fr ? 'Disponible : ' : 'Available: '}
+                        <strong className="text-[#0F766E]">{modalAvailable}</strong>
+                      </span>
+                      <span aria-hidden="true">·</span>
+                      <span>
+                        {fr ? 'Réservé : ' : 'Reserved: '}
+                        <strong className="text-[#92400E]">{modalBalance.reserved}</strong>
+                      </span>
+                      <span aria-hidden="true">·</span>
+                      <span>
+                        {fr ? 'Transit : ' : 'Transit: '}
+                        <strong>{modalBalance.inTransit}</strong>
+                      </span>
+                      <span aria-hidden="true">·</span>
+                      <span>
+                        {fr ? 'Quarantaine : ' : 'Quarantine: '}
+                        <strong className="text-[#B91C1C]">{modalBalance.quarantine}</strong>
+                      </span>
+                    </div>
+
+                    <div className="flex items-center gap-2">
+                      <div
+                        role="group"
+                        aria-label={fr ? 'Périmètre des mouvements' : 'Movement scope'}
+                        className="inline-flex items-center gap-1 p-1 bg-[#E6ECF2] rounded-md"
+                      >
+                        <button
+                          type="button"
+                          onClick={() => setHistoryScope('LOCATION')}
+                          className={`px-2.5 py-1 text-[12px] font-semibold rounded whitespace-nowrap transition-colors ${
+                            historyScope === 'LOCATION'
+                              ? 'bg-white text-[#172B3E] shadow-xs'
+                              : 'text-[#4B5E71] hover:text-[#172B3E]'
+                          }`}
+                        >
+                          {selectedLoc}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setHistoryScope('ALL')}
+                          className={`px-2.5 py-1 text-[12px] font-semibold rounded whitespace-nowrap transition-colors ${
+                            historyScope === 'ALL'
+                              ? 'bg-white text-[#172B3E] shadow-xs'
+                              : 'text-[#4B5E71] hover:text-[#172B3E]'
+                          }`}
+                        >
+                          {fr ? `Tous sites (${partAllMovements.length})` : `All Sites (${partAllMovements.length})`}
+                        </button>
+                      </div>
+
+                      {canExportInventoryCsv && partVisibleMovements.length > 0 && (
+                        <button
+                          type="button"
+                          onClick={handleExportPartHistoryCsv}
+                          className="erp-btn-secondary !min-h-[32px] !py-1 !px-2.5 text-[12px] inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
+                        >
+                          <Download className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                          <span>CSV</span>
+                        </button>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="overflow-auto flex-1">
+                    {partVisibleMovements.length === 0 ? (
+                      <div className="py-12 px-6 text-center space-y-2">
+                        <p className="text-[14px] font-medium text-[#172B3E]">
+                          {historyScope === 'LOCATION'
+                            ? fr
+                              ? `Aucun mouvement de stock enregistré pour ${historyPart.sku} sur le site ${selectedLoc}.`
+                              : `No stock movements recorded for ${historyPart.sku} at location ${selectedLoc}.`
+                            : fr
+                              ? `Aucun mouvement de stock récent enregistré pour ${historyPart.sku}.`
+                              : `No recent stock movements recorded for ${historyPart.sku}.`}
+                        </p>
+                        <p className="text-[13px] text-[#4B5E71]">
+                          {fr
+                            ? 'Les réceptions fournisseurs, réservations, expéditions, ventes libérées et ajustements approuvés apparaîtront ici.'
+                            : 'Supplier receipts, transfer reservations, dispatches, released sales, and approved stocktake adjustments will appear here.'}
+                        </p>
+                        {historyScope === 'LOCATION' && partAllMovements.length > 0 && (
+                          <div className="pt-2">
+                            <button
+                              type="button"
+                              onClick={() => setHistoryScope('ALL')}
+                              className="erp-btn-secondary whitespace-nowrap"
+                            >
+                              {fr
+                                ? `Voir les ${partAllMovements.length} mouvement(s) sur tous les sites`
+                                : `View ${partAllMovements.length} movement(s) across all sites`}
+                            </button>
+                          </div>
+                        )}
+                      </div>
+                    ) : (
+                      <table className="erp-table">
+                        <thead>
+                          <tr>
+                            <th>{fr ? 'Date (Douala)' : 'Date (Douala)'}</th>
+                            <th>{fr ? 'Type' : 'Type'}</th>
+                            <th>{fr ? 'Document / Autorisation' : 'Document / Auth'}</th>
+                            <th>{fr ? 'Site' : 'Location'}</th>
+                            <th>{fr ? 'Compartiment' : 'Bucket'}</th>
+                            <th className="text-right">{fr ? 'Variation' : 'Qty Delta'}</th>
+                            <th>{fr ? 'Acteur' : 'Actor'}</th>
+                            {profile.canViewCostAndFinance && <th className="text-right">{fr ? 'Coût unit.' : 'Unit Cost'}</th>}
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {partVisibleMovements.map((m) => (
+                            <tr key={m.id}>
+                              <td className="tabular-nums whitespace-nowrap text-[12px]">
+                                {formatDoualaDateTime(m.timestampIso, locale)}
+                              </td>
+                              <td className="font-medium text-[#172B3E] text-[12px] whitespace-nowrap">
+                                {m.documentType}
+                              </td>
+                              <td className="text-[12px]">
+                                <div className="font-semibold text-[#172B3E] tabular-nums">{m.documentRef}</div>
+                                <div className="text-[#4B5E71] tabular-nums">{m.authorizationRef}</div>
+                              </td>
+                              <td className="font-medium tabular-nums">{m.locationCode}</td>
+                              <td className="text-[12px] text-[#4B5E71]">{m.bucket}</td>
+                              <td
+                                className={`text-right tabular-nums font-bold ${
+                                  m.signedQty > 0 ? 'text-[#15803D]' : 'text-[#B91C1C]'
+                                }`}
+                              >
+                                {m.signedQty > 0 ? `+${m.signedQty}` : m.signedQty}
+                              </td>
+                              <td className="text-[12px]">
+                                <div className="text-[#172B3E]">{m.actorName}</div>
+                                <div className="text-[#4B5E71]">{m.actorRole}</div>
+                              </td>
+                              {profile.canViewCostAndFinance && (
+                                <td className="text-right tabular-nums text-[12px]">
+                                  {formatXaf(m.unitCostXaf, locale)}
+                                </td>
+                              )}
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    )}
+                  </div>
+
+                  <div className="flex items-center justify-between gap-3 p-4 border-t border-[#D5DCE4] bg-white rounded-b-[8px]">
+                    <span className="text-[12px] text-[#4B5E71] tabular-nums">
+                      {fr
+                        ? `${partVisibleMovements.length} mouvement(s) immuable(s) affiché(s)`
+                        : `${partVisibleMovements.length} immutable movement(s) shown`}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setHistoryPart(null)}
+                      className="erp-btn-primary whitespace-nowrap shrink-0"
+                    >
+                      {fr ? 'Fermer' : 'Close'}
+                    </button>
+                  </div>
+                </div>
+              </div>
+            );
+          })()}
+
+          <InventoryQrScannerModal
+            open={qrScannerOpen}
+            locale={locale}
+            sampleSkus={sampleQrSkus}
+            onClose={() => setQrScannerOpen(false)}
+            onScanCode={(code) => handleQrCodeScanned(code)}
+          />
         </div>
       )}
 

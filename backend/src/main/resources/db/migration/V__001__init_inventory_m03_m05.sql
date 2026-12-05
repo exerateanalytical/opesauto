@@ -253,6 +253,50 @@ CREATE INDEX IF NOT EXISTS idx_stock_movements_part_loc_time
 CREATE INDEX IF NOT EXISTS idx_stock_movements_reference
     ON stock_movements (reference_code);
 
+CREATE OR REPLACE FUNCTION fn_stock_movements_enforce_non_negative_balance()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+AS $$
+DECLARE
+    v_quantity_on_hand NUMERIC(18,6);
+BEGIN
+    SELECT quantity_on_hand
+      INTO v_quantity_on_hand
+      FROM inventory
+     WHERE id = NEW.inventory_id
+       AND part_id = NEW.part_id
+       AND location_id = NEW.location_id;
+
+    IF v_quantity_on_hand IS NULL OR v_quantity_on_hand < 0 THEN
+        RAISE EXCEPTION 'NEGATIVE_STOCK_FORBIDDEN: linked inventory (id=%, part_id=%, location_id=%) has invalid quantity_on_hand=%',
+            NEW.inventory_id, NEW.part_id, NEW.location_id, v_quantity_on_hand
+            USING ERRCODE = '23514';
+    END IF;
+
+    IF NEW.balance_before IS NULL OR NEW.balance_before < 0
+       OR NEW.balance_after IS NULL OR NEW.balance_after < 0 THEN
+        RAISE EXCEPTION 'NEGATIVE_STOCK_MOVEMENT_BALANCE_FORBIDDEN: movement for (part_id=%, location_id=%) has negative balance',
+            NEW.part_id, NEW.location_id
+            USING ERRCODE = '23514';
+    END IF;
+
+    IF NEW.movement_type NOT IN ('RESERVE', 'RELEASE_RESERVATION', 'QUARANTINE_MOVE')
+       AND (NEW.balance_before + NEW.quantity_delta) < 0 THEN
+        RAISE EXCEPTION 'NEGATIVE_STOCK_DELTA_FORBIDDEN: movement delta % from balance % would drop quantity_on_hand below zero',
+            NEW.quantity_delta, NEW.balance_before
+            USING ERRCODE = '23514';
+    END IF;
+
+    RETURN NEW;
+END;
+$$;
+
+DROP TRIGGER IF EXISTS trg_stock_movements_enforce_non_negative_balance ON stock_movements;
+CREATE TRIGGER trg_stock_movements_enforce_non_negative_balance
+    BEFORE INSERT ON stock_movements
+    FOR EACH ROW
+    EXECUTE FUNCTION fn_stock_movements_enforce_non_negative_balance();
+
 CREATE OR REPLACE FUNCTION fn_stock_movements_forbid_mutation()
 RETURNS TRIGGER
 LANGUAGE plpgsql

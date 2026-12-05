@@ -1016,6 +1016,70 @@ function buildInitialState(): OpesAutoState {
       authorizationRef: 'APP-TRF-0102',
       idempotencyKey: 'SEED-MOV-002',
     },
+    {
+      id: 'MOV-INIT-003',
+      timestampIso: '2026-12-04T15:40:00Z',
+      documentType: 'SUPPLIER_RECEIPT',
+      documentRef: 'GRN-2026-0301',
+      sku: 'OA-0001',
+      locationCode: 'WH1',
+      signedQty: 24,
+      bucket: 'sellable',
+      unitCostXaf: parts[0].movingAvgCostXaf,
+      actorId: 'ACT-WHCLK-01',
+      actorName: 'M. Fabrice Nkoa',
+      actorRole: 'WAREHOUSE_CLERK',
+      authorizationRef: 'PO-2026-0411',
+      idempotencyKey: 'SEED-MOV-003',
+    },
+    {
+      id: 'MOV-INIT-004',
+      timestampIso: '2026-12-04T11:20:00Z',
+      documentType: 'SALE_RELEASE',
+      documentRef: 'POS-2026-0881',
+      sku: 'OA-0001',
+      locationCode: 'SH1',
+      signedQty: -3,
+      bucket: 'sellable',
+      unitCostXaf: parts[0].movingAvgCostXaf,
+      actorId: 'ACT-SHMGR-01',
+      actorName: 'Mme. Sandrine Eboa',
+      actorRole: 'SHOP_MANAGER',
+      authorizationRef: 'REL-POS-0881',
+      idempotencyKey: 'SEED-MOV-004',
+    },
+    {
+      id: 'MOV-INIT-005',
+      timestampIso: '2026-12-04T09:15:00Z',
+      documentType: 'SUPPLIER_RECEIPT',
+      documentRef: 'GRN-2026-0298',
+      sku: 'OA-0002',
+      locationCode: 'WH1',
+      signedQty: 18,
+      bucket: 'sellable',
+      unitCostXaf: parts[1].movingAvgCostXaf,
+      actorId: 'ACT-WHCLK-01',
+      actorName: 'M. Fabrice Nkoa',
+      actorRole: 'WAREHOUSE_CLERK',
+      authorizationRef: 'PO-2026-0409',
+      idempotencyKey: 'SEED-MOV-005',
+    },
+    {
+      id: 'MOV-INIT-006',
+      timestampIso: '2026-12-03T16:50:00Z',
+      documentType: 'TRANSFER_RECEIPT',
+      documentRef: 'TRF-2026-0098',
+      sku: 'OA-0003',
+      locationCode: 'SH1',
+      signedQty: 8,
+      bucket: 'sellable',
+      unitCostXaf: parts[2].movingAvgCostXaf,
+      actorId: 'ACT-SHMGR-01',
+      actorName: 'Mme. Sandrine Eboa',
+      actorRole: 'SHOP_MANAGER',
+      authorizationRef: 'RCV-TRF-0098',
+      idempotencyKey: 'SEED-MOV-006',
+    },
   ];
 
   return {
@@ -1790,6 +1854,195 @@ class OpesAutoEngineController {
     this.state = { ...this.state, parts: this.state.parts.map((p) => (p.sku === part.sku ? updated : p)) };
     this.emit();
     return { ok: true, code: 'PART_PUBLISHED', message: `Référence ${part.sku} publiée au catalogue après revue indépendante.`, data: updated };
+  }
+
+  batchUpdatePartCategories(params: {
+    role: AutoRoleCode;
+    isOffline: boolean;
+    skus: string[];
+    targetCategory: string;
+  }): CommandOutcome<{ updatedSkus: string[]; targetCategory: string }> {
+    const profile = getAutoRoleProfile(params.role);
+    const evalRes = evaluateActionPolicy({
+      role: params.role,
+      permission: 'auto.catalog.draft',
+      isOffline: params.isOffline,
+      actorId: profile.actorId,
+    });
+    if (!evalRes.allowed) {
+      return { ok: false, code: evalRes.code, message: evalRes.reason };
+    }
+    if (params.isOffline) {
+      return {
+        ok: false,
+        code: 'DENY_OFFLINE_T2_T3',
+        message: 'La mise à jour groupée des catégories catalogue exige une connexion active au serveur.',
+      };
+    }
+
+    const cleanCategory = params.targetCategory.trim();
+    if (!cleanCategory) {
+      return { ok: false, code: 'INVALID_CATEGORY', message: 'Veuillez sélectionner ou saisir une catégorie valide.' };
+    }
+
+    const skuSet = new Set(params.skus.map((s) => s.trim()).filter(Boolean));
+    if (skuSet.size === 0) {
+      return { ok: false, code: 'EMPTY_SELECTION', message: 'Aucune pièce sélectionnée pour la mise à jour groupée.' };
+    }
+
+    const updatedSkus: string[] = [];
+    const nextParts = this.state.parts.map((part) => {
+      if (!skuSet.has(part.sku)) return part;
+      updatedSkus.push(part.sku);
+      return { ...part, category: cleanCategory };
+    });
+
+    if (updatedSkus.length === 0) {
+      return { ok: false, code: 'NOT_FOUND', message: 'Aucune référence sélectionnée n’a été trouvée.' };
+    }
+
+    this.state = { ...this.state, parts: nextParts };
+    this.emit();
+    return {
+      ok: true,
+      code: 'BATCH_CATEGORY_UPDATED',
+      message: `${updatedSkus.length} pièce(s) reclassée(s) dans la catégorie « ${cleanCategory} ».`,
+      data: { updatedSkus, targetCategory: cleanCategory },
+    };
+  }
+
+  batchRelocateStockToLocation(params: {
+    role: AutoRoleCode;
+    isOffline: boolean;
+    sourceLocationCode: string;
+    destinationLocationCode: string;
+    skus: string[];
+    quantityMode: 'ALL_AVAILABLE' | 'FIXED';
+    fixedQty?: number;
+    reason: string;
+  }): CommandOutcome<{ createdTransfers: StockTransferRecord[]; skippedSkus: { sku: string; reason: string }[] }> {
+    const profile = getAutoRoleProfile(params.role);
+    const evalRes = evaluateActionPolicy({
+      role: params.role,
+      permission: 'auto.transfer.request',
+      isOffline: params.isOffline,
+      actorId: profile.actorId,
+    });
+    if (!evalRes.allowed) {
+      return { ok: false, code: evalRes.code, message: evalRes.reason };
+    }
+    if (params.isOffline) {
+      return {
+        ok: false,
+        code: 'DENY_OFFLINE_T2_T3',
+        message: 'La réaffectation groupée d’entrepôt exige une connexion active afin de soumettre les demandes d’approbation.',
+      };
+    }
+
+    const sourceLoc = this.state.locations.find((l) => l.code === params.sourceLocationCode);
+    const destLoc = this.state.locations.find((l) => l.code === params.destinationLocationCode);
+    if (!sourceLoc || !destLoc) {
+      return { ok: false, code: 'UNKNOWN_LOCATION', message: 'Site source ou destination introuvable.' };
+    }
+    if (sourceLoc.code === destLoc.code) {
+      return { ok: false, code: 'SAME_LOCATION', message: 'Le site de destination doit être différent du site actuel.' };
+    }
+
+    const uniqueSkus = Array.from(new Set(params.skus.map((s) => s.trim()).filter(Boolean)));
+    if (uniqueSkus.length === 0) {
+      return { ok: false, code: 'EMPTY_SELECTION', message: 'Aucune pièce sélectionnée.' };
+    }
+
+    if (params.quantityMode === 'FIXED') {
+      if (!Number.isInteger(params.fixedQty) || (params.fixedQty ?? 0) <= 0) {
+        return {
+          ok: false,
+          code: 'INVALID_QUANTITY',
+          message: 'La quantité fixe par pièce doit être un entier strictement positif.',
+        };
+      }
+    }
+
+    const createdTransfers: StockTransferRecord[] = [];
+    const skippedSkus: { sku: string; reason: string }[] = [];
+    const now = new Date().toISOString();
+    const batchStamp = Date.now();
+    const baseSeq = 104 + this.state.transfers.length;
+    const nextIdem = { ...this.state.idempotencyKeys };
+
+    uniqueSkus.forEach((sku, idx) => {
+      const part = this.getPartBySku(sku);
+      if (!part) {
+        skippedSkus.push({ sku, reason: 'SKU introuvable' });
+        return;
+      }
+      const avail = availableQty(this.getBalance(sourceLoc.code, sku));
+      const qtyToTransfer = params.quantityMode === 'ALL_AVAILABLE' ? avail : (params.fixedQty as number);
+      if (avail <= 0) {
+        skippedSkus.push({ sku, reason: `Aucun stock disponible sur ${sourceLoc.code}` });
+        return;
+      }
+      if (qtyToTransfer > avail) {
+        skippedSkus.push({
+          sku,
+          reason: `Stock disponible insuffisant sur ${sourceLoc.code} (${avail} < ${qtyToTransfer})`,
+        });
+        return;
+      }
+
+      const id = `TRF-BATCH-${batchStamp}-${idx}`;
+      const reference = `TRF-2026-${String(baseSeq + createdTransfers.length).padStart(4, '0')}`;
+      const idemKey = `BATCH-REQ-${batchStamp}-${idx}-${sku}`;
+      const record: StockTransferRecord = {
+        id,
+        reference,
+        sourceLocationCode: sourceLoc.code,
+        destinationLocationCode: destLoc.code,
+        sku: part.sku,
+        partName: part.nameFr,
+        requestedQty: qtyToTransfer,
+        approvedQty: 0,
+        dispatchedQty: 0,
+        receivedGoodQty: 0,
+        receivedDamagedQty: 0,
+        receivedMissingQty: 0,
+        unitCostSnapshotXaf: part.movingAvgCostXaf,
+        requesterId: profile.actorId,
+        requesterName: profile.actorName,
+        status: 'SUBMITTED',
+        reason: params.reason.trim() || `Réaffectation groupée ${sourceLoc.code} → ${destLoc.code}`,
+        version: 1,
+        createdAtIso: now,
+        updatedAtIso: now,
+      };
+      createdTransfers.push(record);
+      nextIdem[idemKey] = id;
+    });
+
+    if (createdTransfers.length === 0) {
+      return {
+        ok: false,
+        code: 'NO_ELIGIBLE_STOCK',
+        message: `Aucune demande créée : ${skippedSkus.map((s) => `${s.sku} (${s.reason})`).join('; ')}`,
+        data: { createdTransfers, skippedSkus },
+      };
+    }
+
+    this.state = {
+      ...this.state,
+      transfers: [...createdTransfers, ...this.state.transfers],
+      idempotencyKeys: nextIdem,
+    };
+    this.emit();
+
+    const skippedSuffix =
+      skippedSkus.length > 0 ? ` (${skippedSkus.length} ignorée(s) faute de stock disponible)` : '';
+    return {
+      ok: true,
+      code: 'BATCH_TRANSFERS_SUBMITTED',
+      message: `${createdTransfers.length} demande(s) de transfert soumise(s) de ${sourceLoc.code} vers ${destLoc.code} pour validation Responsable Stock${skippedSuffix}.`,
+      data: { createdTransfers, skippedSkus },
+    };
   }
 
   // ===================== M09, M10, M18: PROCUREMENT, GRN & 3-WAY MATCH =====================
