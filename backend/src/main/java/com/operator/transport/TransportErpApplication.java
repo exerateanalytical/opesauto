@@ -4,9 +4,13 @@ import jakarta.annotation.PostConstruct;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.boot.autoconfigure.domain.EntityScan;
+import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
 import org.springframework.scheduling.annotation.EnableScheduling;
 
-@SpringBootApplication
+@SpringBootApplication(scanBasePackages = {"com.operator.transport", "com.opesauto.modules.m03_m05"})
+@EntityScan(basePackages = {"com.operator.transport", "com.opesauto.modules.m03_m05"})
+@EnableJpaRepositories(basePackages = {"com.operator.transport", "com.opesauto.modules.m03_m05"})
 @EnableScheduling
 public class TransportErpApplication {
 

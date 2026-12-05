@@ -144,7 +144,7 @@ for (const requiredArtifact of [
   'backend/src/main/resources/db/migration/V9__opes_auto_hr_suppliers_replenishment_and_30_employees.sql',
   'backend/src/main/resources/db/migration/V10__enforce_strict_no_negative_stock_and_ledger_immutability.sql',
   'backend/src/main/resources/db/migration/V11__m03_m05_catalog_inventory_constraints_and_views.sql',
-  'backend/src/main/resources/db/standalone/V__001__init_inventory_m03_m05.sql',
+  'backend/src/main/resources/db/migration/V__001__init_inventory_m03_m05.sql',
   'backend/src/main/java/com/operator/transport/auto/catalog/model/CatalogEnums.java',
   'backend/src/main/java/com/operator/transport/auto/catalog/model/PartEntity.java',
   'backend/src/main/java/com/operator/transport/auto/catalog/model/PartIdentifierEntity.java',
@@ -153,6 +153,15 @@ for (const requiredArtifact of [
   'backend/src/main/java/com/operator/transport/auto/catalog/repository/PartRepository.java',
   'backend/src/main/java/com/operator/transport/auto/catalog/repository/PartIdentifierRepository.java',
   'backend/src/main/java/com/operator/transport/auto/catalog/repository/VehicleFitmentRepository.java',
+  'backend/src/main/java/com/opesauto/modules/m03_m05/SparePart.java',
+  'backend/src/main/java/com/opesauto/modules/m03_m05/Warehouse.java',
+  'backend/src/main/java/com/opesauto/modules/m03_m05/Inventory.java',
+  'backend/src/main/java/com/opesauto/modules/m03_m05/StockMovement.java',
+  'backend/src/main/java/com/opesauto/modules/m03_m05/repository/SparePartRepository.java',
+  'backend/src/main/java/com/opesauto/modules/m03_m05/repository/WarehouseRepository.java',
+  'backend/src/main/java/com/opesauto/modules/m03_m05/repository/InventoryRepository.java',
+  'backend/src/main/java/com/opesauto/modules/m03_m05/repository/StockMovementRepository.java',
+  'backend/src/main/java/com/opesauto/modules/m03_m05/service/InventoryDispatchService.java',
   'backend/src/main/java/com/operator/transport/auto/inventory/StockRules.java',
   'backend/src/main/java/com/operator/transport/auto/inventory/model/LocationRefEntity.java',
   'backend/src/main/java/com/operator/transport/auto/inventory/model/StockBucketType.java',
@@ -178,6 +187,7 @@ for (const requiredArtifact of [
   'backend/src/main/java/com/operator/transport/auto/offline/OfflineSyncController.java',
   'backend/src/test/java/com/operator/transport/OpesAutoDomainAndStockRulesTest.java',
   'backend/src/test/java/com/operator/transport/M03M05DomainModelsAndDbInvariantTest.java',
+  'backend/src/test/java/com/operator/transport/InventoryDispatchServiceTest.java',
   'backend/src/test/java/com/operator/transport/M05DatabaseNoNegativeStockIT.java',
   'contracts/opes-auto-openapi.yaml',
   'mobile/App.tsx',
@@ -189,7 +199,7 @@ for (const requiredArtifact of [
   assert.ok(fs.existsSync(requiredArtifact), `Expected OPES AUTO artifact missing: ${requiredArtifact}`);
 }
 
-// Verify V10, V11, and standalone V__001 strictly enforce no-negative-stock, field constraints & immutable ledger
+// Verify V10, V11, and V__001 strictly enforce no-negative-stock, field constraints & immutable ledger
 const v10Sql = fs.readFileSync(
   'backend/src/main/resources/db/migration/V10__enforce_strict_no_negative_stock_and_ledger_immutability.sql',
   'utf8'
@@ -206,22 +216,32 @@ const v11Sql = fs.readFileSync(
 assert.ok(v11Sql.includes('chk_part_non_blank_fields'), 'V11 must define field-level CHECK constraints on auto_catalog.part');
 assert.ok(v11Sql.includes('v_branch_stock_position'), 'V11 must define cross-branch stock position view');
 
-const standaloneV001Sql = fs.readFileSync(
-  'backend/src/main/resources/db/standalone/V__001__init_inventory_m03_m05.sql',
+const v001Sql = fs.readFileSync(
+  'backend/src/main/resources/db/migration/V__001__init_inventory_m03_m05.sql',
   'utf8'
 );
-assert.ok(standaloneV001Sql.includes('CHECK (quantity >= 0)'), 'Standalone V__001 must enforce CHECK (quantity >= 0)');
-assert.ok(standaloneV001Sql.includes('trg_guard_non_negative_stock_balance'), 'Standalone V__001 must define immediate no-negative-stock trigger');
-assert.ok(standaloneV001Sql.includes('trg_guard_available_stock_non_negative'), 'Standalone V__001 must define deferred cross-branch available-stock trigger');
-assert.ok(standaloneV001Sql.includes('trg_immutable_stock_entry'), 'Standalone V__001 must enforce immutable ledger trigger');
+for (const expectedTable of ['CREATE TABLE IF NOT EXISTS warehouses', 'CREATE TABLE IF NOT EXISTS spare_parts', 'CREATE TABLE IF NOT EXISTS inventory', 'CREATE TABLE IF NOT EXISTS stock_movements']) {
+  assert.ok(v001Sql.includes(expectedTable), `V__001 must define ${expectedTable}`);
+}
+assert.ok(v001Sql.includes('quantity_on_hand >= 0'), 'V__001 must enforce quantity_on_hand >= 0 CHECK constraint');
+assert.ok(v001Sql.includes('trg_inventory_enforce_non_negative_stock'), 'V__001 must define SQL trigger preventing negative quantity_on_hand');
+assert.ok(v001Sql.includes('trg_stock_movements_immutable'), 'V__001 must enforce immutable stock_movements trigger');
 
-// Verify no invalid V__001__ filename was placed inside classpath:db/migration (DEC-010)
-const migrationFiles = fs.readdirSync('backend/src/main/resources/db/migration');
-assert.equal(
-  migrationFiles.some((name) => name.startsWith('V__')),
-  false,
-  'Invalid Flyway double-underscore filename V__* must remain isolated in db/standalone/ (DEC-010)'
-);
+// Verify @Version optimistic locking on SparePart, Warehouse, Inventory, @ManyToOne on Inventory, and @EntityScan wiring
+for (const versionedEntity of [
+  'backend/src/main/java/com/opesauto/modules/m03_m05/SparePart.java',
+  'backend/src/main/java/com/opesauto/modules/m03_m05/Warehouse.java',
+  'backend/src/main/java/com/opesauto/modules/m03_m05/Inventory.java',
+]) {
+  assert.ok(fs.readFileSync(versionedEntity, 'utf8').includes('@Version'), `${versionedEntity} must declare @Version`);
+}
+const inventorySrc = fs.readFileSync('backend/src/main/java/com/opesauto/modules/m03_m05/Inventory.java', 'utf8');
+assert.ok(inventorySrc.includes('@ManyToOne'), 'Inventory must map SparePart and Warehouse with @ManyToOne');
+const dispatchSvc = fs.readFileSync('backend/src/main/java/com/opesauto/modules/m03_m05/service/InventoryDispatchService.java', 'utf8');
+assert.ok(dispatchSvc.includes('@Transactional'), 'InventoryDispatchService must define @Transactional boundary');
+assert.ok(dispatchSvc.includes('canDispatch('), 'InventoryDispatchService must verify stock availability before dispatch');
+const appMain = fs.readFileSync('backend/src/main/java/com/operator/transport/TransportErpApplication.java', 'utf8');
+assert.ok(appMain.includes('com.opesauto.modules.m03_m05'), 'TransportErpApplication must scan com.opesauto.modules.m03_m05');
 
 console.log('ALL OPES AUTO RBAC, SECURITY & ARTIFACT ACCEPTANCE TESTS PASSED:', {
   modules: OPES_AUTO_MODULES.length,

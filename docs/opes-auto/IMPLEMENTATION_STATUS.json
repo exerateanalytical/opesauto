@@ -50,22 +50,25 @@
         "src/store/OpesAutoEngine.ts",
         "backend/src/main/java/com/operator/transport/auto/catalog/model/CatalogEnums.java",
         "backend/src/main/java/com/operator/transport/auto/catalog/model/PartEntity.java",
+        "backend/src/main/java/com/opesauto/modules/m03_m05/SparePart.java",
         "backend/src/main/java/com/operator/transport/auto/catalog/model/PartIdentifierEntity.java",
         "backend/src/main/java/com/operator/transport/auto/catalog/model/VehicleFitmentEntity.java",
         "backend/src/main/java/com/operator/transport/auto/catalog/repository/PartCatalogSpecifications.java",
         "backend/src/main/java/com/operator/transport/auto/catalog/repository/PartRepository.java",
+        "backend/src/main/java/com/opesauto/modules/m03_m05/repository/SparePartRepository.java",
         "backend/src/main/java/com/operator/transport/auto/catalog/repository/PartIdentifierRepository.java",
         "backend/src/main/java/com/operator/transport/auto/catalog/repository/VehicleFitmentRepository.java",
         "backend/src/main/java/com/operator/transport/auto/catalog/AutoCatalogAndFitmentController.java",
         "backend/src/main/resources/db/migration/V11__m03_m05_catalog_inventory_constraints_and_views.sql",
-        "backend/src/main/resources/db/standalone/V__001__init_inventory_m03_m05.sql"
+        "backend/src/main/resources/db/migration/V__001__init_inventory_m03_m05.sql"
       ],
       "testPaths": [
         "tests/unit/opesAutoStockRules.spec.ts",
-        "backend/src/test/java/com/operator/transport/M03M05DomainModelsAndDbInvariantTest.java"
+        "backend/src/test/java/com/operator/transport/M03M05DomainModelsAndDbInvariantTest.java",
+        "backend/src/test/java/com/operator/transport/InventoryDispatchServiceTest.java"
       ],
-      "executedEvidence": "2,000 synthetic SKUs, JPA entities with @OneToMany/@ManyToOne/@OneToOne & Bean Validation, PartCatalogSpecifications JPA Criteria search, V11 & standalone V__001 field-level CHECK constraints verified in artifact checks.",
-      "gaps": ["Requires JDK 21 Maven compile & Testcontainers PostgreSQL run on staging host."]
+      "executedEvidence": "2,000 synthetic SKUs, com.opesauto.modules.m03_m05.SparePart & PartEntity JPA entities with @Version & Bean Validation, PartCatalogSpecifications JPA Criteria search, V11 & V__001 field-level CHECK constraints verified in artifact checks.",
+      "gaps": ["Requires JDK 21 Maven compile & Testcontainers PostgreSQL run on staging host; rename V__001__ to V12__ before Flyway 10 migrate alongside V1..V11 (DEC-011)."]
     },
     {
       "id": "M04",
@@ -94,7 +97,11 @@
         "src/components/auto/InventoryAndTransfersWorkspace.tsx",
         "src/store/OpesAutoEngine.ts",
         "backend/src/main/java/com/operator/transport/auto/inventory/StockRules.java",
+        "backend/src/main/java/com/opesauto/modules/m03_m05/service/InventoryDispatchService.java",
         "backend/src/main/java/com/operator/transport/auto/inventory/model/LocationRefEntity.java",
+        "backend/src/main/java/com/opesauto/modules/m03_m05/Warehouse.java",
+        "backend/src/main/java/com/opesauto/modules/m03_m05/Inventory.java",
+        "backend/src/main/java/com/opesauto/modules/m03_m05/StockMovement.java",
         "backend/src/main/java/com/operator/transport/auto/inventory/model/StockBucketType.java",
         "backend/src/main/java/com/operator/transport/auto/inventory/model/StockBucketEntity.java",
         "backend/src/main/java/com/operator/transport/auto/inventory/model/StockBalanceEntity.java",
@@ -103,6 +110,9 @@
         "backend/src/main/java/com/operator/transport/auto/inventory/model/StockEntryEntity.java",
         "backend/src/main/java/com/operator/transport/auto/inventory/repository/LocationStockPositionProjection.java",
         "backend/src/main/java/com/operator/transport/auto/inventory/repository/InventoryStockSpecifications.java",
+        "backend/src/main/java/com/opesauto/modules/m03_m05/repository/WarehouseRepository.java",
+        "backend/src/main/java/com/opesauto/modules/m03_m05/repository/InventoryRepository.java",
+        "backend/src/main/java/com/opesauto/modules/m03_m05/repository/StockMovementRepository.java",
         "backend/src/main/java/com/operator/transport/auto/inventory/repository/StockBucketRepository.java",
         "backend/src/main/java/com/operator/transport/auto/inventory/repository/StockBalanceRepository.java",
         "backend/src/main/java/com/operator/transport/auto/inventory/repository/SkuCostRepository.java",
@@ -110,16 +120,17 @@
         "backend/src/main/java/com/operator/transport/auto/inventory/repository/StockEntryRepository.java",
         "backend/src/main/resources/db/migration/V10__enforce_strict_no_negative_stock_and_ledger_immutability.sql",
         "backend/src/main/resources/db/migration/V11__m03_m05_catalog_inventory_constraints_and_views.sql",
-        "backend/src/main/resources/db/standalone/V__001__init_inventory_m03_m05.sql"
+        "backend/src/main/resources/db/migration/V__001__init_inventory_m03_m05.sql"
       ],
       "testPaths": [
         "tests/unit/opesAutoStockRules.spec.ts",
         "backend/src/test/java/com/operator/transport/OpesAutoDomainAndStockRulesTest.java",
         "backend/src/test/java/com/operator/transport/M03M05DomainModelsAndDbInvariantTest.java",
+        "backend/src/test/java/com/operator/transport/InventoryDispatchServiceTest.java",
         "backend/src/test/java/com/operator/transport/M05DatabaseNoNegativeStockIT.java"
       ],
-      "executedEvidence": "10,000-case 6-bucket stock conservation, WAC math, JPA entities/relationships, InventoryStockSpecifications & LocationStockPositionProjection, plus V10/V11 & standalone V__001 PostgreSQL no-negative-stock CHECK + immediate/deferred triggers verified.",
-      "gaps": ["Requires PostgreSQL 16 + Testcontainers execution (`cd backend && ./mvnw test`) on Docker/JDK 21 host."]
+      "executedEvidence": "10,000-case 6-bucket stock conservation, WAC math, @Version Warehouse/Inventory/StockMovement entities, @Transactional InventoryDispatchService pre-dispatch availability guard, plus V10/V11/V__001 PostgreSQL no-negative-stock CHECK + trigger guards verified.",
+      "gaps": ["Requires PostgreSQL 16 + Testcontainers execution (`cd backend && ./mvnw test`) on Docker/JDK 21 host; rename V__001__ to V12__ before Flyway 10 migrate alongside V1..V11 (DEC-011)."]
     },
     {
       "id": "M06",

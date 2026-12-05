@@ -1,5 +1,13 @@
 package com.operator.transport;
 
+import com.opesauto.modules.m03_m05.Inventory;
+import com.opesauto.modules.m03_m05.SparePart;
+import com.opesauto.modules.m03_m05.StockMovement;
+import com.opesauto.modules.m03_m05.Warehouse;
+import com.opesauto.modules.m03_m05.repository.InventoryRepository;
+import com.opesauto.modules.m03_m05.repository.SparePartRepository;
+import com.opesauto.modules.m03_m05.repository.StockMovementRepository;
+import com.opesauto.modules.m03_m05.repository.WarehouseRepository;
 import com.operator.transport.auto.catalog.model.CatalogEnums.PartCondition;
 import com.operator.transport.auto.catalog.model.CatalogEnums.PartTrackingMode;
 import com.operator.transport.auto.catalog.model.PartEntity;
@@ -11,6 +19,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -25,9 +34,10 @@ import java.util.UUID;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * PostgreSQL 16 + Flyway V1..V10 Testcontainers Integration Test for M03/M05 Repositories
- * and Database-Level "No Negative Stock" & "Immutable Ledger" Enforcement.
- * Run on a Docker-enabled JDK 21 host via: cd backend && ./mvnw test -Dtest=M05DatabaseNoNegativeStockIT
+ * PostgreSQL 16 + Flyway Testcontainers Integration Test for M03/M05 Repositories
+ * and Database-Level "No Negative Stock", "@Version Optimistic Locking", and "Immutable Ledger" Enforcement.
+ * Run on a Docker-enabled JDK 21 host (after renaming V__001__init_inventory_m03_m05.sql -> V12__init_inventory_m03_m05.sql per DEC-011) via:
+ *   cd backend && ./mvnw test -Dtest=M05DatabaseNoNegativeStockIT
  */
 @SpringBootTest
 @Testcontainers
@@ -52,6 +62,10 @@ class M05DatabaseNoNegativeStockIT {
     @Autowired StockBalanceRepository balanceRepository;
     @Autowired StockTransactionRepository transactionRepository;
     @Autowired StockEntryRepository entryRepository;
+    @Autowired SparePartRepository sparePartRepository;
+    @Autowired WarehouseRepository warehouseRepository;
+    @Autowired InventoryRepository inventoryRepository;
+    @Autowired StockMovementRepository stockMovementRepository;
     @Autowired JdbcClient jdbc;
     @Autowired TransactionTemplate txTemplate;
 
@@ -108,5 +122,88 @@ class M05DatabaseNoNegativeStockIT {
                 jdbc.sql("DELETE FROM auto_inventory.stock_entry WHERE id = :id").param("id", entry.getId()).update());
         assertThrows(Exception.class, () ->
                 jdbc.sql("UPDATE auto_inventory.stock_transaction SET reason = 'Tampered' WHERE id = :id").param("id", tx.getId()).update());
+    }
+
+    @Test
+    void m03M05InventoryTriggerRejectsNegativeStockAndEnforcesOptimisticLocking() {
+        UUID creatorId = UUID.randomUUID();
+        UUID reviewerId = UUID.randomUUID();
+        String suffix = UUID.randomUUID().toString().substring(0, 6).toUpperCase();
+
+        SparePart sparePart = SparePart.createDraft(
+                null,
+                "OA-M03-" + suffix,
+                "Bosch",
+                "0986424795",
+                "OEM-41060",
+                "Plaquettes de frein IT",
+                "Brake Pads IT",
+                "BRAKING",
+                "SET",
+                PartCondition.NEW,
+                BigDecimal.valueOf(4),
+                BigDecimal.valueOf(18_500),
+                BigDecimal.valueOf(25_000),
+                creatorId
+        );
+        sparePart.publish(reviewerId);
+        sparePart = sparePartRepository.saveAndFlush(sparePart);
+
+        Warehouse warehouse = warehouseRepository.saveAndFlush(Warehouse.create(
+                null,
+                "DLA",
+                "WH-IT-" + suffix,
+                "Entrepot Test Douala",
+                Warehouse.LocationType.WAREHOUSE,
+                "Douala",
+                "Zone Industrielle Bonaberi"
+        ));
+
+        Inventory saved = inventoryRepository.saveAndFlush(
+                Inventory.initialize(sparePart, warehouse, BigDecimal.valueOf(12), BigDecimal.valueOf(4))
+        );
+        assertNotNull(saved.getVersion(), "@Version must be initialized on persist");
+
+        // 1. Direct SQL negative quantity_on_hand must be blocked by trg_inventory_enforce_non_negative_stock (SQLSTATE 23514)
+        assertThrows(DataIntegrityViolationException.class, () ->
+                jdbc.sql("UPDATE inventory SET quantity_on_hand = -1 WHERE id = :id")
+                        .param("id", saved.getId()).update());
+
+        // 2. Direct SQL over-reservation (quantity_reserved > quantity_on_hand) must be blocked by trigger/CHECK
+        assertThrows(DataIntegrityViolationException.class, () ->
+                jdbc.sql("UPDATE inventory SET quantity_reserved = 15 WHERE id = :id")
+                        .param("id", saved.getId()).update());
+
+        // 3. Stale @Version detached update must fail with ObjectOptimisticLockingFailureException
+        Inventory staleCopy = inventoryRepository.findByPartAndLocation(sparePart.getId(), warehouse.getId()).orElseThrow();
+        Inventory freshCopy = inventoryRepository.findByPartAndLocation(sparePart.getId(), warehouse.getId()).orElseThrow();
+
+        freshCopy.receive(BigDecimal.valueOf(3));
+        Inventory updated = inventoryRepository.saveAndFlush(freshCopy);
+
+        staleCopy.reserve(BigDecimal.valueOf(2));
+        assertThrows(ObjectOptimisticLockingFailureException.class, () ->
+                inventoryRepository.saveAndFlush(staleCopy));
+
+        // 4. stock_movements append-only immutability trigger must reject UPDATE & DELETE
+        StockMovement movement = stockMovementRepository.saveAndFlush(StockMovement.record(
+                updated,
+                null,
+                StockMovement.MovementType.RECEIPT,
+                BigDecimal.valueOf(3),
+                BigDecimal.valueOf(12),
+                BigDecimal.valueOf(15),
+                BigDecimal.valueOf(18_500),
+                "GRN-IT-" + suffix,
+                "Test supplier receipt",
+                creatorId,
+                reviewerId,
+                "IDEM-MV-" + suffix
+        ));
+
+        assertThrows(Exception.class, () ->
+                jdbc.sql("DELETE FROM stock_movements WHERE id = :id").param("id", movement.getId()).update());
+        assertThrows(Exception.class, () ->
+                jdbc.sql("UPDATE stock_movements SET reason = 'Tampered' WHERE id = :id").param("id", movement.getId()).update());
     }
 }
