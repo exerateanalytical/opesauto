@@ -1,0 +1,5 @@
+# Selected Phase 1 reference source
+
+These two pure Java source files are references from the previously developed OPES AUTO prototype. They are intentionally stored with `.txt` suffixes to avoid adding a duplicate application or conflicting package structure to the donor. Prior prototype execution passed 27 checks including 10,000 deterministic stock-conservation cases; this evidence is not a new integration test of this repository. The remaining prototype application, API, migrations and mobile/web source from the earlier downloadable ZIP are not included here. Implement the authoritative v1.2.0 requirements in the imported donor architecture. These rules alone do not establish authorization, PostgreSQL transaction isolation, ledger persistence, offline leases, audit immutability or production readiness.
+
+To rerun the isolated checks using JDK 21, copy these two files into a temporary directory as StockRules.java and StockRulesSelfTest.java, then `javac -d out StockRules.java StockRulesSelfTest.java` and `java -cp out com.opesware.autoerp.inventory.StockRulesSelfTest`.

@@ -1,0 +1,51 @@
+package com.opesware.autoerp.inventory;
+import java.util.UUID;
+import static com.opesware.autoerp.inventory.StockRules.*;
+/** Dependency-free executable checks; actual database and UI tests are separate. */
+public final class StockRulesSelfTest {
+    private static int passes;
+    static void check(boolean ok,String name){if(!ok)throw new AssertionError(name);passes++;System.out.println("PASS "+name);}
+    static void fails(String name,Runnable run){try{run.run();throw new AssertionError("Expected domain rejection: "+name);}catch(Violation v){check(name.equals(v.getMessage()),name);}}
+    public static void main(String[] args){
+        Balance wh=new Balance(100,0,0), shop=new Balance(10,0,0);
+        Balance held=reserve(wh,20,15);
+        check(held.sellable()==100&&held.reserved()==15&&held.available()==85,"reservation does not move physical stock");
+        Balance sent=dispatch(held,15);
+        check(sent.sellable()==85&&sent.reserved()==0,"dispatch consumes reservation and physical stock");
+        Balance received=receive(shop,15,new Receipt(13,1,1));
+        check(received.sellable()==23&&received.quarantine()==1,"receipt separates damaged goods");
+        check(sent.sellable()+received.sellable()+received.quarantine()+1==110,"missing remains accountable in transit");
+        check(release(held,15).equals(wh),"cancellation releases reserved stock");
+        check(reserve(new Balance(100,30,9),70,70).available()==0,"reserve only unreserved stock");
+        check(receive(shop,5,new Receipt(0,0,5)).equals(shop),"entirely missing shipment does not create destination stock");
+        check(receive(shop,5,new Receipt(0,5,0)).quarantine()==5,"entirely damaged shipment quarantined");
+        fails("INSUFFICIENT_AVAILABLE",()->reserve(new Balance(10,8,0),3,3));
+        fails("OVER_APPROVAL",()->reserve(wh,5,6));
+        fails("OVER_APPROVAL",()->reserve(wh,5,-1));
+        fails("INVALID_QUANTITY",()->reserve(wh,0,0));
+        fails("INVALID_QUANTITY",()->dispatch(held,0));
+        fails("RESERVATION_MISMATCH",()->dispatch(held,16));
+        fails("RESERVATION_MISMATCH",()->release(held,16));
+        fails("INVALID_RECEIPT",()->receive(shop,10,new Receipt(11,0,0)));
+        fails("INVALID_RECEIPT",()->receive(shop,10,new Receipt(-1,0,11)));
+        fails("RECEIPT_MUST_RECONCILE",()->receive(shop,15,new Receipt(13,1,0)));
+        fails("RECEIPT_MUST_RECONCILE",()->receive(shop,15,new Receipt(13,1,2)));
+        fails("INVALID_BALANCE",()->new Balance(2,3,0));
+        fails("INVALID_BALANCE",()->new Balance(-1,0,0));
+        fails("INVALID_BALANCE",()->receive(new Balance(MAX_BALANCE,0,0),1,new Receipt(1,0,0)));
+        fails("STALE_VERSION",()->version(4,3));
+        fails("INVALID_STATE",()->state("DRAFT","SUBMITTED"));
+        UUID actor=UUID.randomUUID();fails("MAKER_CHECKER_REQUIRED",()->distinct(actor,actor));
+        distinct(actor,UUID.randomUUID());version(4,4);state("DRAFT","DRAFT");check(true,"valid actor, version and state");
+        // Deterministic randomized invariant sweep, with mixed good/damaged/missing receipts.
+        java.util.Random random=new java.util.Random(20261205);
+        for(int i=0;i<10000;i++){
+            long opening=random.nextInt(10000)+1, qty=random.nextInt((int)opening)+1;
+            long good=random.nextInt((int)qty+1), damage=random.nextInt((int)(qty-good)+1), missing=qty-good-damage;
+            Balance source=dispatch(reserve(new Balance(opening,0,0),qty,qty),qty);
+            Balance dest=receive(new Balance(0,0,0),qty,new Receipt(good,damage,missing));
+            if(source.sellable()+dest.sellable()+dest.quarantine()+missing!=opening||source.reserved()!=0)throw new AssertionError("conservation sweep "+i);
+        }
+        check(true,"10,000 deterministic conservation scenarios");System.out.println("TOTAL "+passes+" PASS");
+    }
+}

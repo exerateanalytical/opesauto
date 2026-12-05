@@ -1,3 +1,5 @@
-# Start here — OPES AUTO
+# Start building OPES AUTO
 
-Read root AGENTS.md, then the consolidated specification in specifications/ and reuse/REUSE-PLAN.md. Consult IMPORT_STATUS.md for donor transfer evidence. This is an engineering handoff, not a finished ERP. Do not run on production data. Use only this repository for changes. Preserve the original Transport repository. Verify all gates in the specification. Do not claim full SYSCOHADA or payroll compliance until official rules and test evidence are validated.
+Read root AGENTS.md as the controlling directive. The donor import completed successfully, and 144 source files were verified against commit `86f1e1af98cbb816f36dead29a1ff557b85c9c9c`.
+
+The source baseline is not yet converted from transport operations. Follow `specifications/00_START_HERE.md`, `specifications/01_shared_master.json`, then the applicable `specifications/modules/Mxx.json`. The full JSON and Markdown are included and the JSON original checksum is verified. See the reuse plan, manifest and `reference/phase1/README.md` for selected stock-rule reference code. Build actual vertical slices, not mock production screens. Maintain a requirement-to-test traceability register. No claim of production readiness without executed evidence.

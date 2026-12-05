@@ -1,0 +1,33 @@
+package com.opesware.autoerp.inventory;
+
+import java.util.UUID;
+
+/** Pure domain invariants. No database, HTTP, clock or identity provider dependency. */
+public final class StockRules {
+    private StockRules() {}
+    public static final long MAX_LINE = 1_000_000_000L;
+    public static final long MAX_BALANCE = 1_000_000_000_000L;
+    public record Balance(long sellable,long reserved,long quarantine) {
+        public Balance { require(sellable>=0 && sellable<=MAX_BALANCE && reserved>=0 && reserved<=sellable && quarantine>=0 && quarantine<=MAX_BALANCE,"INVALID_BALANCE"); }
+        public long available(){ return sellable-reserved; }
+    }
+    public record Receipt(long good,long damaged,long missing) { }
+    public static void require(boolean pass,String code){ if(!pass) throw new Violation(code); }
+    public static class Violation extends RuntimeException { public Violation(String code){super(code);} }
+    public static void line(long qty){ require(qty>0 && qty<=MAX_LINE,"INVALID_QUANTITY"); }
+    public static void distinct(UUID a,UUID b){require(a!=null && b!=null && !a.equals(b),"MAKER_CHECKER_REQUIRED");}
+    public static void version(long actual,long expected){require(actual==expected,"STALE_VERSION");}
+    public static void state(String actual,String expected){require(actual.equals(expected),"INVALID_STATE");}
+    public static Balance reserve(Balance b,long requested,long approved){
+        line(requested); require(approved>=0 && approved<=requested,"OVER_APPROVAL");
+        require(approved<=b.available(),"INSUFFICIENT_AVAILABLE");
+        return new Balance(b.sellable,b.reserved+approved,b.quarantine);
+    }
+    public static Balance release(Balance b,long qty){require(qty>=0 && qty<=b.reserved,"RESERVATION_MISMATCH"); return new Balance(b.sellable,b.reserved-qty,b.quarantine);}
+    public static Balance dispatch(Balance b,long approved){line(approved); require(approved<=b.reserved,"RESERVATION_MISMATCH");return new Balance(b.sellable-approved,b.reserved-approved,b.quarantine);}
+    public static Balance receive(Balance b,long sent,Receipt r){
+        line(sent);require(r.good>=0 && r.good<=sent && r.damaged>=0 && r.damaged<=sent && r.missing>=0 && r.missing<=sent,"INVALID_RECEIPT");
+        require(r.good+r.damaged+r.missing==sent,"RECEIPT_MUST_RECONCILE");
+        return new Balance(Math.addExact(b.sellable,r.good),b.reserved,Math.addExact(b.quarantine,r.damaged));
+    }
+}
