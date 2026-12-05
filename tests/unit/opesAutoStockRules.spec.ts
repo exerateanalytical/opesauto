@@ -18,6 +18,7 @@ import { ErpUnifiedStore } from '../../src/store/ErpUnifiedStore';
 import { computeSyscohadaStatements } from '../../src/data/syscohadaData';
 import { SYNTHETIC_EMPLOYEES } from '../../src/data/domainSeedData';
 import { parseScannedPartCode } from '../../src/components/auto/InventoryQrScannerModal';
+import { buildSparePartQrPayload } from '../../src/components/auto/SparePartQrLabelGenerator';
 
 function totalBuckets(b: StockBucketBalance): number {
   return b.sellable + b.inTransit + b.quarantine + b.damaged;
@@ -482,16 +483,234 @@ function runEndToEndWorkflows() {
     'Batch warehouse relocation must enter approval queue rather than silently deducting stock'
   );
 
-  // 14. QR Label Scanner Payload Parser
+  // 14. QR Label Generator & Scanner Payload Round-Trip
   assert.equal(parseScannedPartCode('OA-0001'), 'OA-0001');
   assert.equal(parseScannedPartCode('{"sku":"OA-0004","app":"OPES-AUTO"}'), 'OA-0004');
   assert.equal(parseScannedPartCode('https://opesauto.cm/?verify=OA-0002&type=PART'), 'OA-0002');
   assert.equal(parseScannedPartCode('opesauto://part/OA-0005'), 'OA-0005');
   assert.equal(parseScannedPartCode('OPES AUTO\nSKU: OA-0003\nBIN: A-04'), 'OA-0003');
+
+  const qrPart = OpesAutoEngine.getPartBySku('OA-0001');
+  assert.ok(qrPart, 'Seeded part OA-0001 must exist for QR label payload test');
+  const jsonQrPayload = buildSparePartQrPayload(qrPart, 'WH1', 'JSON');
+  const skuOnlyQrPayload = buildSparePartQrPayload(qrPart, 'WH1', 'SKU_ONLY');
+  assert.equal(parseScannedPartCode(jsonQrPayload), 'OA-0001');
+  assert.equal(parseScannedPartCode(skuOnlyQrPayload), 'OA-0001');
+  assert.equal(JSON.parse(jsonQrPayload).loc, 'WH1');
+  assert.equal(JSON.parse(jsonQrPayload).bin, qrPart.shelfBin);
+
+  // 15. Automated Critical Low-Stock Alerts (In-App Dashboard + Email Outbox + Auto-Resolution)
+  const initialAlerts = OpesAutoEngine.getState().lowStockNotifications;
+  const wh1CritAlert = initialAlerts.find((a) => a.locationCode === 'WH1' && a.sku === 'OA-0007');
+  assert.ok(wh1CritAlert, 'Seeded critical low-stock item WH1::OA-0007 must trigger an automated alert');
+  assert.equal(wh1CritAlert.inAppStatus, 'UNREAD');
+  assert.equal(wh1CritAlert.emailStatus, 'QUEUED_SMTP_UNCONFIGURED');
+
+  const ackRes = OpesAutoEngine.acknowledgeLowStockNotification({
+    role: 'STOCK_MANAGER',
+    notificationId: wh1CritAlert.id,
+  });
+  assert.equal(ackRes.ok, true);
+  assert.equal(ackRes.data?.inAppStatus, 'ACKNOWLEDGED');
+
+  const digestRes = OpesAutoEngine.queueManagerEmailDigest({
+    role: 'STOCK_MANAGER',
+    isOffline: false,
+  });
+  assert.equal(digestRes.ok, true);
+  assert.ok((digestRes.data?.queuedCount || 0) >= 1);
+  assert.ok((digestRes.data?.recipients.length || 0) >= 1);
+
+  // Replenishing WH1::OA-0007 via approved PO + GRN must automatically resolve the critical alert
+  const replPo = OpesAutoEngine.createPurchaseOrder({
+    role: 'BUYER',
+    isOffline: false,
+    supplierName: 'EuroTruck Parts Distribution GmbH',
+    destinationLocationCode: 'WH1',
+    sku: 'OA-0007',
+    orderedQty: 20,
+    unitCostXaf: 25000,
+  });
+  assert.equal(replPo.ok, true);
+  const approveReplPo = OpesAutoEngine.approvePurchaseOrder({
+    role: 'OWNER',
+    isOffline: false,
+    poId: replPo.data!.id,
+  });
+  assert.equal(approveReplPo.ok, true);
+  const grnRepl = OpesAutoEngine.receivePurchaseOrder({
+    role: 'WAREHOUSE_CLERK',
+    isOffline: false,
+    poId: replPo.data!.id,
+    acceptedQty: 20,
+    rejectedQty: 0,
+  });
+  assert.equal(grnRepl.ok, true);
+  const resolvedWh1Alert = OpesAutoEngine.getState().lowStockNotifications.find(
+    (a) => a.locationCode === 'WH1' && a.sku === 'OA-0007'
+  );
+  assert.equal(
+    resolvedWh1Alert?.inAppStatus,
+    'RESOLVED',
+    'Critical low-stock alert must auto-resolve when stock is replenished above critical threshold'
+  );
+
+  // 16. Periodic Inventory Audit (Spot Check) with Discrepancy Recording, SoD & Auto-Alert Trigger
+  const auditStart = OpesAutoEngine.startInventoryAuditSession({
+    role: 'WAREHOUSE_CLERK',
+    isOffline: false,
+    locationCode: 'WH1',
+    auditMode: 'SPOT_CHECK',
+    selectionStrategy: 'SAMPLE',
+    explicitSkus: ['OA-0010', 'OA-0012'],
+    title: 'Periodic Spot Check — Aisle B',
+  });
+  assert.equal(auditStart.ok, true);
+  const sessId = auditStart.data!.id;
+  const oa10Sys = auditStart.data!.lines.find((l) => l.sku === 'OA-0010')!.systemQty;
+  const oa12Sys = auditStart.data!.lines.find((l) => l.sku === 'OA-0012')!.systemQty;
+
+  // Record exact match on OA-0010 and a shortage dropping OA-0012 down to 1 (below critical threshold)
+  assert.equal(
+    OpesAutoEngine.recordAuditLineCount({
+      role: 'WAREHOUSE_CLERK',
+      isOffline: false,
+      sessionId: sessId,
+      sku: 'OA-0010',
+      countedQty: oa10Sys,
+    }).ok,
+    true
+  );
+  const recDisc = OpesAutoEngine.recordAuditLineCount({
+    role: 'WAREHOUSE_CLERK',
+    isOffline: false,
+    sessionId: sessId,
+    sku: 'OA-0012',
+    countedQty: 1,
+    discrepancyReason: 'THEFT_SHRINKAGE',
+    note: 'Spot check shortage verified by two clerks',
+  });
+  assert.equal(recDisc.ok, true);
+  assert.equal(
+    recDisc.data!.lines.find((l) => l.sku === 'OA-0012')!.discrepancyQty,
+    1 - oa12Sys
+  );
+
+  const submitAudit = OpesAutoEngine.submitInventoryAuditSession({
+    role: 'WAREHOUSE_CLERK',
+    isOffline: false,
+    sessionId: sessId,
+  });
+  assert.equal(submitAudit.ok, true);
+  assert.equal(submitAudit.data?.status, 'SUBMITTED_FOR_APPROVAL');
+
+  // Maker cannot self-approve their own audit adjustments
+  const selfApproveAudit = OpesAutoEngine.approveInventoryAuditSession({
+    role: 'WAREHOUSE_CLERK',
+    isOffline: false,
+    sessionId: sessId,
+  });
+  assert.equal(selfApproveAudit.ok, false);
+
+  // Independent Stock Manager approves and posts adjustments -> updates balance & triggers critical low-stock alert!
+  const mgrApproveAudit = OpesAutoEngine.approveInventoryAuditSession({
+    role: 'STOCK_MANAGER',
+    isOffline: false,
+    sessionId: sessId,
+  });
+  assert.equal(mgrApproveAudit.ok, true);
+  assert.equal(mgrApproveAudit.data?.status, 'COMPLETED_ADJUSTED');
+  assert.equal(OpesAutoEngine.getBalance('WH1', 'OA-0012').sellable, 1);
+
+  const triggeredAuditAlert = OpesAutoEngine.getState().lowStockNotifications.find(
+    (a) => a.locationCode === 'WH1' && a.sku === 'OA-0012' && a.inAppStatus === 'UNREAD'
+  );
+  assert.ok(
+    triggeredAuditAlert,
+    'Approved audit shortage dropping WH1::OA-0012 to 1 must automatically trigger an unread critical low-stock alert'
+  );
+
+  // 17. Global Branch Selector State, Branch-Scoped Queries & 30-Day Movement Trends
+  assert.equal(OpesAutoEngine.getState().activeBranchId, 'BR-DLA');
+  assert.deepEqual(OpesAutoEngine.getLocationCodesForBranch(), ['WH1', 'WH2', 'SH1']);
+
+  const invalidBranchRes = OpesAutoEngine.setActiveBranch('BR-UNKNOWN');
+  assert.equal(invalidBranchRes.ok, false, 'Invalid branch override must be rejected');
+  assert.equal(invalidBranchRes.code, 'INVALID_BRANCH_ID');
+  assert.equal(OpesAutoEngine.getState().activeBranchId, 'BR-DLA');
+
+  const switchYaoRes = OpesAutoEngine.setActiveBranch('BR-YAO');
+  assert.equal(switchYaoRes.ok, true);
+  assert.equal(OpesAutoEngine.getState().activeBranchId, 'BR-YAO');
+  assert.deepEqual(OpesAutoEngine.getLocationCodesForBranch(), ['WH3', 'WH4', 'SH2']);
+
+  const dlaVal = OpesAutoEngine.getInventoryValuationForBranchXaf('BR-DLA');
+  const yaoVal = OpesAutoEngine.getInventoryValuationForBranchXaf('BR-YAO');
+  const bafVal = OpesAutoEngine.getInventoryValuationForBranchXaf('BR-BAF');
+  assert.ok(dlaVal > 0 && yaoVal > 0 && bafVal > 0, 'Every branch must hold non-zero inventory valuation');
+  assert.equal(
+    dlaVal + yaoVal + bafVal,
+    OpesAutoEngine.getTotalInventoryValuationXaf(),
+    'Sum of branch-scoped valuations must exactly equal total company valuation'
+  );
+
+  const yaoSummary = OpesAutoEngine.getBranchInventorySummary('BR-YAO');
+  assert.equal(yaoSummary.branchId, 'BR-YAO');
+  assert.equal(yaoSummary.locationBreakdown.length, 3);
+  assert.equal(yaoSummary.totalValuationXaf, yaoVal);
+
+  const yaoTrends = OpesAutoEngine.getStockMovementTrends30Days('BR-YAO', 30);
+  const bafTrendsBefore = OpesAutoEngine.getStockMovementTrends30Days('BR-BAF', 30);
+  assert.equal(yaoTrends.length, 30, '30-day stock movement series must contain exactly 30 ordered daily points');
+  const yaoTotalInboundBefore = yaoTrends.reduce((sum, pt) => sum + pt.inboundQty, 0);
+  const bafTotalInboundBefore = bafTrendsBefore.reduce((sum, pt) => sum + pt.inboundQty, 0);
+  assert.ok(yaoTotalInboundBefore > 0, 'BR-YAO 30-day trend must include historical inbound stock movements');
+
+  // Receiving a PO in WH3 (BR-YAO) must increment BR-YAO 30-day inbound trend without mutating BR-BAF trend
+  const yaoPo = OpesAutoEngine.createPurchaseOrder({
+    role: 'BUYER',
+    isOffline: false,
+    supplierName: 'EuroTruck Parts Distribution GmbH',
+    destinationLocationCode: 'WH3',
+    sku: 'OA-0005',
+    orderedQty: 6,
+    unitCostXaf: 18000,
+  });
+  assert.equal(yaoPo.ok, true);
+  assert.equal(
+    OpesAutoEngine.approvePurchaseOrder({ role: 'OWNER', isOffline: false, poId: yaoPo.data!.id }).ok,
+    true
+  );
+  assert.equal(
+    OpesAutoEngine.receivePurchaseOrder({
+      role: 'WAREHOUSE_CLERK',
+      isOffline: false,
+      poId: yaoPo.data!.id,
+      acceptedQty: 6,
+      rejectedQty: 0,
+    }).ok,
+    true
+  );
+
+  const yaoTrendsAfter = OpesAutoEngine.getStockMovementTrends30Days('BR-YAO', 30);
+  const bafTrendsAfter = OpesAutoEngine.getStockMovementTrends30Days('BR-BAF', 30);
+  assert.equal(
+    yaoTrendsAfter.reduce((sum, pt) => sum + pt.inboundQty, 0),
+    yaoTotalInboundBefore + 6,
+    'Receiving stock in WH3 must increment BR-YAO 30-day inbound trend by +6'
+  );
+  assert.equal(
+    bafTrendsAfter.reduce((sum, pt) => sum + pt.inboundQty, 0),
+    bafTotalInboundBefore,
+    'Receiving stock in BR-YAO must not mutate BR-BAF movement trends'
+  );
+
+  // Restore default active branch
+  assert.equal(OpesAutoEngine.setActiveBranch('BR-DLA').ok, true);
 }
 
 runStockConservation10k();
 runWeightedAverageTests();
 runEndToEndWorkflows();
 
-console.log('ALL OPES AUTO STOCK CONSERVATION (10,000 CASES), SOD, M09-M19 COMMERCE/AP/RETURNS, 30 EMPLOYEES & SYSCOHADA PARITY TESTS PASSED');
+console.log('ALL OPES AUTO STOCK CONSERVATION (10,000 CASES), SOD, M09-M19 COMMERCE/AP/RETURNS, 30 EMPLOYEES, BRANCH SCOPING & SYSCOHADA PARITY TESTS PASSED');

@@ -9,6 +9,7 @@ import {
 import { AutoRoleCode, getAutoRoleProfile } from '../../data/opesAutoModules';
 import { LocaleCode, formatXaf } from '../../i18n/translations';
 import { FeedbackBanner, StatusLabel } from '../ui/SharedPrimitives';
+import { SparePartQrLabelGenerator } from './SparePartQrLabelGenerator';
 
 interface CatalogFitmentWorkspaceProps {
   mode: 'CATALOG' | 'FITMENT';
@@ -403,6 +404,9 @@ export const CatalogFitmentWorkspace: React.FC<CatalogFitmentWorkspaceProps> = (
                 </div>
               </div>
             </div>
+
+            {/* Printable QR Code Label Generator */}
+            <SparePartQrLabelGenerator part={selectedPart} locale={locale} />
 
             <div className="text-[13px] space-y-1">
               <div className="font-semibold text-[#172B3E]">

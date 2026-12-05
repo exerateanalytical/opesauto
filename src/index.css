@@ -269,4 +269,23 @@ body {
   .no-print {
     display: none !important;
   }
+
+  body.opes-printing-qr-label * {
+    visibility: hidden;
+  }
+
+  body.opes-printing-qr-label .opes-qr-print-sheet,
+  body.opes-printing-qr-label .opes-qr-print-sheet * {
+    visibility: visible;
+  }
+
+  body.opes-printing-qr-label .opes-qr-print-sheet {
+    display: block !important;
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: 100%;
+    padding: 12mm;
+    background: #ffffff;
+  }
 }

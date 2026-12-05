@@ -84,6 +84,7 @@ import { CatalogFitmentWorkspace } from '../auto/CatalogFitmentWorkspace';
 import { InventoryAndTransfersWorkspace } from '../auto/InventoryAndTransfersWorkspace';
 import { CommercePosWorkspace } from '../auto/CommercePosWorkspace';
 import { GovernanceAndPlatformWorkspace } from '../auto/GovernanceAndPlatformWorkspace';
+import { WarehouseAlertBellMenu } from '../auto/CriticalLowStockAlertsPanel';
 import { SyscohadaAccountingSuite } from '../accounting/SyscohadaAccountingSuite';
 import { HrCnpsSuite } from '../hr/HrCnpsSuite';
 import {
@@ -137,7 +138,7 @@ export const UniversalAppShell: React.FC = () => {
   const autoState = useOpesAutoState();
 
   const [roleCode, setRoleCode] = useState<AutoRoleCode>('OWNER');
-  const [branchId, setBranchId] = useState<string>('BR-DLA');
+  const branchId = autoState.activeBranchId;
   const [locale, setLocale] = useState<LocaleCode>('fr-CM');
   const [activeRoute, setActiveRoute] = useState<string>('/dashboard');
   const [sidebarCollapsed, setSidebarCollapsed] = useState<boolean>(false);
@@ -253,6 +254,25 @@ export const UniversalAppShell: React.FC = () => {
       const firstAllowed = OPES_AUTO_MODULES.find((m) => m.allowedRoles.includes(nextRole));
       setActiveRoute(firstAllowed ? firstAllowed.route : '/dashboard');
     }
+  };
+
+  const handleBranchSwitch = (nextBranchId: string) => {
+    const res = OpesAutoEngine.setActiveBranch(nextBranchId);
+    if (!res.ok) {
+      setOidcNotice({ tone: 'warning', text: res.message });
+      return;
+    }
+    if (backendStatus === 'JAVA_CONNECTED') {
+      void switchWorkspaceContext(roleCode, nextBranchId);
+    }
+    recordAudit({
+      eventKey: `AUD-${Date.now().toString().slice(-5)}`,
+      actor: currentProfile.actorId,
+      role: roleCode,
+      command: 'workspace.branch.switch',
+      decision: 'ALLOW',
+      reason: `BRANCH_SWITCH_${nextBranchId}`,
+    });
   };
 
   const handleNavigate = (route: string) => {
@@ -671,18 +691,21 @@ export const UniversalAppShell: React.FC = () => {
               ))}
             </select>
 
-            <select
-              aria-label={t(locale, 'branchScope')}
-              value={branchId}
-              onChange={(e) => setBranchId(e.target.value)}
-              className="hidden xl:block erp-input text-xs font-semibold max-w-[165px] px-2.5"
-            >
-              {autoState.branches.map((b) => (
-                <option key={b.id} value={b.id}>
-                  {b.name}
-                </option>
-              ))}
-            </select>
+            <div className="inline-flex items-center gap-1.5 bg-[#F4F6F8] border border-[#D5DCE4] rounded-[6px] pl-2 pr-1">
+              <Building2 className="w-3.5 h-3.5 text-[#0F766E] shrink-0" aria-hidden="true" />
+              <select
+                aria-label={t(locale, 'branchScope')}
+                value={branchId}
+                onChange={(e) => handleBranchSwitch(e.target.value)}
+                className="bg-transparent text-xs font-semibold text-[#172B3E] h-[36px] max-w-[140px] sm:max-w-[195px] pr-1 focus:outline-none cursor-pointer"
+              >
+                {autoState.branches.map((b) => (
+                  <option key={b.id} value={b.id}>
+                    {b.code} · {b.name}
+                  </option>
+                ))}
+              </select>
+            </div>
 
             <button
               type="button"
@@ -695,6 +718,12 @@ export const UniversalAppShell: React.FC = () => {
               {isOffline ? <WifiOff className="w-4 h-4" /> : <Wifi className="w-4 h-4 text-[#0F766E]" />}
               <span className="hidden sm:inline">{isOffline ? (fr ? 'Hors-ligne' : 'Offline') : (fr ? 'En ligne' : 'Online')}</span>
             </button>
+
+            <WarehouseAlertBellMenu
+              role={roleCode}
+              locale={locale}
+              onNavigate={handleNavigate}
+            />
 
             <button
               type="button"

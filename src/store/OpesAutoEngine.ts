@@ -335,6 +335,137 @@ export interface OfflineStockGrant {
   pendingSyncCount: number;
 }
 
+export interface WarehouseManagerContact {
+  locationCode: string;
+  managerName: string;
+  email: string;
+}
+
+export interface LowStockAlertRuleConfig {
+  enabled: boolean;
+  /** Percentage of part minStock that triggers a CRITICAL alert (e.g., 40 => <= 40% of minStock or 0). */
+  criticalThresholdPct: number;
+  watchedLocations: string[];
+  inAppEnabled: boolean;
+  emailEnabled: boolean;
+  /** Fail-closed SMTP relay flag: false until production SMTP credentials are provisioned on backend. */
+  smtpGatewayConfigured: boolean;
+  managerContacts: WarehouseManagerContact[];
+}
+
+export interface LowStockNotificationRecord {
+  id: string;
+  alertCode: string;
+  severity: 'OUT_OF_STOCK' | 'CRITICAL_LOW';
+  locationCode: string;
+  locationName: string;
+  sku: string;
+  partNameFr: string;
+  partNameEn: string;
+  category: string;
+  quantityOnHand: number;
+  availableQty: number;
+  criticalThreshold: number;
+  minStock: number;
+  recipientName: string;
+  recipientEmail: string;
+  channels: ('IN_APP' | 'EMAIL')[];
+  inAppStatus: 'UNREAD' | 'ACKNOWLEDGED' | 'RESOLVED';
+  emailStatus: 'QUEUED_SMTP_UNCONFIGURED' | 'PREVIEW_QUEUED' | 'DISABLED';
+  emailSubject: string;
+  emailPreviewBody: string;
+  triggerSource: 'INITIAL_SCAN' | 'STOCK_MOVEMENT' | 'MANUAL_SCAN' | 'AUDIT_ADJUSTMENT';
+  triggeredAtIso: string;
+  acknowledgedByName?: string;
+  acknowledgedAtIso?: string;
+  resolvedAtIso?: string;
+}
+
+export type AuditDiscrepancyReason =
+  | 'NONE'
+  | 'DAMAGE'
+  | 'THEFT_SHRINKAGE'
+  | 'RECEIVING_ERROR'
+  | 'MISPLACED_BIN'
+  | 'DATA_ENTRY';
+
+export interface InventoryAuditLine {
+  sku: string;
+  partNameFr: string;
+  partNameEn: string;
+  category: string;
+  shelfBin: string;
+  unitCostXaf: number;
+  systemQty: number;
+  countedQty: number | null;
+  discrepancyQty: number | null;
+  varianceValueXaf: number;
+  discrepancyReason: AuditDiscrepancyReason;
+  note: string;
+  linkedStockCountId?: string;
+}
+
+export interface InventoryAuditSession {
+  id: string;
+  auditNumber: string;
+  title: string;
+  locationCode: string;
+  auditMode: 'SPOT_CHECK' | 'BLIND_COUNT';
+  selectionStrategy: 'SAMPLE' | 'LOW_STOCK' | 'HIGH_VALUE' | 'CATEGORY';
+  categoryFilter: string;
+  status: 'IN_PROGRESS' | 'SUBMITTED_FOR_APPROVAL' | 'COMPLETED_ADJUSTED';
+  createdByActorId: string;
+  createdByName: string;
+  createdAtIso: string;
+  submittedAtIso?: string;
+  approvedByName?: string;
+  approvedAtIso?: string;
+  lines: InventoryAuditLine[];
+}
+
+export interface StockMovementDailyPoint {
+  dateIso: string;
+  label: string;
+  inboundQty: number;
+  outboundQty: number;
+  netQty: number;
+  adjustmentsQty: number;
+  movementValueXaf: number;
+  movementCount: number;
+}
+
+export interface BranchLocationMetric {
+  locationCode: string;
+  locationName: string;
+  type: 'WAREHOUSE' | 'SHOP';
+  onHandUnits: number;
+  availableUnits: number;
+  reservedUnits: number;
+  inTransitUnits: number;
+  quarantineUnits: number;
+  valuationXaf: number;
+}
+
+export interface BranchInventorySummary {
+  branchId: string;
+  branchCode: string;
+  branchName: string;
+  locationCount: number;
+  warehouseCount: number;
+  shopCount: number;
+  totalValuationXaf: number;
+  companyValuationXaf: number;
+  valuationSharePct: number;
+  totalOnHandUnits: number;
+  totalAvailableUnits: number;
+  totalReservedUnits: number;
+  totalInTransitUnits: number;
+  totalQuarantineUnits: number;
+  lowStockSkuCount: number;
+  criticalAlertCount: number;
+  locationBreakdown: BranchLocationMetric[];
+}
+
 export interface CommandOutcome<T = unknown> {
   ok: boolean;
   code: string;
@@ -343,6 +474,7 @@ export interface CommandOutcome<T = unknown> {
 }
 
 export interface OpesAutoState {
+  activeBranchId: string;
   strictSaleReleaseMode: boolean;
   statutoryPayrollPackVerified: boolean;
   branches: AutoBranch[];
@@ -356,6 +488,9 @@ export interface OpesAutoState {
   transfers: StockTransferRecord[];
   discrepancies: StockDiscrepancyCase[];
   stockCounts: StockCountRecord[];
+  auditSessions: InventoryAuditSession[];
+  alertRuleConfig: LowStockAlertRuleConfig;
+  lowStockNotifications: LowStockNotificationRecord[];
   purchaseOrders: AutoPurchaseOrder[];
   customers: AutoCustomer[];
   quotes: AutoQuote[];
@@ -364,6 +499,11 @@ export interface OpesAutoState {
   cashShifts: AutoCashShift[];
   offlineGrants: OfflineStockGrant[];
   idempotencyKeys: Record<string, string>;
+}
+
+export function computeCriticalStockThreshold(minStock: number, criticalThresholdPct: number): number {
+  const pct = Math.max(10, Math.min(100, Math.round(criticalThresholdPct)));
+  return Math.max(1, Math.floor((minStock * pct) / 100));
 }
 
 // ===================== PURE STOCK RULES (TS MIRROR OF StockRules.java) =====================
@@ -714,7 +854,184 @@ function generateSyntheticCatalog2000(): {
   balances['WH2::OA-0004'].inTransit = 4;
   balances['SH1::OA-0002'].offlineAllocated = 3;
 
+  // Critical low-stock & stock-out warehouse scenarios for automated manager alerts
+  balances['WH1::OA-0007'].sellable = 1;
+  balances['WH2::OA-0009'].sellable = 0;
+  balances['WH3::OA-0011'].sellable = 2;
+  balances['WH4::OA-0014'].sellable = 1;
+  balances['WH5::OA-0017'].sellable = 0;
+  balances['WH1::OA-0019'].sellable = 2;
+
   return { parts, balances };
+}
+
+const DEFAULT_ALERT_RULE_CONFIG: LowStockAlertRuleConfig = {
+  enabled: true,
+  criticalThresholdPct: 40,
+  watchedLocations: ['WH1', 'WH2', 'WH3', 'WH4', 'WH5'],
+  inAppEnabled: true,
+  emailEnabled: true,
+  smtpGatewayConfigured: false,
+  managerContacts: [
+    { locationCode: 'WH1', managerName: 'M. Rodrigue Mbarga', email: 'wh-douala-bonaberi@opesauto.cm' },
+    { locationCode: 'WH2', managerName: 'M. Rodrigue Mbarga', email: 'wh-douala-bassa@opesauto.cm' },
+    { locationCode: 'WH3', managerName: 'Mme. Clarisse Essomba', email: 'wh-yaounde-mvan@opesauto.cm' },
+    { locationCode: 'WH4', managerName: 'Mme. Clarisse Essomba', email: 'wh-yaounde-nsam@opesauto.cm' },
+    { locationCode: 'WH5', managerName: 'M. Bertrand Fotso', email: 'wh-bafoussam@opesauto.cm' },
+    { locationCode: 'SH1', managerName: 'Mme. Mireille Kouam', email: 'shop-akwa@opesauto.cm' },
+    { locationCode: 'SH2', managerName: 'M. Alain Biya', email: 'shop-yaounde@opesauto.cm' },
+    { locationCode: 'SH3', managerName: 'M. Bertrand Fotso', email: 'shop-bafoussam@opesauto.cm' },
+  ],
+};
+
+function evaluateCriticalAlertsForState(params: {
+  parts: AutoPart[];
+  locations: AutoLocation[];
+  balances: Record<string, StockBucketBalance>;
+  config: LowStockAlertRuleConfig;
+  existing: LowStockNotificationRecord[];
+  triggerSource: LowStockNotificationRecord['triggerSource'];
+  nowIso: string;
+}): LowStockNotificationRecord[] {
+  const { parts, locations, balances, config, existing, triggerSource, nowIso } = params;
+  if (!config.enabled) {
+    return existing;
+  }
+
+  const watchedSet = new Set(config.watchedLocations);
+  const locByCode = new Map(locations.map((l) => [l.code, l]));
+  const contactByLoc = new Map(config.managerContacts.map((c) => [c.locationCode, c]));
+  const existingByKey = new Map<string, LowStockNotificationRecord>();
+  for (const item of existing) {
+    if (item.inAppStatus !== 'RESOLVED') {
+      existingByKey.set(`${item.locationCode}::${item.sku}`, item);
+    }
+  }
+
+  const activeKeys = new Set<string>();
+  const nextActive: LowStockNotificationRecord[] = [];
+  const channels: ('IN_APP' | 'EMAIL')[] = [];
+  if (config.inAppEnabled) channels.push('IN_APP');
+  if (config.emailEnabled) channels.push('EMAIL');
+
+  for (const locCode of config.watchedLocations) {
+    if (!watchedSet.has(locCode)) continue;
+    const loc = locByCode.get(locCode);
+    if (!loc) continue;
+    const contact = contactByLoc.get(locCode) || {
+      locationCode: locCode,
+      managerName: 'M. Rodrigue Mbarga',
+      email: 'stock-managers@opesauto.cm',
+    };
+
+    for (const part of parts) {
+      const key = `${locCode}::${part.sku}`;
+      const bal = balances[key];
+      if (!bal) continue;
+      const onHand = physicalOnHandQty(bal);
+      const avail = availableQty(bal);
+      const criticalThreshold = computeCriticalStockThreshold(part.minStock, config.criticalThresholdPct);
+
+      if (onHand <= criticalThreshold || avail === 0) {
+        activeKeys.add(key);
+        const severity: LowStockNotificationRecord['severity'] =
+          onHand === 0 || avail === 0 ? 'OUT_OF_STOCK' : 'CRITICAL_LOW';
+        const prev = existingByKey.get(key);
+        const emailSubject = `[OPES AUTO][${severity === 'OUT_OF_STOCK' ? 'RUPTURE' : 'STOCK CRITIQUE'}] ${part.sku} — ${locCode} (${onHand}/${criticalThreshold})`;
+        const emailPreviewBody =
+          `Bonjour ${contact.managerName},\n\n` +
+          `Alerte automatique de stock critique sur ${loc.name} (${locCode}) :\n` +
+          `- Article : ${part.sku} — ${part.nameFr} (${part.brand})\n` +
+          `- Stock physique : ${onHand} ${part.baseUom} | Disponible : ${avail} ${part.baseUom}\n` +
+          `- Seuil critique (${config.criticalThresholdPct}% du min ${part.minStock}) : ${criticalThreshold} ${part.baseUom}\n` +
+          `- Casier : ${part.shelfBin} | Fournisseur préféré : ${part.preferredSupplierName}\n\n` +
+          `Action recommandée : déclencher un réapprovisionnement ou transfert inter-sites depuis OPES AUTO.\n` +
+          `— Moteur de surveillance OPES AUTO`;
+
+        if (prev) {
+          // If severity escalated from CRITICAL_LOW to OUT_OF_STOCK, reopen as UNREAD
+          const escalated = prev.severity === 'CRITICAL_LOW' && severity === 'OUT_OF_STOCK';
+          nextActive.push({
+            ...prev,
+            severity,
+            quantityOnHand: onHand,
+            availableQty: avail,
+            criticalThreshold,
+            recipientName: contact.managerName,
+            recipientEmail: contact.email,
+            channels,
+            inAppStatus: escalated ? 'UNREAD' : prev.inAppStatus,
+            emailStatus: !config.emailEnabled
+              ? 'DISABLED'
+              : config.smtpGatewayConfigured
+                ? 'PREVIEW_QUEUED'
+                : 'QUEUED_SMTP_UNCONFIGURED',
+            emailSubject,
+            emailPreviewBody,
+            triggeredAtIso: escalated ? nowIso : prev.triggeredAtIso,
+          });
+        } else {
+          nextActive.push({
+            id: `ALT-${locCode}-${part.sku}-${nowIso.slice(11, 19).replace(/:/g, '')}`,
+            alertCode: `ALT-${locCode}-${part.sku}`,
+            severity,
+            locationCode: locCode,
+            locationName: loc.name,
+            sku: part.sku,
+            partNameFr: part.nameFr,
+            partNameEn: part.nameEn,
+            category: part.category,
+            quantityOnHand: onHand,
+            availableQty: avail,
+            criticalThreshold,
+            minStock: part.minStock,
+            recipientName: contact.managerName,
+            recipientEmail: contact.email,
+            channels,
+            inAppStatus: 'UNREAD',
+            emailStatus: !config.emailEnabled
+              ? 'DISABLED'
+              : config.smtpGatewayConfigured
+                ? 'PREVIEW_QUEUED'
+                : 'QUEUED_SMTP_UNCONFIGURED',
+            emailSubject,
+            emailPreviewBody,
+            triggerSource,
+            triggeredAtIso: nowIso,
+          });
+        }
+      }
+    }
+  }
+
+  // Keep recently resolved alerts so warehouse managers can verify auto-recovery
+  const resolved: LowStockNotificationRecord[] = [];
+  for (const prev of existing) {
+    const key = `${prev.locationCode}::${prev.sku}`;
+    if (prev.inAppStatus === 'RESOLVED') {
+      resolved.push(prev);
+    } else if (!activeKeys.has(key)) {
+      const bal = balances[key];
+      resolved.push({
+        ...prev,
+        quantityOnHand: bal ? physicalOnHandQty(bal) : prev.quantityOnHand,
+        availableQty: bal ? availableQty(bal) : prev.availableQty,
+        inAppStatus: 'RESOLVED',
+        resolvedAtIso: nowIso,
+      });
+    }
+  }
+
+  // Sort active alerts: UNREAD OUT_OF_STOCK first, then CRITICAL_LOW, then ACKNOWLEDGED
+  nextActive.sort((a, b) => {
+    const rank = (r: LowStockNotificationRecord) =>
+      (r.inAppStatus === 'UNREAD' ? 0 : 10) + (r.severity === 'OUT_OF_STOCK' ? 0 : 5);
+    const diff = rank(a) - rank(b);
+    if (diff !== 0) return diff;
+    return a.quantityOnHand - b.quantityOnHand;
+  });
+
+  return [...nextActive.slice(0, 60), ...resolved.slice(0, 20)];
 }
 
 function buildInitialState(): OpesAutoState {
@@ -1082,7 +1399,161 @@ function buildInitialState(): OpesAutoState {
     },
   ];
 
+  // Deterministic 30-day historical stock movement ledger across all 3 branches (BR-DLA, BR-YAO, BR-BAF)
+  // anchored to 2026-12-05 so the Overview 30-day Recharts trends reflect real branch-scoped ledger entries.
+  const anchorMs = Date.parse('2026-12-05T12:00:00Z');
+  const branchProfiles: {
+    branchCode: string;
+    whLocs: string[];
+    shopLoc: string;
+    clerkName: string;
+    shopMgrName: string;
+    scale: number;
+  }[] = [
+    { branchCode: 'DLA', whLocs: ['WH1', 'WH2'], shopLoc: 'SH1', clerkName: 'M. Fabrice Nkoa', shopMgrName: 'Mme. Sandrine Eboa', scale: 1.35 },
+    { branchCode: 'YAO', whLocs: ['WH3', 'WH4'], shopLoc: 'SH2', clerkName: 'Mme. Clarisse Essomba', shopMgrName: 'M. Alain Biya', scale: 1.0 },
+    { branchCode: 'BAF', whLocs: ['WH5'], shopLoc: 'SH3', clerkName: 'M. Bertrand Fotso', shopMgrName: 'M. Bertrand Fotso', scale: 0.7 },
+  ];
+
+  for (let daysAgo = 1; daysAgo <= 29; daysAgo++) {
+    const dayDate = new Date(anchorMs - daysAgo * 86_400_000);
+    const dayIso = dayDate.toISOString().slice(0, 10);
+    for (let bIdx = 0; bIdx < branchProfiles.length; bIdx++) {
+      const bp = branchProfiles[bIdx];
+      const seedVal = daysAgo * 7 + bIdx * 13;
+      const inPart = parts[(seedVal * 3) % 40];
+      const outPart = parts[(seedVal * 5 + 2) % 40];
+      const whCode = bp.whLocs[daysAgo % bp.whLocs.length];
+
+      // Supplier receipt or transfer receipt on most weekdays/active cycles
+      if ((daysAgo + bIdx) % 2 === 0 || daysAgo % 5 === 0) {
+        const inQty = Math.max(4, Math.round((10 + (seedVal % 19)) * bp.scale));
+        movements.push({
+          id: `MOV-HIST-IN-${bp.branchCode}-${daysAgo}`,
+          timestampIso: `${dayIso}T09:${String((10 + bIdx * 15) % 60).padStart(2, '0')}:00Z`,
+          documentType: daysAgo % 3 === 0 ? 'TRANSFER_RECEIPT' : 'SUPPLIER_RECEIPT',
+          documentRef:
+            daysAgo % 3 === 0
+              ? `TRF-${bp.branchCode}-${String(300 - daysAgo).padStart(3, '0')}`
+              : `GRN-${bp.branchCode}-${String(400 - daysAgo).padStart(3, '0')}`,
+          sku: inPart.sku,
+          locationCode: whCode,
+          signedQty: inQty,
+          bucket: 'sellable',
+          unitCostXaf: inPart.movingAvgCostXaf,
+          actorId: `ACT-WHCLK-0${bIdx + 1}`,
+          actorName: bp.clerkName,
+          actorRole: 'WAREHOUSE_CLERK',
+          authorizationRef: `PO-2026-${String(350 - daysAgo).padStart(4, '0')}`,
+          idempotencyKey: `SEED-HIST-IN-${bp.branchCode}-${daysAgo}`,
+        });
+      }
+
+      // Daily counter sales release / warehouse dispatch
+      const outQty = Math.max(3, Math.round((6 + ((seedVal * 3) % 14)) * bp.scale));
+      movements.push({
+        id: `MOV-HIST-OUT-${bp.branchCode}-${daysAgo}`,
+        timestampIso: `${dayIso}T14:${String((20 + bIdx * 11) % 60).padStart(2, '0')}:00Z`,
+        documentType: daysAgo % 4 === 0 ? 'TRANSFER_DISPATCH' : 'SALE_RELEASE',
+        documentRef:
+          daysAgo % 4 === 0
+            ? `TRF-${bp.branchCode}-${String(200 - daysAgo).padStart(3, '0')}`
+            : `POS-${bp.shopLoc}-${String(900 - daysAgo).padStart(4, '0')}`,
+        sku: outPart.sku,
+        locationCode: daysAgo % 4 === 0 ? whCode : bp.shopLoc,
+        signedQty: -outQty,
+        bucket: 'sellable',
+        unitCostXaf: outPart.movingAvgCostXaf,
+        actorId: `ACT-SHMGR-0${bIdx + 1}`,
+        actorName: bp.shopMgrName,
+        actorRole: daysAgo % 4 === 0 ? 'WAREHOUSE_CLERK' : 'SHOP_MANAGER',
+        authorizationRef: `REL-${bp.branchCode}-${daysAgo}`,
+        idempotencyKey: `SEED-HIST-OUT-${bp.branchCode}-${daysAgo}`,
+      });
+
+      // Occasional periodic spot-check adjustment
+      if (daysAgo % 7 === bIdx) {
+        const adjQty = daysAgo % 14 === bIdx ? -2 : 2;
+        movements.push({
+          id: `MOV-HIST-ADJ-${bp.branchCode}-${daysAgo}`,
+          timestampIso: `${dayIso}T16:40:00Z`,
+          documentType: 'STOCKTAKE_ADJUSTMENT',
+          documentRef: `AUD-${whCode}-${daysAgo}`,
+          sku: inPart.sku,
+          locationCode: whCode,
+          signedQty: adjQty,
+          bucket: 'sellable',
+          unitCostXaf: inPart.movingAvgCostXaf,
+          actorId: 'ACT-STKMGR-01',
+          actorName: 'M. Rodrigue Mbarga',
+          actorRole: 'STOCK_MANAGER',
+          authorizationRef: `ADJ-${whCode}-${daysAgo}`,
+          idempotencyKey: `SEED-HIST-ADJ-${bp.branchCode}-${daysAgo}`,
+        });
+      }
+    }
+  }
+
+  const auditSessions: InventoryAuditSession[] = [
+    {
+      id: 'AUD-DEMO-001',
+      auditNumber: 'AUD-WH1-2026-001',
+      title: 'Contrôle ponctuel hebdomadaire — Freinage & Filtration WH1',
+      locationCode: 'WH1',
+      auditMode: 'SPOT_CHECK',
+      selectionStrategy: 'SAMPLE',
+      categoryFilter: 'ALL',
+      status: 'SUBMITTED_FOR_APPROVAL',
+      createdByActorId: 'ACT-WHCLK-01',
+      createdByName: 'M. Fabrice Nkoa',
+      createdAtIso: '2026-12-05T07:45:00Z',
+      submittedAtIso: '2026-12-05T08:20:00Z',
+      lines: [0, 1, 2, 3, 4].map((idx) => {
+        const p = parts[idx];
+        const sys = balances[`WH1::${p.sku}`].sellable;
+        const delta = idx === 1 ? -2 : idx === 3 ? 1 : 0;
+        const counted = sys + delta;
+        return {
+          sku: p.sku,
+          partNameFr: p.nameFr,
+          partNameEn: p.nameEn,
+          category: p.category,
+          shelfBin: p.shelfBin,
+          unitCostXaf: p.movingAvgCostXaf,
+          systemQty: sys,
+          countedQty: counted,
+          discrepancyQty: delta,
+          varianceValueXaf: delta * p.movingAvgCostXaf,
+          discrepancyReason: idx === 1 ? 'DAMAGE' : idx === 3 ? 'RECEIVING_ERROR' : 'NONE',
+          note:
+            idx === 1
+              ? '2 boîtes endommagées identifiées en allée B'
+              : idx === 3
+                ? '1 unité supplémentaire trouvée sur casier voisin'
+                : 'Conforme au registre système',
+        };
+      }),
+    },
+  ];
+
+  const alertRuleConfig: LowStockAlertRuleConfig = {
+    ...DEFAULT_ALERT_RULE_CONFIG,
+    watchedLocations: [...DEFAULT_ALERT_RULE_CONFIG.watchedLocations],
+    managerContacts: DEFAULT_ALERT_RULE_CONFIG.managerContacts.map((c) => ({ ...c })),
+  };
+
+  const lowStockNotifications = evaluateCriticalAlertsForState({
+    parts,
+    locations: INITIAL_LOCATIONS,
+    balances,
+    config: alertRuleConfig,
+    existing: [],
+    triggerSource: 'INITIAL_SCAN',
+    nowIso: '2026-12-05T09:00:00Z',
+  });
+
   return {
+    activeBranchId: INITIAL_BRANCHES[0].id,
     strictSaleReleaseMode: true,
     statutoryPayrollPackVerified: false,
     branches: INITIAL_BRANCHES,
@@ -1095,6 +1566,9 @@ function buildInitialState(): OpesAutoState {
     transfers,
     discrepancies,
     stockCounts,
+    auditSessions,
+    alertRuleConfig,
+    lowStockNotifications,
     purchaseOrders,
     customers,
     quotes,
@@ -1128,6 +1602,70 @@ class OpesAutoEngineController {
     this.listeners.forEach((fn) => fn());
   }
 
+  private syncCriticalLowStockAlerts(
+    triggerSource: LowStockNotificationRecord['triggerSource'] = 'STOCK_MOVEMENT'
+  ): void {
+    const nextAlerts = evaluateCriticalAlertsForState({
+      parts: this.state.parts,
+      locations: this.state.locations,
+      balances: this.state.balances,
+      config: this.state.alertRuleConfig,
+      existing: this.state.lowStockNotifications,
+      triggerSource,
+      nowIso: new Date().toISOString(),
+    });
+    this.state = {
+      ...this.state,
+      lowStockNotifications: nextAlerts,
+    };
+  }
+
+  setActiveBranch(branchId: string): CommandOutcome<AutoBranch> {
+    const target = this.state.branches.find((b) => b.id === branchId && b.status === 'ACTIVE');
+    if (!target) {
+      return {
+        ok: false,
+        code: 'INVALID_BRANCH_ID',
+        message: `Agence « ${branchId} » introuvable ou inactive — changement de périmètre refusé.`,
+      };
+    }
+    if (this.state.activeBranchId === target.id) {
+      return {
+        ok: true,
+        code: 'BRANCH_UNCHANGED',
+        message: `Périmètre actif maintenu sur ${target.name}.`,
+        data: target,
+      };
+    }
+    this.state = {
+      ...this.state,
+      activeBranchId: target.id,
+    };
+    this.emit();
+    return {
+      ok: true,
+      code: 'BRANCH_SWITCHED',
+      message: `Périmètre global basculé sur ${target.name} (${target.code}).`,
+      data: target,
+    };
+  }
+
+  getActiveBranch(): AutoBranch {
+    return (
+      this.state.branches.find((b) => b.id === this.state.activeBranchId) ||
+      this.state.branches[0]
+    );
+  }
+
+  getLocationsForBranch(branchId?: string): AutoLocation[] {
+    const resolvedBranchId = branchId || this.state.activeBranchId;
+    return this.state.locations.filter((l) => l.branchId === resolvedBranchId);
+  }
+
+  getLocationCodesForBranch(branchId?: string): string[] {
+    return this.getLocationsForBranch(branchId).map((l) => l.code);
+  }
+
   getBalance(locationCode: string, sku: string): StockBucketBalance {
     return (
       this.state.balances[`${locationCode}::${sku}`] || {
@@ -1155,6 +1693,177 @@ class OpesAutoEngineController {
       total += ownedUnits * cost;
     }
     return total;
+  }
+
+  getInventoryValuationForBranchXaf(branchId?: string): number {
+    const locSet = new Set(this.getLocationCodesForBranch(branchId));
+    let total = 0;
+    const costBySku = new Map(this.state.parts.map((p) => [p.sku, p.movingAvgCostXaf]));
+    for (const [key, bal] of Object.entries(this.state.balances)) {
+      const sep = key.indexOf('::');
+      const locCode = key.slice(0, sep);
+      if (!locSet.has(locCode)) continue;
+      const sku = key.slice(sep + 2);
+      const cost = costBySku.get(sku) || 0;
+      const ownedUnits = bal.sellable + bal.inTransit + bal.quarantine + bal.damaged;
+      total += ownedUnits * cost;
+    }
+    return total;
+  }
+
+  getBranchInventorySummary(branchId?: string): BranchInventorySummary {
+    const resolvedBranchId = branchId || this.state.activeBranchId;
+    const branch =
+      this.state.branches.find((b) => b.id === resolvedBranchId) || this.state.branches[0];
+    const branchLocs = this.getLocationsForBranch(branch.id);
+    const locMap = new Map<string, BranchLocationMetric>(
+      branchLocs.map((l) => [
+        l.code,
+        {
+          locationCode: l.code,
+          locationName: l.name,
+          type: l.type,
+          onHandUnits: 0,
+          availableUnits: 0,
+          reservedUnits: 0,
+          inTransitUnits: 0,
+          quarantineUnits: 0,
+          valuationXaf: 0,
+        },
+      ])
+    );
+
+    const partMap = new Map(this.state.parts.map((p) => [p.sku, p]));
+    let totalValuationXaf = 0;
+    let companyValuationXaf = 0;
+    let totalOnHandUnits = 0;
+    let totalAvailableUnits = 0;
+    let totalReservedUnits = 0;
+    let totalInTransitUnits = 0;
+    let totalQuarantineUnits = 0;
+    let lowStockSkuCount = 0;
+
+    for (const [key, bal] of Object.entries(this.state.balances)) {
+      const sep = key.indexOf('::');
+      const locCode = key.slice(0, sep);
+      const sku = key.slice(sep + 2);
+      const part = partMap.get(sku);
+      if (!part) continue;
+
+      const ownedUnits = bal.sellable + bal.inTransit + bal.quarantine + bal.damaged;
+      const valueXaf = ownedUnits * part.movingAvgCostXaf;
+      companyValuationXaf += valueXaf;
+
+      const locMetric = locMap.get(locCode);
+      if (!locMetric) continue;
+
+      const onHand = physicalOnHandQty(bal);
+      const avail = availableQty(bal);
+      locMetric.onHandUnits += onHand;
+      locMetric.availableUnits += avail;
+      locMetric.reservedUnits += bal.reserved;
+      locMetric.inTransitUnits += bal.inTransit;
+      locMetric.quarantineUnits += bal.quarantine;
+      locMetric.valuationXaf += valueXaf;
+
+      totalValuationXaf += valueXaf;
+      totalOnHandUnits += onHand;
+      totalAvailableUnits += avail;
+      totalReservedUnits += bal.reserved;
+      totalInTransitUnits += bal.inTransit;
+      totalQuarantineUnits += bal.quarantine;
+
+      const minThreshold = locMetric.type === 'WAREHOUSE' ? Math.round(part.minStock * 1.5) : part.minStock;
+      if (onHand < minThreshold) {
+        lowStockSkuCount++;
+      }
+    }
+
+    const locCodes = new Set(branchLocs.map((l) => l.code));
+    const criticalAlertCount = this.state.lowStockNotifications.filter(
+      (n) => n.inAppStatus !== 'RESOLVED' && locCodes.has(n.locationCode)
+    ).length;
+
+    return {
+      branchId: branch.id,
+      branchCode: branch.code,
+      branchName: branch.name,
+      locationCount: branchLocs.length,
+      warehouseCount: branchLocs.filter((l) => l.type === 'WAREHOUSE').length,
+      shopCount: branchLocs.filter((l) => l.type === 'SHOP').length,
+      totalValuationXaf,
+      companyValuationXaf,
+      valuationSharePct:
+        companyValuationXaf > 0 ? Math.round((totalValuationXaf / companyValuationXaf) * 1000) / 10 : 0,
+      totalOnHandUnits,
+      totalAvailableUnits,
+      totalReservedUnits,
+      totalInTransitUnits,
+      totalQuarantineUnits,
+      lowStockSkuCount,
+      criticalAlertCount,
+      locationBreakdown: Array.from(locMap.values()),
+    };
+  }
+
+  getStockMovementTrends30Days(branchId?: string, days = 30): StockMovementDailyPoint[] {
+    const resolvedBranchId = branchId || this.state.activeBranchId;
+    const locSet = new Set(this.getLocationCodesForBranch(resolvedBranchId));
+    const windowDays = Math.max(7, Math.min(30, days));
+
+    // Anchor end date to the latest movement date (or 2026-12-05) so historical + live movements align cleanly
+    let latestMs = Date.parse('2026-12-05T12:00:00Z');
+    for (const m of this.state.movements) {
+      const t = Date.parse(m.timestampIso);
+      if (!Number.isNaN(t) && t > latestMs) latestMs = t;
+    }
+    const endDateStr = new Date(latestMs).toISOString().slice(0, 10);
+    const endNoonMs = Date.parse(`${endDateStr}T12:00:00Z`);
+
+    const byDate = new Map<string, StockMovementDailyPoint>();
+    const orderedDates: string[] = [];
+    for (let offset = windowDays - 1; offset >= 0; offset--) {
+      const d = new Date(endNoonMs - offset * 86_400_000);
+      const dateIso = d.toISOString().slice(0, 10);
+      const label = `${dateIso.slice(8, 10)}/${dateIso.slice(5, 7)}`;
+      orderedDates.push(dateIso);
+      byDate.set(dateIso, {
+        dateIso,
+        label,
+        inboundQty: 0,
+        outboundQty: 0,
+        netQty: 0,
+        adjustmentsQty: 0,
+        movementValueXaf: 0,
+        movementCount: 0,
+      });
+    }
+
+    for (const m of this.state.movements) {
+      if (!locSet.has(m.locationCode)) continue;
+      const dayKey = m.timestampIso.slice(0, 10);
+      const bucket = byDate.get(dayKey);
+      if (!bucket) continue;
+
+      // Ignore pure reservation holds in physical inbound/outbound flow; count physical movements
+      if (m.documentType === 'TRANSFER_RESERVE' || m.documentType === 'OFFLINE_GRANT') continue;
+
+      bucket.movementCount += 1;
+      bucket.movementValueXaf += Math.abs(m.signedQty) * m.unitCostXaf;
+
+      if (m.documentType === 'STOCKTAKE_ADJUSTMENT' || m.documentType === 'DISCREPANCY_RESOLUTION') {
+        bucket.adjustmentsQty += m.signedQty;
+        if (m.signedQty > 0) bucket.inboundQty += m.signedQty;
+        else bucket.outboundQty += Math.abs(m.signedQty);
+      } else if (m.signedQty > 0) {
+        bucket.inboundQty += m.signedQty;
+      } else if (m.signedQty < 0) {
+        bucket.outboundQty += Math.abs(m.signedQty);
+      }
+      bucket.netQty = bucket.inboundQty - bucket.outboundQty;
+    }
+
+    return orderedDates.map((d) => byDate.get(d)!);
   }
 
   // ===================== M06 & M07: TRANSFERS, DISPATCH, RECEIPT, DISCREPANCY =====================
@@ -1396,6 +2105,7 @@ class OpesAutoEngineController {
       transfers: this.state.transfers.map((t) => (t.id === trf.id ? updated : t)),
       movements: [movTransit, movOut, ...this.state.movements],
     };
+    this.syncCriticalLowStockAlerts('STOCK_MOVEMENT');
     this.emit();
     return {
       ok: true,
@@ -1538,6 +2248,7 @@ class OpesAutoEngineController {
       discrepancies: newDiscrepancies,
       movements: [...newMovs, ...this.state.movements],
     };
+    this.syncCriticalLowStockAlerts('STOCK_MOVEMENT');
     this.emit();
     return {
       ok: true,
@@ -1640,6 +2351,7 @@ class OpesAutoEngineController {
         t.reference === disc.transferRef ? { ...t, status: 'RESOLVED_CLOSED' } : t
       ),
     };
+    this.syncCriticalLowStockAlerts('STOCK_MOVEMENT');
     this.emit();
     return {
       ok: true,
@@ -1750,8 +2462,623 @@ class OpesAutoEngineController {
       stockCounts: this.state.stockCounts.map((c) => (c.id === cnt.id ? updated : c)),
       movements: [mov, ...this.state.movements],
     };
+    this.syncCriticalLowStockAlerts('AUDIT_ADJUSTMENT');
     this.emit();
     return { ok: true, code: 'ADJUSTMENT_POSTED', message: `Ajustement ${cnt.reference} (${cnt.deltaQty >= 0 ? '+' : ''}${cnt.deltaQty} u.) validé et journalisé.`, data: updated };
+  }
+
+  rejectStockCountAdjustment(params: {
+    role: AutoRoleCode;
+    isOffline: boolean;
+    countId: string;
+    reason?: string;
+  }): CommandOutcome<StockCountRecord> {
+    const profile = getAutoRoleProfile(params.role);
+    const cnt = this.state.stockCounts.find((c) => c.id === params.countId);
+    if (!cnt) return { ok: false, code: 'NOT_FOUND', message: 'Comptage introuvable.' };
+    if (cnt.status !== 'SUBMITTED_BLIND') {
+      return { ok: false, code: 'INVALID_STATUS', message: 'Seul un comptage en attente peut être rejeté.' };
+    }
+    const evalRes = evaluateActionPolicy({
+      role: params.role,
+      permission: 'auto.stocktake.approve',
+      isOffline: params.isOffline,
+      makerId: cnt.countedByActorId,
+      actorId: profile.actorId,
+    });
+    if (!evalRes.allowed) return { ok: false, code: evalRes.code, message: evalRes.reason };
+
+    const updated: StockCountRecord = {
+      ...cnt,
+      status: 'REJECTED',
+      approvedByName: `${profile.actorName} (Rejeté)`,
+      reason: params.reason?.trim() ? `${cnt.reason} — Rejet : ${params.reason.trim()}` : cnt.reason,
+    };
+    this.state = {
+      ...this.state,
+      stockCounts: this.state.stockCounts.map((c) => (c.id === cnt.id ? updated : c)),
+    };
+    this.emit();
+    return { ok: true, code: 'ADJUSTMENT_REJECTED', message: `Comptage ${cnt.reference} rejeté — recomptage requis.`, data: updated };
+  }
+
+  // ===================== M08: PERIODIC INVENTORY AUDIT (SPOT CHECK) =====================
+
+  startInventoryAuditSession(params: {
+    role: AutoRoleCode;
+    isOffline: boolean;
+    locationCode: string;
+    auditMode: 'SPOT_CHECK' | 'BLIND_COUNT';
+    selectionStrategy: 'SAMPLE' | 'LOW_STOCK' | 'HIGH_VALUE' | 'CATEGORY';
+    categoryFilter?: string;
+    sampleSize?: number;
+    title?: string;
+    explicitSkus?: string[];
+  }): CommandOutcome<InventoryAuditSession> {
+    const profile = getAutoRoleProfile(params.role);
+    const evalRes = evaluateActionPolicy({
+      role: params.role,
+      permission: 'auto.stocktake.count',
+      isOffline: params.isOffline,
+      actorId: profile.actorId,
+    });
+    if (!evalRes.allowed) return { ok: false, code: evalRes.code, message: evalRes.reason };
+
+    const loc = this.state.locations.find((l) => l.code === params.locationCode);
+    if (!loc) return { ok: false, code: 'UNKNOWN_LOCATION', message: 'Site introuvable pour le contrôle d’inventaire.' };
+
+    const limit = Math.max(1, Math.min(30, params.sampleSize ?? 8));
+    const category = params.categoryFilter?.trim() || 'ALL';
+    let selectedParts: AutoPart[] = [];
+
+    if (params.explicitSkus && params.explicitSkus.length > 0) {
+      const skuSet = new Set(params.explicitSkus);
+      selectedParts = this.state.parts.filter((p) => skuSet.has(p.sku)).slice(0, 30);
+    } else {
+      const pool =
+        category === 'ALL'
+          ? this.state.parts.slice(0, 120)
+          : this.state.parts.filter((p) => p.category === category).slice(0, 120);
+
+      if (params.selectionStrategy === 'LOW_STOCK') {
+        selectedParts = [...pool]
+          .sort((a, b) => {
+            const ba = this.getBalance(params.locationCode, a.sku).sellable - a.minStock;
+            const bb = this.getBalance(params.locationCode, b.sku).sellable - b.minStock;
+            return ba - bb;
+          })
+          .slice(0, limit);
+      } else if (params.selectionStrategy === 'HIGH_VALUE') {
+        selectedParts = [...pool]
+          .sort((a, b) => b.movingAvgCostXaf - a.movingAvgCostXaf)
+          .slice(0, limit);
+      } else {
+        // Deterministic periodic spot-check sampling offset by existing audit sessions count
+        const offset = (this.state.auditSessions.length * 5) % Math.max(1, pool.length);
+        const rotated = [...pool.slice(offset), ...pool.slice(0, offset)];
+        selectedParts = rotated.slice(0, limit);
+      }
+    }
+
+    if (selectedParts.length === 0) {
+      return { ok: false, code: 'NO_PARTS_MATCHED', message: 'Aucune pièce disponible pour cette sélection d’audit.' };
+    }
+
+    const nowIso = new Date().toISOString();
+    const seq = String(this.state.auditSessions.length + 1).padStart(3, '0');
+    const session: InventoryAuditSession = {
+      id: `AUD-${Date.now()}-${seq}`,
+      auditNumber: `AUD-${params.locationCode}-2026-${seq}`,
+      title:
+        params.title?.trim() ||
+        `Contrôle ponctuel ${params.locationCode}${category !== 'ALL' ? ` · ${category}` : ''}`,
+      locationCode: params.locationCode,
+      auditMode: params.auditMode,
+      selectionStrategy: params.selectionStrategy,
+      categoryFilter: category,
+      status: 'IN_PROGRESS',
+      createdByActorId: profile.actorId,
+      createdByName: profile.actorName,
+      createdAtIso: nowIso,
+      lines: selectedParts.map((part) => {
+        const sys = this.getBalance(params.locationCode, part.sku).sellable;
+        return {
+          sku: part.sku,
+          partNameFr: part.nameFr,
+          partNameEn: part.nameEn,
+          category: part.category,
+          shelfBin: part.shelfBin,
+          unitCostXaf: part.movingAvgCostXaf,
+          systemQty: sys,
+          countedQty: null,
+          discrepancyQty: null,
+          varianceValueXaf: 0,
+          discrepancyReason: 'NONE',
+          note: '',
+        };
+      }),
+    };
+
+    this.state = {
+      ...this.state,
+      auditSessions: [session, ...this.state.auditSessions],
+    };
+    this.emit();
+    return {
+      ok: true,
+      code: 'AUDIT_SESSION_STARTED',
+      message: `Session d’audit ${session.auditNumber} créée (${session.lines.length} références sur ${params.locationCode}).`,
+      data: session,
+    };
+  }
+
+  addPartToAuditSession(params: {
+    role: AutoRoleCode;
+    isOffline: boolean;
+    sessionId: string;
+    sku: string;
+  }): CommandOutcome<InventoryAuditSession> {
+    const profile = getAutoRoleProfile(params.role);
+    const evalRes = evaluateActionPolicy({
+      role: params.role,
+      permission: 'auto.stocktake.count',
+      isOffline: params.isOffline,
+      actorId: profile.actorId,
+    });
+    if (!evalRes.allowed) return { ok: false, code: evalRes.code, message: evalRes.reason };
+
+    const session = this.state.auditSessions.find((s) => s.id === params.sessionId);
+    if (!session || session.status !== 'IN_PROGRESS') {
+      return { ok: false, code: 'AUDIT_NOT_OPEN', message: 'Session d’audit introuvable ou déjà soumise.' };
+    }
+    const part = this.getPartBySku(params.sku);
+    if (!part) return { ok: false, code: 'UNKNOWN_SKU', message: `SKU ${params.sku} introuvable dans le catalogue.` };
+    if (session.lines.some((l) => l.sku === part.sku)) {
+      return { ok: true, code: 'ALREADY_IN_AUDIT', message: `${part.sku} figure déjà dans cet audit.`, data: session };
+    }
+
+    const sys = this.getBalance(session.locationCode, part.sku).sellable;
+    const nextLine: InventoryAuditLine = {
+      sku: part.sku,
+      partNameFr: part.nameFr,
+      partNameEn: part.nameEn,
+      category: part.category,
+      shelfBin: part.shelfBin,
+      unitCostXaf: part.movingAvgCostXaf,
+      systemQty: sys,
+      countedQty: null,
+      discrepancyQty: null,
+      varianceValueXaf: 0,
+      discrepancyReason: 'NONE',
+      note: '',
+    };
+    const updated: InventoryAuditSession = { ...session, lines: [nextLine, ...session.lines] };
+    this.state = {
+      ...this.state,
+      auditSessions: this.state.auditSessions.map((s) => (s.id === session.id ? updated : s)),
+    };
+    this.emit();
+    return { ok: true, code: 'AUDIT_LINE_ADDED', message: `${part.sku} ajouté à la session ${session.auditNumber}.`, data: updated };
+  }
+
+  recordAuditLineCount(params: {
+    role: AutoRoleCode;
+    isOffline: boolean;
+    sessionId: string;
+    sku: string;
+    countedQty: number | null;
+    discrepancyReason?: AuditDiscrepancyReason;
+    note?: string;
+  }): CommandOutcome<InventoryAuditSession> {
+    const profile = getAutoRoleProfile(params.role);
+    const evalRes = evaluateActionPolicy({
+      role: params.role,
+      permission: 'auto.stocktake.count',
+      isOffline: params.isOffline,
+      actorId: profile.actorId,
+    });
+    if (!evalRes.allowed) return { ok: false, code: evalRes.code, message: evalRes.reason };
+
+    const session = this.state.auditSessions.find((s) => s.id === params.sessionId);
+    if (!session || session.status !== 'IN_PROGRESS') {
+      return { ok: false, code: 'AUDIT_NOT_OPEN', message: 'Cette session d’audit est clôturée ou déjà soumise.' };
+    }
+    if (params.countedQty !== null && (!Number.isInteger(params.countedQty) || params.countedQty < 0)) {
+      return { ok: false, code: 'INVALID_QUANTITY', message: 'La quantité physique doit être un entier positif ou nul.' };
+    }
+
+    const updatedLines = session.lines.map((line) => {
+      if (line.sku !== params.sku) return line;
+      const discrepancyQty = params.countedQty === null ? null : params.countedQty - line.systemQty;
+      const varianceValueXaf = discrepancyQty === null ? 0 : discrepancyQty * line.unitCostXaf;
+      const nextReason: AuditDiscrepancyReason =
+        discrepancyQty === 0 || discrepancyQty === null
+          ? 'NONE'
+          : params.discrepancyReason && params.discrepancyReason !== 'NONE'
+            ? params.discrepancyReason
+            : line.discrepancyReason !== 'NONE'
+              ? line.discrepancyReason
+              : 'DATA_ENTRY';
+      return {
+        ...line,
+        countedQty: params.countedQty,
+        discrepancyQty,
+        varianceValueXaf,
+        discrepancyReason: nextReason,
+        note: params.note !== undefined ? params.note : line.note,
+      };
+    });
+
+    const updated: InventoryAuditSession = { ...session, lines: updatedLines };
+    this.state = {
+      ...this.state,
+      auditSessions: this.state.auditSessions.map((s) => (s.id === session.id ? updated : s)),
+    };
+    this.emit();
+    return { ok: true, code: 'AUDIT_LINE_UPDATED', message: `Comptage enregistré pour ${params.sku}.`, data: updated };
+  }
+
+  submitInventoryAuditSession(params: {
+    role: AutoRoleCode;
+    isOffline: boolean;
+    sessionId: string;
+  }): CommandOutcome<InventoryAuditSession> {
+    const profile = getAutoRoleProfile(params.role);
+    const evalRes = evaluateActionPolicy({
+      role: params.role,
+      permission: 'auto.stocktake.count',
+      isOffline: params.isOffline,
+      actorId: profile.actorId,
+    });
+    if (!evalRes.allowed) return { ok: false, code: evalRes.code, message: evalRes.reason };
+
+    const session = this.state.auditSessions.find((s) => s.id === params.sessionId);
+    if (!session || session.status !== 'IN_PROGRESS') {
+      return { ok: false, code: 'AUDIT_NOT_OPEN', message: 'Session d’audit introuvable ou déjà soumise.' };
+    }
+    const uncounted = session.lines.filter((l) => l.countedQty === null);
+    if (uncounted.length > 0) {
+      return {
+        ok: false,
+        code: 'INCOMPLETE_AUDIT_COUNTS',
+        message: `${uncounted.length} article(s) n’ont pas encore de comptage physique saisi.`,
+      };
+    }
+
+    const nowIso = new Date().toISOString();
+    const newCounts: StockCountRecord[] = [];
+    const linesWithLinks = session.lines.map((line, idx) => {
+      const delta = (line.countedQty ?? line.systemQty) - line.systemQty;
+      if (delta === 0) return line;
+      const countId = `CNT-AUD-${Date.now()}-${idx}`;
+      newCounts.push({
+        id: countId,
+        reference: `${session.auditNumber}-L${idx + 1}`,
+        locationCode: session.locationCode,
+        sku: line.sku,
+        partName: line.partNameFr,
+        systemSnapshotQty: line.systemQty,
+        physicalCountedQty: line.countedQty ?? line.systemQty,
+        deltaQty: delta,
+        countedByActorId: profile.actorId,
+        countedByName: profile.actorName,
+        status: 'SUBMITTED_BLIND',
+        reason: `[${line.discrepancyReason}] ${line.note || session.title}`,
+        createdAtIso: nowIso,
+      });
+      return { ...line, linkedStockCountId: countId };
+    });
+
+    const hasDiscrepancies = newCounts.length > 0;
+    const updated: InventoryAuditSession = {
+      ...session,
+      status: hasDiscrepancies ? 'SUBMITTED_FOR_APPROVAL' : 'COMPLETED_ADJUSTED',
+      submittedAtIso: nowIso,
+      approvedByName: hasDiscrepancies ? undefined : 'Conforme (0 écart)',
+      approvedAtIso: hasDiscrepancies ? undefined : nowIso,
+      lines: linesWithLinks,
+    };
+
+    this.state = {
+      ...this.state,
+      auditSessions: this.state.auditSessions.map((s) => (s.id === session.id ? updated : s)),
+      stockCounts: [...newCounts, ...this.state.stockCounts],
+    };
+    this.emit();
+    return {
+      ok: true,
+      code: hasDiscrepancies ? 'AUDIT_SUBMITTED' : 'AUDIT_COMPLETED_ZERO_VARIANCE',
+      message: hasDiscrepancies
+        ? `Audit ${session.auditNumber} soumis : ${newCounts.length} écart(s) transmis pour approbation indépendante.`
+        : `Audit ${session.auditNumber} clôturé avec 100% de conformité (0 écart).`,
+      data: updated,
+    };
+  }
+
+  approveInventoryAuditSession(params: {
+    role: AutoRoleCode;
+    isOffline: boolean;
+    sessionId: string;
+  }): CommandOutcome<InventoryAuditSession> {
+    const profile = getAutoRoleProfile(params.role);
+    const session = this.state.auditSessions.find((s) => s.id === params.sessionId);
+    if (!session) return { ok: false, code: 'NOT_FOUND', message: 'Session d’audit introuvable.' };
+    if (session.status !== 'SUBMITTED_FOR_APPROVAL') {
+      return { ok: false, code: 'INVALID_STATUS', message: 'Seul un audit soumis avec écarts peut être approuvé.' };
+    }
+
+    const evalRes = evaluateActionPolicy({
+      role: params.role,
+      permission: 'auto.stocktake.approve',
+      isOffline: params.isOffline,
+      makerId: session.createdByActorId,
+      actorId: profile.actorId,
+    });
+    if (!evalRes.allowed) return { ok: false, code: evalRes.code, message: evalRes.reason };
+
+    const nextBalances = { ...this.state.balances };
+    const newMovs: StockMovementEntry[] = [];
+    const nowIso = new Date().toISOString();
+
+    for (let idx = 0; idx < session.lines.length; idx++) {
+      const line = session.lines[idx];
+      const delta = line.discrepancyQty ?? 0;
+      if (delta === 0) continue;
+      const key = `${session.locationCode}::${line.sku}`;
+      const bal = nextBalances[key] || this.getBalance(session.locationCode, line.sku);
+      const nextSellable = bal.sellable + delta;
+      if (nextSellable < bal.reserved + bal.offlineAllocated) {
+        return {
+          ok: false,
+          code: 'ADJUSTMENT_BELOW_RESERVED',
+          message: `Ajustement refusé sur ${line.sku} : le solde après écart (${nextSellable}) serait inférieur au stock réservé/alloué (${bal.reserved + bal.offlineAllocated}).`,
+        };
+      }
+      nextBalances[key] = { ...bal, sellable: nextSellable };
+      newMovs.push({
+        id: `MOV-AUD-${Date.now()}-${idx}`,
+        timestampIso: nowIso,
+        documentType: 'STOCKTAKE_ADJUSTMENT',
+        documentRef: session.auditNumber,
+        sku: line.sku,
+        locationCode: session.locationCode,
+        signedQty: delta,
+        bucket: 'sellable',
+        unitCostXaf: line.unitCostXaf,
+        actorId: profile.actorId,
+        actorName: profile.actorName,
+        actorRole: params.role,
+        authorizationRef: `AUD-APP-${session.auditNumber}`,
+        idempotencyKey: `AUD-APP-${session.id}-${line.sku}`,
+      });
+    }
+
+    const linkedIds = new Set(session.lines.map((l) => l.linkedStockCountId).filter(Boolean));
+    const updatedSession: InventoryAuditSession = {
+      ...session,
+      status: 'COMPLETED_ADJUSTED',
+      approvedByName: profile.actorName,
+      approvedAtIso: nowIso,
+    };
+
+    this.state = {
+      ...this.state,
+      balances: nextBalances,
+      movements: [...newMovs, ...this.state.movements],
+      auditSessions: this.state.auditSessions.map((s) => (s.id === session.id ? updatedSession : s)),
+      stockCounts: this.state.stockCounts.map((c) =>
+        linkedIds.has(c.id) ? { ...c, status: 'APPROVED_POSTED', approvedByName: profile.actorName } : c
+      ),
+    };
+    this.syncCriticalLowStockAlerts('AUDIT_ADJUSTMENT');
+    this.emit();
+    return {
+      ok: true,
+      code: 'AUDIT_APPROVED_POSTED',
+      message: `Audit ${session.auditNumber} validé par ${profile.actorName} : ${newMovs.length} écriture(s) d’ajustement journalisée(s).`,
+      data: updatedSession,
+    };
+  }
+
+  // ===================== AUTOMATED CRITICAL LOW-STOCK NOTIFICATIONS =====================
+
+  updateLowStockAlertConfig(params: {
+    role: AutoRoleCode;
+    isOffline: boolean;
+    enabled?: boolean;
+    criticalThresholdPct?: number;
+    watchedLocations?: string[];
+    inAppEnabled?: boolean;
+    emailEnabled?: boolean;
+    managerContacts?: WarehouseManagerContact[];
+  }): CommandOutcome<LowStockAlertRuleConfig> {
+    if (!['OWNER', 'STOCK_MANAGER', 'DEPUTY_STOCK_MANAGER', 'BRANCH_MANAGER', 'ADMINISTRATOR'].includes(params.role)) {
+      return {
+        ok: false,
+        code: 'DENY_NOT_GRANTED',
+        message: 'La configuration des seuils d’alerte critique est réservée aux Responsables Stock, Agence et Direction.',
+      };
+    }
+    if (params.isOffline) {
+      return {
+        ok: false,
+        code: 'DENY_OFFLINE_T2_T3',
+        message: 'Modification des règles d’alerte interdite en mode hors-ligne.',
+      };
+    }
+
+    const current = this.state.alertRuleConfig;
+    const nextConfig: LowStockAlertRuleConfig = {
+      ...current,
+      enabled: params.enabled !== undefined ? params.enabled : current.enabled,
+      criticalThresholdPct:
+        params.criticalThresholdPct !== undefined
+          ? Math.max(10, Math.min(100, Math.round(params.criticalThresholdPct)))
+          : current.criticalThresholdPct,
+      watchedLocations:
+        params.watchedLocations !== undefined && params.watchedLocations.length > 0
+          ? Array.from(new Set(params.watchedLocations))
+          : current.watchedLocations,
+      inAppEnabled: params.inAppEnabled !== undefined ? params.inAppEnabled : current.inAppEnabled,
+      emailEnabled: params.emailEnabled !== undefined ? params.emailEnabled : current.emailEnabled,
+      managerContacts:
+        params.managerContacts !== undefined
+          ? params.managerContacts.map((c) => ({
+              locationCode: c.locationCode,
+              managerName: c.managerName.trim() || 'Responsable Entrepôt',
+              email: c.email.trim() || 'stock-managers@opesauto.cm',
+            }))
+          : current.managerContacts,
+    };
+
+    this.state = {
+      ...this.state,
+      alertRuleConfig: nextConfig,
+    };
+    this.syncCriticalLowStockAlerts('MANUAL_SCAN');
+    this.emit();
+    return {
+      ok: true,
+      code: 'ALERT_CONFIG_UPDATED',
+      message: `Règles d’alertes stock critique mises à jour (seuil ${nextConfig.criticalThresholdPct}% · ${nextConfig.watchedLocations.length} site(s) surveillé(s)).`,
+      data: nextConfig,
+    };
+  }
+
+  runCriticalLowStockScan(params: {
+    role: AutoRoleCode;
+  }): CommandOutcome<{ activeCount: number; unreadCount: number }> {
+    if (!['OWNER', 'STOCK_MANAGER', 'DEPUTY_STOCK_MANAGER', 'BRANCH_MANAGER', 'WAREHOUSE_CLERK', 'BUYER', 'ADMINISTRATOR'].includes(params.role)) {
+      return {
+        ok: false,
+        code: 'DENY_NOT_GRANTED',
+        message: 'Ce rôle n’est pas autorisé à lancer un contrôle d’alertes d’entrepôt.',
+      };
+    }
+    this.syncCriticalLowStockAlerts('MANUAL_SCAN');
+    this.emit();
+    const active = this.state.lowStockNotifications.filter((n) => n.inAppStatus !== 'RESOLVED');
+    const unread = active.filter((n) => n.inAppStatus === 'UNREAD');
+    return {
+      ok: true,
+      code: 'LOW_STOCK_SCAN_COMPLETE',
+      message: `Contrôle terminé : ${active.length} alerte(s) critique(s) active(s) dont ${unread.length} non lue(s).`,
+      data: { activeCount: active.length, unreadCount: unread.length },
+    };
+  }
+
+  acknowledgeLowStockNotification(params: {
+    role: AutoRoleCode;
+    notificationId: string;
+  }): CommandOutcome<LowStockNotificationRecord> {
+    const profile = getAutoRoleProfile(params.role);
+    const notif = this.state.lowStockNotifications.find((n) => n.id === params.notificationId);
+    if (!notif) return { ok: false, code: 'NOT_FOUND', message: 'Alerte introuvable.' };
+    if (notif.inAppStatus === 'RESOLVED') {
+      return { ok: true, code: 'ALREADY_RESOLVED', message: 'Cette alerte est déjà résolue.', data: notif };
+    }
+
+    const updated: LowStockNotificationRecord = {
+      ...notif,
+      inAppStatus: 'ACKNOWLEDGED',
+      acknowledgedByName: profile.actorName,
+      acknowledgedAtIso: new Date().toISOString(),
+    };
+    this.state = {
+      ...this.state,
+      lowStockNotifications: this.state.lowStockNotifications.map((n) => (n.id === notif.id ? updated : n)),
+    };
+    this.emit();
+    return {
+      ok: true,
+      code: 'ALERT_ACKNOWLEDGED',
+      message: `Alerte ${notif.alertCode} acquittée par ${profile.actorName}.`,
+      data: updated,
+    };
+  }
+
+  acknowledgeAllLowStockNotifications(params: {
+    role: AutoRoleCode;
+  }): CommandOutcome<number> {
+    const profile = getAutoRoleProfile(params.role);
+    const nowIso = new Date().toISOString();
+    let count = 0;
+    const next = this.state.lowStockNotifications.map((n) => {
+      if (n.inAppStatus === 'UNREAD') {
+        count++;
+        return {
+          ...n,
+          inAppStatus: 'ACKNOWLEDGED' as const,
+          acknowledgedByName: profile.actorName,
+          acknowledgedAtIso: nowIso,
+        };
+      }
+      return n;
+    });
+    this.state = { ...this.state, lowStockNotifications: next };
+    this.emit();
+    return {
+      ok: true,
+      code: 'ALL_ALERTS_ACKNOWLEDGED',
+      message: `${count} alerte(s) critique(s) acquittée(s) sur le tableau de bord.`,
+      data: count,
+    };
+  }
+
+  queueManagerEmailDigest(params: {
+    role: AutoRoleCode;
+    isOffline: boolean;
+  }): CommandOutcome<{ queuedCount: number; recipients: string[] }> {
+    if (!['OWNER', 'STOCK_MANAGER', 'DEPUTY_STOCK_MANAGER', 'BRANCH_MANAGER', 'ADMINISTRATOR'].includes(params.role)) {
+      return {
+        ok: false,
+        code: 'DENY_NOT_GRANTED',
+        message: 'Seuls les responsables stock et direction peuvent préparer la file d’envoi e-mail.',
+      };
+    }
+    if (params.isOffline) {
+      return {
+        ok: false,
+        code: 'DENY_OFFLINE_T2_T3',
+        message: 'Mise en file e-mail impossible hors-ligne.',
+      };
+    }
+    if (!this.state.alertRuleConfig.emailEnabled) {
+      return {
+        ok: false,
+        code: 'EMAIL_CHANNEL_DISABLED',
+        message: 'Le canal e-mail est désactivé dans les règles d’alertes.',
+      };
+    }
+    const active = this.state.lowStockNotifications.filter((n) => n.inAppStatus !== 'RESOLVED');
+    if (active.length === 0) {
+      return {
+        ok: false,
+        code: 'NO_ACTIVE_ALERTS',
+        message: 'Aucune alerte critique active à notifier par e-mail.',
+      };
+    }
+    const recipients = Array.from(new Set(active.map((a) => a.recipientEmail)));
+    this.state = {
+      ...this.state,
+      lowStockNotifications: this.state.lowStockNotifications.map((n) =>
+        n.inAppStatus !== 'RESOLVED'
+          ? {
+              ...n,
+              emailStatus: this.state.alertRuleConfig.smtpGatewayConfigured
+                ? 'PREVIEW_QUEUED'
+                : 'QUEUED_SMTP_UNCONFIGURED',
+            }
+          : n
+      ),
+    };
+    this.emit();
+    return {
+      ok: true,
+      code: 'EMAIL_OUTBOX_QUEUED',
+      message: `Synthèse e-mail préparée dans la file d’attente (${active.length} alerte(s) · ${recipients.length} destinataire(s)) — relais SMTP production non configuré (aucun envoi externe effectué).`,
+      data: { queuedCount: active.length, recipients },
+    };
   }
 
   // ===================== M03: CATALOG DRAFT & INDEPENDENT PUBLISH =====================
@@ -2200,6 +3527,7 @@ class OpesAutoEngineController {
       purchaseOrders: this.state.purchaseOrders.map((p) => (p.id === po.id ? updated : p)),
       movements: [mov, ...this.state.movements],
     };
+    this.syncCriticalLowStockAlerts('STOCK_MOVEMENT');
     this.emit();
     return {
       ok: true,
@@ -2406,6 +3734,7 @@ class OpesAutoEngineController {
       sales: this.state.sales.map((s) => (s.id === sale.id ? updated : s)),
       movements: [mov, ...this.state.movements],
     };
+    this.syncCriticalLowStockAlerts('STOCK_MOVEMENT');
     this.emit();
     return {
       ok: true,

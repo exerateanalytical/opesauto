@@ -32,6 +32,8 @@ import { AutoRoleCode, getAutoRoleProfile } from '../../data/opesAutoModules';
 import { canRoleAccessRoute } from '../../auth/rbacEngine';
 import { LocaleCode, formatDoualaDateTime, formatXaf } from '../../i18n/translations';
 import { StatusLabel } from '../ui/SharedPrimitives';
+import { ALERT_ELIGIBLE_ROLES, CriticalLowStockAlertsPanel } from './CriticalLowStockAlertsPanel';
+import { InventoryOverviewAnalytics } from './InventoryOverviewAnalytics';
 
 interface AutoDashboardWorkspaceProps {
   role: AutoRoleCode;
@@ -276,15 +278,39 @@ export const AutoDashboardWorkspace: React.FC<AutoDashboardWorkspaceProps> = ({
   const track = getRoleTrack(role);
   const fr = locale === 'fr-CM';
 
-  const valuationXaf = useMemo(
-    () => OpesAutoEngine.getTotalInventoryValuationXaf(),
-    [autoState.balances, autoState.parts]
+  const activeBranch = autoState.branches.find((b) => b.id === branchId) || autoState.branches[0];
+  const branchLocationCodes = useMemo(
+    () => new Set(OpesAutoEngine.getLocationCodesForBranch(activeBranch.id)),
+    [autoState.locations, activeBranch.id]
   );
 
-  const pendingTransferApprovals = autoState.transfers.filter((t) => t.status === 'SUBMITTED');
-  const approvedForDispatch = autoState.transfers.filter((t) => t.status === 'APPROVED_RESERVED');
-  const inTransitTransfers = autoState.transfers.filter((t) => t.status === 'DISPATCHED_IN_TRANSIT');
-  const openDiscrepancies = autoState.discrepancies.filter((d) => d.status === 'OPEN');
+  const valuationXaf = useMemo(
+    () => OpesAutoEngine.getInventoryValuationForBranchXaf(activeBranch.id),
+    [autoState.balances, autoState.parts, activeBranch.id]
+  );
+
+  const branchTransfers = useMemo(
+    () =>
+      autoState.transfers.filter(
+        (t) =>
+          branchLocationCodes.has(t.sourceLocationCode) ||
+          branchLocationCodes.has(t.destinationLocationCode)
+      ),
+    [autoState.transfers, branchLocationCodes]
+  );
+  const branchMovements = useMemo(
+    () => autoState.movements.filter((m) => branchLocationCodes.has(m.locationCode)),
+    [autoState.movements, branchLocationCodes]
+  );
+
+  const pendingTransferApprovals = branchTransfers.filter((t) => t.status === 'SUBMITTED');
+  const approvedForDispatch = branchTransfers.filter((t) => t.status === 'APPROVED_RESERVED');
+  const inTransitTransfers = branchTransfers.filter((t) => t.status === 'DISPATCHED_IN_TRANSIT');
+  const openDiscrepancies = autoState.discrepancies.filter(
+    (d) =>
+      d.status === 'OPEN' &&
+      (branchLocationCodes.has(d.sourceLocationCode) || branchLocationCodes.has(d.destinationLocationCode))
+  );
   const pendingReleases = autoState.sales.filter((s) => s.releaseStatus === 'AWAITING_MANAGER_APPROVAL');
   const pendingReturns = autoState.returns.filter((r) => r.status === 'PENDING_APPROVAL');
   const todaySalesXaf = autoState.sales.reduce((acc, s) => acc + s.totalXaf, 0);
@@ -299,15 +325,15 @@ export const AutoDashboardWorkspace: React.FC<AutoDashboardWorkspaceProps> = ({
   );
   const lowStockCount = useMemo(() => {
     let count = 0;
+    const branchLocs = OpesAutoEngine.getLocationsForBranch(activeBranch.id);
+    const primaryLoc = branchLocs[0]?.code || 'WH1';
     for (const part of autoState.parts.slice(0, 200)) {
-      const loc = profile.defaultLocationCode || 'SH1';
-      const avail = availableQty(OpesAutoEngine.getBalance(loc, part.sku));
+      const avail = availableQty(OpesAutoEngine.getBalance(primaryLoc, part.sku));
       if (avail < part.minStock) count++;
     }
     return count;
-  }, [autoState.balances, autoState.parts, profile.defaultLocationCode]);
+  }, [autoState.balances, autoState.parts, activeBranch.id]);
 
-  const activeBranch = autoState.branches.find((b) => b.id === branchId) || autoState.branches[0];
   const branchEmployees = erpState.employees.filter((e) => e.branchId === activeBranch.id);
   const activeEmployees = erpState.employees.filter((e) => e.status === 'ACTIVE');
   const openShifts = autoState.cashShifts.filter((s) => s.status === 'OPEN');
@@ -817,6 +843,25 @@ export const AutoDashboardWorkspace: React.FC<AutoDashboardWorkspaceProps> = ({
         </div>
       </section>
 
+      {/* Recharts 30-Day Stock Movement Trends & Branch Overview Metrics */}
+      {track !== 'ESS' && track !== 'HR' && (
+        <InventoryOverviewAnalytics
+          role={role}
+          locale={locale}
+          onNavigate={onNavigate}
+        />
+      )}
+
+      {/* Automated Critical Low-Stock Alerts (Dashboard + Manager Email Outbox) */}
+      {ALERT_ELIGIBLE_ROLES.includes(role) && (
+        <CriticalLowStockAlertsPanel
+          role={role}
+          locale={locale}
+          isOffline={isOffline}
+          onNavigate={onNavigate}
+        />
+      )}
+
       {/* Role-Specific Operational Queues */}
       {track === 'ESS' ? (
         <section className="erp-panel p-4 space-y-3">
@@ -972,7 +1017,7 @@ export const AutoDashboardWorkspace: React.FC<AutoDashboardWorkspaceProps> = ({
                       </tr>
                     </thead>
                     <tbody>
-                      {autoState.transfers.slice(0, 5).map((trf) => (
+                      {branchTransfers.slice(0, 5).map((trf) => (
                         <tr key={trf.id}>
                           <td className="font-semibold text-[#172B3E] tabular-nums">{trf.reference}</td>
                           <td>
@@ -1059,7 +1104,7 @@ export const AutoDashboardWorkspace: React.FC<AutoDashboardWorkspaceProps> = ({
                 {fr ? 'Derniers mouvements de stock immuables' : 'Latest Immutable Stock Ledger Entries'}
               </h2>
               <span className="text-[12px] text-[#4B5E71] tabular-nums">
-                {autoState.movements.length} {fr ? 'écritures' : 'entries'}
+                {branchMovements.length} {fr ? `écritures (${activeBranch.code})` : `entries (${activeBranch.code})`}
               </span>
             </div>
             <div className="overflow-x-auto">
@@ -1076,7 +1121,7 @@ export const AutoDashboardWorkspace: React.FC<AutoDashboardWorkspaceProps> = ({
                   </tr>
                 </thead>
                 <tbody>
-                  {autoState.movements.slice(0, 6).map((m) => (
+                  {branchMovements.slice(0, 6).map((m) => (
                     <tr key={m.id}>
                       <td className="tabular-nums text-[#4B5E71]">{formatDoualaDateTime(m.timestampIso, locale)}</td>
                       <td className="font-semibold tabular-nums">{m.documentRef}</td>
