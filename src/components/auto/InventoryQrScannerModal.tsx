@@ -332,7 +332,7 @@ export const InventoryQrScannerModal: React.FC<InventoryQrScannerModalProps> = (
         }
       }}
     >
-      <div className="bg-white border border-[#D5DCE4] rounded-[8px] w-full max-w-2xl max-h-[90vh] flex flex-col shadow-lg">
+      <div className="bg-white border border-[#D5DCE4] rounded-[8px] w-full max-w-2xl max-h-[90vh] flex flex-col">
         <div className="flex items-start justify-between gap-4 p-4 border-b border-[#D5DCE4]">
           <div className="space-y-1">
             <h2 id="qr-scanner-modal-title" className="text-[18px] font-bold text-[#172B3E] flex items-center gap-2">
@@ -372,7 +372,7 @@ export const InventoryQrScannerModal: React.FC<InventoryQrScannerModalProps> = (
                 aria-hidden="true"
                 className="pointer-events-none absolute inset-0 flex items-center justify-center"
               >
-                <div className="w-48 h-48 border-2 border-[#0F766E] rounded-[8px] shadow-[0_0_0_9999px_rgba(23,43,62,0.35)]" />
+                <div className="w-48 h-48 border-2 border-[#0F766E] rounded-[8px]" />
               </div>
             )}
             {cameraState === 'starting' && (
@@ -470,7 +470,7 @@ export const InventoryQrScannerModal: React.FC<InventoryQrScannerModalProps> = (
                     aria-label={fr ? 'Étiquette QR exemple' : 'Sample QR label'}
                     value={selectedSampleSku}
                     onChange={(e) => setSelectedSampleSku(e.target.value)}
-                    className="erp-input !min-h-[34px] !py-1 text-[12px]"
+                    className="erp-input min-h-[40px] !py-1 text-[12px]"
                   >
                     {sampleSkus.map((item) => (
                       <option key={item.sku} value={item.sku}>

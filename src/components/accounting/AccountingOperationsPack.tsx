@@ -70,7 +70,7 @@ export const AccountingOperationsPack: React.FC<AccountingOperationsPackProps> =
   const [legalReservePct, setLegalReservePct] = useState('10');
   const [yearEndPosted, setYearEndPosted] = useState(false);
 
-  const canPost = ['HQ_EXEC', 'FINANCE_MANAGER', 'ACCOUNTANT', 'SYSTEM_ADMIN'].includes(roleCode);
+  const canPost = ['OWNER', 'ADMINISTRATOR', 'FINANCE', 'ACCOUNTANT', 'TREASURY_OFFICER', 'BRANCH_MANAGER', 'HQ_EXEC', 'FINANCE_MANAGER', 'SYSTEM_ADMIN'].includes(roleCode);
 
   const stockTotalValuationXaf = useMemo(() => {
     return store.stockItems.reduce((sum, item) => {
@@ -334,10 +334,10 @@ export const AccountingOperationsPack: React.FC<AccountingOperationsPackProps> =
 
       <div className="erp-panel p-4 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h3 className="text-base font-bold text-[#172B3A]">
+          <h3 className="text-base font-bold text-[#172B3E]">
             Opérations Comptables Étendues — Facturation AR, Rapprochement 3 Voies AP, Stocks CMP/FIFO &amp; Clôture DSF
           </h3>
-          <p className="text-xs text-[#465A69]">
+          <p className="text-xs text-[#4B5E71]">
             Parité complète QuickBooks · Sage 100 · SYSCOHADA Révisé avec comptabilisation automatique en partie double.
           </p>
         </div>
@@ -354,10 +354,10 @@ export const AccountingOperationsPack: React.FC<AccountingOperationsPackProps> =
               key={id}
               type="button"
               onClick={() => setSubTab(id)}
-              className={`min-h-[36px] px-3 text-xs font-semibold rounded-[6px] border inline-flex items-center gap-1.5 ${
+              className={`min-h-[40px] px-3 text-xs font-semibold rounded-[6px] border inline-flex items-center gap-1.5 ${
                 subTab === id
-                  ? 'bg-[#17446B] text-white border-[#17446B]'
-                  : 'bg-white text-[#172B3A] border-[#D6DFE7] hover:bg-[#F6F8FA]'
+                  ? 'bg-[#172B3E] text-white border-[#172B3E]'
+                  : 'bg-white text-[#172B3E] border-[#D9E0E7] hover:bg-[#F6F8FA]'
               }`}
             >
               <Icon className="w-3.5 h-3.5" aria-hidden="true" />
@@ -373,35 +373,35 @@ export const AccountingOperationsPack: React.FC<AccountingOperationsPackProps> =
           {canPost && (
             <form onSubmit={handleCreateArDoc} className="erp-panel p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 text-xs items-end">
               <div>
-                <label className="block font-semibold text-[#465A69] mb-1">Type Pièce</label>
-                <select value={docType} onChange={(e) => setDocType(e.target.value as 'INVOICE' | 'QUOTE')} className="erp-input w-full min-h-[38px]">
+                <label className="block font-semibold text-[#4B5E71] mb-1">Type Pièce</label>
+                <select value={docType} onChange={(e) => setDocType(e.target.value as 'INVOICE' | 'QUOTE')} className="erp-input w-full min-h-[40px]">
                   <option value="INVOICE">Facture Client (GL auto)</option>
                   <option value="QUOTE">Devis Commercial</option>
                 </select>
               </div>
               <div className="lg:col-span-2">
-                <label className="block font-semibold text-[#465A69] mb-1">Client Corporate</label>
-                <input value={custName} onChange={(e) => setCustName(e.target.value)} className="erp-input w-full min-h-[38px]" required />
+                <label className="block font-semibold text-[#4B5E71] mb-1">Client Corporate</label>
+                <input value={custName} onChange={(e) => setCustName(e.target.value)} className="erp-input w-full min-h-[40px]" required />
               </div>
               <div>
-                <label className="block font-semibold text-[#465A69] mb-1">NIU Client</label>
-                <input value={custNiu} onChange={(e) => setCustNiu(e.target.value)} className="erp-input w-full min-h-[38px] font-mono" />
+                <label className="block font-semibold text-[#4B5E71] mb-1">NIU Client</label>
+                <input value={custNiu} onChange={(e) => setCustNiu(e.target.value)} className="erp-input w-full min-h-[40px] font-mono" />
               </div>
               <div>
-                <label className="block font-semibold text-[#465A69] mb-1">Montant HT (XAF)</label>
-                <input type="number" min={1000} value={invHt} onChange={(e) => setInvHt(e.target.value)} className="erp-input w-full min-h-[38px] tabular-nums" required />
+                <label className="block font-semibold text-[#4B5E71] mb-1">Montant HT (XAF)</label>
+                <input type="number" min={1000} value={invHt} onChange={(e) => setInvHt(e.target.value)} className="erp-input w-full min-h-[40px] tabular-nums" required />
               </div>
-              <button type="submit" className="erp-btn-primary min-h-[38px] px-3">
+              <button type="submit" className="erp-btn-primary min-h-[40px] px-3">
                 Émettre (+TVA 19.25%)
               </button>
             </form>
           )}
 
-          <div className="overflow-x-auto border border-[#D6DFE7] rounded-[8px] bg-white">
+          <div className="overflow-x-auto border border-[#D9E0E7] rounded-[8px] bg-white">
             <table className="w-full text-left text-xs">
-              <thead className="bg-[#EDF2F6] text-[#465A69]">
+              <thead className="bg-[#E6ECF2] text-[#4B5E71]">
                 <tr>
-                  <th className="p-3 font-semibold erp-sticky-col bg-[#EDF2F6]">N° Pièce &amp; Type</th>
+                  <th className="p-3 font-semibold erp-sticky-col bg-[#E6ECF2]">N° Pièce &amp; Type</th>
                   <th className="p-3 font-semibold">Client &amp; NIU</th>
                   <th className="p-3 font-semibold text-right">HT / TVA / TTC</th>
                   <th className="p-3 font-semibold text-center">Échéance &amp; Relance</th>
@@ -409,20 +409,20 @@ export const AccountingOperationsPack: React.FC<AccountingOperationsPackProps> =
                   <th className="p-3 font-semibold text-center">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#EDF2F6] tabular-nums">
+              <tbody className="divide-y divide-[#E6ECF2] tabular-nums">
                 {store.arInvoices.map((inv) => (
                   <tr key={inv.id} className="hover:bg-[#F6F8FA]">
                     <td className="p-3 erp-sticky-col bg-white">
-                      <div className="font-mono font-bold text-[#17446B]">{inv.invoiceNo}</div>
-                      <div className="text-[10px] text-[#465A69]">{inv.docType} {inv.postedJournalNo ? `· GL ${inv.postedJournalNo}` : ''}</div>
+                      <div className="font-mono font-bold text-[#172B3E]">{inv.invoiceNo}</div>
+                      <div className="text-[10px] text-[#4B5E71]">{inv.docType} {inv.postedJournalNo ? `· GL ${inv.postedJournalNo}` : ''}</div>
                     </td>
                     <td className="p-3">
-                      <div className="font-bold text-[#172B3A]">{inv.customerName}</div>
-                      <div className="text-[11px] text-[#465A69]">NIU {inv.customerNiu} · {inv.description}</div>
+                      <div className="font-bold text-[#172B3E]">{inv.customerName}</div>
+                      <div className="text-[11px] text-[#4B5E71]">NIU {inv.customerNiu} · {inv.description}</div>
                     </td>
                     <td className="p-3 text-right whitespace-nowrap">
-                      <div className="font-bold text-[#172B3A]">{formatXaf(inv.totalTtcXaf, locale)}</div>
-                      <div className="text-[10px] text-[#465A69]">HT {inv.subtotalHtXaf.toLocaleString('fr-FR')} + TVA {inv.vatXaf.toLocaleString('fr-FR')}</div>
+                      <div className="font-bold text-[#172B3E]">{formatXaf(inv.totalTtcXaf, locale)}</div>
+                      <div className="text-[10px] text-[#4B5E71]">HT {inv.subtotalHtXaf.toLocaleString('fr-FR')} + TVA {inv.vatXaf.toLocaleString('fr-FR')}</div>
                     </td>
                     <td className="p-3 text-center whitespace-nowrap">
                       <div>{inv.dueDate}</div>
@@ -436,17 +436,17 @@ export const AccountingOperationsPack: React.FC<AccountingOperationsPackProps> =
                     </td>
                     <td className="p-3 text-center whitespace-nowrap space-x-1">
                       {inv.docType === 'QUOTE' && canPost && (
-                        <button type="button" onClick={() => handleConvertQuoteToInvoice(inv)} className="erp-btn-primary min-h-[28px] px-2 text-[11px]">
+                        <button type="button" onClick={() => handleConvertQuoteToInvoice(inv)} className="erp-btn-primary min-h-[40px] px-2 text-[11px]">
                           Convertir Facture
                         </button>
                       )}
                       {inv.docType === 'INVOICE' && inv.status !== 'CREDITED' && canPost && (
                         <>
-                          <button type="button" onClick={() => handleDunningReminder(inv)} className="erp-btn-secondary min-h-[28px] px-2 text-[11px] inline-flex items-center gap-1" title="Relance impayé">
+                          <button type="button" onClick={() => handleDunningReminder(inv)} className="erp-btn-secondary min-h-[40px] px-2 text-[11px] inline-flex items-center gap-1" title="Relance impayé">
                             <Bell className="w-3 h-3 text-[#C26D1F]" aria-hidden="true" />
                             <span>Relancer</span>
                           </button>
-                          <button type="button" onClick={() => handleIssueCreditNote(inv)} className="erp-btn-secondary min-h-[28px] px-2 text-[11px] inline-flex items-center gap-1" title="Émettre un Avoir">
+                          <button type="button" onClick={() => handleIssueCreditNote(inv)} className="erp-btn-secondary min-h-[40px] px-2 text-[11px] inline-flex items-center gap-1" title="Émettre un Avoir">
                             <FileMinus2 className="w-3 h-3 text-[#A12222]" aria-hidden="true" />
                             <span>Avoir</span>
                           </button>
@@ -469,7 +469,7 @@ export const AccountingOperationsPack: React.FC<AccountingOperationsPackProps> =
                             ],
                           })
                         }
-                        className="erp-btn-secondary min-h-[28px] px-2 text-[11px] inline-flex items-center gap-1"
+                        className="erp-btn-secondary min-h-[40px] px-2 text-[11px] inline-flex items-center gap-1"
                       >
                         <Printer className="w-3 h-3" aria-hidden="true" />
                         <span>PDF</span>
@@ -485,11 +485,11 @@ export const AccountingOperationsPack: React.FC<AccountingOperationsPackProps> =
 
       {/* SUBTAB 2: AP VENDOR BILLS & 3-WAY PO MATCHING */}
       {subTab === 'AP_THREE_WAY' && (
-        <div className="overflow-x-auto border border-[#D6DFE7] rounded-[8px] bg-white">
+        <div className="overflow-x-auto border border-[#D9E0E7] rounded-[8px] bg-white">
           <table className="w-full text-left text-xs">
-            <thead className="bg-[#EDF2F6] text-[#465A69]">
+            <thead className="bg-[#E6ECF2] text-[#4B5E71]">
               <tr>
-                <th className="p-3 font-semibold erp-sticky-col bg-[#EDF2F6]">Facture &amp; Fournisseur</th>
+                <th className="p-3 font-semibold erp-sticky-col bg-[#E6ECF2]">Facture &amp; Fournisseur</th>
                 <th className="p-3 font-semibold">Bon Commande (PO) &amp; Réception (BL)</th>
                 <th className="p-3 font-semibold text-right">PO / Reçu / Facturé HT</th>
                 <th className="p-3 font-semibold text-right">Total TTC (+TVA)</th>
@@ -497,23 +497,23 @@ export const AccountingOperationsPack: React.FC<AccountingOperationsPackProps> =
                 <th className="p-3 font-semibold text-center">Comptabilisation GL</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#EDF2F6] tabular-nums">
+            <tbody className="divide-y divide-[#E6ECF2] tabular-nums">
               {store.apBills.map((b) => {
                 const variance = b.billedHtXaf - b.poAmountXaf;
                 return (
                   <tr key={b.id} className="hover:bg-[#F6F8FA]">
                     <td className="p-3 erp-sticky-col bg-white">
-                      <div className="font-mono font-bold text-[#17446B]">{b.billNo}</div>
-                      <div className="font-medium text-[#172B3A]">{b.vendorName}</div>
-                      <div className="text-[10px] text-[#465A69]">Compte {b.expenseAccountCode} · {b.costCenter}</div>
+                      <div className="font-mono font-bold text-[#172B3E]">{b.billNo}</div>
+                      <div className="font-medium text-[#172B3E]">{b.vendorName}</div>
+                      <div className="text-[10px] text-[#4B5E71]">Compte {b.expenseAccountCode} · {b.costCenter}</div>
                     </td>
                     <td className="p-3 font-mono text-[11px]">
                       <div>PO: {b.poRef}</div>
-                      <div className="text-[#465A69]">BL: {b.receiptRef}</div>
+                      <div className="text-[#4B5E71]">BL: {b.receiptRef}</div>
                     </td>
                     <td className="p-3 text-right">
                       <div>PO {b.poAmountXaf.toLocaleString('fr-FR')} · Fact. {b.billedHtXaf.toLocaleString('fr-FR')}</div>
-                      <div className={`text-[10px] font-bold ${variance === 0 ? 'text-[#176448]' : 'text-[#A12222]'}`}>
+                      <div className={`text-[10px] font-bold ${variance === 0 ? 'text-[#0F766E]' : 'text-[#A12222]'}`}>
                         Écart : {variance === 0 ? '0 XAF (Conforme)' : `+${variance.toLocaleString('fr-FR')} XAF`}
                       </div>
                     </td>
@@ -526,12 +526,12 @@ export const AccountingOperationsPack: React.FC<AccountingOperationsPackProps> =
                     </td>
                     <td className="p-3 text-center">
                       {b.status === 'APPROVED_POSTED' ? (
-                        <span className="font-mono text-[11px] font-bold text-[#176448]">✓ {b.postedJournalNo}</span>
+                        <span className="font-mono text-[11px] font-bold text-[#0F766E]">✓ {b.postedJournalNo}</span>
                       ) : canPost ? (
                         <button
                           type="button"
                           onClick={() => handleApproveThreeWayBill(b.id)}
-                          className="erp-btn-primary min-h-[30px] px-2.5 text-[11px] inline-flex items-center gap-1"
+                          className="erp-btn-primary min-h-[40px] px-2.5 text-[11px] inline-flex items-center gap-1"
                         >
                           <CheckCircle2 className="w-3 h-3" aria-hidden="true" />
                           <span>{b.threeWayMatch === 'VARIANCE_HOLD' ? 'Forcer & Poster' : 'Approuver & Poster GL'}</span>
@@ -555,15 +555,15 @@ export const AccountingOperationsPack: React.FC<AccountingOperationsPackProps> =
             <MetricCard label="Valeur Totale Stock (Classe 3)" value={formatXaf(stockTotalValuationXaf, locale)} detail={`Méthode active : ${valuationMethod}`} tone="info" />
             <MetricCard label="Références Magasin M27" value={`${store.stockItems.length} SKU`} detail="Synchronisé Atelier M25 & Immobilisations" tone="success" />
             <div className="erp-panel p-4 flex flex-col justify-between">
-              <div className="text-xs font-semibold text-[#465A69]">Méthode Valorisation SYSCOHADA</div>
+              <div className="text-xs font-semibold text-[#4B5E71]">Méthode Valorisation SYSCOHADA</div>
               <div className="flex gap-2 mt-2">
                 {(['CMP', 'FIFO'] as const).map((m) => (
                   <button
                     key={m}
                     type="button"
                     onClick={() => setValuationMethod(m)}
-                    className={`flex-1 min-h-[34px] text-xs font-bold rounded-[6px] border ${
-                      valuationMethod === m ? 'bg-[#17446B] text-white border-[#17446B]' : 'bg-white border-[#D6DFE7]'
+                    className={`flex-1 min-h-[40px] text-xs font-bold rounded-[6px] border ${
+                      valuationMethod === m ? 'bg-[#172B3E] text-white border-[#172B3E]' : 'bg-white border-[#D9E0E7]'
                     }`}
                   >
                     {m === 'CMP' ? 'CUMP / CMP' : 'PEPS / FIFO'}
@@ -575,32 +575,32 @@ export const AccountingOperationsPack: React.FC<AccountingOperationsPackProps> =
 
           <form onSubmit={handleIssueStock} className="erp-panel p-4 grid grid-cols-1 sm:grid-cols-4 gap-3 text-xs items-end">
             <div>
-              <label className="block font-semibold text-[#465A69] mb-1">Article Pièce / Stock</label>
-              <select value={issueSku} onChange={(e) => setIssueSku(e.target.value)} className="erp-input w-full min-h-[38px]">
+              <label className="block font-semibold text-[#4B5E71] mb-1">Article Pièce / Stock</label>
+              <select value={issueSku} onChange={(e) => setIssueSku(e.target.value)} className="erp-input w-full min-h-[40px]">
                 {store.stockItems.map((s) => (
                   <option key={s.sku} value={s.sku}>{s.sku} — {s.name} (Dispo: {s.qtyOnHand})</option>
                 ))}
               </select>
             </div>
             <div>
-              <label className="block font-semibold text-[#465A69] mb-1">Quantité Sortie</label>
-              <input type="number" min={1} value={issueQty} onChange={(e) => setIssueQty(e.target.value)} className="erp-input w-full min-h-[38px] tabular-nums" />
+              <label className="block font-semibold text-[#4B5E71] mb-1">Quantité Sortie</label>
+              <input type="number" min={1} value={issueQty} onChange={(e) => setIssueQty(e.target.value)} className="erp-input w-full min-h-[40px] tabular-nums" />
             </div>
             <div>
-              <label className="block font-semibold text-[#465A69] mb-1">Véhicule Affecté (TCO)</label>
-              <select value={issueVehicle} onChange={(e) => setIssueVehicle(e.target.value)} className="erp-input w-full min-h-[38px]">
+              <label className="block font-semibold text-[#4B5E71] mb-1">Véhicule Affecté (TCO)</label>
+              <select value={issueVehicle} onChange={(e) => setIssueVehicle(e.target.value)} className="erp-input w-full min-h-[40px]">
                 <option value="CE-482-KT">Autocar CE-482-KT</option>
                 <option value="LT-914-AB">Autocar LT-914-AB</option>
               </select>
             </div>
-            <button type="submit" className="erp-btn-primary min-h-[38px] px-3">
+            <button type="submit" className="erp-btn-primary min-h-[40px] px-3">
               Sortir Stock &amp; Poster COGS
             </button>
           </form>
 
-          <div className="overflow-x-auto border border-[#D6DFE7] rounded-[8px] bg-white">
+          <div className="overflow-x-auto border border-[#D9E0E7] rounded-[8px] bg-white">
             <table className="w-full text-left text-xs">
-              <thead className="bg-[#EDF2F6] text-[#465A69]">
+              <thead className="bg-[#E6ECF2] text-[#4B5E71]">
                 <tr>
                   <th className="p-3 font-semibold">SKU &amp; Désignation</th>
                   <th className="p-3 font-semibold">Magasin / Compte</th>
@@ -609,7 +609,7 @@ export const AccountingOperationsPack: React.FC<AccountingOperationsPackProps> =
                   <th className="p-3 font-semibold text-right">Valeur Totale ({valuationMethod})</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#EDF2F6] tabular-nums">
+              <tbody className="divide-y divide-[#E6ECF2] tabular-nums">
                 {store.stockItems.map((s) => {
                   const val =
                     valuationMethod === 'CMP'
@@ -618,15 +618,15 @@ export const AccountingOperationsPack: React.FC<AccountingOperationsPackProps> =
                   return (
                     <tr key={s.sku} className="hover:bg-[#F6F8FA]">
                       <td className="p-3">
-                        <div className="font-mono font-bold text-[#17446B]">{s.sku}</div>
-                        <div className="font-medium text-[#172B3A]">{s.name}</div>
+                        <div className="font-mono font-bold text-[#172B3E]">{s.sku}</div>
+                        <div className="font-medium text-[#172B3E]">{s.name}</div>
                       </td>
                       <td className="p-3">{s.branchId} · Compte {s.glStockAccount}</td>
                       <td className="p-3 text-right font-bold">
                         {s.qtyOnHand} {s.qtyOnHand <= s.reorderLevel && <span className="text-[#A12222] text-[10px]">(Seuil!)</span>}
                       </td>
                       <td className="p-3 text-right">{formatXaf(s.unitCostCmpXaf, locale)}</td>
-                      <td className="p-3 text-right font-bold text-[#176448]">{formatXaf(val, locale)}</td>
+                      <td className="p-3 text-right font-bold text-[#0F766E]">{formatXaf(val, locale)}</td>
                     </tr>
                   );
                 })}
@@ -640,21 +640,21 @@ export const AccountingOperationsPack: React.FC<AccountingOperationsPackProps> =
       {subTab === 'YEAR_END_DSF' && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
           <div className="erp-panel p-5 space-y-3">
-            <h4 className="text-sm font-bold text-[#172B3A] flex items-center gap-1.5">
-              <RefreshCw className="w-4 h-4 text-[#17446B]" aria-hidden="true" />
+            <h4 className="text-sm font-bold text-[#172B3E] flex items-center gap-1.5">
+              <RefreshCw className="w-4 h-4 text-[#172B3E]" aria-hidden="true" />
               <span>Clôture d’Exercice FY 2026 &amp; Génération À-Nouveaux (AN 2027)</span>
             </h4>
-            <p className="text-xs text-[#465A69]">
+            <p className="text-xs text-[#4B5E71]">
               Affectation statutaire OHADA du Résultat Net (Compte 131) vers la Réserve Légale (111 — min 10%) et le Report à Nouveau (121).
             </p>
             <div className="erp-panel-muted p-3 text-xs space-y-1 tabular-nums">
               <div className="flex justify-between">
                 <span>Résultat Net Comptable FY 2026 (131) :</span>
-                <strong className="text-[#17446B]">{formatXaf(statements.kpis.resultatNetXaf, locale)}</strong>
+                <strong className="text-[#172B3E]">{formatXaf(statements.kpis.resultatNetXaf, locale)}</strong>
               </div>
               <div className="flex justify-between items-center pt-1">
                 <label htmlFor="res-pct">Taux Réserve Légale OHADA (10–20%) :</label>
-                <input id="res-pct" type="number" min={10} max={20} value={legalReservePct} onChange={(e) => setLegalReservePct(e.target.value)} className="erp-input w-20 min-h-[30px] text-right" />
+                <input id="res-pct" type="number" min={10} max={20} value={legalReservePct} onChange={(e) => setLegalReservePct(e.target.value)} className="erp-input w-20 min-h-[40px] text-right" />
               </div>
             </div>
             <button
@@ -669,18 +669,18 @@ export const AccountingOperationsPack: React.FC<AccountingOperationsPackProps> =
           </div>
 
           <div className="erp-panel p-5 space-y-3">
-            <h4 className="text-sm font-bold text-[#172B3A] flex items-center gap-1.5">
-              <Building2 className="w-4 h-4 text-[#176448]" aria-hidden="true" />
+            <h4 className="text-sm font-bold text-[#172B3E] flex items-center gap-1.5">
+              <Building2 className="w-4 h-4 text-[#0F766E]" aria-hidden="true" />
               <span>Liasse DSF Cameroun (35 Tableaux) &amp; Consolidation Multi-Entités</span>
             </h4>
             <div className="grid grid-cols-2 gap-2 text-xs">
-              <div className="p-2.5 border border-[#D6DFE7] rounded-[6px] bg-[#F6F8FA]">
-                <div className="font-bold text-[#172B3A]">CamTransport S.A. (Mère)</div>
-                <div className="text-[11px] text-[#465A69] tabular-nums">CA: {formatXaf(statements.kpis.chiffreAffairesXaf, locale)}</div>
+              <div className="p-2.5 border border-[#D9E0E7] rounded-[6px] bg-[#F6F8FA]">
+                <div className="font-bold text-[#172B3E]">OPES AUTO S.A. (Mère)</div>
+                <div className="text-[11px] text-[#4B5E71] tabular-nums">CA: {formatXaf(statements.kpis.chiffreAffairesXaf, locale)}</div>
               </div>
-              <div className="p-2.5 border border-[#D6DFE7] rounded-[6px] bg-[#F6F8FA]">
-                <div className="font-bold text-[#172B3A]">CamFret Logistique SARL (100%)</div>
-                <div className="text-[11px] text-[#465A69] tabular-nums">CA: 48 200 000 XAF · Élim. Interco: -4 500 000</div>
+              <div className="p-2.5 border border-[#D9E0E7] rounded-[6px] bg-[#F6F8FA]">
+                <div className="font-bold text-[#172B3E]">CamFret Logistique SARL (100%)</div>
+                <div className="text-[11px] text-[#4B5E71] tabular-nums">CA: 48 200 000 XAF · Élim. Interco: -4 500 000</div>
               </div>
             </div>
             <button
@@ -706,9 +706,9 @@ export const AccountingOperationsPack: React.FC<AccountingOperationsPackProps> =
                   ],
                 })
               }
-              className="erp-btn-secondary w-full min-h-[38px] text-xs inline-flex items-center justify-center gap-1.5"
+              className="erp-btn-secondary w-full min-h-[40px] text-xs inline-flex items-center justify-center gap-1.5"
             >
-              <Printer className="w-4 h-4 text-[#17446B]" aria-hidden="true" />
+              <Printer className="w-4 h-4 text-[#172B3E]" aria-hidden="true" />
               <span>Générer Synthèse Officielle DSF Cameroun &amp; Consolidé (PDF)</span>
             </button>
           </div>

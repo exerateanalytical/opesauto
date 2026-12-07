@@ -35,7 +35,7 @@ public class WorkspaceController {
         ActorContext actor = actorResolver.resolve(jwt, null, null);
         List<Map<String, Object>> availableScopes = jdbc.sql("""
             SELECT role_code, scope_type, scope_id, permissions_version, valid_from, valid_to
-            FROM authorization.role_assignment
+            FROM "authorization".role_assignment
             WHERE principal_id = :pid AND status = 'ACTIVE' AND valid_from <= now() AND (valid_to IS NULL OR valid_to > now())
             """)
             .param("pid", actor.principalId())
@@ -76,8 +76,8 @@ public class WorkspaceController {
         ActorContext actor = actorResolver.resolve(jwt, null, null);
         return jdbc.sql("""
             SELECT p.module_id, p.page_id, p.code AS permission_code, p.endpoint
-            FROM authorization.role_permission rp
-            JOIN authorization.permission p ON p.code = rp.permission_code
+            FROM "authorization".role_permission rp
+            JOIN "authorization".permission p ON p.code = rp.permission_code
             WHERE rp.role_code = :roleCode
               AND rp.grant_status = 'CONDITIONAL_ALLOW'
               AND p.code LIKE '%.read'
@@ -90,7 +90,7 @@ public class WorkspaceController {
     @GetMapping("/dashboard")
     public Map<String, Object> getDashboard(@AuthenticationPrincipal Jwt jwt) {
         ActorContext actor = actorResolver.resolve(jwt, null, null);
-        var roleMeta = jdbc.sql("SELECT title, entry_route, layout_preset, scope_contract FROM authorization.role_definition WHERE role_code = :role")
+        var roleMeta = jdbc.sql("SELECT title, entry_route, layout_preset, scope_contract FROM \"authorization\".role_definition WHERE role_code = :role")
             .param("role", actor.actingRole())
             .query().singleRow();
 
@@ -168,8 +168,8 @@ public class WorkspaceController {
         ActorContext actor = actorResolver.resolve(jwt, null, null);
         return jdbc.sql("""
             SELECT p.code, p.label, p.http_method, p.endpoint, p.risk_tier, rp.grant_status, rp.withheld_reason
-            FROM authorization.permission p
-            LEFT JOIN authorization.role_permission rp
+            FROM "authorization".permission p
+            LEFT JOIN "authorization".role_permission rp
               ON rp.permission_code = p.code AND rp.role_code = :role
             WHERE p.page_id = :pageId
             ORDER BY p.code

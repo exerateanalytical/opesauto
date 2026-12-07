@@ -3091,7 +3091,16 @@ class OpesAutoEngineController {
     brand: string;
     category: string;
     nameFr: string;
+    nameEn?: string;
+    manufacturerRef?: string;
+    barcode?: string;
+    shelfBin?: string;
     listPriceXaf: number;
+    wholesalePriceXaf?: number;
+    minStock?: number;
+    maxStock?: number;
+    condition?: 'NEW' | 'REMANUFACTURED';
+    warrantyMonths?: number;
     vehicleMake: string;
     vehicleModel: string;
     evidenceSource: string;
@@ -3105,27 +3114,32 @@ class OpesAutoEngineController {
     }
     const listPrice = Math.max(500, Math.round(params.listPriceXaf));
     const costXaf = Math.round(listPrice * 0.68);
-    const wholesaleXaf = Math.round((listPrice * 0.88) / 500) * 500;
+    const wholesaleXaf =
+      typeof params.wholesalePriceXaf === 'number' && params.wholesalePriceXaf > 0
+        ? Math.round(params.wholesalePriceXaf)
+        : Math.round((listPrice * 0.88) / 500) * 500;
+    const minStock = Math.max(0, Math.round(params.minStock ?? 5));
+    const maxStock = Math.max(minStock + 1, Math.round(params.maxStock ?? 20));
     const part: AutoPart = {
       id: `PART-${normSku}`,
       sku: normSku,
       oemRef: params.oemRef.trim().toUpperCase(),
-      manufacturerRef: `${params.brand.slice(0, 3).toUpperCase()}-${normSku}`,
+      manufacturerRef: (params.manufacturerRef || `${params.brand.slice(0, 3).toUpperCase()}-${normSku}`).trim().toUpperCase(),
       alternativeRefs: [`ALT-${normSku}`],
-      barcode: `6170099${String(Date.now()).slice(-6)}`,
+      barcode: (params.barcode || `6170099${String(Date.now()).slice(-6)}`).trim(),
       brand: params.brand.trim() || 'OEM',
       category: params.category || 'Freinage',
       nameFr: params.nameFr.trim(),
-      nameEn: params.nameFr.trim(),
+      nameEn: (params.nameEn || params.nameFr).trim(),
       baseUom: 'UNIT',
-      condition: 'NEW',
-      warrantyMonths: 6,
+      condition: params.condition || 'NEW',
+      warrantyMonths: Math.max(0, Math.round(params.warrantyMonths ?? 6)),
       movingAvgCostXaf: costXaf,
       listPriceXaf: listPrice,
       wholesalePriceXaf: wholesaleXaf,
-      minStock: 5,
-      maxStock: 20,
-      shelfBin: 'A-01-R1',
+      minStock,
+      maxStock,
+      shelfBin: (params.shelfBin || 'A-01-R1').trim().toUpperCase(),
       preferredSupplierCode: INITIAL_SUPPLIERS[0].code,
       preferredSupplierName: INITIAL_SUPPLIERS[0].name,
       lifecycleStatus: 'DRAFT',
@@ -3157,6 +3171,75 @@ class OpesAutoEngineController {
     this.state = { ...this.state, parts: [part, ...this.state.parts] };
     this.emit();
     return { ok: true, code: 'PART_DRAFT_CREATED', message: `Brouillon ${part.sku} créé. Revue indépendante requise avant publication.`, data: part };
+  }
+
+  managePartFitment(params: {
+    role: AutoRoleCode;
+    isOffline: boolean;
+    sku: string;
+    action: 'ADD' | 'VERIFY' | 'REJECT';
+    fitmentIndex?: number;
+    vehicleMake?: string;
+    vehicleModel?: string;
+    years?: string;
+    engine?: string;
+    chassis?: string;
+    gearbox?: string;
+    axle?: string;
+    evidenceSource?: string;
+  }): CommandOutcome<AutoPart> {
+    const profile = getAutoRoleProfile(params.role);
+    const part = this.getPartBySku(params.sku);
+    if (!part) return { ok: false, code: 'NOT_FOUND', message: 'Référence introuvable.' };
+
+    const perm = params.action === 'ADD' ? 'auto.catalog.draft' : 'auto.catalog.publish';
+    const evalRes = evaluateActionPolicy({
+      role: params.role,
+      permission: perm,
+      isOffline: params.isOffline,
+      makerId: params.action === 'ADD' ? undefined : part.createdByActorId,
+      actorId: profile.actorId,
+    });
+    if (!evalRes.allowed) return { ok: false, code: evalRes.code, message: evalRes.reason };
+
+    let nextFitments = [...part.fitments];
+    if (params.action === 'ADD') {
+      if (!params.vehicleMake?.trim() || !params.vehicleModel?.trim() || !params.evidenceSource?.trim()) {
+        return { ok: false, code: 'INVALID_FITMENT', message: 'Constructeur, modèle et preuve constructeur obligatoires.' };
+      }
+      nextFitments.push({
+        vehicleMake: params.vehicleMake.trim(),
+        vehicleModel: params.vehicleModel.trim(),
+        years: (params.years || '2018–2025').trim(),
+        engine: (params.engine || 'Standard').trim(),
+        chassis: (params.chassis || 'N/A').trim(),
+        gearbox: (params.gearbox || 'Standard').trim(),
+        axle: (params.axle || 'Standard').trim(),
+        evidenceSource: params.evidenceSource.trim(),
+        status: 'UNVERIFIED',
+      });
+    } else if (typeof params.fitmentIndex === 'number' && nextFitments[params.fitmentIndex]) {
+      const target = nextFitments[params.fitmentIndex];
+      nextFitments[params.fitmentIndex] = {
+        ...target,
+        status: params.action === 'VERIFY' ? 'REVIEWED_VERIFIED' : 'UNVERIFIED',
+      };
+    }
+
+    const updated: AutoPart = { ...part, fitments: nextFitments };
+    this.state = { ...this.state, parts: this.state.parts.map((p) => (p.sku === part.sku ? updated : p)) };
+    this.emit();
+    return {
+      ok: true,
+      code: `FITMENT_${params.action}`,
+      message:
+        params.action === 'ADD'
+          ? `Compatibilité ajoutée sur ${part.sku} (statut UNVERIFIED en attente de revue).`
+          : params.action === 'VERIFY'
+            ? `Compatibilité vérifiée sur ${part.sku} par ${profile.actorName}.`
+            : `Compatibilité remise en attente (UNVERIFIED) sur ${part.sku}.`,
+      data: updated,
+    };
   }
 
   publishDraftPart(params: { role: AutoRoleCode; isOffline: boolean; sku: string }): CommandOutcome<AutoPart> {
@@ -3744,7 +3827,13 @@ class OpesAutoEngineController {
     };
   }
 
-  submitBlindCashClose(params: { role: AutoRoleCode; shiftId: string; countedCashXaf: number }): CommandOutcome<AutoCashShift> {
+  submitBlindCashClose(params: { role: AutoRoleCode; isOffline?: boolean; shiftId: string; countedCashXaf: number }): CommandOutcome<AutoCashShift> {
+    const evalRes = evaluateActionPolicy({
+      role: params.role,
+      permission: 'auto.cash.shift',
+      isOffline: Boolean(params.isOffline),
+    });
+    if (!evalRes.allowed) return { ok: false, code: evalRes.code, message: evalRes.reason };
     const shift = this.state.cashShifts.find((s) => s.id === params.shiftId);
     if (!shift || shift.status !== 'OPEN') return { ok: false, code: 'INVALID_SHIFT', message: 'Session de caisse non ouverte.' };
     if (params.countedCashXaf < 0) return { ok: false, code: 'NEGATIVE_CASH', message: 'Le comptage physique ne peut être négatif.' };
@@ -3788,8 +3877,13 @@ class OpesAutoEngineController {
     discountPct: number;
   }): CommandOutcome<AutoQuote> {
     const profile = getAutoRoleProfile(params.role);
-    if (!profile.canCreateQuoteOrOrder && params.role !== 'OWNER' && params.role !== 'SHOP_MANAGER') {
-      return { ok: false, code: 'DENY_NOT_GRANTED', message: 'Création de devis réservée aux commerciaux, managers boutique et direction.' };
+    const evalRes = evaluateActionPolicy({
+      role: params.role,
+      permission: 'auto.quote.manage',
+      isOffline: params.isOffline,
+    });
+    if (!evalRes.allowed) {
+      return { ok: false, code: evalRes.code, message: evalRes.reason };
     }
     const customer = this.state.customers.find((c) => c.code === params.customerCode);
     const part = this.getPartBySku(params.sku);
@@ -3873,11 +3967,13 @@ class OpesAutoEngineController {
     method: 'BANK_TRANSFER' | 'CASH';
   }): CommandOutcome<AutoCustomer> {
     const profile = getAutoRoleProfile(params.role);
-    if (!['OWNER', 'FINANCE', 'ACCOUNTANT', 'TREASURY_OFFICER', 'CASHIER'].includes(params.role)) {
-      return { ok: false, code: 'DENY_NOT_GRANTED', message: 'Encaissement créances clients réservé à Finance, Trésorerie, Comptabilité ou Caisse.' };
-    }
-    if (params.isOffline) {
-      return { ok: false, code: 'DENY_OFFLINE_T2_T3', message: 'Règlement créances clients interdit hors-ligne.' };
+    const evalRes = evaluateActionPolicy({
+      role: params.role,
+      permission: 'auto.customer.manage',
+      isOffline: params.isOffline,
+    });
+    if (!evalRes.allowed) {
+      return { ok: false, code: evalRes.code, message: evalRes.reason };
     }
     const customer = this.state.customers.find((c) => c.code === params.customerCode);
     if (!customer || params.amountXaf <= 0 || params.amountXaf > customer.currentExposureXaf) {
@@ -3928,8 +4024,13 @@ class OpesAutoEngineController {
     reason: string;
   }): CommandOutcome<AutoSalesReturn> {
     const profile = getAutoRoleProfile(params.role);
-    if (!['OWNER', 'SHOP_MANAGER', 'STOCK_MANAGER', 'CASHIER', 'SALESPERSON'].includes(params.role)) {
-      return { ok: false, code: 'DENY_NOT_GRANTED', message: 'Création de retour client non autorisée pour ce rôle.' };
+    const evalRes = evaluateActionPolicy({
+      role: params.role,
+      permission: 'auto.return.create',
+      isOffline: params.isOffline,
+    });
+    if (!evalRes.allowed) {
+      return { ok: false, code: evalRes.code, message: evalRes.reason };
     }
     const sale = this.state.sales.find((s) => s.id === params.saleId);
     if (!sale || sale.releaseStatus !== 'RELEASED') {
@@ -4053,18 +4154,19 @@ class OpesAutoEngineController {
     poId: string;
   }): CommandOutcome<AutoPurchaseOrder> {
     const profile = getAutoRoleProfile(params.role);
-    if (!['OWNER', 'FINANCE', 'ACCOUNTANT', 'TREASURY_OFFICER'].includes(params.role)) {
-      return { ok: false, code: 'DENY_NOT_GRANTED', message: 'Rapprochement 3 voies et décaissement AP réservés à Finance / Trésorerie / Direction.' };
-    }
-    if (params.isOffline) {
-      return { ok: false, code: 'DENY_OFFLINE_T2_T3', message: 'Décaissement fournisseur interdit hors-ligne.' };
-    }
     const po = this.state.purchaseOrders.find((p) => p.id === params.poId);
     if (!po || po.status !== 'RECEIVED') {
       return { ok: false, code: 'NOT_READY_FOR_AP_MATCH', message: 'Seule une commande réceptionnée (GRN RECEIVED) peut être rapprochée et payée.' };
     }
-    if (po.buyerActorId === profile.actorId) {
-      return { ok: false, code: 'DENY_MAKER_CHECKER_SOD', message: 'L’acheteur ne peut pas valider le paiement bancaire de sa propre commande.' };
+    const evalRes = evaluateActionPolicy({
+      role: params.role,
+      permission: 'auto.ap.match-pay',
+      isOffline: params.isOffline,
+      makerId: po.buyerActorId,
+      actorId: profile.actorId,
+    });
+    if (!evalRes.allowed) {
+      return { ok: false, code: evalRes.code, message: evalRes.reason };
     }
     const payRef = `BQ-AP-${po.poNumber.slice(-4)}`;
     ErpUnifiedStore.postJournal({
@@ -4194,6 +4296,200 @@ class OpesAutoEngineController {
         : 'Politique standard activée : sortie autorisée sur allocation vendable pré-approuvée.',
       data: next,
     };
+  }
+
+  addLocation(params: {
+    role: AutoRoleCode;
+    isOffline: boolean;
+    code: string;
+    type: 'WAREHOUSE' | 'SHOP';
+    name: string;
+    branchId: string;
+    bins: string[];
+    registers: string[];
+  }): CommandOutcome<AutoLocation> {
+    const profile = getAutoRoleProfile(params.role);
+    const evalRes = evaluateActionPolicy({ role: params.role, permission: 'auto.org.manage', isOffline: params.isOffline, actorId: profile.actorId });
+    if (!evalRes.allowed) return { ok: false, code: evalRes.code, message: evalRes.reason };
+    const code = params.code.trim().toUpperCase();
+    if (!code || this.state.locations.some((l) => l.code === code) || !params.name.trim()) {
+      return { ok: false, code: 'INVALID_LOCATION', message: 'Code site vide/déjà utilisé ou libellé manquant.' };
+    }
+    const loc: AutoLocation = {
+      id: `LOC-${code}`,
+      code,
+      type: params.type,
+      name: params.name.trim(),
+      branchId: params.branchId,
+      bins: params.bins.length ? params.bins : [`${code}-A1`, `${code}-A2`],
+      registers: params.type === 'SHOP' ? (params.registers.length ? params.registers : [`REG-${code}-01`]) : [],
+      active: true,
+    };
+    this.state = { ...this.state, locations: [...this.state.locations, loc] };
+    this.emit();
+    return { ok: true, code: 'LOCATION_CREATED', message: `Site ${loc.code} (${loc.name}) ajouté au réseau.`, data: loc };
+  }
+
+  createCustomer(params: {
+    role: AutoRoleCode;
+    isOffline: boolean;
+    code: string;
+    name: string;
+    type: 'WALK_IN' | 'GARAGE' | 'FLEET_CORP' | 'WHOLESALE';
+    branchId: string;
+    creditLimitXaf: number;
+  }): CommandOutcome<AutoCustomer> {
+    const profile = getAutoRoleProfile(params.role);
+    const evalRes = evaluateActionPolicy({ role: params.role, permission: 'auto.pos.sale', isOffline: params.isOffline, actorId: profile.actorId });
+    if (!evalRes.allowed) return { ok: false, code: evalRes.code, message: evalRes.reason };
+    const code = params.code.trim().toUpperCase();
+    if (!code || !params.name.trim() || this.state.customers.some((c) => c.code === code)) {
+      return { ok: false, code: 'INVALID_CUSTOMER', message: 'Code client vide/existant ou raison sociale requise.' };
+    }
+    const cust: AutoCustomer = {
+      id: `CUST-${Date.now()}`,
+      code,
+      name: params.name.trim(),
+      type: params.type,
+      branchId: params.branchId,
+      creditLimitXaf: Math.max(0, Math.round(params.creditLimitXaf)),
+      currentExposureXaf: 0,
+      overdueHold: false,
+    };
+    this.state = { ...this.state, customers: [cust, ...this.state.customers] };
+    this.emit();
+    return { ok: true, code: 'CUSTOMER_CREATED', message: `Compte client ${cust.code} (${cust.name}) enregistré.`, data: cust };
+  }
+
+  createSupplier(params: {
+    role: AutoRoleCode;
+    isOffline: boolean;
+    code: string;
+    name: string;
+    category: string;
+    country: string;
+    niu: string;
+    leadTimeDays: number;
+    paymentTermsDays: number;
+  }): CommandOutcome<AutoSupplier> {
+    const profile = getAutoRoleProfile(params.role);
+    const evalRes = evaluateActionPolicy({ role: params.role, permission: 'auto.procurement.draft', isOffline: params.isOffline, actorId: profile.actorId });
+    if (!evalRes.allowed) return { ok: false, code: evalRes.code, message: evalRes.reason };
+    const code = params.code.trim().toUpperCase();
+    if (!code || !params.name.trim() || this.state.suppliers.some((s) => s.code === code)) {
+      return { ok: false, code: 'INVALID_SUPPLIER', message: 'Code fournisseur vide/existant ou nom manquant.' };
+    }
+    const sup: AutoSupplier = {
+      id: `SUP-${Date.now()}`,
+      code,
+      name: params.name.trim(),
+      category: params.category.trim() || 'Pièces Auto & Poids Lourds',
+      country: params.country.trim() || 'Cameroun',
+      niu: params.niu.trim() || 'N/A',
+      leadTimeDays: Math.max(1, Math.round(params.leadTimeDays || 7)),
+      paymentTermsDays: Math.max(0, Math.round(params.paymentTermsDays || 30)),
+      apBalanceXaf: 0,
+      status: 'ACTIVE',
+    };
+    this.state = { ...this.state, suppliers: [sup, ...this.state.suppliers] };
+    this.emit();
+    return { ok: true, code: 'SUPPLIER_CREATED', message: `Fournisseur ${sup.code} (${sup.name}) ajouté.`, data: sup };
+  }
+
+  openCashShift(params: {
+    role: AutoRoleCode;
+    isOffline: boolean;
+    shopCode: string;
+    registerCode: string;
+    openingFloatXaf: number;
+  }): CommandOutcome<AutoCashShift> {
+    const profile = getAutoRoleProfile(params.role);
+    const evalRes = evaluateActionPolicy({ role: params.role, permission: 'auto.cash.shift', isOffline: params.isOffline, actorId: profile.actorId });
+    if (!evalRes.allowed) return { ok: false, code: evalRes.code, message: evalRes.reason };
+    const alreadyOpen = this.state.cashShifts.some(
+      (s) => s.shopCode === params.shopCode && s.registerCode === params.registerCode && s.status === 'OPEN'
+    );
+    if (alreadyOpen) {
+      return { ok: false, code: 'SHIFT_ALREADY_OPEN', message: `Une session est déjà ouverte sur ${params.registerCode}.` };
+    }
+    const openingFloat = Math.max(0, Math.round(params.openingFloatXaf));
+    const shift: AutoCashShift = {
+      id: `CS-${Date.now()}`,
+      shiftNo: `CS-${params.shopCode}-${String(this.state.cashShifts.length + 1).padStart(3, '0')}`,
+      shopCode: params.shopCode,
+      registerCode: params.registerCode.trim() || `REG-${params.shopCode}-01`,
+      cashierActorId: profile.actorId,
+      cashierName: profile.actorName,
+      openingFloatXaf: openingFloat,
+      cashSalesXaf: 0,
+      expectedCloseXaf: openingFloat,
+      status: 'OPEN',
+      openedAtIso: new Date().toISOString(),
+    };
+    this.state = { ...this.state, cashShifts: [shift, ...this.state.cashShifts] };
+    this.emit();
+    return { ok: true, code: 'SHIFT_OPENED', message: `Caisse ${shift.shiftNo} ouverte (${openingFloat.toLocaleString('fr-FR')} XAF fond de caisse).`, data: shift };
+  }
+
+  recordSupplierInvoice(params: {
+    role: AutoRoleCode;
+    isOffline: boolean;
+    poId: string;
+    invoiceNo: string;
+  }): CommandOutcome<AutoPurchaseOrder> {
+    const profile = getAutoRoleProfile(params.role);
+    const evalRes = evaluateActionPolicy({ role: params.role, permission: 'auto.ap.match-pay', isOffline: params.isOffline, actorId: profile.actorId });
+    if (!evalRes.allowed) return { ok: false, code: evalRes.code, message: evalRes.reason };
+    const po = this.state.purchaseOrders.find((p) => p.id === params.poId);
+    if (!po) return { ok: false, code: 'NOT_FOUND', message: 'PO introuvable.' };
+    if (!params.invoiceNo.trim()) {
+      return { ok: false, code: 'MISSING_INVOICE_NO', message: 'Numéro de facture fournisseur requis.' };
+    }
+    const updated: AutoPurchaseOrder = { ...po, supplierInvoiceNo: params.invoiceNo.trim().toUpperCase() };
+    this.state = { ...this.state, purchaseOrders: this.state.purchaseOrders.map((p) => (p.id === po.id ? updated : p)) };
+    this.emit();
+    return { ok: true, code: 'INVOICE_RECORDED', message: `Facture fournisseur ${updated.supplierInvoiceNo} rattachée à ${po.poNumber}.`, data: updated };
+  }
+
+  createMultiLinePosSale(params: {
+    role: AutoRoleCode;
+    isOffline: boolean;
+    shopCode: string;
+    customerCode: string;
+    items: { sku: string; qty: number }[];
+    paymentMethod: 'CASH' | 'MOBILE_MONEY' | 'BANK_TRANSFER' | 'CREDIT_ACCOUNT';
+  }): CommandOutcome<AutoSaleOrder[]> {
+    const cleanItems = params.items.filter((i) => i.sku && i.qty > 0);
+    if (cleanItems.length === 0) {
+      return { ok: false, code: 'EMPTY_CART', message: 'Panier vide : ajoutez au moins une pièce avec quantité > 0.' };
+    }
+    const created: AutoSaleOrder[] = [];
+    for (const item of cleanItems) {
+      const outcome = this.createPosSale({
+        role: params.role,
+        isOffline: params.isOffline,
+        shopCode: params.shopCode,
+        customerCode: params.customerCode,
+        sku: item.sku,
+        qty: item.qty,
+        paymentMethod: params.paymentMethod,
+      });
+      if (!outcome.ok || !outcome.data) {
+        return { ok: false, code: outcome.code, message: outcome.message };
+      }
+      created.push(outcome.data);
+    }
+    return {
+      ok: true,
+      code: 'MULTI_LINE_SALE_RECORDED',
+      message: `${created.length} ligne(s) enregistrée(s) pour ${params.shopCode}.`,
+      data: created,
+    };
+  }
+
+  hydrateFromBackend(partial: Partial<OpesAutoState>): void {
+    this.state = { ...this.state, ...partial };
+    this.emit();
   }
 }
 

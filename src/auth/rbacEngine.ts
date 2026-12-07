@@ -34,9 +34,15 @@ export function canRoleAccessRoute(role: string, route: string): boolean {
   return mod.allowedRoles.includes(role as AutoRoleCode);
 }
 
-export function canRoleReadPage(role: string, _pageId: string, _readPermission: string): boolean {
+export function canRoleReadPage(role: string, pageId: string, _readPermission: string): boolean {
   const profile = getAutoRoleProfile(role);
-  return Boolean(profile);
+  if (!profile) return false;
+  if (!pageId) return true;
+  return OPES_AUTO_MODULES.some(
+    (m) =>
+      (m.internalId === pageId || m.route === pageId || pageId.startsWith(`${m.internalId}-`)) &&
+      m.allowedRoles.includes(profile.role)
+  );
 }
 
 export function evaluateActionPolicy(params: {
@@ -119,7 +125,19 @@ export function evaluateActionPolicy(params: {
 }
 
 function checkRoleGrant(profile: AutoRoleProfile, permission: string): boolean {
+  if (profile.role === 'AUDITOR') {
+    return permission.endsWith('.read') || permission === 'auto.inventory.read-network' || permission === 'auto.dashboard.read' || permission === 'auto.documents.read';
+  }
   switch (permission) {
+    case 'auto.org.read':
+    case 'auto.catalog.read':
+    case 'auto.dashboard.read':
+    case 'auto.documents.read':
+      return true;
+    case 'auto.inventory.read-network':
+      return profile.canViewAllLocations;
+    case 'auto.inventory.read-local':
+      return true;
     case 'auto.transfer.request':
       return ['OWNER', 'STOCK_MANAGER', 'DEPUTY_STOCK_MANAGER', 'WAREHOUSE_CLERK', 'SHOP_MANAGER', 'SHOP_EMPLOYEE', 'BRANCH_MANAGER'].includes(profile.role);
     case 'auto.transfer.approve':
@@ -132,26 +150,63 @@ function checkRoleGrant(profile: AutoRoleProfile, permission: string): boolean {
     case 'auto.stocktake.approve':
       return profile.canApproveAdjustment;
     case 'auto.stocktake.count':
-      return ['OWNER', 'STOCK_MANAGER', 'DEPUTY_STOCK_MANAGER', 'WAREHOUSE_CLERK', 'SHOP_MANAGER', 'SHOP_EMPLOYEE'].includes(profile.role);
+      return ['OWNER', 'STOCK_MANAGER', 'DEPUTY_STOCK_MANAGER', 'WAREHOUSE_CLERK', 'SHOP_MANAGER', 'SHOP_EMPLOYEE', 'BRANCH_MANAGER'].includes(profile.role);
     case 'auto.catalog.draft':
       return ['OWNER', 'CATALOG_CLERK', 'STOCK_MANAGER'].includes(profile.role);
     case 'auto.catalog.publish':
-      return ['OWNER', 'STOCK_MANAGER', 'DEPUTY_STOCK_MANAGER'].includes(profile.role);
+    case 'auto.fitment.verify':
+      return ['OWNER', 'STOCK_MANAGER', 'DEPUTY_STOCK_MANAGER', 'CATALOG_CLERK'].includes(profile.role);
     case 'auto.procurement.draft':
       return profile.canDraftPo;
     case 'auto.procurement.approve':
       return profile.canApprovePo;
+    case 'auto.procurement.receive':
+      return ['OWNER', 'STOCK_MANAGER', 'DEPUTY_STOCK_MANAGER', 'WAREHOUSE_CLERK', 'BUYER'].includes(profile.role);
+    case 'auto.ap.match-pay':
+      return ['OWNER', 'FINANCE', 'ACCOUNTANT', 'TREASURY_OFFICER'].includes(profile.role);
+    case 'auto.quote.manage':
+      return ['OWNER', 'SHOP_MANAGER', 'SHOP_EMPLOYEE', 'SALESPERSON', 'CASHIER', 'BRANCH_MANAGER'].includes(profile.role);
     case 'auto.pos.sale':
       return profile.canCaptureCashShift || profile.canCreateQuoteOrOrder;
+    case 'auto.customer.manage':
+      return ['OWNER', 'FINANCE', 'ACCOUNTANT', 'TREASURY_OFFICER', 'SHOP_MANAGER', 'SALESPERSON', 'CASHIER', 'BRANCH_MANAGER'].includes(profile.role);
+    case 'auto.return.create':
+      return ['OWNER', 'SHOP_MANAGER', 'SHOP_EMPLOYEE', 'SALESPERSON', 'CASHIER', 'BRANCH_MANAGER'].includes(profile.role);
+    case 'auto.return.approve':
+      return ['OWNER', 'SHOP_MANAGER', 'BRANCH_MANAGER', 'FINANCE'].includes(profile.role);
+    case 'auto.cash.shift':
+      return ['OWNER', 'CASHIER', 'SHOP_MANAGER', 'TREASURY_OFFICER', 'FINANCE', 'BRANCH_MANAGER'].includes(profile.role);
     case 'auto.release.approve':
       return profile.canApproveSaleRelease;
     case 'auto.release.execute':
       return profile.canExecuteSaleRelease;
+    case 'auto.replenishment.execute':
+      return ['OWNER', 'STOCK_MANAGER', 'DEPUTY_STOCK_MANAGER', 'BUYER', 'BRANCH_MANAGER'].includes(profile.role);
     case 'auto.accounting.post':
     case 'auto.accounting.reverse':
       return profile.canPostAccounting;
+    case 'auto.assets.manage':
+    case 'auto.budget.manage':
+      return ['OWNER', 'FINANCE', 'ACCOUNTANT', 'BRANCH_MANAGER'].includes(profile.role);
+    case 'auto.treasury.manage':
+      return ['OWNER', 'FINANCE', 'ACCOUNTANT', 'TREASURY_OFFICER'].includes(profile.role);
+    case 'auto.hr.read':
+    case 'auto.hr.manage':
+    case 'auto.recruitment.manage':
+      return ['OWNER', 'HR_MANAGER', 'HR_OFFICER', 'PAYROLL_OFFICER', 'BRANCH_MANAGER'].includes(profile.role);
+    case 'auto.hr.salary.read':
+      return profile.canViewRestrictedSalary;
+    case 'auto.payroll.finalize':
+      return ['OWNER', 'HR_MANAGER', 'PAYROLL_OFFICER', 'FINANCE'].includes(profile.role);
+    case 'auto.ess.self':
+      return true;
     case 'auto.org.manage':
       return profile.canManageOrg;
+    case 'auto.admin.manage':
+    case 'auto.rbac.manage':
+      return ['OWNER', 'ADMINISTRATOR'].includes(profile.role);
+    case 'auto.audit.read':
+      return ['OWNER', 'ADMINISTRATOR', 'AUDITOR', 'FINANCE'].includes(profile.role);
     case 'auto.offline.allocate':
       return ['OWNER', 'ADMINISTRATOR', 'STOCK_MANAGER', 'DEPUTY_STOCK_MANAGER'].includes(profile.role);
     default:

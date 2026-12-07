@@ -20,6 +20,50 @@ import {
 
 const DEVICE_ID = 'EXPO-MOBILE-WH1-01';
 
+const MobileBarcodeScanner: React.FC<{
+  fr: boolean;
+  labelFr: string;
+  labelEn: string;
+  onScanned: (data: string) => void;
+  onDenied: () => void;
+}> = ({ fr, labelFr, labelEn, onScanned, onDenied }) => {
+  const [permission, requestPermission] = useCameraPermissions();
+  const [open, setOpen] = useState(false);
+
+  const handleToggle = async () => {
+    if (!permission?.granted) {
+      const res = await requestPermission();
+      if (!res.granted) {
+        onDenied();
+        return;
+      }
+    }
+    setOpen((prev) => !prev);
+  };
+
+  return (
+    <View style={{ gap: 8 }}>
+      <Pressable accessibilityRole="button" onPress={() => void handleToggle()} style={styles.secondaryBtn}>
+        <Text style={styles.secondaryBtnText}>
+          {open ? (fr ? 'Fermer Caméra Code-barres' : 'Close Barcode Camera') : fr ? labelFr : labelEn}
+        </Text>
+      </Pressable>
+      {open && permission?.granted && (
+        <View style={styles.cameraFrame}>
+          <CameraView
+            style={styles.camera}
+            barcodeScannerSettings={{ barcodeTypes: ['qr', 'code128', 'ean13'] }}
+            onBarcodeScanned={({ data }) => {
+              setOpen(false);
+              onScanned(data);
+            }}
+          />
+        </View>
+      )}
+    </View>
+  );
+};
+
 export const StockSearchAndTransferMobileScreen: React.FC<{ locale: MobileLocale; isOffline: boolean }> = ({
   locale,
   isOffline,
@@ -96,6 +140,16 @@ export const StockSearchAndTransferMobileScreen: React.FC<{ locale: MobileLocale
         </Text>
         <Text style={styles.label}>{fr ? 'SKU / OEM / Code-barres / Véhicule' : 'SKU / OEM / Barcode / Vehicle'}</Text>
         <TextInput value={query} onChangeText={setQuery} style={styles.input} />
+        <MobileBarcodeScanner
+          fr={fr}
+          labelFr="Scanner code-barres / QR pièce"
+          labelEn="Scan Part Barcode / QR"
+          onScanned={(data) => {
+            setQuery(data);
+            setFeedback(`${fr ? 'Code scanné' : 'Scanned'}: ${data}`);
+          }}
+          onDenied={() => setFeedback(fr ? 'Caméra refusée — saisie manuelle SKU active.' : 'Camera denied — manual SKU input active.')}
+        />
         <Pressable accessibilityRole="button" onPress={() => void handleSearch()} style={styles.secondaryBtn}>
           <Text style={styles.secondaryBtnText}>{fr ? 'Rechercher au serveur' : 'Search Live Catalog'}</Text>
         </Pressable>
@@ -317,6 +371,16 @@ export const ShopReceiptMobileScreen: React.FC<{ locale: MobileLocale; isOffline
 
         <Text style={styles.label}>{fr ? 'Référence transfert en transit' : 'In-Transit Transfer Ref'}</Text>
         <TextInput value={transferId} onChangeText={setTransferId} style={styles.input} />
+        <MobileBarcodeScanner
+          fr={fr}
+          labelFr="Scanner bon de livraison / colis"
+          labelEn="Scan Delivery / Transfer QR"
+          onScanned={(data) => {
+            setTransferId(data);
+            setFeedback(`${fr ? 'Transfert scanné' : 'Scanned transfer'}: ${data}`);
+          }}
+          onDenied={() => setFeedback(fr ? 'Caméra refusée — saisie manuelle active.' : 'Camera denied — manual entry active.')}
+        />
 
         <View style={styles.row3}>
           <View style={styles.col}>
@@ -380,7 +444,7 @@ export const BlindCountAndOfflineSyncScreen: React.FC<{ locale: MobileLocale; is
       sku: sku.trim(),
       countedQty: qty,
       systemQtyHidden: true,
-      storageEngine: 'SQLCIPHER_AND_SECURESTORE',
+      storageEngine: 'EXPO_SECURE_STORE',
     });
     setQueue(updated);
     setFeedback(
@@ -406,7 +470,7 @@ export const BlindCountAndOfflineSyncScreen: React.FC<{ locale: MobileLocale; is
     );
   };
 
-  const handleConflictAction = async (opId: string, action: 'RETRY' | 'DISCARD') => {
+  const handleConflictAction = async (opId: string, action: 'RETRY' | 'MARK_REVIEWED') => {
     const updated = await resolveQuarantinedConflict(opId, action);
     setQueue(updated);
   };
@@ -430,6 +494,16 @@ export const BlindCountAndOfflineSyncScreen: React.FC<{ locale: MobileLocale; is
 
         <Text style={styles.label}>SKU</Text>
         <TextInput value={sku} onChangeText={setSku} style={styles.input} />
+        <MobileBarcodeScanner
+          fr={fr}
+          labelFr="Scanner SKU pour comptage"
+          labelEn="Scan SKU for Blind Count"
+          onScanned={(data) => {
+            setSku(data);
+            setFeedback(`${fr ? 'SKU scanné' : 'Scanned SKU'}: ${data}`);
+          }}
+          onDenied={() => setFeedback(fr ? 'Caméra refusée — saisie manuelle active.' : 'Camera denied — manual entry active.')}
+        />
 
         <Text style={styles.label}>{fr ? 'Quantité physique comptée' : 'Physical Counted Qty'}</Text>
         <TextInput value={countedQty} onChangeText={setCountedQty} keyboardType="numeric" style={styles.input} />
@@ -460,8 +534,8 @@ export const BlindCountAndOfflineSyncScreen: React.FC<{ locale: MobileLocale; is
                 <Pressable onPress={() => void handleConflictAction(c.id, 'RETRY')} style={[styles.secondaryBtn, { flex: 1 }]}>
                   <Text style={styles.secondaryBtnText}>{fr ? 'Réessayer' : 'Retry'}</Text>
                 </Pressable>
-                <Pressable onPress={() => void handleConflictAction(c.id, 'DISCARD')} style={[styles.secondaryBtn, { flex: 1 }]}>
-                  <Text style={[styles.secondaryBtnText, { color: TOKENS.dangerText }]}>{fr ? 'Écarter' : 'Discard'}</Text>
+                <Pressable onPress={() => void handleConflictAction(c.id, 'MARK_REVIEWED')} style={[styles.secondaryBtn, { flex: 1 }]}>
+                  <Text style={[styles.secondaryBtnText, { color: TOKENS.dangerText }]}>{fr ? 'Escalader' : 'Escalate'}</Text>
                 </Pressable>
               </View>
             </View>
@@ -484,6 +558,7 @@ export const PosAndReleaseMobileScreen: React.FC<{ locale: MobileLocale; isOffli
 }) => {
   const fr = locale === 'fr-CM';
   const [grantCode, setGrantCode] = useState('GRT-SH1-001');
+  const [grantExpiresAtIso, setGrantExpiresAtIso] = useState(() => new Date(Date.now() + 8 * 3600 * 1000).toISOString());
   const [sku, setSku] = useState('OA-0001');
   const [qty, setQty] = useState('1');
   const [saleId, setSaleId] = useState('SALE-2026-0001');
@@ -492,6 +567,14 @@ export const PosAndReleaseMobileScreen: React.FC<{ locale: MobileLocale; isOffli
   const handleOfflineGrantSale = async () => {
     if (!grantCode.trim()) {
       setFeedback(fr ? 'Une allocation hors-ligne signée et exclusive est obligatoire.' : 'A signed exclusive offline stock grant is required.');
+      return;
+    }
+    if (Date.parse(grantExpiresAtIso) <= Date.now()) {
+      setFeedback(
+        fr
+          ? 'Allocation hors-ligne expirée : vente locale bloquée (max 8h). Renouvelez en ligne.'
+          : 'Offline stock grant expired: counter sale blocked. Renew grant online.'
+      );
       return;
     }
     await enqueueOfflineOp(
@@ -533,6 +616,18 @@ export const PosAndReleaseMobileScreen: React.FC<{ locale: MobileLocale; isOffli
         </Text>
         <Text style={styles.label}>{fr ? 'Code allocation signée (max 8h)' : 'Signed Grant Code (Max 8h)'}</Text>
         <TextInput value={grantCode} onChangeText={setGrantCode} style={styles.input} />
+        <Text style={styles.label}>{fr ? 'Expiration allocation (ISO UTC)' : 'Grant Expiry (ISO UTC)'}</Text>
+        <TextInput value={grantExpiresAtIso} onChangeText={setGrantExpiresAtIso} style={styles.input} />
+        <MobileBarcodeScanner
+          fr={fr}
+          labelFr="Scanner code-barres pièce (POS)"
+          labelEn="Scan Part Barcode (POS)"
+          onScanned={(data) => {
+            setSku(data);
+            setFeedback(`${fr ? 'Article scanné' : 'Scanned SKU'}: ${data}`);
+          }}
+          onDenied={() => setFeedback(fr ? 'Caméra refusée — saisie manuelle active.' : 'Camera denied — manual entry active.')}
+        />
         <View style={styles.row3}>
           <View style={styles.col}>
             <Text style={styles.label}>SKU</Text>

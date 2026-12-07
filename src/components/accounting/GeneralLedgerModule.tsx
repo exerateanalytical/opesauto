@@ -160,7 +160,7 @@ export const GeneralLedgerModule: React.FC<GeneralLedgerModuleProps> = ({
   ]);
 
   const isReadOnlyRole = roleCode === 'AUDITOR';
-  const canApproveFinance = ['HQ_EXEC', 'FINANCE_MANAGER', 'ACCOUNTANT'].includes(roleCode);
+  const canApproveFinance = ['OWNER', 'ADMINISTRATOR', 'FINANCE', 'ACCOUNTANT', 'TREASURY_OFFICER', 'HQ_EXEC', 'FINANCE_MANAGER'].includes(roleCode);
 
   const accountByCode = useMemo(() => {
     const map: Record<string, SyscohadaGlAccount> = {};
@@ -307,23 +307,23 @@ export const GeneralLedgerModule: React.FC<GeneralLedgerModuleProps> = ({
       setJournalSourceRef(`POS-BATCH-${Date.now().toString().slice(-4)}`);
       setJournalDesc('Recette Billetterie Passagers + TVA 19.25%');
       setDraftLines([
-        { id: 't1', accountCode: '571100', label: 'Encaissement caisse guichet', costCenter: branchId, debit: '238500', credit: '0' },
-        { id: 't2', accountCode: '706100', label: 'Ventes billets passagers HT', costCenter: branchId, debit: '0', credit: '200000' },
+        { id: 't1', accountCode: '571100', label: 'Encaissement comptoir boutique', costCenter: branchId, debit: '238500', credit: '0' },
+        { id: 't2', accountCode: '701100', label: 'Ventes pièces détachées HT', costCenter: branchId, debit: '0', credit: '200000' },
         { id: 't3', accountCode: '443200', label: 'TVA collectée 19.25% Cameroun', costCenter: 'HQ-TAX', debit: '0', credit: '38500' },
       ]);
     } else if (templateId === 'FUEL_AP') {
       setJournalCode('AC');
-      setJournalSourceRef(`FAC-FUEL-${Date.now().toString().slice(-4)}`);
-      setJournalDesc('Facture Gasoil Flotte TotalEnergies + TVA Déductible');
+      setJournalSourceRef(`FAC-FRN-${Date.now().toString().slice(-4)}`);
+      setJournalDesc('Facture Approvisionnement Pièces Poids Lourds + TVA Déductible');
       setDraftLines([
-        { id: 'f1', accountCode: '604200', label: 'Gasoil autocars ligne YAO-DLA HT', costCenter: 'FLEET-OPS', debit: '1000000', credit: '0' },
-        { id: 'f2', accountCode: '445200', label: 'TVA récupérable 19.25% sur carburant', costCenter: 'HQ-TAX', debit: '192500', credit: '0' },
-        { id: 'f3', accountCode: '401100', label: 'Fournisseur TotalEnergies Cameroun', costCenter: 'HQ-AP', debit: '0', credit: '1192500' },
+        { id: 'f1', accountCode: '601100', label: 'Achats pièces freinage & filtration poids lourds HT', costCenter: 'WH-OPS', debit: '1000000', credit: '0' },
+        { id: 'f2', accountCode: '445200', label: 'TVA récupérable 19.25% sur achats pièces', costCenter: 'HQ-TAX', debit: '192500', credit: '0' },
+        { id: 'f3', accountCode: '401100', label: 'Fournisseur CFAO / Bosch Cameroun', costCenter: 'HQ-AP', debit: '0', credit: '1192500' },
       ]);
     } else if (templateId === 'PAYROLL_CNPS') {
       setJournalCode('PA');
       setJournalSourceRef(`PAIE-2026-12-${Date.now().toString().slice(-3)}`);
-      setJournalDesc('Centralisation Paie Équipages, CNPS & IRPP');
+      setJournalDesc('Centralisation Paie Équipes Entrepôts & Boutiques, CNPS & IRPP');
       setDraftLines([
         { id: 'p1', accountCode: '661100', label: 'Salaires bruts personnel exploit.', costCenter: 'HR-PAY', debit: '1500000', credit: '0' },
         { id: 'p2', accountCode: '664100', label: 'Cotisations patronales CNPS (11.2%)', costCenter: 'HR-PAY', debit: '168000', credit: '0' },
@@ -649,17 +649,17 @@ export const GeneralLedgerModule: React.FC<GeneralLedgerModuleProps> = ({
       {/* Header & Sub-View Navigation */}
       <div className="erp-panel p-4 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h3 className="text-base font-bold text-[#172B3A] inline-flex items-center gap-2">
-            <BookOpen className="w-4 h-4 text-[#17446B]" aria-hidden="true" />
+          <h3 className="text-base font-bold text-[#172B3E] inline-flex items-center gap-2">
+            <BookOpen className="w-4 h-4 text-[#172B3E]" aria-hidden="true" />
             <span>General Ledger (Grand Livre Général SYSCOHADA)</span>
           </h3>
-          <p className="text-xs text-[#465A69] mt-0.5">
+          <p className="text-xs text-[#4B5E71] mt-0.5">
             Standardized OHADA double-entry ledger, Debit/Credit T-accounts, inline Lettrage, journal templates, and period closing workflows.
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <div className="inline-flex bg-[#EDF2F6] p-1 rounded-[6px] border border-[#D6DFE7]">
+          <div className="inline-flex bg-[#E6ECF2] p-1 rounded-[6px] border border-[#D9E0E7]">
             {(
               [
                 ['LEDGER', 'Grand Livre & T-Accounts'],
@@ -671,8 +671,8 @@ export const GeneralLedgerModule: React.FC<GeneralLedgerModuleProps> = ({
                 key={k}
                 type="button"
                 onClick={() => setSubView(k)}
-                className={`min-h-[34px] px-3 rounded-[4px] text-xs font-semibold transition-colors ${
-                  subView === k ? 'bg-[#17446B] text-white' : 'text-[#172B3A] hover:bg-white'
+                className={`min-h-[40px] px-3 rounded-[4px] text-xs font-semibold transition-colors ${
+                  subView === k ? 'bg-[#172B3E] text-white' : 'text-[#172B3E] hover:bg-white'
                 }`}
               >
                 {lbl}
@@ -683,7 +683,7 @@ export const GeneralLedgerModule: React.FC<GeneralLedgerModuleProps> = ({
           <button
             type="button"
             onClick={openGrandLivreDocument}
-            className="erp-btn-primary min-h-[38px] px-3 text-xs inline-flex items-center gap-1.5"
+            className="erp-btn-primary min-h-[40px] px-3 text-xs inline-flex items-center gap-1.5"
           >
             <Printer className="w-3.5 h-3.5" aria-hidden="true" />
             <span>Print / PDF / Word</span>
@@ -700,17 +700,17 @@ export const GeneralLedgerModule: React.FC<GeneralLedgerModuleProps> = ({
                 'Grand Livre & Liasse 2026'
               )
             }
-            className="erp-btn-secondary min-h-[38px] px-3 text-xs inline-flex items-center gap-1.5"
+            className="erp-btn-secondary min-h-[40px] px-3 text-xs inline-flex items-center gap-1.5"
           >
-            <FileSpreadsheet className="w-3.5 h-3.5 text-[#176448]" aria-hidden="true" />
+            <FileSpreadsheet className="w-3.5 h-3.5 text-[#0F766E]" aria-hidden="true" />
             <span>Excel (.xls)</span>
           </button>
           <button
             type="button"
             onClick={() => exportSyscohadaFecAuditFile(accounts, journals, letterhead.niuTaxId, '2026-12')}
-            className="erp-btn-secondary min-h-[38px] px-3 text-xs inline-flex items-center gap-1.5"
+            className="erp-btn-secondary min-h-[40px] px-3 text-xs inline-flex items-center gap-1.5"
           >
-            <ShieldCheck className="w-3.5 h-3.5 text-[#17446B]" aria-hidden="true" />
+            <ShieldCheck className="w-3.5 h-3.5 text-[#172B3E]" aria-hidden="true" />
             <span>FEC</span>
           </button>
         </div>
@@ -748,17 +748,17 @@ export const GeneralLedgerModule: React.FC<GeneralLedgerModuleProps> = ({
         <div className="space-y-4">
           <div className="erp-panel p-4 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="text-xs font-bold text-[#172B3A] inline-flex items-center gap-1.5">
-                <Filter className="w-3.5 h-3.5 text-[#17446B]" aria-hidden="true" />
+              <div className="text-xs font-bold text-[#172B3E] inline-flex items-center gap-1.5">
+                <Filter className="w-3.5 h-3.5 text-[#172B3E]" aria-hidden="true" />
                 <span>Filtres Grand Livre SYSCOHADA</span>
               </div>
               <div className="flex flex-wrap items-center gap-2">
-                <div className="inline-flex bg-[#EDF2F6] p-0.5 rounded-[6px] border border-[#D6DFE7]">
+                <div className="inline-flex bg-[#E6ECF2] p-0.5 rounded-[6px] border border-[#D9E0E7]">
                   <button
                     type="button"
                     onClick={() => setDisplayMode('CHRONOLOGICAL')}
                     className={`px-2.5 py-1 rounded-[4px] text-xs font-semibold ${
-                      displayMode === 'CHRONOLOGICAL' ? 'bg-white text-[#17446B] shadow-xs' : 'text-[#465A69]'
+                      displayMode === 'CHRONOLOGICAL' ? 'bg-white text-[#172B3E]' : 'text-[#4B5E71]'
                     }`}
                   >
                     Chronological View
@@ -767,7 +767,7 @@ export const GeneralLedgerModule: React.FC<GeneralLedgerModuleProps> = ({
                     type="button"
                     onClick={() => setDisplayMode('T_ACCOUNTS')}
                     className={`px-2.5 py-1 rounded-[4px] text-xs font-semibold inline-flex items-center gap-1 ${
-                      displayMode === 'T_ACCOUNTS' ? 'bg-white text-[#17446B] shadow-xs' : 'text-[#465A69]'
+                      displayMode === 'T_ACCOUNTS' ? 'bg-white text-[#172B3E]' : 'text-[#4B5E71]'
                     }`}
                   >
                     <Layers className="w-3 h-3" aria-hidden="true" />
@@ -795,7 +795,7 @@ export const GeneralLedgerModule: React.FC<GeneralLedgerModuleProps> = ({
                       ])
                     )
                   }
-                  className="erp-btn-secondary min-h-[34px] px-2.5 text-xs inline-flex items-center gap-1"
+                  className="erp-btn-secondary min-h-[40px] px-2.5 text-xs inline-flex items-center gap-1"
                 >
                   <FileDown className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>CSV</span>
@@ -893,9 +893,9 @@ export const GeneralLedgerModule: React.FC<GeneralLedgerModuleProps> = ({
           </div>
 
           {displayMode === 'CHRONOLOGICAL' ? (
-            <div className="overflow-x-auto border border-[#D6DFE7] rounded-[8px] bg-white">
+            <div className="overflow-x-auto border border-[#D9E0E7] rounded-[8px] bg-white">
               <table className="w-full text-left text-xs sm:text-sm">
-                <thead className="bg-[#EDF2F6] text-[#465A69]">
+                <thead className="bg-[#E6ECF2] text-[#4B5E71]">
                   <tr>
                     <th className="p-3 font-semibold">Date</th>
                     <th className="p-3 font-semibold">Pièce &amp; Jrn</th>
@@ -907,13 +907,13 @@ export const GeneralLedgerModule: React.FC<GeneralLedgerModuleProps> = ({
                     <th className="p-3 font-semibold">Lettrage</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#EDF2F6]">
+                <tbody className="divide-y divide-[#E6ECF2]">
                   {filteredRows.map((r) => (
                     <tr key={`${r.journalId}-${r.lineId}`} className="hover:bg-[#F6F8FA]">
                       <td className="p-2.5 tabular-nums whitespace-nowrap">{r.postingDate}</td>
                       <td className="p-2.5 whitespace-nowrap">
-                        <div className="font-mono text-xs font-bold text-[#17446B]">{r.journalNo}</div>
-                        <div className="text-[11px] text-[#465A69]">{r.journalCode} · {r.branchId}</div>
+                        <div className="font-mono text-xs font-bold text-[#172B3E]">{r.journalNo}</div>
+                        <div className="text-[11px] text-[#4B5E71]">{r.journalCode} · {r.branchId}</div>
                       </td>
                       <td className="p-2.5">
                         <button
@@ -921,23 +921,23 @@ export const GeneralLedgerModule: React.FC<GeneralLedgerModuleProps> = ({
                           onClick={() => setAccountFilter(r.accountCode)}
                           className="text-left hover:underline"
                         >
-                          <div className="tabular-nums font-bold text-[#172B3A]">{r.accountCode}</div>
-                          <div className="text-[11px] text-[#465A69] truncate max-w-[200px]">{r.accountName}</div>
+                          <div className="tabular-nums font-bold text-[#172B3E]">{r.accountCode}</div>
+                          <div className="text-[11px] text-[#4B5E71] truncate max-w-[200px]">{r.accountName}</div>
                         </button>
                       </td>
                       <td className="p-2.5">
-                        <div className="text-[#172B3A]">{r.label}</div>
-                        <div className="text-[11px] text-[#465A69]">{r.sourceModule} · Réf {r.sourceDocRef}</div>
+                        <div className="text-[#172B3E]">{r.label}</div>
+                        <div className="text-[11px] text-[#4B5E71]">{r.sourceModule} · Réf {r.sourceDocRef}</div>
                       </td>
-                      <td className="p-2.5 text-right tabular-nums font-semibold text-[#172B3A]">
+                      <td className="p-2.5 text-right tabular-nums font-semibold text-[#172B3E]">
                         {r.debitXaf > 0 ? r.debitXaf.toLocaleString('fr-FR') : '—'}
                       </td>
-                      <td className="p-2.5 text-right tabular-nums font-semibold text-[#176448]">
+                      <td className="p-2.5 text-right tabular-nums font-semibold text-[#0F766E]">
                         {r.creditXaf > 0 ? r.creditXaf.toLocaleString('fr-FR') : '—'}
                       </td>
                       <td className="p-2.5 text-right tabular-nums font-bold">
                         {Math.abs(r.runningBalanceXaf).toLocaleString('fr-FR')}{' '}
-                        <span className="text-[10px] font-semibold text-[#465A69]">
+                        <span className="text-[10px] font-semibold text-[#4B5E71]">
                           {r.runningBalanceXaf >= 0 ? 'D' : 'C'}
                         </span>
                       </td>
@@ -952,25 +952,25 @@ export const GeneralLedgerModule: React.FC<GeneralLedgerModuleProps> = ({
                               onLettrageLine(r.journalId, r.lineId, code);
                               setBanner({ tone: 'success', text: `Ligne ${r.accountCode} (${r.journalNo}) lettrée sous le code ${code}.` });
                             }}
-                            className="erp-btn-secondary min-h-[30px] px-2 text-[11px]"
+                            className="erp-btn-secondary min-h-[40px] px-2 text-[11px]"
                           >
                             Lettrer
                           </button>
                         ) : (
-                          <span className="text-xs text-[#465A69]">—</span>
+                          <span className="text-xs text-[#4B5E71]">—</span>
                         )}
                       </td>
                     </tr>
                   ))}
                   {filteredRows.length === 0 && (
                     <tr>
-                      <td colSpan={8} className="p-8 text-center text-sm text-[#465A69]">
+                      <td colSpan={8} className="p-8 text-center text-sm text-[#4B5E71]">
                         Aucune écriture comptable ne correspond aux filtres sélectionnés.
                       </td>
                     </tr>
                   )}
                 </tbody>
-                <tfoot className="bg-[#EAF2FA] font-bold text-[#17446B]">
+                <tfoot className="bg-[#EAF2FA] font-bold text-[#172B3E]">
                   <tr>
                     <td colSpan={4} className="p-3">TOTAUX SÉLECTION GRAND LIVRE ({filteredRows.length} lignes)</td>
                     <td className="p-3 text-right tabular-nums">{filteredTotals.debit.toLocaleString('fr-FR')}</td>
@@ -987,7 +987,7 @@ export const GeneralLedgerModule: React.FC<GeneralLedgerModuleProps> = ({
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
               {tAccountGroups.map((grp) => (
                 <div key={grp.account.code} className="erp-panel overflow-hidden">
-                  <div className="bg-[#17446B] text-white px-4 py-2.5 flex items-center justify-between gap-2">
+                  <div className="bg-[#172B3E] text-white px-4 py-2.5 flex items-center justify-between gap-2">
                     <div>
                       <span className="font-mono font-bold mr-2">{grp.account.code}</span>
                       <span className="text-xs sm:text-sm font-semibold">{grp.account.name}</span>
@@ -996,49 +996,49 @@ export const GeneralLedgerModule: React.FC<GeneralLedgerModuleProps> = ({
                       Cl. {grp.account.ohadaClass}
                     </span>
                   </div>
-                  <div className="grid grid-cols-2 divide-x divide-[#D6DFE7] text-xs">
+                  <div className="grid grid-cols-2 divide-x divide-[#D9E0E7] text-xs">
                     {/* DEBIT SIDE */}
                     <div className="p-3 space-y-2">
-                      <div className="font-bold text-[#172B3A] border-b border-[#EDF2F6] pb-1 flex justify-between">
+                      <div className="font-bold text-[#172B3E] border-b border-[#E6ECF2] pb-1 flex justify-between">
                         <span>DÉBIT (XAF)</span>
-                        <span className="tabular-nums text-[#17446B]">{grp.totalDebit.toLocaleString('fr-FR')}</span>
+                        <span className="tabular-nums text-[#172B3E]">{grp.totalDebit.toLocaleString('fr-FR')}</span>
                       </div>
                       {grp.account.openingDebitXaf > 0 && (
-                        <div className="flex justify-between text-[#465A69]">
+                        <div className="flex justify-between text-[#4B5E71]">
                           <span>Solde ouverture (AN)</span>
                           <span className="tabular-nums">{grp.account.openingDebitXaf.toLocaleString('fr-FR')}</span>
                         </div>
                       )}
                       {grp.debits.map((d) => (
                         <div key={d.lineId} className="flex justify-between gap-2">
-                          <span className="truncate text-[#172B3A]" title={d.label}>{d.journalNo} · {d.label}</span>
+                          <span className="truncate text-[#172B3E]" title={d.label}>{d.journalNo} · {d.label}</span>
                           <span className="tabular-nums font-semibold shrink-0">{d.debitXaf.toLocaleString('fr-FR')}</span>
                         </div>
                       ))}
                     </div>
                     {/* CREDIT SIDE */}
                     <div className="p-3 space-y-2">
-                      <div className="font-bold text-[#172B3A] border-b border-[#EDF2F6] pb-1 flex justify-between">
+                      <div className="font-bold text-[#172B3E] border-b border-[#E6ECF2] pb-1 flex justify-between">
                         <span>CRÉDIT (XAF)</span>
-                        <span className="tabular-nums text-[#176448]">{grp.totalCredit.toLocaleString('fr-FR')}</span>
+                        <span className="tabular-nums text-[#0F766E]">{grp.totalCredit.toLocaleString('fr-FR')}</span>
                       </div>
                       {grp.account.openingCreditXaf > 0 && (
-                        <div className="flex justify-between text-[#465A69]">
+                        <div className="flex justify-between text-[#4B5E71]">
                           <span>Solde ouverture (AN)</span>
                           <span className="tabular-nums">{grp.account.openingCreditXaf.toLocaleString('fr-FR')}</span>
                         </div>
                       )}
                       {grp.credits.map((c) => (
                         <div key={c.lineId} className="flex justify-between gap-2">
-                          <span className="truncate text-[#172B3A]" title={c.label}>{c.journalNo} · {c.label}</span>
+                          <span className="truncate text-[#172B3E]" title={c.label}>{c.journalNo} · {c.label}</span>
                           <span className="tabular-nums font-semibold shrink-0">{c.creditXaf.toLocaleString('fr-FR')}</span>
                         </div>
                       ))}
                     </div>
                   </div>
-                  <div className="bg-[#F6F8FA] border-t border-[#D6DFE7] px-4 py-2 flex items-center justify-between text-xs font-bold">
-                    <span className="text-[#465A69]">Solde de Clôture Compte {grp.account.code}</span>
-                    <span className={grp.closingNet >= 0 ? 'text-[#17446B] tabular-nums' : 'text-[#176448] tabular-nums'}>
+                  <div className="bg-[#F6F8FA] border-t border-[#D9E0E7] px-4 py-2 flex items-center justify-between text-xs font-bold">
+                    <span className="text-[#4B5E71]">Solde de Clôture Compte {grp.account.code}</span>
+                    <span className={grp.closingNet >= 0 ? 'text-[#172B3E] tabular-nums' : 'text-[#0F766E] tabular-nums'}>
                       {formatXaf(Math.abs(grp.closingNet), locale)} ({grp.closingNet >= 0 ? 'Débiteur' : 'Créditeur'})
                     </span>
                   </div>
@@ -1053,12 +1053,12 @@ export const GeneralLedgerModule: React.FC<GeneralLedgerModuleProps> = ({
       {subView === 'JOURNALS' && (
         <div className="space-y-5">
           <div className="erp-panel p-5 space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#EDF2F6] pb-3">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E6ECF2] pb-3">
               <div>
-                <h4 className="text-base font-bold text-[#172B3A]">
+                <h4 className="text-base font-bold text-[#172B3E]">
                   Saisie Pièce Comptable Multi-Lignes (Partie Double SYSCOHADA)
                 </h4>
-                <p className="text-xs text-[#465A69]">
+                <p className="text-xs text-[#4B5E71]">
                   Utilisez un modèle rapide OHADA ou saisissez librement vos lignes équilibrées (Total Débit = Total Crédit).
                 </p>
               </div>
@@ -1074,20 +1074,20 @@ export const GeneralLedgerModule: React.FC<GeneralLedgerModuleProps> = ({
 
             {/* Quick SYSCOHADA Templates */}
             <div className="flex flex-wrap items-center gap-2 text-xs">
-              <span className="font-semibold text-[#465A69] inline-flex items-center gap-1">
-                <Sparkles className="w-3.5 h-3.5 text-[#17446B]" aria-hidden="true" />
+              <span className="font-semibold text-[#4B5E71] inline-flex items-center gap-1">
+                <Sparkles className="w-3.5 h-3.5 text-[#172B3E]" aria-hidden="true" />
                 <span>Modèles Rapides OHADA :</span>
               </span>
-              <button type="button" onClick={() => applyJournalTemplate('TICKET_TVA')} className="erp-btn-secondary min-h-[32px] px-2.5 text-xs">
+              <button type="button" onClick={() => applyJournalTemplate('TICKET_TVA')} className="erp-btn-secondary min-h-[40px] px-2.5 text-xs">
                 Billetterie + TVA 19.25%
               </button>
-              <button type="button" onClick={() => applyJournalTemplate('FUEL_AP')} className="erp-btn-secondary min-h-[32px] px-2.5 text-xs">
+              <button type="button" onClick={() => applyJournalTemplate('FUEL_AP')} className="erp-btn-secondary min-h-[40px] px-2.5 text-xs">
                 Facture Gasoil + TVA Déductible
               </button>
-              <button type="button" onClick={() => applyJournalTemplate('PAYROLL_CNPS')} className="erp-btn-secondary min-h-[32px] px-2.5 text-xs">
+              <button type="button" onClick={() => applyJournalTemplate('PAYROLL_CNPS')} className="erp-btn-secondary min-h-[40px] px-2.5 text-xs">
                 Paie + CNPS + IRPP
               </button>
-              <button type="button" onClick={() => applyJournalTemplate('BANK_DEPOSIT')} className="erp-btn-secondary min-h-[32px] px-2.5 text-xs">
+              <button type="button" onClick={() => applyJournalTemplate('BANK_DEPOSIT')} className="erp-btn-secondary min-h-[40px] px-2.5 text-xs">
                 Versement Caisse → Banque
               </button>
             </div>
@@ -1125,9 +1125,9 @@ export const GeneralLedgerModule: React.FC<GeneralLedgerModuleProps> = ({
               </div>
             </div>
 
-            <div className="overflow-x-auto border border-[#D6DFE7] rounded-[6px]">
+            <div className="overflow-x-auto border border-[#D9E0E7] rounded-[6px]">
               <table className="w-full text-left text-xs sm:text-sm">
-                <thead className="bg-[#EDF2F6] text-[#465A69]">
+                <thead className="bg-[#E6ECF2] text-[#4B5E71]">
                   <tr>
                     <th className="p-2.5 font-semibold">Compte SYSCOHADA</th>
                     <th className="p-2.5 font-semibold">Libellé Ligne</th>
@@ -1137,7 +1137,7 @@ export const GeneralLedgerModule: React.FC<GeneralLedgerModuleProps> = ({
                     <th className="p-2.5 font-semibold text-center">Suppr.</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#EDF2F6] bg-white">
+                <tbody className="divide-y divide-[#E6ECF2] bg-white">
                   {draftLines.map((ln, idx) => (
                     <tr key={ln.id}>
                       <td className="p-2 min-w-[210px]">
@@ -1223,7 +1223,7 @@ export const GeneralLedgerModule: React.FC<GeneralLedgerModuleProps> = ({
                             { id: `gl-${Date.now()}`, accountCode: '571100', label: '', costCenter: branchId, debit: '0', credit: '0' },
                           ])
                         }
-                        className="text-[#17446B] inline-flex items-center gap-1 hover:underline"
+                        className="text-[#172B3E] inline-flex items-center gap-1 hover:underline"
                       >
                         <Plus className="w-3.5 h-3.5" aria-hidden="true" />
                         <span>Ajouter une ligne</span>
@@ -1260,9 +1260,9 @@ export const GeneralLedgerModule: React.FC<GeneralLedgerModuleProps> = ({
             )}
           </div>
 
-          <div className="overflow-x-auto border border-[#D6DFE7] rounded-[8px] bg-white">
+          <div className="overflow-x-auto border border-[#D9E0E7] rounded-[8px] bg-white">
             <table className="w-full text-left text-xs sm:text-sm">
-              <thead className="bg-[#EDF2F6] text-[#465A69]">
+              <thead className="bg-[#E6ECF2] text-[#4B5E71]">
                 <tr>
                   <th className="p-3 font-semibold">Pièce N°</th>
                   <th className="p-3 font-semibold">Date &amp; Période</th>
@@ -1272,22 +1272,22 @@ export const GeneralLedgerModule: React.FC<GeneralLedgerModuleProps> = ({
                   <th className="p-3 font-semibold">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#EDF2F6]">
+              <tbody className="divide-y divide-[#E6ECF2]">
                 {journals.map((j) => {
                   const amt = j.lines.reduce((s, l) => s + l.debitXaf, 0);
                   return (
                     <tr key={j.id} className="hover:bg-[#F6F8FA]">
-                      <td className="p-3 font-mono font-bold text-[#17446B]">
+                      <td className="p-3 font-mono font-bold text-[#172B3E]">
                         {j.journalNo}
-                        <div className="text-[11px] font-sans font-normal text-[#465A69]">{j.journalCode}</div>
+                        <div className="text-[11px] font-sans font-normal text-[#4B5E71]">{j.journalCode}</div>
                       </td>
                       <td className="p-3 tabular-nums whitespace-nowrap">
                         <div>{j.postingDate}</div>
-                        <div className="text-xs text-[#465A69]">{j.periodCode}</div>
+                        <div className="text-xs text-[#4B5E71]">{j.periodCode}</div>
                       </td>
                       <td className="p-3">
-                        <div className="font-semibold text-[#172B3A]">{j.description}</div>
-                        <div className="text-xs text-[#465A69]">
+                        <div className="font-semibold text-[#172B3E]">{j.description}</div>
+                        <div className="text-xs text-[#4B5E71]">
                           {j.lines.length} lignes · Maker: {j.makerName}
                         </div>
                       </td>
@@ -1303,7 +1303,7 @@ export const GeneralLedgerModule: React.FC<GeneralLedgerModuleProps> = ({
                           <button
                             type="button"
                             onClick={() => openVoucherDoc(j)}
-                            className="erp-btn-secondary min-h-[32px] px-2.5 text-xs inline-flex items-center gap-1"
+                            className="erp-btn-secondary min-h-[40px] px-2.5 text-xs inline-flex items-center gap-1"
                           >
                             <Printer className="w-3.5 h-3.5" aria-hidden="true" />
                             <span>Pièce</span>
@@ -1315,7 +1315,7 @@ export const GeneralLedgerModule: React.FC<GeneralLedgerModuleProps> = ({
                                 onApproveJournal(j.id);
                                 setBanner({ tone: 'success', text: `Pièce ${j.journalNo} approuvée et postée.` });
                               }}
-                              className="erp-btn-primary min-h-[32px] px-2.5 text-xs inline-flex items-center gap-1"
+                              className="erp-btn-primary min-h-[40px] px-2.5 text-xs inline-flex items-center gap-1"
                             >
                               <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
                               <span>Approuver</span>
@@ -1328,7 +1328,7 @@ export const GeneralLedgerModule: React.FC<GeneralLedgerModuleProps> = ({
                                 onReverseJournal(j);
                                 setBanner({ tone: 'warning', text: `Contre-passation générée pour ${j.journalNo}.` });
                               }}
-                              className="erp-btn-danger min-h-[32px] px-2.5 text-xs inline-flex items-center gap-1"
+                              className="erp-btn-danger min-h-[40px] px-2.5 text-xs inline-flex items-center gap-1"
                             >
                               <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
                               <span>Contre-passer</span>
@@ -1349,12 +1349,12 @@ export const GeneralLedgerModule: React.FC<GeneralLedgerModuleProps> = ({
       {subView === 'PERIOD_CLOSE' && (
         <div className="space-y-5">
           <div className="erp-panel p-5 space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#EDF2F6] pb-3">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E6ECF2] pb-3">
               <div>
-                <h4 className="text-base font-bold text-[#172B3A]">
+                <h4 className="text-base font-bold text-[#172B3E]">
                   Checklist de Contrôle Pré-Clôture SYSCOHADA (AUDCIF)
                 </h4>
-                <p className="text-xs text-[#465A69]">
+                <p className="text-xs text-[#4B5E71]">
                   Vérifications automatiques obligatoires avant Soft-Close, Hard-Close et génération des À-Nouveaux (AN).
                 </p>
               </div>
@@ -1374,8 +1374,8 @@ export const GeneralLedgerModule: React.FC<GeneralLedgerModuleProps> = ({
               {preCloseChecks.map((chk) => (
                 <div key={chk.id} className="erp-panel-muted p-3.5 flex items-start justify-between gap-3">
                   <div className="space-y-0.5">
-                    <div className="text-xs sm:text-sm font-semibold text-[#172B3A]">{chk.label}</div>
-                    <div className="text-xs text-[#465A69]">{chk.detail}</div>
+                    <div className="text-xs sm:text-sm font-semibold text-[#172B3E]">{chk.label}</div>
+                    <div className="text-xs text-[#4B5E71]">{chk.detail}</div>
                   </div>
                   <StatusLabel tone={chk.passed ? 'success' : 'warning'} label={chk.passed ? 'CONFORME' : 'À VÉRIFIER'} />
                 </div>
@@ -1383,9 +1383,9 @@ export const GeneralLedgerModule: React.FC<GeneralLedgerModuleProps> = ({
             </div>
           </div>
 
-          <div className="overflow-x-auto border border-[#D6DFE7] rounded-[8px] bg-white">
+          <div className="overflow-x-auto border border-[#D9E0E7] rounded-[8px] bg-white">
             <table className="w-full text-left text-xs sm:text-sm">
-              <thead className="bg-[#EDF2F6] text-[#465A69]">
+              <thead className="bg-[#E6ECF2] text-[#4B5E71]">
                 <tr>
                   <th className="p-3 font-semibold">Période Fiscale</th>
                   <th className="p-3 font-semibold">Libellé</th>
@@ -1394,12 +1394,12 @@ export const GeneralLedgerModule: React.FC<GeneralLedgerModuleProps> = ({
                   <th className="p-3 font-semibold">Workflow de Clôture</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#EDF2F6]">
+              <tbody className="divide-y divide-[#E6ECF2]">
                 {periods.map((p) => (
                   <tr key={p.periodCode} className="hover:bg-[#F6F8FA]">
-                    <td className="p-3 font-mono font-bold text-[#17446B]">{p.periodCode}</td>
-                    <td className="p-3 font-semibold text-[#172B3A]">{p.label}</td>
-                    <td className="p-3 tabular-nums text-xs text-[#465A69]">{p.startDate} → {p.endDate}</td>
+                    <td className="p-3 font-mono font-bold text-[#172B3E]">{p.periodCode}</td>
+                    <td className="p-3 font-semibold text-[#172B3E]">{p.label}</td>
+                    <td className="p-3 tabular-nums text-xs text-[#4B5E71]">{p.startDate} → {p.endDate}</td>
                     <td className="p-3">
                       <StatusLabel
                         tone={p.status === 'OPEN' ? 'success' : p.status === 'SOFT_CLOSED' ? 'warning' : 'neutral'}
@@ -1415,7 +1415,7 @@ export const GeneralLedgerModule: React.FC<GeneralLedgerModuleProps> = ({
                               onUpdatePeriodStatus(p.periodCode, 'SOFT_CLOSED');
                               setBanner({ tone: 'warning', text: `Période ${p.periodCode} passée en SOFT_CLOSED (pré-clôture).` });
                             }}
-                            className="erp-btn-secondary min-h-[34px] px-3 text-xs inline-flex items-center gap-1"
+                            className="erp-btn-secondary min-h-[40px] px-3 text-xs inline-flex items-center gap-1"
                           >
                             <Lock className="w-3.5 h-3.5" aria-hidden="true" />
                             <span>Soft-Close</span>
@@ -1429,7 +1429,7 @@ export const GeneralLedgerModule: React.FC<GeneralLedgerModuleProps> = ({
                                 onUpdatePeriodStatus(p.periodCode, 'HARD_CLOSED');
                                 setBanner({ tone: 'success', text: `Période ${p.periodCode} définitivement clôturée (HARD_CLOSED).` });
                               }}
-                              className="erp-btn-primary min-h-[34px] px-3 text-xs inline-flex items-center gap-1"
+                              className="erp-btn-primary min-h-[40px] px-3 text-xs inline-flex items-center gap-1"
                             >
                               <Lock className="w-3.5 h-3.5" aria-hidden="true" />
                               <span>Hard-Close Définitif</span>
@@ -1440,7 +1440,7 @@ export const GeneralLedgerModule: React.FC<GeneralLedgerModuleProps> = ({
                                 onUpdatePeriodStatus(p.periodCode, 'OPEN');
                                 setBanner({ tone: 'info', text: `Période ${p.periodCode} réouverte pour ajustement.` });
                               }}
-                              className="erp-btn-secondary min-h-[34px] px-3 text-xs inline-flex items-center gap-1"
+                              className="erp-btn-secondary min-h-[40px] px-3 text-xs inline-flex items-center gap-1"
                             >
                               <Unlock className="w-3.5 h-3.5" aria-hidden="true" />
                               <span>Réouvrir</span>
@@ -1448,8 +1448,8 @@ export const GeneralLedgerModule: React.FC<GeneralLedgerModuleProps> = ({
                           </>
                         )}
                         {p.status === 'HARD_CLOSED' && (
-                          <span className="text-xs text-[#465A69] font-medium inline-flex items-center gap-1">
-                            <ShieldCheck className="w-3.5 h-3.5 text-[#176448]" aria-hidden="true" />
+                          <span className="text-xs text-[#4B5E71] font-medium inline-flex items-center gap-1">
+                            <ShieldCheck className="w-3.5 h-3.5 text-[#0F766E]" aria-hidden="true" />
                             <span>Archivée &amp; Scellée</span>
                           </span>
                         )}

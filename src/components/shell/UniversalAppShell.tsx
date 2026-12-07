@@ -42,6 +42,8 @@ import {
   AlertTriangle,
   Wifi,
   Lock,
+  HelpCircle,
+  UserCircle,
 } from 'lucide-react';
 import {
   AutoModuleGroup,
@@ -54,11 +56,16 @@ import {
 import { OpesAutoEngine, useOpesAutoState } from '../../store/OpesAutoEngine';
 import {
   AuditChainEntry,
+  EMPLOYEE_360_MAP,
+  EmployeeRecord,
   INITIAL_AUDIT_CHAIN,
 } from '../../data/domainSeedData';
 import { LocaleCode, t } from '../../i18n/translations';
 import {
   BackendConnectionStatus,
+  fetchAutoAuditLogsApi,
+  fetchAutoDashboardSummaryApi,
+  fetchWorkspaceContext,
   probeJavaBackend,
   switchWorkspaceContext,
 } from '../../api/erpClient';
@@ -67,8 +74,9 @@ import {
   completePkceCallback,
   getAccessToken,
   getOidcConfig,
-  startPkceLogin,
+  getTokenClaims,
 } from '../../auth/oidcClient';
+import { AuthenticatedSession, LoginPage } from '../auth/LoginPage';
 import {
   AgencyLetterheadConfig,
   AgencyLetterheadConfigModal,
@@ -86,6 +94,7 @@ import { CommercePosWorkspace } from '../auto/CommercePosWorkspace';
 import { GovernanceAndPlatformWorkspace } from '../auto/GovernanceAndPlatformWorkspace';
 import { WarehouseAlertBellMenu } from '../auto/CriticalLowStockAlertsPanel';
 import { SyscohadaAccountingSuite } from '../accounting/SyscohadaAccountingSuite';
+import { ErpUnifiedStore } from '../../store/ErpUnifiedStore';
 import { HrCnpsSuite } from '../hr/HrCnpsSuite';
 import {
   EmployeePortalSection,
@@ -137,6 +146,7 @@ const GROUP_ORDER: { id: AutoModuleGroup; labelFr: string; labelEn: string }[] =
 export const UniversalAppShell: React.FC = () => {
   const autoState = useOpesAutoState();
 
+  const [sessionUser, setSessionUser] = useState<AuthenticatedSession | null>(null);
   const [roleCode, setRoleCode] = useState<AutoRoleCode>('OWNER');
   const branchId = autoState.activeBranchId;
   const [locale, setLocale] = useState<LocaleCode>('fr-CM');
@@ -156,6 +166,8 @@ export const UniversalAppShell: React.FC = () => {
   const [letterheadModalOpen, setLetterheadModalOpen] = useState<boolean>(false);
   const [employeeSection, setEmployeeSection] = useState<EmployeePortalSection>('OVERVIEW');
   const [formDrafts, setFormDrafts] = useState<Record<string, Record<string, string>>>({});
+  const [inspectedEmployee, setInspectedEmployee] = useState<EmployeeRecord | null>(null);
+  const [helpDrawerOpen, setHelpDrawerOpen] = useState<boolean>(false);
 
   const [letterheadConfig, setLetterheadConfig] = useState<AgencyLetterheadConfig>({
     agencyName: 'OPES AUTO PIÈCES & POIDS LOURDS S.A.',
@@ -184,21 +196,75 @@ export const UniversalAppShell: React.FC = () => {
     window.addEventListener('online', onOnline);
     window.addEventListener('offline', onOffline);
 
+    const syncLiveSession = async (establishFromOidc = false) => {
+      const status = await probeJavaBackend();
+      setBackendStatus(status);
+      if (status === 'JAVA_CONNECTED' && getAccessToken()) {
+        const [ctxRes, summaryRes, auditRes] = await Promise.all([
+          fetchWorkspaceContext(),
+          fetchAutoDashboardSummaryApi(),
+          fetchAutoAuditLogsApi(),
+        ]);
+        const claims = getTokenClaims();
+        const tokenRoles = Array.isArray(claims?.realm_access?.roles)
+          ? claims.realm_access.roles
+          : [];
+        const serverRole = (ctxRes.ok && ctxRes.data?.actingRole ? ctxRes.data.actingRole : undefined) as AutoRoleCode | undefined;
+        const matchedRole = OPES_AUTO_ROLES.find((r) => r.role === serverRole || tokenRoles.includes(r.role));
+        if (matchedRole) {
+          setRoleCode(matchedRole.role);
+          if (establishFromOidc) {
+            const firstAllowed = OPES_AUTO_MODULES.find((m) => m.allowedRoles.includes(matchedRole.role));
+            setSessionUser({
+              username: String((ctxRes.ok && ctxRes.data?.username) || claims?.preferred_username || matchedRole.actorId),
+              displayName: matchedRole.actorName,
+              roleCode: matchedRole.role,
+              branchId: 'BR-DLA',
+              locationCode: matchedRole.defaultLocationCode,
+              authMode: 'KEYCLOAK_OIDC',
+              entryRoute: firstAllowed ? firstAllowed.route : '/dashboard',
+            });
+            setActiveRoute(firstAllowed ? firstAllowed.route : '/dashboard');
+          }
+        }
+        if (summaryRes.ok && summaryRes.data && typeof summaryRes.data.strictSaleReleaseMode === 'boolean') {
+          OpesAutoEngine.hydrateFromBackend({ strictSaleReleaseMode: Boolean(summaryRes.data.strictSaleReleaseMode) });
+        }
+        if (auditRes.ok && Array.isArray(auditRes.data) && auditRes.data.length > 0) {
+          setAuditChain(
+            auditRes.data.slice(0, 50).map((row, idx) => ({
+              seq: idx + 1,
+              eventKey: String(row.id || `DB-${idx}`),
+              actor: String(row.actor_username || row.actor_role || 'SYSTEM'),
+              role: String(row.actor_role || matchedRole?.role || 'OWNER'),
+              command: String(row.action || 'audit.event'),
+              decision: (row.decision === 'DENY' ? 'DENY' : 'ALLOW') as 'ALLOW' | 'DENY',
+              reason: String(row.decision_reason || ''),
+              digest: String(row.entry_hash || row.correlation_id || ''),
+              timestampIso: String(row.occurred_at || new Date().toISOString()),
+            }))
+          );
+        }
+      }
+    };
+
     const params = new URLSearchParams(window.location.search);
     const code = params.get('code');
+    const callbackState = params.get('state') || undefined;
     if (code) {
-      void completePkceCallback(code).then((res) => {
+      void completePkceCallback(code, callbackState).then((res) => {
         window.history.replaceState({}, document.title, window.location.pathname);
         if (res.ok) {
           setOidcAuthenticated(true);
           setOidcNotice({ tone: 'success', text: 'Session OIDC PKCE établie.' });
+          void syncLiveSession(true);
         } else {
           setOidcNotice({ tone: 'warning', text: res.error || 'Authentification OIDC incomplète.' });
+          void syncLiveSession(false);
         }
-        void probeJavaBackend().then(setBackendStatus);
       });
     } else {
-      void probeJavaBackend().then(setBackendStatus);
+      void syncLiveSession(false);
     }
 
     return () => {
@@ -233,37 +299,70 @@ export const UniversalAppShell: React.FC = () => {
     ]);
   };
 
-  const handleRoleSwitch = (nextRole: AutoRoleCode) => {
-    setRoleCode(nextRole);
+  const handleLoginSuccess = (session: AuthenticatedSession) => {
+    setSessionUser(session);
+    setRoleCode(session.roleCode);
+    setOidcAuthenticated(session.authMode === 'KEYCLOAK_OIDC');
+    OpesAutoEngine.setActiveBranch(session.branchId);
     setMobileMenuOpen(false);
-    const nextProfile = getAutoRoleProfile(nextRole);
-    if (backendStatus === 'JAVA_CONNECTED') {
-      void switchWorkspaceContext(nextRole, branchId);
+    setSearchTerm('');
+
+    const preferredMod = getAutoModuleByRoute(session.entryRoute);
+    const landingRoute = preferredMod.allowedRoles.includes(session.roleCode)
+      ? preferredMod.route
+      : OPES_AUTO_MODULES.find((m) => m.allowedRoles.includes(session.roleCode))?.route || '/hr';
+    setActiveRoute(landingRoute);
+
+    if (backendStatus === 'JAVA_CONNECTED' && session.authMode === 'KEYCLOAK_OIDC') {
+      void fetchWorkspaceContext();
     }
+
     recordAudit({
       eventKey: `AUD-${Date.now().toString().slice(-5)}`,
-      actor: nextProfile.actorId,
-      role: nextRole,
-      command: 'workspace.context.switch',
+      actor: session.username,
+      role: session.roleCode,
+      command: 'session.login',
       decision: 'ALLOW',
-      reason: `ROLE_SWITCH_${nextRole}`,
+      reason: `LOGIN_${session.authMode}_${session.roleCode}`,
     });
+  };
 
-    const targetMod = getAutoModuleByRoute(activeRoute);
-    if (!targetMod.allowedRoles.includes(nextRole)) {
-      const firstAllowed = OPES_AUTO_MODULES.find((m) => m.allowedRoles.includes(nextRole));
-      setActiveRoute(firstAllowed ? firstAllowed.route : '/dashboard');
-    }
+  const handleSignOut = () => {
+    recordAudit({
+      eventKey: `AUD-${Date.now().toString().slice(-5)}`,
+      actor: sessionUser?.username || currentProfile.actorId,
+      role: roleCode,
+      command: 'session.logout',
+      decision: 'ALLOW',
+      reason: 'USER_SIGN_OUT',
+    });
+    clearInMemorySession();
+    setOidcAuthenticated(false);
+    setSessionUser(null);
+    setMobileMenuOpen(false);
+    setOidcNotice(null);
   };
 
   const handleBranchSwitch = (nextBranchId: string) => {
+    if (currentProfile.scopeType !== 'ENTITY_ALL' && !currentProfile.canViewAllLocations) {
+      setOidcNotice({
+        tone: 'warning',
+        text: fr
+          ? `Périmètre verrouillé sur votre agence (${branchId}).`
+          : `Workspace strictly locked to your assigned branch (${branchId}).`,
+      });
+      return;
+    }
     const res = OpesAutoEngine.setActiveBranch(nextBranchId);
     if (!res.ok) {
       setOidcNotice({ tone: 'warning', text: res.message });
       return;
     }
     if (backendStatus === 'JAVA_CONNECTED') {
-      void switchWorkspaceContext(roleCode, nextBranchId);
+      void switchWorkspaceContext(
+        roleCode,
+        currentProfile.scopeType === 'ENTITY_ALL' ? 'COMPANY' : nextBranchId
+      );
     }
     recordAudit({
       eventKey: `AUD-${Date.now().toString().slice(-5)}`,
@@ -282,26 +381,6 @@ export const UniversalAppShell: React.FC = () => {
     if (route === '/payroll') setEmployeeSection('SALARY');
     if (route === '/hr') setEmployeeSection('OVERVIEW');
     if (route === '/recruitment') setEmployeeSection('ACHIEVEMENTS');
-  };
-
-  const handleOidcAction = async () => {
-    if (oidcAuthenticated) {
-      clearInMemorySession();
-      setOidcAuthenticated(false);
-      setOidcNotice({ tone: 'info', text: fr ? 'Session OIDC fermée.' : 'OIDC session closed.' });
-      return;
-    }
-    const cfg = getOidcConfig();
-    if (!cfg.configured) {
-      setOidcNotice({
-        tone: 'warning',
-        text: fr
-          ? 'Fournisseur OIDC non configuré (VITE_OIDC_AUTHORIZE_URL). Aperçu synthétique actif.'
-          : 'OIDC provider not configured (VITE_OIDC_AUTHORIZE_URL). Synthetic preview active.',
-      });
-      return;
-    }
-    await startPkceLogin();
   };
 
   const q = searchTerm.trim().toLowerCase();
@@ -396,7 +475,7 @@ export const UniversalAppShell: React.FC = () => {
                       type="button"
                       onClick={() => handleNavigate(mod.route)}
                       title={label}
-                      className={`w-full min-h-[42px] flex items-center gap-2.5 px-2.5 rounded-[6px] text-[13px] text-left transition-colors ${
+                      className={`w-full min-h-[44px] flex items-center gap-2.5 px-2.5 rounded-[6px] text-[13px] text-left transition-colors ${
                         active
                           ? 'erp-sidebar-item-active text-white font-semibold'
                           : 'erp-sidebar-item text-[#E2EAF2] font-medium'
@@ -418,7 +497,7 @@ export const UniversalAppShell: React.FC = () => {
           <div className="font-semibold text-white truncate">{currentProfile.actorName}</div>
           <div className="truncate">{fr ? currentProfile.titleFr : currentProfile.titleEn}</div>
           <div className="font-mono text-[10px] text-[#9BB0C4]">
-            {autoState.branches.length} agences · {autoState.locations.length} sites · {autoState.parts.length} SKUs
+            {autoState.branches.length} {t(locale, 'branchesLabel')} · {autoState.locations.length} {t(locale, 'locationsLabel')} · {autoState.parts.length} SKUs
           </div>
         </div>
       )}
@@ -457,41 +536,170 @@ export const UniversalAppShell: React.FC = () => {
             branchId={branchId}
             locale={locale}
             isOffline={isOffline}
+            auditChain={auditChain}
             onNavigate={handleNavigate}
           />
         );
       case '/catalog':
-        return <CatalogFitmentWorkspace mode="CATALOG" role={roleCode} locale={locale} isOffline={isOffline} />;
+        return (
+          <CatalogFitmentWorkspace
+            mode="CATALOG"
+            role={roleCode}
+            locale={locale}
+            isOffline={isOffline}
+            onOpenDocument={(doc) => setActiveDocument(doc)}
+          />
+        );
       case '/fitment':
-        return <CatalogFitmentWorkspace mode="FITMENT" role={roleCode} locale={locale} isOffline={isOffline} />;
+        return (
+          <CatalogFitmentWorkspace
+            mode="FITMENT"
+            role={roleCode}
+            locale={locale}
+            isOffline={isOffline}
+            onOpenDocument={(doc) => setActiveDocument(doc)}
+          />
+        );
       case '/inventory':
-        return <InventoryAndTransfersWorkspace activeSection="INVENTORY" role={roleCode} locale={locale} isOffline={isOffline} />;
+        return (
+          <InventoryAndTransfersWorkspace
+            activeSection="INVENTORY"
+            role={roleCode}
+            locale={locale}
+            isOffline={isOffline}
+            onOpenDocument={(doc) => setActiveDocument(doc)}
+          />
+        );
       case '/transfers':
-        return <InventoryAndTransfersWorkspace activeSection="TRANSFERS" role={roleCode} locale={locale} isOffline={isOffline} />;
+        return (
+          <InventoryAndTransfersWorkspace
+            activeSection="TRANSFERS"
+            role={roleCode}
+            locale={locale}
+            isOffline={isOffline}
+            onOpenDocument={(doc) => setActiveDocument(doc)}
+          />
+        );
       case '/dispatch':
-        return <InventoryAndTransfersWorkspace activeSection="DISPATCH" role={roleCode} locale={locale} isOffline={isOffline} />;
+        return (
+          <InventoryAndTransfersWorkspace
+            activeSection="DISPATCH"
+            role={roleCode}
+            locale={locale}
+            isOffline={isOffline}
+            onOpenDocument={(doc) => setActiveDocument(doc)}
+          />
+        );
       case '/stocktaking':
-        return <InventoryAndTransfersWorkspace activeSection="STOCKTAKE" role={roleCode} locale={locale} isOffline={isOffline} />;
+        return (
+          <InventoryAndTransfersWorkspace
+            activeSection="STOCKTAKE"
+            role={roleCode}
+            locale={locale}
+            isOffline={isOffline}
+            onOpenDocument={(doc) => setActiveDocument(doc)}
+          />
+        );
       case '/replenishment':
-        return <InventoryAndTransfersWorkspace activeSection="REPLENISHMENT" role={roleCode} locale={locale} isOffline={isOffline} />;
+        return (
+          <InventoryAndTransfersWorkspace
+            activeSection="REPLENISHMENT"
+            role={roleCode}
+            locale={locale}
+            isOffline={isOffline}
+            onOpenDocument={(doc) => setActiveDocument(doc)}
+          />
+        );
       case '/pos':
-        return <CommercePosWorkspace activeSection="POS" role={roleCode} locale={locale} isOffline={isOffline} />;
+        return (
+          <CommercePosWorkspace
+            activeSection="POS"
+            role={roleCode}
+            locale={locale}
+            isOffline={isOffline}
+            onOpenDocument={(doc) => setActiveDocument(doc)}
+          />
+        );
       case '/stock-release':
-        return <CommercePosWorkspace activeSection="RELEASE" role={roleCode} locale={locale} isOffline={isOffline} />;
+        return (
+          <CommercePosWorkspace
+            activeSection="RELEASE"
+            role={roleCode}
+            locale={locale}
+            isOffline={isOffline}
+            onOpenDocument={(doc) => setActiveDocument(doc)}
+          />
+        );
       case '/pricing':
-        return <CommercePosWorkspace activeSection="PRICING" role={roleCode} locale={locale} isOffline={isOffline} />;
+        return (
+          <CommercePosWorkspace
+            activeSection="PRICING"
+            role={roleCode}
+            locale={locale}
+            isOffline={isOffline}
+            onOpenDocument={(doc) => setActiveDocument(doc)}
+          />
+        );
       case '/customers':
-        return <CommercePosWorkspace activeSection="CUSTOMERS" role={roleCode} locale={locale} isOffline={isOffline} />;
+        return (
+          <CommercePosWorkspace
+            activeSection="CUSTOMERS"
+            role={roleCode}
+            locale={locale}
+            isOffline={isOffline}
+            onOpenDocument={(doc) => setActiveDocument(doc)}
+          />
+        );
       case '/returns':
-        return <CommercePosWorkspace activeSection="RETURNS" role={roleCode} locale={locale} isOffline={isOffline} />;
+        return (
+          <CommercePosWorkspace
+            activeSection="RETURNS"
+            role={roleCode}
+            locale={locale}
+            isOffline={isOffline}
+            onOpenDocument={(doc) => setActiveDocument(doc)}
+          />
+        );
       case '/cash-shifts':
-        return <CommercePosWorkspace activeSection="CASH_SHIFTS" role={roleCode} locale={locale} isOffline={isOffline} />;
+        return (
+          <CommercePosWorkspace
+            activeSection="CASH_SHIFTS"
+            role={roleCode}
+            locale={locale}
+            isOffline={isOffline}
+            onOpenDocument={(doc) => setActiveDocument(doc)}
+          />
+        );
       case '/procurement':
-        return <CommercePosWorkspace activeSection="PROCUREMENT" role={roleCode} locale={locale} isOffline={isOffline} />;
+        return (
+          <CommercePosWorkspace
+            activeSection="PROCUREMENT"
+            role={roleCode}
+            locale={locale}
+            isOffline={isOffline}
+            onOpenDocument={(doc) => setActiveDocument(doc)}
+          />
+        );
       case '/receiving':
-        return <CommercePosWorkspace activeSection="RECEIVING" role={roleCode} locale={locale} isOffline={isOffline} />;
+        return (
+          <CommercePosWorkspace
+            activeSection="RECEIVING"
+            role={roleCode}
+            locale={locale}
+            isOffline={isOffline}
+            onOpenDocument={(doc) => setActiveDocument(doc)}
+          />
+        );
       case '/suppliers':
-        return <CommercePosWorkspace activeSection="SUPPLIERS" role={roleCode} locale={locale} isOffline={isOffline} />;
+        return (
+          <CommercePosWorkspace
+            activeSection="SUPPLIERS"
+            role={roleCode}
+            locale={locale}
+            isOffline={isOffline}
+            onOpenDocument={(doc) => setActiveDocument(doc)}
+          />
+        );
 
       // Preserved & hardened SYSCOHADA Accounting, Treasury, Fixed Assets, Budgets, Document Generator
       case '/accounting':
@@ -534,6 +742,10 @@ export const UniversalAppShell: React.FC = () => {
               onChangeSection={setEmployeeSection}
               locale={locale}
               roleCode={roleCode}
+              actorUsername={sessionUser?.username}
+              actorDisplayName={sessionUser?.displayName}
+              actorBranchId={sessionUser?.branchId}
+              actorLocationCode={sessionUser?.locationCode}
               isOffline={isOffline}
               backendStatus={backendStatus}
               formDrafts={formDrafts}
@@ -559,6 +771,7 @@ export const UniversalAppShell: React.FC = () => {
             locale={locale}
             letterhead={letterheadConfig}
             onOpenDocument={(doc) => setActiveDocument(doc)}
+            onInspectEmployee={(emp) => setInspectedEmployee(emp)}
             onRecordAudit={recordAudit}
           />
         );
@@ -581,11 +794,26 @@ export const UniversalAppShell: React.FC = () => {
             branchId={branchId}
             locale={locale}
             isOffline={isOffline}
+            auditChain={auditChain}
             onNavigate={handleNavigate}
           />
         );
     }
   };
+
+  if (!sessionUser) {
+    return (
+      <LoginPage
+        locale={locale}
+        onChangeLocale={setLocale}
+        backendStatus={backendStatus}
+        onLoginSuccess={handleLoginSuccess}
+      />
+    );
+  }
+
+  const canSwitchBranches =
+    currentProfile.scopeType === 'ENTITY_ALL' || currentProfile.canViewAllLocations;
 
   return (
     <div className="min-h-screen flex bg-[#F4F6F8] text-[#172B3E] erp-app-frame">
@@ -610,7 +838,7 @@ export const UniversalAppShell: React.FC = () => {
             if (e.target === e.currentTarget) setMobileMenuOpen(false);
           }}
         >
-          <div className="w-[272px] max-w-[85vw] h-full shadow-lg">
+          <div className="w-[272px] max-w-[85vw] h-full border-r border-[#243E57]">
             {renderSidebarContent()}
           </div>
         </div>
@@ -630,7 +858,10 @@ export const UniversalAppShell: React.FC = () => {
             </div>
             <button
               type="button"
-              onClick={() => OpesAutoEngine.resetDemoState()}
+              onClick={() => {
+                OpesAutoEngine.resetDemoState();
+                ErpUnifiedStore.resetDemoState();
+              }}
               className="underline hover:text-[#172B3E] text-xs font-semibold"
             >
               {fr ? 'Réinitialiser la démo' : 'Reset Demo'}
@@ -640,9 +871,9 @@ export const UniversalAppShell: React.FC = () => {
 
         <OfflineGateBanner isOffline={isOffline} locale={locale} lastSyncIso={lastSyncIso} />
 
-        {/* 64px Clean Operational Header */}
-        <header className="h-16 bg-white border-b border-[#D5DCE4] px-3 sm:px-6 flex items-center justify-between gap-3 sticky top-0 z-30 no-print">
-          <div className="flex items-center gap-2.5 min-w-0">
+        {/* 56dp mobile / 64px desktop Operational Header */}
+        <header className="min-h-14 md:min-h-16 bg-white border-b border-[#D5DCE4] px-3 sm:px-4 flex flex-wrap xl:flex-nowrap items-center justify-between gap-2 py-1.5 sticky top-0 z-30 no-print">
+          <div className="flex items-center gap-2 min-w-0">
             <button
               type="button"
               onClick={() => setMobileMenuOpen((v) => !v)}
@@ -677,46 +908,49 @@ export const UniversalAppShell: React.FC = () => {
             </div>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
-            <select
-              aria-label={t(locale, 'actingRole')}
-              value={roleCode}
-              onChange={(e) => handleRoleSwitch(e.target.value as AutoRoleCode)}
-              className="erp-input text-xs font-semibold max-w-[150px] sm:max-w-[210px] px-2.5"
+          <div className="flex flex-wrap items-center justify-end gap-1.5 min-w-0">
+            <div
+              className="hidden sm:inline-flex items-center gap-1.5 bg-[#F4F6F8] border border-[#D5DCE4] rounded-[6px] px-2 h-[38px] text-xs"
+              title={`${sessionUser.displayName} (${sessionUser.username})`}
             >
-              {OPES_AUTO_ROLES.map((r) => (
-                <option key={r.role} value={r.role}>
-                  {fr ? r.titleFr : r.titleEn}
-                </option>
-              ))}
-            </select>
+              <ShieldCheck className="w-3.5 h-3.5 text-[#0F766E] shrink-0" aria-hidden="true" />
+              <span className="font-semibold text-[#172B3E] max-w-[130px] xl:max-w-[170px] truncate">
+                {fr ? currentProfile.titleFr : currentProfile.titleEn}
+              </span>
+            </div>
 
-            <div className="inline-flex items-center gap-1.5 bg-[#F4F6F8] border border-[#D5DCE4] rounded-[6px] pl-2 pr-1">
+            <div className="inline-flex items-center gap-1 bg-[#F4F6F8] border border-[#D5DCE4] rounded-[6px] px-2 h-[38px]">
               <Building2 className="w-3.5 h-3.5 text-[#0F766E] shrink-0" aria-hidden="true" />
-              <select
-                aria-label={t(locale, 'branchScope')}
-                value={branchId}
-                onChange={(e) => handleBranchSwitch(e.target.value)}
-                className="bg-transparent text-xs font-semibold text-[#172B3E] h-[36px] max-w-[140px] sm:max-w-[195px] pr-1 focus:outline-none cursor-pointer"
-              >
-                {autoState.branches.map((b) => (
-                  <option key={b.id} value={b.id}>
-                    {b.code} · {b.name}
-                  </option>
-                ))}
-              </select>
+              {canSwitchBranches ? (
+                <select
+                  aria-label={t(locale, 'branchScope')}
+                  value={branchId}
+                  onChange={(e) => handleBranchSwitch(e.target.value)}
+                  className="bg-transparent text-xs font-semibold text-[#172B3E] h-[36px] max-w-[125px] xl:max-w-[175px] pr-1 focus:outline-none cursor-pointer"
+                >
+                  {autoState.branches.map((b) => (
+                    <option key={b.id} value={b.id}>
+                      {b.code} · {b.name}
+                    </option>
+                  ))}
+                </select>
+              ) : (
+                <span className="text-xs font-semibold text-[#172B3E] whitespace-nowrap">
+                  {branchId}{currentProfile.defaultLocationCode ? ` / ${currentProfile.defaultLocationCode}` : ''}
+                </span>
+              )}
             </div>
 
             <button
               type="button"
               onClick={() => setIsOffline((v) => !v)}
               title={fr ? 'Simuler le mode hors-ligne' : 'Toggle offline simulation'}
-              className={`erp-btn-secondary px-2.5 text-xs inline-flex items-center gap-1.5 ${
+              className={`erp-btn-secondary px-2 text-xs inline-flex items-center gap-1.5 ${
                 isOffline ? 'border-[#A12222] text-[#A12222] bg-[#FCECEC]' : ''
               }`}
             >
               {isOffline ? <WifiOff className="w-4 h-4" /> : <Wifi className="w-4 h-4 text-[#0F766E]" />}
-              <span className="hidden sm:inline">{isOffline ? (fr ? 'Hors-ligne' : 'Offline') : (fr ? 'En ligne' : 'Online')}</span>
+              <span className="hidden xl:inline">{isOffline ? (fr ? 'Hors-ligne' : 'Offline') : (fr ? 'En ligne' : 'Online')}</span>
             </button>
 
             <WarehouseAlertBellMenu
@@ -746,16 +980,21 @@ export const UniversalAppShell: React.FC = () => {
 
             <button
               type="button"
-              onClick={() => void handleOidcAction()}
+              onClick={() => setHelpDrawerOpen(true)}
+              title={fr ? 'Profil, Aide & Support' : 'Profile, Help & Support'}
               className="hidden sm:inline-flex erp-btn-secondary px-2.5 text-xs items-center gap-1"
-              title={oidcAuthenticated ? 'Sign out' : 'OIDC Sign in'}
             >
-              {oidcAuthenticated ? (
-                <LogOut className="w-4 h-4 text-[#A12222]" aria-hidden="true" />
-              ) : (
-                <KeyRound className="w-4 h-4 text-[#0F766E]" aria-hidden="true" />
-              )}
-              <span className="hidden 2xl:inline">{oidcAuthenticated ? 'OIDC' : 'SSO'}</span>
+              <HelpCircle className="w-4 h-4 text-[#172B3E]" aria-hidden="true" />
+            </button>
+
+            <button
+              type="button"
+              onClick={handleSignOut}
+              className="erp-btn-secondary px-2.5 text-xs inline-flex items-center gap-1.5"
+              title={fr ? 'Changer de compte / Déconnexion' : 'Switch Account / Sign Out'}
+            >
+              <LogOut className="w-4 h-4 text-[#A12222]" aria-hidden="true" />
+              <span className="hidden sm:inline">{fr ? 'Déconnexion' : 'Sign Out'}</span>
             </button>
           </div>
         </header>
@@ -780,6 +1019,8 @@ export const UniversalAppShell: React.FC = () => {
         letterhead={letterheadConfig}
         roleCode={roleCode}
         locale={locale}
+        backendStatus={backendStatus}
+        isOffline={isOffline}
         onClose={() => setActiveDocument(null)}
         onVerifyQr={(docRef, docType) =>
           recordAudit({
@@ -806,6 +1047,125 @@ export const UniversalAppShell: React.FC = () => {
           setLetterheadModalOpen(false);
         }}
       />
+
+      {/* Employee 360° Detail Drawer */}
+      {inspectedEmployee && (
+        <div
+          className="fixed inset-0 z-50 bg-[#172B3E]/40 flex justify-end"
+          role="dialog"
+          aria-modal="true"
+          aria-label={inspectedEmployee.fullName}
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setInspectedEmployee(null);
+          }}
+        >
+          <div className="bg-white w-full max-w-xl h-full overflow-y-auto p-6 border-l border-[#D9E0E7] space-y-5">
+            <div className="flex items-start justify-between border-b border-[#D9E0E7] pb-3">
+              <div>
+                <h2 className="text-[18px] font-bold text-[#172B3E]">
+                  {inspectedEmployee.fullName.replace(' (DEMO)', '')}
+                </h2>
+                <p className="text-xs text-[#4B5E71] mt-1">
+                  {inspectedEmployee.code} · {inspectedEmployee.roleTitle} · {inspectedEmployee.branchId}
+                </p>
+              </div>
+              <button
+                type="button"
+                aria-label={fr ? 'Fermer' : 'Close'}
+                onClick={() => setInspectedEmployee(null)}
+                className="erp-btn-secondary min-h-[40px] px-2.5"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            {(() => {
+              const detail = EMPLOYEE_360_MAP[inspectedEmployee.code];
+              return (
+                <div className="space-y-4 text-xs">
+                  <div className="grid grid-cols-2 gap-3">
+                    <div className="erp-panel-muted p-3">
+                      <div className="text-[#4B5E71]">{fr ? 'Département' : 'Department'}</div>
+                      <strong className="text-[#172B3E]">{detail?.department || 'OPES AUTO Opérations'}</strong>
+                    </div>
+                    <div className="erp-panel-muted p-3">
+                      <div className="text-[#4B5E71]">{fr ? 'Contrat / Embauche' : 'Contract / Hire'}</div>
+                      <strong className="text-[#172B3E]">{detail?.contractType || 'CDI'} · {detail?.hireDate || '2022'}</strong>
+                    </div>
+                    <div className="erp-panel-muted p-3">
+                      <div className="text-[#4B5E71]">CNPS</div>
+                      <strong className="text-[#172B3E] tabular-nums">{detail?.cnpsNumber || 'CM-300-00100-1'}</strong>
+                    </div>
+                    <div className="erp-panel-muted p-3">
+                      <div className="text-[#4B5E71]">{fr ? 'Contact' : 'Contact'}</div>
+                      <strong className="text-[#172B3E]">{detail?.email || 'staff@opesauto.cm'}</strong>
+                    </div>
+                  </div>
+                  {detail?.qualifications && (
+                    <div className="erp-panel p-3 space-y-1">
+                      <div className="font-semibold text-[#172B3E]">{fr ? 'Habilitations & Certifications' : 'Qualifications & Certs'}</div>
+                      <ul className="list-disc pl-4 text-[#4B5E71] space-y-0.5">
+                        {detail.qualifications.map((qItem) => (
+                          <li key={qItem}>{qItem}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+                  {detail?.shifts && (
+                    <div className="erp-panel p-3 space-y-1">
+                      <div className="font-semibold text-[#172B3E]">{fr ? 'Planning & Affectations' : 'Roster & Assignments'}</div>
+                      {detail.shifts.map((s) => (
+                        <div key={s.day} className="flex justify-between text-[#4B5E71]">
+                          <span>{s.day} ({s.window})</span>
+                          <strong className="text-[#172B3E]">{s.assignment}</strong>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              );
+            })()}
+          </div>
+        </div>
+      )}
+
+      {/* User Profile, Help & Security Summary Drawer */}
+      {helpDrawerOpen && (
+        <div
+          className="fixed inset-0 z-50 bg-[#172B3E]/40 flex justify-end"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Profile & Help"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setHelpDrawerOpen(false);
+          }}
+        >
+          <div className="bg-white w-full max-w-md h-full overflow-y-auto p-6 border-l border-[#D9E0E7] space-y-5 text-xs">
+            <div className="flex items-start justify-between border-b border-[#D9E0E7] pb-3">
+              <div className="flex items-center gap-2">
+                <UserCircle className="w-5 h-5 text-[#0F766E]" />
+                <div>
+                  <h2 className="text-base font-bold text-[#172B3E]">{currentProfile.actorName}</h2>
+                  <p className="text-[#4B5E71]">{roleCode} · {branchId}</p>
+                </div>
+              </div>
+              <button type="button" onClick={() => setHelpDrawerOpen(false)} className="erp-btn-secondary min-h-[40px] px-2.5">
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <div className="erp-panel-muted p-3 space-y-1.5">
+              <div className="font-semibold text-[#172B3E]">{fr ? 'État Plateforme & Sécurité' : 'Platform & Security State'}</div>
+              <div>Backend: <strong>{backendStatus}</strong></div>
+              <div>OIDC PKCE: <strong>{oidcAuthenticated ? 'AUTHENTICATED' : 'PREVIEW / ANONYMOUS'}</strong></div>
+              <div>Timezone: <strong>Africa/Douala (Audit UTC)</strong></div>
+            </div>
+            <div className="erp-panel p-3 space-y-1.5 text-[#4B5E71]">
+              <div className="font-semibold text-[#172B3E]">{fr ? 'Raccourcis Opérationnels' : 'Operational Shortcuts'}</div>
+              <div>· {fr ? 'Double contrôle (SoD) imposé sur transferts, inventaires, achats, paie et clôtures caisse.' : 'Maker-checker SoD enforced on transfers, stocktakes, POs, payroll & cash close.'}</div>
+              <div>· {fr ? 'Paie Cameroun (M27) & Mobile Money restent verrouillés (Fail-Closed) sans barème vérifié / PSP.' : 'Cameroon payroll (M27) & Mobile Money remain fail-closed until verified / provisioned.'}</div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

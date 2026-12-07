@@ -1,7 +1,7 @@
 -- V3__seed_rbac_catalog_and_demo.sql
 -- Exact 37 Role Definitions, 176 Page Read Grants, 793 Action Grants (strict UX-SEC-002 withheld filtering)
 
-INSERT INTO authorization.role_definition (role_code, title, entry_route, scope_contract, layout_preset, is_staff) VALUES
+INSERT INTO "authorization".role_definition (role_code, title, entry_route, scope_contract, layout_preset, is_staff) VALUES
 ('HQ_EXEC', 'Executive command centre', '/erp/workspace/hq-exec', 'HQ_AGGREGATE + APPROVAL_ASSIGNMENT', 'executive', true),
 ('HQ_ADMIN', 'Organisation administration', '/erp/workspace/hq-admin', 'HQ_CONFIG + ADMIN_ASSIGNMENT', 'admin', true),
 ('SECURITY_ADMIN', 'Security operations', '/erp/workspace/security-admin', 'SECURITY_CASE + ADMIN_ASSIGNMENT', 'admin', true),
@@ -41,7 +41,7 @@ INSERT INTO authorization.role_definition (role_code, title, entry_route, scope_
 ('PUBLIC', 'Public booking and service home', '/', 'PUBLISHED_PUBLIC or RATE_LIMITED_GUEST_INITIATION', 'public', false)
 ON CONFLICT (role_code) DO NOTHING;
 
-INSERT INTO authorization.permission (code, module_id, page_id, label, http_method, endpoint, risk_tier, maker_checker_required) VALUES
+INSERT INTO "authorization".permission (code, module_id, page_id, label, http_method, endpoint, risk_tier, maker_checker_required) VALUES
 ('executive.m01-p01.read', 'M01', 'M01-P01', 'Read page M01-P01', 'GET', '/api/v1/m01-p01', 'T1_SCOPED_READ_OR_SAFE_QUERY', FALSE),
 ('executive.m01-p02.read', 'M01', 'M01-P02', 'Read page M01-P02', 'GET', '/api/v1/m01-p02', 'T1_SCOPED_READ_OR_SAFE_QUERY', FALSE),
 ('executive.m01-p03.read', 'M01', 'M01-P03', 'Read page M01-P03', 'GET', '/api/v1/m01-p03', 'T1_SCOPED_READ_OR_SAFE_QUERY', FALSE),
@@ -1014,7 +1014,7 @@ INSERT INTO authorization.permission (code, module_id, page_id, label, http_meth
 ON CONFLICT (code) DO NOTHING;
 
 -- Role-Permission Matrix (Conditional Allow vs Explicitly Withheld; zero wildcard grants)
-INSERT INTO authorization.role_permission (role_code, permission_code, grant_status, context_rule, withheld_reason) VALUES
+INSERT INTO "authorization".role_permission (role_code, permission_code, grant_status, context_rule, withheld_reason) VALUES
 ('HQ_EXEC', 'executive.m01-p01.read', 'CONDITIONAL_ALLOW', 'approved acting role + authorized row/field scope; no write implied', NULL),
 ('FINANCE_MANAGER', 'executive.m01-p01.read', 'CONDITIONAL_ALLOW', 'approved acting role + authorized row/field scope; no write implied', NULL),
 ('OPERATIONS_MANAGER', 'executive.m01-p01.read', 'CONDITIONAL_ALLOW', 'approved acting role + authorized row/field scope; no write implied', NULL),

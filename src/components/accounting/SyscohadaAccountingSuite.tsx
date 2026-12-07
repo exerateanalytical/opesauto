@@ -20,8 +20,17 @@ import {
   build12MonthProjections,
   computeSyscohadaStatements,
 } from '../../data/syscohadaData';
-import { SPEC_DATA } from '../../data/generatedSpec';
 import { AuditChainEntry } from '../../data/domainSeedData';
+
+const OPES_AUTO_POSTING_MATRIX: { source: string; debit: string; credit: string; recognition: string }[] = [
+  { source: 'M12 Vente Comptoir / Facture Client', debit: '571100 Caisse / 411100 Client', credit: '701100 Ventes Pièces / 443200 TVA 19,25%', recognition: 'Émission reçu / livraison pièce + sortie CMP' },
+  { source: 'M10 Réception Marchandises (GRN)', debit: '311100 Stock Marchandises Pièces', credit: '401100 Fournisseurs / 408100 Factures non parvenues', recognition: 'Contrôle quantités acceptées + mise à jour CMP' },
+  { source: 'M18 Règlement Fournisseur (3-Way Match)', debit: '401100 Fournisseur', credit: '521100 Banque / 571100 Caisse', recognition: 'Correspondance PO = GRN = Facture validée' },
+  { source: 'M06/M07 Transfert Inter-Agences (Débit/Crédit)', debit: '311200 En Transit / Agence Dest.', credit: '311100 Stock Dépôt Origine', recognition: 'Clôture réception + résolution litige' },
+  { source: 'M08 Ajustement Inventaire Aveugle', debit: '603100 Variation Stock / 658 Perte', credit: '311100 Stock Pièces / 758 Produits div.', recognition: 'Approbation SoD Directeur / Finance' },
+  { source: 'M27 Paie & Cotisations CNPS (Verrouillée si non vérifiée)', debit: '661100 Rémunérations & Charges', credit: '422100 Personnel / 431000 CNPS / 447000 IRPP', recognition: 'Barème Cameroun DGI/CNPS vérifié (M27)' },
+  { source: 'M32 Dotation Amortissements Immobilisations', debit: '681300 Dotations Amortissements', credit: '284500 Amort. Équipements Atelier/Magasin', recognition: 'Clôture mensuelle immobilisations actives' },
+];
 import { LocaleCode, formatXaf } from '../../i18n/translations';
 import {
   AgencyLetterheadConfig,
@@ -555,7 +564,7 @@ export const SyscohadaAccountingSuite: React.FC<SyscohadaAccountingSuiteProps> =
         metaFields: [
           { label: 'Référentiel', value: 'Acte Uniforme OHADA Révisé (AUDCIF)' },
           { label: 'Monnaie de Présentation', value: 'Franc CFA (XAF — BEAC)' },
-          { label: 'Méthode d\'Amortissement', value: 'Linéaire (Autocars 7 ans, Bâtiments 20 ans)' },
+          { label: 'Méthode d\'Amortissement', value: 'Linéaire (Rayonnages & Engins 7 ans, Bâtiments 20 ans)' },
           { label: 'Équilibre Liasse', value: statements.bilanBalanced ? 'CERTIFIÉ (0 XAF)' : 'ANOMALIE' },
         ],
         structuredTables: [
@@ -565,8 +574,8 @@ export const SyscohadaAccountingSuite: React.FC<SyscohadaAccountingSuiteProps> =
             alignments: ['center', 'left', 'left', 'right'],
             rows: [
               { cells: ['Note 1', 'Capital Social & Réserves (101/111/121)', 'Capital entièrement libéré — 100% CEMAC', statements.bilanPassif.find((b) => b.ref === 'CP')?.netXaf || 0] },
-              { cells: ['Note 3', 'Immobilisations Brutes & Amortissements (Cl. 2 / 28)', 'Flotte Autocars VIP, Gares & ERP', statements.bilanActif.find((b) => b.ref === 'AZ')?.netXaf || 0] },
-              { cells: ['Note 5', 'Stocks Pièces Détachées & Carburant (Cl. 3)', 'Valorisation CUMP — Dépôts DLA & YAO', statements.bilanActif.find((b) => b.ref === 'BB')?.netXaf || 0] },
+              { cells: ['Note 3', 'Immobilisations Brutes & Amortissements (Cl. 2 / 28)', 'Entrepôts WH1–WH5, Boutiques SH1–SH3 & Équipements', statements.bilanActif.find((b) => b.ref === 'AZ')?.netXaf || 0] },
+              { cells: ['Note 5', 'Stocks Pièces Détachées & Lubrifiants (Cl. 3)', 'Valorisation CMP — Dépôts Douala, Yaoundé & Bafoussam', statements.bilanActif.find((b) => b.ref === 'BB')?.netXaf || 0] },
               { cells: ['Note 6', 'Créances Clients & Comptes Rattachés (411/471)', 'Grands comptes Corporate + Escrow MoMo', statements.bilanActif.find((b) => b.ref === 'BG')?.netXaf || 0] },
               { cells: ['Note 7', 'Dettes Financières & Emprunts Flotte (162)', 'Crédit-bail / Emprunt Afriland First Bank', statements.bilanPassif.find((b) => b.ref === 'DA')?.netXaf || 0] },
               { cells: ['Note 8', 'Dettes Fiscales & Sociales (TVA 19.25%, IS, CNPS)', 'Déclarations DGI & Télé-CNPS à jour', statements.tvaSummary.tvaNetAPayerXaf + statements.tvaSummary.isProvisionXaf + statements.tvaSummary.cnpsPayableXaf] },
@@ -1339,17 +1348,16 @@ export const SyscohadaAccountingSuite: React.FC<SyscohadaAccountingSuiteProps> =
     tabGroups.find((g) => g.items.some((i) => i.id === activeTab)) || tabGroups[0];
 
   const analyticalBranches = [
-    { code: 'YAO-MVA', name: 'Yaoundé Mvan Hub', rev2026: 14600000, rev2025: 12900000, fuelMaint: 5120000, staffOps: 4480000 },
-    { code: 'DLA-AKW', name: 'Douala Akwa Terminal', rev2026: 12200000, rev2025: 10850000, fuelMaint: 4250000, staffOps: 3890000 },
-    { code: 'BAF-CEN', name: 'Bafoussam Centre', rev2026: 4400000, rev2025: 3920000, fuelMaint: 1620000, staffOps: 1410000 },
-    { code: 'KRI-COA', name: 'Kribi Coastal Agency', rev2026: 2800000, rev2025: 2310000, fuelMaint: 980000, staffOps: 920000 },
+    { code: 'BR-DLA', name: 'Douala Akwa Siège & WH1/SH1', rev2026: 18400000, rev2025: 15900000, fuelMaint: 7120000, staffOps: 4480000 },
+    { code: 'BR-YDE', name: 'Yaoundé Centre & WH3/SH2', rev2026: 12200000, rev2025: 10850000, fuelMaint: 4850000, staffOps: 3590000 },
+    { code: 'BR-BFM', name: 'Bafoussam Ouest & WH5/SH3', rev2026: 6400000, rev2025: 5320000, fuelMaint: 2620000, staffOps: 1710000 },
   ];
 
   const analyticalCorridors = [
-    { axis: 'Yaoundé ↔ Douala VIP Express', paxRev: 14800000, parcelRev: 3900000, directCost: 11200000, loadPct: 86 },
-    { axis: 'Douala ↔ Bafoussam Montagne', paxRev: 5600000, parcelRev: 2400000, directCost: 5350000, loadPct: 79 },
-    { axis: 'Yaoundé ↔ Kribi Balnéaire', paxRev: 3100000, parcelRev: 1200000, directCost: 2920000, loadPct: 74 },
-    { axis: 'Corporate Charters & Missions', paxRev: 1500000, parcelRev: 1500000, directCost: 1680000, loadPct: 92 },
+    { axis: 'Comptoirs Pièces Légères & OEM (SH1–SH3)', paxRev: 14800000, parcelRev: 3900000, directCost: 11200000, loadPct: 86 },
+    { axis: 'Poids Lourds, Freinage & Essieux (WH2)', paxRev: 7600000, parcelRev: 2400000, directCost: 5950000, loadPct: 82 },
+    { axis: 'Filtration, Lubrifiants & Consommables (WH4)', paxRev: 4100000, parcelRev: 1200000, directCost: 3120000, loadPct: 78 },
+    { axis: 'Comptes Flottes & Garages B2B', paxRev: 4500000, parcelRev: 1500000, directCost: 3680000, loadPct: 92 },
   ];
 
   const monthlyTrendData = HISTORICAL_MONTHLY_FINANCE_2026.map((m) => {
@@ -1375,13 +1383,13 @@ export const SyscohadaAccountingSuite: React.FC<SyscohadaAccountingSuiteProps> =
       {/* Top Action & Export Ribbon */}
       <div className="erp-panel p-4 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <div className="text-sm font-bold text-[#172B3A]">
+          <div className="text-sm font-bold text-[#172B3E]">
             SYSCOHADA Révisé Accounting, Statements &amp; Financial Intelligence Suite
           </div>
-          <div className="text-xs text-[#465A69] flex flex-wrap items-center gap-x-2">
+          <div className="text-xs text-[#4B5E71] flex flex-wrap items-center gap-x-2">
             <span>Norme OHADA (Classes 1–8)</span>
             <span aria-hidden="true">·</span>
-            <span className={statements.bilanBalanced ? 'text-[#176448] font-semibold' : 'text-[#A12222] font-semibold'}>
+            <span className={statements.bilanBalanced ? 'text-[#0F766E] font-semibold' : 'text-[#A12222] font-semibold'}>
               {statements.bilanBalanced ? 'Bilan & Balance Équilibrés (0 XAF)' : 'Écart Détecté'}
             </span>
             <span aria-hidden="true">·</span>
@@ -1416,7 +1424,7 @@ export const SyscohadaAccountingSuite: React.FC<SyscohadaAccountingSuiteProps> =
             onClick={() => openStatementDocument('BILAN')}
             className="erp-btn-secondary min-h-[40px] px-3 text-xs inline-flex items-center gap-1.5"
           >
-            <FileCheck2 className="w-4 h-4 text-[#17446B]" aria-hidden="true" />
+            <FileCheck2 className="w-4 h-4 text-[#172B3E]" aria-hidden="true" />
             <span>Aperçu Bilan A4</span>
           </button>
           <button
@@ -1433,7 +1441,7 @@ export const SyscohadaAccountingSuite: React.FC<SyscohadaAccountingSuiteProps> =
             }
             className="erp-btn-secondary min-h-[40px] px-3 text-xs inline-flex items-center gap-1.5"
           >
-            <FileSpreadsheet className="w-4 h-4 text-[#176448]" aria-hidden="true" />
+            <FileSpreadsheet className="w-4 h-4 text-[#0F766E]" aria-hidden="true" />
             <span>Liasse Excel (.xls)</span>
           </button>
           <button
@@ -1461,7 +1469,7 @@ export const SyscohadaAccountingSuite: React.FC<SyscohadaAccountingSuiteProps> =
             }
             className="erp-btn-secondary min-h-[40px] px-3 text-xs inline-flex items-center gap-1.5"
           >
-            <FileDown className="w-4 h-4 text-[#17446B]" aria-hidden="true" />
+            <FileDown className="w-4 h-4 text-[#172B3E]" aria-hidden="true" />
             <span>Liasse Word (.doc)</span>
           </button>
           <button
@@ -1469,7 +1477,7 @@ export const SyscohadaAccountingSuite: React.FC<SyscohadaAccountingSuiteProps> =
             onClick={() => window.print()}
             className="erp-btn-secondary min-h-[40px] px-3 text-xs inline-flex items-center gap-1.5"
           >
-            <Printer className="w-4 h-4 text-[#17446B]" aria-hidden="true" />
+            <Printer className="w-4 h-4 text-[#172B3E]" aria-hidden="true" />
             <span>Imprimer / PDF</span>
           </button>
           <button
@@ -1497,10 +1505,10 @@ export const SyscohadaAccountingSuite: React.FC<SyscohadaAccountingSuiteProps> =
                 key={grp.groupId}
                 type="button"
                 onClick={() => setActiveTab(grp.items[0].id)}
-                className={`min-h-[36px] px-3 py-1.5 rounded-[6px] text-xs font-bold text-left truncate border transition-colors ${
+                className={`min-h-[40px] px-3 py-1.5 rounded-[6px] text-xs font-bold text-left truncate border transition-colors ${
                   isActiveGroup
-                    ? 'bg-[#17446B] text-white border-[#17446B]'
-                    : 'bg-[#F6F8FA] text-[#172B3A] border-[#D6DFE7] hover:bg-[#EDF2F6]'
+                    ? 'bg-[#172B3E] text-white border-[#172B3E]'
+                    : 'bg-[#F6F8FA] text-[#172B3E] border-[#D9E0E7] hover:bg-[#E6ECF2]'
                 }`}
               >
                 {grp.groupLabel}
@@ -1511,7 +1519,7 @@ export const SyscohadaAccountingSuite: React.FC<SyscohadaAccountingSuiteProps> =
         <div
           role="tablist"
           aria-label="SYSCOHADA Accounting Sections"
-          className="flex flex-wrap gap-1.5 bg-[#EDF2F6] p-1 rounded-[6px]"
+          className="flex flex-wrap gap-1.5 bg-[#E6ECF2] p-1 rounded-[6px]"
         >
           {activeGroup.items.map(({ id, label, Icon }) => {
             const active = activeTab === id;
@@ -1522,10 +1530,10 @@ export const SyscohadaAccountingSuite: React.FC<SyscohadaAccountingSuiteProps> =
                 role="tab"
                 aria-selected={active}
                 onClick={() => setActiveTab(id)}
-                className={`min-h-[36px] px-3 py-1 rounded-[5px] text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap transition-colors ${
+                className={`min-h-[40px] px-3 py-1 rounded-[5px] text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap transition-colors ${
                   active
-                    ? 'bg-white text-[#17446B] border border-[#17446B]'
-                    : 'bg-transparent text-[#172B3A] hover:bg-white/80'
+                    ? 'bg-white text-[#172B3E] border border-[#172B3E]'
+                    : 'bg-transparent text-[#172B3E] hover:bg-white/80'
                 }`}
               >
                 <Icon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
@@ -1598,7 +1606,7 @@ export const SyscohadaAccountingSuite: React.FC<SyscohadaAccountingSuiteProps> =
                 displayValue: `${statements.kpis.ebitdaMarginPct}%`,
                 percentFill: Math.max(0, statements.kpis.ebitdaMarginPct * 2),
                 targetNote: 'Cible transport ≥ 28%',
-                color: '#176448',
+                color: '#0F766E',
               },
               {
                 id: 'net-margin',
@@ -1606,7 +1614,7 @@ export const SyscohadaAccountingSuite: React.FC<SyscohadaAccountingSuiteProps> =
                 displayValue: `${statements.kpis.netMarginPct}%`,
                 percentFill: Math.max(0, statements.kpis.netMarginPct * 3),
                 targetNote: 'Cible ≥ 15% après IS',
-                color: '#17446B',
+                color: '#172B3E',
               },
               {
                 id: 'liquidity',
@@ -1614,7 +1622,7 @@ export const SyscohadaAccountingSuite: React.FC<SyscohadaAccountingSuiteProps> =
                 displayValue: `${statements.kpis.currentRatio}x`,
                 percentFill: Math.min(100, statements.kpis.currentRatio * 40),
                 targetNote: 'Norme OHADA ≥ 1.2x',
-                color: '#245E9B',
+                color: '#0F766E',
               },
               {
                 id: 'autonomy',
@@ -1657,19 +1665,19 @@ export const SyscohadaAccountingSuite: React.FC<SyscohadaAccountingSuiteProps> =
                   id: 'pax',
                   label: 'Billetterie Passagers (706100)',
                   value: statements.trialBalance.find((r) => r.code === '706100')?.closingCredit || 0,
-                  color: '#17446B',
+                  color: '#172B3E',
                 },
                 {
                   id: 'parcel',
                   label: 'Messagerie & Colis Express (707100)',
                   value: statements.trialBalance.find((r) => r.code === '707100')?.closingCredit || 0,
-                  color: '#176448',
+                  color: '#0F766E',
                 },
                 {
                   id: 'charter',
                   label: 'Corporate & Charters (707800)',
                   value: statements.trialBalance.find((r) => r.code === '707800')?.closingCredit || 0,
-                  color: '#245E9B',
+                  color: '#0F766E',
                 },
               ]}
             />
@@ -1691,13 +1699,13 @@ export const SyscohadaAccountingSuite: React.FC<SyscohadaAccountingSuiteProps> =
                   value:
                     (statements.trialBalance.find((r) => r.code === '661100')?.closingDebit || 0) +
                     (statements.trialBalance.find((r) => r.code === '664100')?.closingDebit || 0),
-                  color: '#17446B',
+                  color: '#172B3E',
                 },
                 {
                   id: 'dep',
                   label: 'Amortissements Flotte (681300)',
                   value: statements.trialBalance.find((r) => r.code === '681300')?.closingDebit || 0,
-                  color: '#465A69',
+                  color: '#4B5E71',
                 },
                 {
                   id: 'maint',
@@ -1713,7 +1721,7 @@ export const SyscohadaAccountingSuite: React.FC<SyscohadaAccountingSuiteProps> =
                     (statements.trialBalance.find((r) => r.code === '631800')?.closingDebit || 0) +
                     (statements.trialBalance.find((r) => r.code === '641200')?.closingDebit || 0) +
                     (statements.trialBalance.find((r) => r.code === '671200')?.closingDebit || 0),
-                  color: '#245E9B',
+                  color: '#0F766E',
                 },
               ]}
             />
@@ -1727,19 +1735,19 @@ export const SyscohadaAccountingSuite: React.FC<SyscohadaAccountingSuiteProps> =
                   id: 'immo',
                   label: 'Actif Immobilisé Net (Flotte & Gares)',
                   value: statements.bilanActif.find((b) => b.ref === 'AZ')?.netXaf || 0,
-                  color: '#17446B',
+                  color: '#172B3E',
                 },
                 {
                   id: 'circ',
                   label: 'Actif Circulant (Stocks, Clients, TVA)',
                   value: statements.bilanActif.find((b) => b.ref === 'BK')?.netXaf || 0,
-                  color: '#245E9B',
+                  color: '#0F766E',
                 },
                 {
                   id: 'cash',
                   label: 'Trésorerie — Actif (Banques & Caisses)',
                   value: statements.bilanActif.find((b) => b.ref === 'BT')?.netXaf || 0,
-                  color: '#176448',
+                  color: '#0F766E',
                 },
               ]}
             />
@@ -1753,7 +1761,7 @@ export const SyscohadaAccountingSuite: React.FC<SyscohadaAccountingSuiteProps> =
                   id: 'eq',
                   label: 'Capitaux Propres & Résultat Net',
                   value: statements.bilanPassif.find((b) => b.ref === 'CP')?.netXaf || 0,
-                  color: '#176448',
+                  color: '#0F766E',
                 },
                 {
                   id: 'lt',
@@ -1765,7 +1773,7 @@ export const SyscohadaAccountingSuite: React.FC<SyscohadaAccountingSuiteProps> =
                   id: 'st',
                   label: 'Passif Circulant (Fournisseurs, Fiscal/CNPS)',
                   value: statements.bilanPassif.find((b) => b.ref === 'DP')?.netXaf || 0,
-                  color: '#465A69',
+                  color: '#4B5E71',
                 },
               ]}
             />
@@ -1792,10 +1800,10 @@ export const SyscohadaAccountingSuite: React.FC<SyscohadaAccountingSuiteProps> =
                   key={key}
                   type="button"
                   onClick={() => setStatementView(key)}
-                  className={`min-h-[38px] px-3 py-1.5 rounded-[6px] text-xs font-semibold border transition-colors ${
+                  className={`min-h-[40px] px-3 py-1.5 rounded-[6px] text-xs font-semibold border transition-colors ${
                     statementView === key
-                      ? 'bg-[#17446B] text-white border-[#17446B]'
-                      : 'bg-white text-[#172B3A] border-[#D6DFE7] hover:bg-[#EDF2F6]'
+                      ? 'bg-[#172B3E] text-white border-[#172B3E]'
+                      : 'bg-white text-[#172B3E] border-[#D9E0E7] hover:bg-[#E6ECF2]'
                   }`}
                 >
                   {lbl}
@@ -1807,7 +1815,7 @@ export const SyscohadaAccountingSuite: React.FC<SyscohadaAccountingSuiteProps> =
               <button
                 type="button"
                 onClick={() => openStatementDocument(statementView)}
-                className="erp-btn-primary min-h-[38px] px-3.5 text-xs inline-flex items-center gap-1.5"
+                className="erp-btn-primary min-h-[40px] px-3.5 text-xs inline-flex items-center gap-1.5"
               >
                 <Printer className="w-4 h-4" aria-hidden="true" />
                 <span>Print / PDF / Word / Excel (Letterhead)</span>
@@ -1829,7 +1837,7 @@ export const SyscohadaAccountingSuite: React.FC<SyscohadaAccountingSuiteProps> =
                     tbl.rows.map((r) => r.cells)
                   );
                 }}
-                className="erp-btn-secondary min-h-[38px] px-3 text-xs inline-flex items-center gap-1.5"
+                className="erp-btn-secondary min-h-[40px] px-3 text-xs inline-flex items-center gap-1.5"
               >
                 <FileDown className="w-4 h-4" aria-hidden="true" />
                 <span>CSV</span>
@@ -1840,7 +1848,7 @@ export const SyscohadaAccountingSuite: React.FC<SyscohadaAccountingSuiteProps> =
           {statementView === 'BILAN' && (
             <div className="space-y-4">
               <div className="erp-panel-muted px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
-                <div className="font-bold text-[#172B3A]">
+                <div className="font-bold text-[#172B3E]">
                   Contrôle de Cohérence Bilan SYSCOHADA Révisé
                 </div>
                 <div className="flex flex-wrap items-center gap-4 tabular-nums">
@@ -1854,12 +1862,12 @@ export const SyscohadaAccountingSuite: React.FC<SyscohadaAccountingSuiteProps> =
               </div>
 
               <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
-                <div className="overflow-x-auto border border-[#D6DFE7] rounded-[8px] bg-white">
-                  <div className="bg-[#17446B] text-white px-4 py-2.5 text-sm font-bold">
+                <div className="overflow-x-auto border border-[#D9E0E7] rounded-[8px] bg-white">
+                  <div className="bg-[#172B3E] text-white px-4 py-2.5 text-sm font-bold">
                     ACTIF DU BILAN (Système Normal OHADA)
                   </div>
                   <table className="w-full text-left text-xs sm:text-sm">
-                    <thead className="bg-[#EDF2F6] text-[#465A69]">
+                    <thead className="bg-[#E6ECF2] text-[#4B5E71]">
                       <tr>
                         <th className="p-2.5 font-semibold">Réf</th>
                         <th className="p-2.5 font-semibold">Poste d&apos;Actif</th>
@@ -1868,15 +1876,15 @@ export const SyscohadaAccountingSuite: React.FC<SyscohadaAccountingSuiteProps> =
                         <th className="p-2.5 font-semibold text-right">Net (XAF)</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#EDF2F6]">
+                    <tbody className="divide-y divide-[#E6ECF2]">
                       {statements.bilanActif.map((l) => (
                         <tr
                           key={l.ref}
                           className={
                             l.isGrandTotal
-                              ? 'bg-[#EAF2FA] font-bold text-[#17446B]'
+                              ? 'bg-[#EAF2FA] font-bold text-[#172B3E]'
                               : l.isSubtotal
-                                ? 'bg-[#F6F8FA] font-bold text-[#172B3A]'
+                                ? 'bg-[#F6F8FA] font-bold text-[#172B3E]'
                                 : 'hover:bg-[#F6F8FA]'
                           }
                         >
@@ -1891,12 +1899,12 @@ export const SyscohadaAccountingSuite: React.FC<SyscohadaAccountingSuiteProps> =
                   </table>
                 </div>
 
-                <div className="overflow-x-auto border border-[#D6DFE7] rounded-[8px] bg-white">
-                  <div className="bg-[#17446B] text-white px-4 py-2.5 text-sm font-bold">
+                <div className="overflow-x-auto border border-[#D9E0E7] rounded-[8px] bg-white">
+                  <div className="bg-[#172B3E] text-white px-4 py-2.5 text-sm font-bold">
                     PASSIF DU BILAN (Système Normal OHADA)
                   </div>
                   <table className="w-full text-left text-xs sm:text-sm">
-                    <thead className="bg-[#EDF2F6] text-[#465A69]">
+                    <thead className="bg-[#E6ECF2] text-[#4B5E71]">
                       <tr>
                         <th className="p-2.5 font-semibold">Réf</th>
                         <th className="p-2.5 font-semibold">Poste de Passif</th>
@@ -1904,21 +1912,21 @@ export const SyscohadaAccountingSuite: React.FC<SyscohadaAccountingSuiteProps> =
                         <th className="p-2.5 font-semibold text-right">Net (XAF)</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#EDF2F6]">
+                    <tbody className="divide-y divide-[#E6ECF2]">
                       {statements.bilanPassif.map((l) => (
                         <tr
                           key={l.ref}
                           className={
                             l.isGrandTotal
-                              ? 'bg-[#EAF2FA] font-bold text-[#17446B]'
+                              ? 'bg-[#EAF2FA] font-bold text-[#172B3E]'
                               : l.isSubtotal
-                                ? 'bg-[#F6F8FA] font-bold text-[#172B3A]'
+                                ? 'bg-[#F6F8FA] font-bold text-[#172B3E]'
                                 : 'hover:bg-[#F6F8FA]'
                           }
                         >
                           <td className="p-2.5 tabular-nums font-bold">{l.ref}</td>
                           <td className="p-2.5">{l.label}</td>
-                          <td className="p-2.5 text-center text-xs text-[#465A69]">{l.note || '—'}</td>
+                          <td className="p-2.5 text-center text-xs text-[#4B5E71]">{l.note || '—'}</td>
                           <td className="p-2.5 text-right tabular-nums font-bold">{l.netXaf.toLocaleString('fr-FR')}</td>
                         </tr>
                       ))}
@@ -1930,9 +1938,9 @@ export const SyscohadaAccountingSuite: React.FC<SyscohadaAccountingSuiteProps> =
           )}
 
           {statementView === 'CDR' && (
-            <div className="overflow-x-auto border border-[#D6DFE7] rounded-[8px] bg-white">
+            <div className="overflow-x-auto border border-[#D9E0E7] rounded-[8px] bg-white">
               <table className="w-full text-left text-sm">
-                <thead className="bg-[#17446B] text-white">
+                <thead className="bg-[#172B3E] text-white">
                   <tr>
                     <th className="p-3 font-semibold">Réf</th>
                     <th className="p-3 font-semibold">Libellé — Soldes Intermédiaires de Gestion (SYSCOHADA)</th>
@@ -1940,15 +1948,15 @@ export const SyscohadaAccountingSuite: React.FC<SyscohadaAccountingSuiteProps> =
                     <th className="p-3 font-semibold text-right">Montant Exercice 2026 (XAF)</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#EDF2F6]">
+                <tbody className="divide-y divide-[#E6ECF2]">
                   {statements.compteResultat.map((l) => (
                     <tr
                       key={l.ref}
                       className={
                         l.isGrandTotal
-                          ? 'bg-[#EAF2FA] font-bold text-[#17446B]'
+                          ? 'bg-[#EAF2FA] font-bold text-[#172B3E]'
                           : l.isSubtotal
-                            ? 'bg-[#F6F8FA] font-bold text-[#172B3A]'
+                            ? 'bg-[#F6F8FA] font-bold text-[#172B3E]'
                             : 'hover:bg-[#F6F8FA]'
                       }
                     >
@@ -1966,24 +1974,24 @@ export const SyscohadaAccountingSuite: React.FC<SyscohadaAccountingSuiteProps> =
           )}
 
           {statementView === 'TFT' && (
-            <div className="overflow-x-auto border border-[#D6DFE7] rounded-[8px] bg-white">
+            <div className="overflow-x-auto border border-[#D9E0E7] rounded-[8px] bg-white">
               <table className="w-full text-left text-sm">
-                <thead className="bg-[#17446B] text-white">
+                <thead className="bg-[#172B3E] text-white">
                   <tr>
                     <th className="p-3 font-semibold">Réf</th>
                     <th className="p-3 font-semibold">Tableau des Flux de Trésorerie (TFT OHADA)</th>
                     <th className="p-3 font-semibold text-right">Montant (XAF)</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#EDF2F6]">
+                <tbody className="divide-y divide-[#E6ECF2]">
                   {statements.cashFlow.map((l) => (
                     <tr
                       key={l.ref}
                       className={
                         l.isGrandTotal
-                          ? 'bg-[#EAF2FA] font-bold text-[#17446B]'
+                          ? 'bg-[#EAF2FA] font-bold text-[#172B3E]'
                           : l.isSubtotal
-                            ? 'bg-[#F6F8FA] font-bold text-[#172B3A]'
+                            ? 'bg-[#F6F8FA] font-bold text-[#172B3E]'
                             : 'hover:bg-[#F6F8FA]'
                       }
                     >
@@ -2000,9 +2008,9 @@ export const SyscohadaAccountingSuite: React.FC<SyscohadaAccountingSuiteProps> =
           )}
 
           {statementView === 'BALANCE' && (
-            <div className="overflow-x-auto border border-[#D6DFE7] rounded-[8px] bg-white">
+            <div className="overflow-x-auto border border-[#D9E0E7] rounded-[8px] bg-white">
               <table className="w-full text-left text-xs sm:text-sm">
-                <thead className="bg-[#17446B] text-white">
+                <thead className="bg-[#172B3E] text-white">
                   <tr>
                     <th className="p-3 font-semibold">Compte</th>
                     <th className="p-3 font-semibold">Intitulé OHADA</th>
@@ -2014,7 +2022,7 @@ export const SyscohadaAccountingSuite: React.FC<SyscohadaAccountingSuiteProps> =
                     <th className="p-3 font-semibold text-right">Solde Crédit</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#EDF2F6]">
+                <tbody className="divide-y divide-[#E6ECF2]">
                   {statements.trialBalance.map((r) => (
                     <tr key={r.code} className="hover:bg-[#F6F8FA]">
                       <td className="p-2.5 tabular-nums font-bold">{r.code}</td>
@@ -2028,7 +2036,7 @@ export const SyscohadaAccountingSuite: React.FC<SyscohadaAccountingSuiteProps> =
                     </tr>
                   ))}
                 </tbody>
-                <tfoot className="bg-[#EAF2FA] font-bold text-[#17446B]">
+                <tfoot className="bg-[#EAF2FA] font-bold text-[#172B3E]">
                   <tr>
                     <td colSpan={2} className="p-3">TOTAL BALANCE GÉNÉRALE (6 COLONNES)</td>
                     <td className="p-3 text-right tabular-nums">{statements.tbTotals.openingDebit.toLocaleString('fr-FR')}</td>
@@ -2046,7 +2054,7 @@ export const SyscohadaAccountingSuite: React.FC<SyscohadaAccountingSuiteProps> =
           {statementView === 'GRAND_LIVRE' && (
             <div className="space-y-3">
               <div className="erp-panel p-4 flex flex-wrap items-center gap-3 text-sm">
-                <label htmlFor="gl-acct-filter" className="font-semibold text-[#172B3A]">
+                <label htmlFor="gl-acct-filter" className="font-semibold text-[#172B3E]">
                   Filtrer par Compte SYSCOHADA :
                 </label>
                 <select
@@ -2063,9 +2071,9 @@ export const SyscohadaAccountingSuite: React.FC<SyscohadaAccountingSuiteProps> =
                   ))}
                 </select>
               </div>
-              <div className="overflow-x-auto border border-[#D6DFE7] rounded-[8px] bg-white">
+              <div className="overflow-x-auto border border-[#D9E0E7] rounded-[8px] bg-white">
                 <table className="w-full text-left text-xs sm:text-sm">
-                  <thead className="bg-[#EDF2F6] text-[#465A69]">
+                  <thead className="bg-[#E6ECF2] text-[#4B5E71]">
                     <tr>
                       <th className="p-3 font-semibold">Date</th>
                       <th className="p-3 font-semibold">Pièce</th>
@@ -2077,12 +2085,12 @@ export const SyscohadaAccountingSuite: React.FC<SyscohadaAccountingSuiteProps> =
                       <th className="p-3 font-semibold text-right">Solde Progressif</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#EDF2F6]">
+                  <tbody className="divide-y divide-[#E6ECF2]">
                     {buildGrandLivreRows().map((r, idx) => (
                       <tr key={`${r.journalNo}-${idx}`} className="hover:bg-[#F6F8FA]">
                         <td className="p-2.5 tabular-nums">{r.date}</td>
                         <td className="p-2.5 tabular-nums font-bold">{r.journalNo}</td>
-                        <td className="p-2.5 tabular-nums font-semibold text-[#17446B]">{r.accountCode}</td>
+                        <td className="p-2.5 tabular-nums font-semibold text-[#172B3E]">{r.accountCode}</td>
                         <td className="p-2.5">{r.label}</td>
                         <td className="p-2.5 tabular-nums font-semibold">{r.lettrage}</td>
                         <td className="p-2.5 text-right tabular-nums">{r.debit > 0 ? r.debit.toLocaleString('fr-FR') : '—'}</td>
@@ -2100,10 +2108,10 @@ export const SyscohadaAccountingSuite: React.FC<SyscohadaAccountingSuiteProps> =
             <div className="space-y-4">
               <div className="erp-panel p-4 flex flex-wrap items-center justify-between gap-3">
                 <div>
-                  <h3 className="text-base font-bold text-[#172B3A]">
+                  <h3 className="text-base font-bold text-[#172B3E]">
                     Notes Annexes Réglementaires SYSCOHADA Révisé (N1 à N10 — AUDCIF)
                   </h3>
-                  <p className="text-xs text-[#465A69]">
+                  <p className="text-xs text-[#4B5E71]">
                     Complément obligatoire au Bilan, Compte de Résultat et TFT pour le dépôt de la Liasse Financière OHADA.
                   </p>
                 </div>
@@ -2120,7 +2128,7 @@ export const SyscohadaAccountingSuite: React.FC<SyscohadaAccountingSuiteProps> =
                   {
                     code: 'Note 3',
                     title: 'Immobilisations Corporelles, Incorporelles & Amortissements (Cl. 2 / 28)',
-                    body: `Actif immobilisé net : ${formatXaf(statements.bilanActif.find((b) => b.ref === 'AZ')?.netXaf || 0, locale)}. Amortissement linéaire pratiqué : Autocars VIP 7 ans (14,29%/an), Bâtiments gares 20 ans (5%/an), Logiciels ERP 4 ans (25%/an).`,
+                    body: `Actif immobilisé net : ${formatXaf(statements.bilanActif.find((b) => b.ref === 'AZ')?.netXaf || 0, locale)}. Amortissement linéaire pratiqué : Véhicules de livraison 5–7 ans, Bâtiments entrepôts & magasins 20 ans (5%/an), Logiciels ERP 4 ans (25%/an).`,
                   },
                   {
                     code: 'Note 5',
@@ -2155,11 +2163,11 @@ export const SyscohadaAccountingSuite: React.FC<SyscohadaAccountingSuiteProps> =
                 ].map((n) => (
                   <div key={n.code} className="erp-panel p-4 space-y-1.5">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-xs font-bold text-[#17446B] uppercase">{n.code}</span>
-                      <span className="text-[11px] font-semibold text-[#176448]">AUDCIF OHADA</span>
+                      <span className="text-xs font-bold text-[#172B3E] uppercase">{n.code}</span>
+                      <span className="text-[11px] font-semibold text-[#0F766E]">AUDCIF OHADA</span>
                     </div>
-                    <div className="text-sm font-bold text-[#172B3A]">{n.title}</div>
-                    <p className="text-xs text-[#465A69] leading-relaxed">{n.body}</p>
+                    <div className="text-sm font-bold text-[#172B3E]">{n.title}</div>
+                    <p className="text-xs text-[#4B5E71] leading-relaxed">{n.body}</p>
                   </div>
                 ))}
               </div>
@@ -2173,10 +2181,10 @@ export const SyscohadaAccountingSuite: React.FC<SyscohadaAccountingSuiteProps> =
         <div className="space-y-5">
           <div className="erp-panel p-4 flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h3 className="text-base font-bold text-[#172B3A]">
+              <h3 className="text-base font-bold text-[#172B3E]">
                 Comptabilité Analytique — Rentabilité par Agence, Corridor &amp; Comparatif N vs N-1
               </h3>
-              <p className="text-xs text-[#465A69]">
+              <p className="text-xs text-[#4B5E71]">
                 Ventilation des produits (706/707) et charges directes (604/624/661) par centre de profit avec taux de marge et évolution annuelle.
               </p>
             </div>
@@ -2218,7 +2226,7 @@ export const SyscohadaAccountingSuite: React.FC<SyscohadaAccountingSuiteProps> =
                   notes: 'Exportable en PDF (en-tête société), Word (.doc), Excel (.xls) et CSV.',
                 })
               }
-              className="erp-btn-primary min-h-[38px] px-3.5 text-xs inline-flex items-center gap-1.5"
+              className="erp-btn-primary min-h-[40px] px-3.5 text-xs inline-flex items-center gap-1.5"
             >
               <Printer className="w-4 h-4" aria-hidden="true" />
               <span>Imprimer / Word / Excel Analytique</span>
@@ -2237,7 +2245,7 @@ export const SyscohadaAccountingSuite: React.FC<SyscohadaAccountingSuiteProps> =
                 displayValue: `${pct}%`,
                 percentFill: Math.min(100, pct * 2),
                 targetNote: `+${yoy}% vs 2025`,
-                color: ['#17446B', '#176448', '#245E9B', '#7A4600'][i % 4],
+                color: ['#172B3E', '#0F766E', '#0F766E', '#7A4600'][i % 4],
               };
             })}
           />
@@ -2251,7 +2259,7 @@ export const SyscohadaAccountingSuite: React.FC<SyscohadaAccountingSuiteProps> =
                 id: b.code,
                 label: b.name,
                 value: b.rev2026,
-                color: ['#17446B', '#245E9B', '#176448', '#7A4600'][i % 4],
+                color: ['#172B3E', '#0F766E', '#0F766E', '#7A4600'][i % 4],
               }))}
             />
             <HorizontalBreakdownBars
@@ -2262,14 +2270,14 @@ export const SyscohadaAccountingSuite: React.FC<SyscohadaAccountingSuiteProps> =
                 label: c.axis,
                 valueXaf: c.paxRev + c.parcelRev - c.directCost,
                 sublabel: `Remplissage ${c.loadPct}%`,
-                color: ['#176448', '#17446B', '#245E9B', '#7A4600'][i % 4],
+                color: ['#0F766E', '#172B3E', '#0F766E', '#7A4600'][i % 4],
               }))}
             />
           </div>
 
-          <div className="overflow-x-auto border border-[#D6DFE7] rounded-[8px] bg-white">
+          <div className="overflow-x-auto border border-[#D9E0E7] rounded-[8px] bg-white">
             <table className="w-full text-left text-xs sm:text-sm">
-              <thead className="bg-[#EDF2F6] text-[#465A69]">
+              <thead className="bg-[#E6ECF2] text-[#4B5E71]">
                 <tr>
                   <th className="p-3 font-semibold">Centre de Profit (Agence)</th>
                   <th className="p-3 font-semibold text-right">CA 2026 (N)</th>
@@ -2280,21 +2288,21 @@ export const SyscohadaAccountingSuite: React.FC<SyscohadaAccountingSuiteProps> =
                   <th className="p-3 font-semibold text-right">Marge Analytique</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#EDF2F6]">
+              <tbody className="divide-y divide-[#E6ECF2]">
                 {analyticalBranches.map((b) => {
                   const margin = b.rev2026 - b.fuelMaint - b.staffOps;
                   const yoy = (((b.rev2026 - b.rev2025) / b.rev2025) * 100).toFixed(1);
                   return (
                     <tr key={b.code} className="hover:bg-[#F6F8FA]">
-                      <td className="p-3 font-semibold text-[#172B3A]">
-                        {b.name} <span className="text-xs font-mono text-[#465A69]">({b.code})</span>
+                      <td className="p-3 font-semibold text-[#172B3E]">
+                        {b.name} <span className="text-xs font-mono text-[#4B5E71]">({b.code})</span>
                       </td>
                       <td className="p-3 text-right tabular-nums font-bold">{formatXaf(b.rev2026, locale)}</td>
-                      <td className="p-3 text-right tabular-nums text-[#465A69]">{formatXaf(b.rev2025, locale)}</td>
-                      <td className="p-3 text-right tabular-nums font-semibold text-[#176448]">+{yoy}%</td>
+                      <td className="p-3 text-right tabular-nums text-[#4B5E71]">{formatXaf(b.rev2025, locale)}</td>
+                      <td className="p-3 text-right tabular-nums font-semibold text-[#0F766E]">+{yoy}%</td>
                       <td className="p-3 text-right tabular-nums">{formatXaf(b.fuelMaint, locale)}</td>
                       <td className="p-3 text-right tabular-nums">{formatXaf(b.staffOps, locale)}</td>
-                      <td className="p-3 text-right tabular-nums font-bold text-[#17446B]">{formatXaf(margin, locale)}</td>
+                      <td className="p-3 text-right tabular-nums font-bold text-[#172B3E]">{formatXaf(margin, locale)}</td>
                     </tr>
                   );
                 })}
@@ -2431,9 +2439,9 @@ export const SyscohadaAccountingSuite: React.FC<SyscohadaAccountingSuiteProps> =
             </form>
           )}
 
-          <div className="overflow-x-auto border border-[#D6DFE7] rounded-[8px] bg-white">
+          <div className="overflow-x-auto border border-[#D9E0E7] rounded-[8px] bg-white">
             <table className="w-full text-left text-xs sm:text-sm">
-              <thead className="bg-[#EDF2F6] text-[#465A69]">
+              <thead className="bg-[#E6ECF2] text-[#4B5E71]">
                 <tr>
                   <th className="p-3 font-semibold">Compte</th>
                   <th className="p-3 font-semibold">Intitulé SYSCOHADA</th>
@@ -2444,15 +2452,15 @@ export const SyscohadaAccountingSuite: React.FC<SyscohadaAccountingSuiteProps> =
                   <th className="p-3 font-semibold">Action</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#EDF2F6]">
+              <tbody className="divide-y divide-[#E6ECF2]">
                 {filteredCoa.map((acct) => {
                   const tbRow = statements.trialBalance.find((r) => r.code === acct.code);
                   return (
                     <tr key={acct.code} className="hover:bg-[#F6F8FA]">
-                      <td className="p-3 tabular-nums font-bold text-[#17446B]">{acct.code}</td>
+                      <td className="p-3 tabular-nums font-bold text-[#172B3E]">{acct.code}</td>
                       <td className="p-3">
-                        <div className="font-semibold text-[#172B3A]">{acct.name}</div>
-                        <div className="text-xs text-[#465A69]">
+                        <div className="font-semibold text-[#172B3E]">{acct.name}</div>
+                        <div className="text-xs text-[#4B5E71]">
                           {acct.nameEn}
                           {acct.controlAccount ? ' · Collectif' : ''}
                           {acct.lettrable ? ' · Lettrable' : ''}
@@ -2476,7 +2484,7 @@ export const SyscohadaAccountingSuite: React.FC<SyscohadaAccountingSuiteProps> =
                           <button
                             type="button"
                             onClick={() => handleActivateAccount(acct.code)}
-                            className="erp-btn-primary min-h-[34px] px-2.5 text-xs"
+                            className="erp-btn-primary min-h-[40px] px-2.5 text-xs"
                           >
                             Activer
                           </button>
@@ -2488,7 +2496,7 @@ export const SyscohadaAccountingSuite: React.FC<SyscohadaAccountingSuiteProps> =
                               setStatementView('GRAND_LIVRE');
                               setActiveTab('STATEMENTS');
                             }}
-                            className="erp-btn-secondary min-h-[34px] px-2.5 text-xs"
+                            className="erp-btn-secondary min-h-[40px] px-2.5 text-xs"
                           >
                             Grand Livre
                           </button>
@@ -2503,12 +2511,12 @@ export const SyscohadaAccountingSuite: React.FC<SyscohadaAccountingSuiteProps> =
 
           {/* Automated Posting Rules Matrix */}
           <div className="erp-panel p-5 space-y-3">
-            <h3 className="text-base font-bold text-[#172B3A]">
+            <h3 className="text-base font-bold text-[#172B3E]">
               Matrice des Schémas d&apos;Écritures Automatiques SYSCOHADA
             </h3>
-            <div className="overflow-x-auto border border-[#D6DFE7] rounded-[6px]">
+            <div className="overflow-x-auto border border-[#D9E0E7] rounded-[6px]">
               <table className="w-full text-left text-xs">
-                <thead className="bg-[#EDF2F6] text-[#465A69]">
+                <thead className="bg-[#E6ECF2] text-[#4B5E71]">
                   <tr>
                     <th className="p-2.5 font-semibold">Événement Métier</th>
                     <th className="p-2.5 font-semibold">Débit</th>
@@ -2516,13 +2524,13 @@ export const SyscohadaAccountingSuite: React.FC<SyscohadaAccountingSuiteProps> =
                     <th className="p-2.5 font-semibold">Fait Générateur</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#EDF2F6] bg-white">
-                  {SPEC_DATA.accountingPostingMatrix.rules.map((r, i) => (
+                <tbody className="divide-y divide-[#D9E0E7] bg-white">
+                  {OPES_AUTO_POSTING_MATRIX.map((r, i) => (
                     <tr key={i}>
-                      <td className="p-2.5 font-semibold text-[#172B3A]">{r.source}</td>
-                      <td className="p-2.5 text-[#17446B]">{r.debit}</td>
-                      <td className="p-2.5 text-[#176448]">{r.credit}</td>
-                      <td className="p-2.5 text-[#465A69]">{r.recognition}</td>
+                      <td className="p-2.5 font-semibold text-[#172B3E]">{r.source}</td>
+                      <td className="p-2.5 text-[#172B3E]">{r.debit}</td>
+                      <td className="p-2.5 text-[#0F766E]">{r.credit}</td>
+                      <td className="p-2.5 text-[#4B5E71]">{r.recognition}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -2571,7 +2579,7 @@ export const SyscohadaAccountingSuite: React.FC<SyscohadaAccountingSuiteProps> =
                   ])
                 )
               }
-              className="erp-btn-secondary min-h-[38px] px-3 text-xs inline-flex items-center gap-1.5"
+              className="erp-btn-secondary min-h-[40px] px-3 text-xs inline-flex items-center gap-1.5"
             >
               <FileDown className="w-4 h-4" aria-hidden="true" />
               <span>Export Balance Âgée CSV</span>
@@ -2583,16 +2591,16 @@ export const SyscohadaAccountingSuite: React.FC<SyscohadaAccountingSuiteProps> =
             subtitle="Encours restant à recouvrer / décaisser en XAF"
             locale={locale}
             items={[
-              { label: 'Non échu (0 jour)', valueXaf: agingBuckets.current, color: '#176448' },
-              { label: 'Échu 1 – 30 jours', valueXaf: agingBuckets.d30, color: '#245E9B' },
+              { label: 'Non échu (0 jour)', valueXaf: agingBuckets.current, color: '#0F766E' },
+              { label: 'Échu 1 – 30 jours', valueXaf: agingBuckets.d30, color: '#0F766E' },
               { label: 'Échu 31 – 60 jours', valueXaf: agingBuckets.d60, color: '#7A4600' },
               { label: 'Échu > 60 jours (Relance / Contentieux)', valueXaf: agingBuckets.d90, color: '#A12222' },
             ]}
           />
 
-          <div className="overflow-x-auto border border-[#D6DFE7] rounded-[8px] bg-white">
+          <div className="overflow-x-auto border border-[#D9E0E7] rounded-[8px] bg-white">
             <table className="w-full text-left text-xs sm:text-sm">
-              <thead className="bg-[#EDF2F6] text-[#465A69]">
+              <thead className="bg-[#E6ECF2] text-[#4B5E71]">
                 <tr>
                   <th className="p-3 font-semibold">Tiers &amp; NIU</th>
                   <th className="p-3 font-semibold">Facture / Source</th>
@@ -2603,14 +2611,14 @@ export const SyscohadaAccountingSuite: React.FC<SyscohadaAccountingSuiteProps> =
                   <th className="p-3 font-semibold">Action</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#EDF2F6]">
+              <tbody className="divide-y divide-[#E6ECF2]">
                 {filteredSubledgers.map((item) => {
                   const openAmt = item.originalAmountXaf - item.settledAmountXaf;
                   return (
                     <tr key={item.id} className="hover:bg-[#F6F8FA]">
                       <td className="p-3">
-                        <div className="font-semibold text-[#172B3A]">{item.partnerName}</div>
-                        <div className="text-xs text-[#465A69] tabular-nums">NIU {item.niu}</div>
+                        <div className="font-semibold text-[#172B3E]">{item.partnerName}</div>
+                        <div className="text-xs text-[#4B5E71] tabular-nums">NIU {item.niu}</div>
                       </td>
                       <td className="p-3 tabular-nums font-bold">{item.invoiceRef}</td>
                       <td className="p-3 tabular-nums">
@@ -2632,12 +2640,12 @@ export const SyscohadaAccountingSuite: React.FC<SyscohadaAccountingSuiteProps> =
                           <button
                             type="button"
                             onClick={() => handleSettleSubledger(item)}
-                            className="erp-btn-primary min-h-[34px] px-3 text-xs"
+                            className="erp-btn-primary min-h-[40px] px-3 text-xs"
                           >
                             Régler &amp; Lettrer
                           </button>
                         ) : (
-                          <span className="text-xs text-[#465A69]">Soldé</span>
+                          <span className="text-xs text-[#4B5E71]">Soldé</span>
                         )}
                       </td>
                     </tr>
@@ -2789,12 +2797,12 @@ export const SyscohadaAccountingSuite: React.FC<SyscohadaAccountingSuiteProps> =
           <div className="space-y-4">
             {periods.map((p) => (
               <div key={p.periodCode} className="erp-panel p-5 space-y-4">
-                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#EDF2F6] pb-3">
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E6ECF2] pb-3">
                   <div>
-                    <div className="text-base font-bold text-[#172B3A]">
+                    <div className="text-base font-bold text-[#172B3E]">
                       Période {p.periodCode} — {p.label}
                     </div>
-                    <div className="text-xs text-[#465A69] tabular-nums">
+                    <div className="text-xs text-[#4B5E71] tabular-nums">
                       Du {p.startDate} au {p.endDate}
                       {p.closedBy ? ` · Clôturée par ${p.closedBy} (${p.closedAt})` : ''}
                       {p.reopenReason ? ` · Dernière réouverture : ${p.reopenReason}` : ''}
@@ -2809,7 +2817,7 @@ export const SyscohadaAccountingSuite: React.FC<SyscohadaAccountingSuiteProps> =
                       <button
                         type="button"
                         onClick={() => handlePeriodTransition(p.periodCode, 'SOFT_CLOSED')}
-                        className="erp-btn-secondary min-h-[36px] px-3 text-xs"
+                        className="erp-btn-secondary min-h-[40px] px-3 text-xs"
                       >
                         Pré-Clôture (Soft Close)
                       </button>
@@ -2818,7 +2826,7 @@ export const SyscohadaAccountingSuite: React.FC<SyscohadaAccountingSuiteProps> =
                       <button
                         type="button"
                         onClick={() => handlePeriodTransition(p.periodCode, 'HARD_CLOSED')}
-                        className="erp-btn-primary min-h-[36px] px-3 text-xs inline-flex items-center gap-1.5"
+                        className="erp-btn-primary min-h-[40px] px-3 text-xs inline-flex items-center gap-1.5"
                       >
                         <Lock className="w-3.5 h-3.5" aria-hidden="true" />
                         <span>Clôture Définitive (Hard Close)</span>
@@ -2828,7 +2836,7 @@ export const SyscohadaAccountingSuite: React.FC<SyscohadaAccountingSuiteProps> =
                       <button
                         type="button"
                         onClick={() => setReopenTarget(p.periodCode)}
-                        className="erp-btn-danger min-h-[36px] px-3 text-xs inline-flex items-center gap-1.5"
+                        className="erp-btn-danger min-h-[40px] px-3 text-xs inline-flex items-center gap-1.5"
                       >
                         <Unlock className="w-3.5 h-3.5" aria-hidden="true" />
                         <span>Réouverture Autorisée</span>
@@ -2850,14 +2858,14 @@ export const SyscohadaAccountingSuite: React.FC<SyscohadaAccountingSuiteProps> =
                       type="button"
                       disabled={reopenReason.trim().length < 6}
                       onClick={() => handlePeriodTransition(p.periodCode, 'OPEN', reopenReason.trim())}
-                      className="erp-btn-danger min-h-[38px] px-3 text-xs"
+                      className="erp-btn-danger min-h-[40px] px-3 text-xs"
                     >
                       Confirmer Réouverture
                     </button>
                     <button
                       type="button"
                       onClick={() => setReopenTarget(null)}
-                      className="erp-btn-secondary min-h-[38px] px-3 text-xs"
+                      className="erp-btn-secondary min-h-[40px] px-3 text-xs"
                     >
                       Annuler
                     </button>
@@ -2868,11 +2876,11 @@ export const SyscohadaAccountingSuite: React.FC<SyscohadaAccountingSuiteProps> =
                   {p.checks.map((chk) => (
                     <div
                       key={chk.id}
-                      className="border border-[#D6DFE7] rounded-[6px] p-3 flex items-start justify-between gap-2 bg-[#F6F8FA]"
+                      className="border border-[#D9E0E7] rounded-[6px] p-3 flex items-start justify-between gap-2 bg-[#F6F8FA]"
                     >
                       <div>
-                        <div className="font-semibold text-[#172B3A]">{chk.label}</div>
-                        <div className="text-[#465A69] mt-0.5">{chk.moduleRef} · {chk.detail}</div>
+                        <div className="font-semibold text-[#172B3E]">{chk.label}</div>
+                        <div className="text-[#4B5E71] mt-0.5">{chk.moduleRef} · {chk.detail}</div>
                       </div>
                       <StatusLabel tone={chk.passed ? 'success' : 'warning'} label={chk.passed ? 'OK' : 'À vérifier'} />
                     </div>
@@ -2888,12 +2896,12 @@ export const SyscohadaAccountingSuite: React.FC<SyscohadaAccountingSuiteProps> =
       {activeTab === 'PROJECTIONS' && (
         <div className="space-y-5">
           <div className="erp-panel p-5 space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#EDF2F6] pb-3">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E6ECF2] pb-3">
               <div>
-                <h3 className="text-base font-bold text-[#172B3A]">
+                <h3 className="text-base font-bold text-[#172B3E]">
                   Simulateur de Projections Financières &amp; Trésorerie 12 Mois (2027)
                 </h3>
-                <p className="text-xs text-[#465A69]">
+                <p className="text-xs text-[#4B5E71]">
                   Modélisez la croissance du trafic, le prix du gasoil, le taux de remplissage et les acquisitions d&apos;autocars.
                 </p>
               </div>
@@ -2911,8 +2919,8 @@ export const SyscohadaAccountingSuite: React.FC<SyscohadaAccountingSuiteProps> =
                     onClick={() => setScenario({ scenarioName: key, ...preset })}
                     className={
                       scenario.scenarioName === key
-                        ? 'erp-btn-primary min-h-[38px] px-3 text-xs'
-                        : 'erp-btn-secondary min-h-[38px] px-3 text-xs'
+                        ? 'erp-btn-primary min-h-[40px] px-3 text-xs'
+                        : 'erp-btn-secondary min-h-[40px] px-3 text-xs'
                     }
                   >
                     {label}
@@ -2921,9 +2929,9 @@ export const SyscohadaAccountingSuite: React.FC<SyscohadaAccountingSuiteProps> =
                 <button
                   type="button"
                   onClick={openProjectionsDoc}
-                  className="erp-btn-secondary min-h-[38px] px-3 text-xs inline-flex items-center gap-1.5"
+                  className="erp-btn-secondary min-h-[40px] px-3 text-xs inline-flex items-center gap-1.5"
                 >
-                  <Printer className="w-4 h-4 text-[#17446B]" aria-hidden="true" />
+                  <Printer className="w-4 h-4 text-[#172B3E]" aria-hidden="true" />
                   <span>Print / Word / Excel</span>
                 </button>
               </div>
@@ -2933,7 +2941,7 @@ export const SyscohadaAccountingSuite: React.FC<SyscohadaAccountingSuiteProps> =
               <div className="space-y-1">
                 <div className="flex justify-between font-semibold">
                   <span>Croissance CA Annuelle</span>
-                  <span className="tabular-nums text-[#17446B]">{scenario.revenueGrowthPct}%</span>
+                  <span className="tabular-nums text-[#172B3E]">{scenario.revenueGrowthPct}%</span>
                 </div>
                 <input
                   type="range"
@@ -2961,7 +2969,7 @@ export const SyscohadaAccountingSuite: React.FC<SyscohadaAccountingSuiteProps> =
               <div className="space-y-1">
                 <div className="flex justify-between font-semibold">
                   <span>Gain Taux Remplissage</span>
-                  <span className="tabular-nums text-[#176448]">{scenario.loadFactorBonusPct >= 0 ? '+' : ''}{scenario.loadFactorBonusPct}%</span>
+                  <span className="tabular-nums text-[#0F766E]">{scenario.loadFactorBonusPct >= 0 ? '+' : ''}{scenario.loadFactorBonusPct}%</span>
                 </div>
                 <input
                   type="range"
@@ -2975,7 +2983,7 @@ export const SyscohadaAccountingSuite: React.FC<SyscohadaAccountingSuiteProps> =
               <div className="space-y-1">
                 <div className="flex justify-between font-semibold">
                   <span>CapEx Flotte Q1 (XAF)</span>
-                  <span className="tabular-nums text-[#172B3A]">{(scenario.plannedCapexXaf / 1_000_000).toFixed(0)}M</span>
+                  <span className="tabular-nums text-[#172B3E]">{(scenario.plannedCapexXaf / 1_000_000).toFixed(0)}M</span>
                 </div>
                 <input
                   type="range"
@@ -3005,9 +3013,9 @@ export const SyscohadaAccountingSuite: React.FC<SyscohadaAccountingSuiteProps> =
             locale={locale}
           />
 
-          <div className="overflow-x-auto border border-[#D6DFE7] rounded-[8px] bg-white">
+          <div className="overflow-x-auto border border-[#D9E0E7] rounded-[8px] bg-white">
             <table className="w-full text-left text-xs sm:text-sm">
-              <thead className="bg-[#EDF2F6] text-[#465A69]">
+              <thead className="bg-[#E6ECF2] text-[#4B5E71]">
                 <tr>
                   <th className="p-3 font-semibold">Mois</th>
                   <th className="p-3 font-semibold text-right">CA Projeté</th>
@@ -3017,14 +3025,14 @@ export const SyscohadaAccountingSuite: React.FC<SyscohadaAccountingSuiteProps> =
                   <th className="p-3 font-semibold text-right">Trésorerie Fin Mois</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#EDF2F6]">
+              <tbody className="divide-y divide-[#E6ECF2]">
                 {projections.map((p) => (
                   <tr key={p.month} className="hover:bg-[#F6F8FA]">
                     <td className="p-2.5 font-semibold">{p.month}</td>
                     <td className="p-2.5 text-right tabular-nums">{formatXaf(p.revenueXaf, locale)}</td>
                     <td className="p-2.5 text-right tabular-nums">{formatXaf(p.opexXaf, locale)}</td>
-                    <td className="p-2.5 text-right tabular-nums font-semibold text-[#17446B]">{formatXaf(p.ebitdaXaf, locale)}</td>
-                    <td className={`p-2.5 text-right tabular-nums font-bold ${p.netIncomeXaf >= 0 ? 'text-[#176448]' : 'text-[#A12222]'}`}>
+                    <td className="p-2.5 text-right tabular-nums font-semibold text-[#172B3E]">{formatXaf(p.ebitdaXaf, locale)}</td>
+                    <td className={`p-2.5 text-right tabular-nums font-bold ${p.netIncomeXaf >= 0 ? 'text-[#0F766E]' : 'text-[#A12222]'}`}>
                       {formatXaf(p.netIncomeXaf, locale)}
                     </td>
                     <td className="p-2.5 text-right tabular-nums font-bold">{formatXaf(p.cashBalanceXaf, locale)}</td>
@@ -3181,10 +3189,10 @@ export const FixedAssetsDepreciationPanel: React.FC<{
 
       <div className="erp-panel p-4 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h3 className="text-base font-bold text-[#172B3A]">
+          <h3 className="text-base font-bold text-[#172B3E]">
             Registre des Immobilisations &amp; Tableau d&apos;Amortissements (SYSCOHADA Classe 2)
           </h3>
-          <p className="text-xs text-[#465A69]">
+          <p className="text-xs text-[#4B5E71]">
             Calcul linéaire mensuel avec imputation directe Débit 681300 / Crédit 284500 &amp; 281300.
           </p>
         </div>
@@ -3253,9 +3261,9 @@ export const FixedAssetsDepreciationPanel: React.FC<{
         </div>
       </div>
 
-      <div className="overflow-x-auto border border-[#D6DFE7] rounded-[8px] bg-white">
+      <div className="overflow-x-auto border border-[#D9E0E7] rounded-[8px] bg-white">
         <table className="w-full text-left text-xs sm:text-sm">
-          <thead className="bg-[#EDF2F6] text-[#465A69]">
+          <thead className="bg-[#E6ECF2] text-[#4B5E71]">
             <tr>
               <th className="p-3 font-semibold">Code Actif</th>
               <th className="p-3 font-semibold">Désignation &amp; Compte</th>
@@ -3266,13 +3274,13 @@ export const FixedAssetsDepreciationPanel: React.FC<{
               <th className="p-3 font-semibold">Statut</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-[#EDF2F6]">
+          <tbody className="divide-y divide-[#E6ECF2]">
             {assets.map((a) => (
               <tr key={a.id} className="hover:bg-[#F6F8FA]">
-                <td className="p-3 tabular-nums font-bold text-[#17446B]">{a.assetCode}</td>
+                <td className="p-3 tabular-nums font-bold text-[#172B3E]">{a.assetCode}</td>
                 <td className="p-3">
-                  <div className="font-semibold text-[#172B3A]">{a.name}</div>
-                  <div className="text-xs text-[#465A69]">
+                  <div className="font-semibold text-[#172B3E]">{a.name}</div>
+                  <div className="text-xs text-[#4B5E71]">
                     {a.category} · Acquis le {a.acquisitionDate} · {a.monthsDepreciated}/{a.usefulLifeMonths} mois
                   </div>
                 </td>

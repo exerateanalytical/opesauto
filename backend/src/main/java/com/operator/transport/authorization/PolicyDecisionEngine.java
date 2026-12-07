@@ -41,7 +41,7 @@ public class PolicyDecisionEngine {
 
         // Step 2: Verify active approved role_assignment in PostgreSQL (never trust client role/scope)
         Integer activeAssignments = jdbc.sql("""
-            SELECT COUNT(*) FROM authorization.role_assignment
+            SELECT COUNT(*) FROM "authorization".role_assignment
             WHERE principal_id = :principalId
               AND role_code = :roleCode
               AND scope_id = :scopeId
@@ -63,8 +63,8 @@ public class PolicyDecisionEngine {
         // Step 3: Exact permission lookup in authorization.role_permission (withheld always denies)
         var rowOpt = jdbc.sql("""
             SELECT rp.grant_status, rp.withheld_reason, p.risk_tier, p.maker_checker_required
-            FROM authorization.role_permission rp
-            JOIN authorization.permission p ON p.code = rp.permission_code
+            FROM "authorization".role_permission rp
+            JOIN "authorization".permission p ON p.code = rp.permission_code
             WHERE rp.role_code = :roleCode
               AND rp.permission_code = :permCode
               AND p.status = 'ACTIVE'

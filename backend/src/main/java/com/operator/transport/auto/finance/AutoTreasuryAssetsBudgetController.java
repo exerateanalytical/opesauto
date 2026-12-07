@@ -78,7 +78,7 @@ public class AutoTreasuryAssetsBudgetController {
         }
 
         var asset = jdbc.sql("""
-            SELECT asset_code, acquisition_cost_xaf::bigint AS cost_xaf,
+            SELECT asset_code, branch_code, acquisition_cost_xaf::bigint AS cost_xaf,
                    accumulated_depr_xaf::bigint AS depr_xaf, useful_life_years
             FROM auto_treasury.fixed_asset
             WHERE id = :id AND status = 'IN_SERVICE'
@@ -90,19 +90,20 @@ public class AutoTreasuryAssetsBudgetController {
         long cost = ((Number) asset.get("cost_xaf")).longValue();
         long accum = ((Number) asset.get("depr_xaf")).longValue();
         int years = ((Number) asset.get("useful_life_years")).intValue();
+        String branchCode = String.valueOf(asset.get("branch_code"));
         long monthlyCharge = Math.min(cost - accum, Math.max(1L, cost / (years * 12L)));
 
         if (monthlyCharge <= 0) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Asset is already fully depreciated.");
         }
 
-        UUID glId = accounting.postBalancedJournal(
+        UUID glId = accounting.postDomainBalancedJournal(
             actor,
             "DEPR-" + asset.get("asset_code"),
             "OPES AUTO Monthly Fixed Asset Depreciation " + asset.get("asset_code"),
             List.of(
-                new AccountingPostingService.JournalLine("681300", monthlyCharge, 0L, actor.scopeId()),
-                new AccountingPostingService.JournalLine("284500", 0L, monthlyCharge, actor.scopeId())
+                new AccountingPostingService.JournalLine("681300", monthlyCharge, 0L, branchCode),
+                new AccountingPostingService.JournalLine("284500", 0L, monthlyCharge, branchCode)
             )
         );
 
@@ -181,5 +182,98 @@ public class AutoTreasuryAssetsBudgetController {
 
         audit.recordDecision(actor, "auto.treasury.manage", reconId.toString(), "ALLOW", "BANK_RECONCILIATION_RECORDED", corrId, "variance=" + variance);
         return Map.of("reconciliationId", reconId, "varianceXaf", variance, "status", status);
+    }
+
+    @PostMapping("/fixed-assets")
+    @ResponseStatus(HttpStatus.CREATED)
+    @Transactional
+    public Map<String, Object> createFixedAsset(@AuthenticationPrincipal Jwt jwt, @RequestBody Map<String, Object> body) {
+        ActorContext actor = actorResolver.resolve(jwt, null, null);
+        UUID corrId = UUID.randomUUID();
+        var decision = policy.decide(actor, "auto.assets.manage", actor.scopeId(), null, false, corrId);
+        if (!decision.allowed()) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, decision.safeReason());
+        }
+        UUID id = UUID.randomUUID();
+        String code = String.valueOf(body.getOrDefault("assetCode", "AST-" + id.toString().substring(0, 6).toUpperCase()));
+        jdbc.sql("""
+            INSERT INTO auto_treasury.fixed_asset
+                (id, asset_code, label, syscohada_account, branch_code, acquisition_date, acquisition_cost_xaf, useful_life_years, status)
+            VALUES (:id, :code, :label, :acct, :br, :dt, :cost, :years, 'IN_SERVICE')
+            """)
+            .param("id", id).param("code", code).param("label", String.valueOf(body.get("label")))
+            .param("acct", String.valueOf(body.getOrDefault("syscohadaAccount", "245100")))
+            .param("br", String.valueOf(body.getOrDefault("branchCode", "BR-DLA")))
+            .param("dt", LocalDate.parse(String.valueOf(body.getOrDefault("acquisitionDate", LocalDate.now().toString()))))
+            .param("cost", Long.parseLong(String.valueOf(body.get("acquisitionCostXaf"))))
+            .param("years", Integer.parseInt(String.valueOf(body.getOrDefault("usefulLifeYears", 5))))
+            .update();
+        audit.recordDecision(actor, "auto.assets.manage", id.toString(), "ALLOW", "ASSET_CREATED", corrId, code);
+        return Map.of("assetId", id, "assetCode", code);
+    }
+
+    @PostMapping("/budgets")
+    @ResponseStatus(HttpStatus.CREATED)
+    @Transactional
+    public Map<String, Object> upsertBudgetAllocation(@AuthenticationPrincipal Jwt jwt, @RequestBody Map<String, Object> body) {
+        ActorContext actor = actorResolver.resolve(jwt, null, null);
+        UUID corrId = UUID.randomUUID();
+        var decision = policy.decide(actor, "auto.budget.manage", actor.scopeId(), null, false, corrId);
+        if (!decision.allowed()) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, decision.safeReason());
+        }
+        int fy = Integer.parseInt(String.valueOf(body.getOrDefault("fiscalYear", 2026)));
+        String br = String.valueOf(body.getOrDefault("branchCode", "BR-DLA"));
+        String cc = String.valueOf(body.getOrDefault("costCenterCode", "CC-STK-10"));
+        String acct = String.valueOf(body.getOrDefault("syscohadaAccount", "601100"));
+        long alloc = Long.parseLong(String.valueOf(body.get("allocatedXaf")));
+        UUID id = UUID.randomUUID();
+        jdbc.sql("""
+            INSERT INTO auto_treasury.budget_allocation (id, fiscal_year, branch_code, cost_center_code, syscohada_account, allocated_xaf)
+            VALUES (:id, :fy, :br, :cc, :acct, :alloc)
+            ON CONFLICT (fiscal_year, branch_code, cost_center_code, syscohada_account) DO UPDATE
+            SET allocated_xaf = EXCLUDED.allocated_xaf
+            """).param("id", id).param("fy", fy).param("br", br).param("cc", cc).param("acct", acct).param("alloc", alloc).update();
+        audit.recordDecision(actor, "auto.budget.manage", cc, "ALLOW", "BUDGET_UPSERTED", corrId, acct);
+        return Map.of("fiscalYear", fy, "branchCode", br, "costCenterCode", cc, "allocatedXaf", alloc);
+    }
+
+    @GetMapping("/treasury/reconciliations")
+    public List<Map<String, Object>> listBankReconciliations(@AuthenticationPrincipal Jwt jwt) {
+        ActorContext actor = actorResolver.resolve(jwt, null, null);
+        var decision = policy.decide(actor, "auto.treasury.manage", actor.scopeId(), null, false, UUID.randomUUID());
+        if (!decision.allowed()) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, decision.safeReason());
+        }
+        return jdbc.sql("""
+            SELECT id, bank_account_code, statement_date, statement_closing_xaf::bigint AS statement_closing_xaf,
+                   ledger_closing_xaf::bigint AS ledger_closing_xaf, variance_xaf::bigint AS variance_xaf,
+                   reconciled_by, approved_by, status, created_at
+            FROM auto_treasury.bank_reconciliation
+            ORDER BY statement_date DESC
+            """).query().listOfRows();
+    }
+
+    @PostMapping("/treasury/reconciliations/{reconId}/approve")
+    @Transactional
+    public Map<String, Object> approveBankReconciliation(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID reconId) {
+        ActorContext actor = actorResolver.resolve(jwt, null, null);
+        UUID corrId = UUID.randomUUID();
+        var decision = policy.decide(actor, "auto.treasury.manage", actor.scopeId(), null, false, corrId);
+        if (!decision.allowed()) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, decision.safeReason());
+        }
+        var row = jdbc.sql("SELECT reconciled_by, variance_xaf::bigint AS variance, status FROM auto_treasury.bank_reconciliation WHERE id = :id FOR UPDATE")
+            .param("id", reconId).query().singleRow();
+        if (actor.principalId().equals(row.get("reconciled_by"))) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "SOD_MAKER_CANNOT_APPROVE_RECONCILIATION");
+        }
+        if (((Number) row.get("variance")).longValue() != 0L) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Cannot lock bank reconciliation with non-zero variance.");
+        }
+        jdbc.sql("UPDATE auto_treasury.bank_reconciliation SET status = 'RECONCILED_LOCKED', approved_by = :app WHERE id = :id")
+            .param("app", actor.principalId()).param("id", reconId).update();
+        audit.recordDecision(actor, "auto.treasury.manage", reconId.toString(), "ALLOW", "BANK_RECON_APPROVED", corrId, "{}");
+        return Map.of("reconciliationId", reconId, "status", "RECONCILED_LOCKED");
     }
 }

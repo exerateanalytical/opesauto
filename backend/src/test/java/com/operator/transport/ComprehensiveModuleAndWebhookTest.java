@@ -108,15 +108,15 @@ class ComprehensiveModuleAndWebhookTest {
 
     @Test
     void syscohadaBalancedJournalPersistsToPostgresAndEmitsOutbox() {
-        UUID financeMgrId = UUID.fromString("20000000-0000-0000-0000-000000000003");
+        UUID financeMgrId = UUID.fromString("20000000-0000-0000-0000-000000000107");
         ActorContext financeMgr = new ActorContext(
-            financeMgrId, "finance.hq", "FINANCE_MANAGER", "HQ_COMPANY", "HQ",
+            financeMgrId, "finance.dir", "FINANCE", "ENTITY_ALL", "BR-DLA",
             null, Set.of(), null, null, true, true, 1
         );
 
         var balanced = List.of(
-            new AccountingPostingService.JournalLine("571100", 15000L, 0L, "YAO-MVA"),
-            new AccountingPostingService.JournalLine("706100", 0L, 15000L, "YAO-MVA")
+            new AccountingPostingService.JournalLine("571100", 15000L, 0L, "BR-DLA"),
+            new AccountingPostingService.JournalLine("706100", 0L, 15000L, "BR-DLA")
         );
 
         UUID entryId = accountingService.postBalancedJournal(financeMgr, "JRN-IT-1001", "Integration test cash sale", balanced);

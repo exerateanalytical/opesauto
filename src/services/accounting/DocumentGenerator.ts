@@ -127,15 +127,14 @@ function formatAmount(val: number): string {
   return Math.round(val).toLocaleString('fr-FR');
 }
 
-const STANDARD_COMPANY_LOGO_SVG = `<svg viewBox="0 0 64 64" width="60" height="60" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Company Logo" style="display:block;flex-shrink:0;">
-  <rect x="2" y="2" width="60" height="60" rx="10" fill="#17446B" />
-  <rect x="10" y="16" width="44" height="24" rx="4" fill="#FFFFFF" />
-  <rect x="14" y="20" width="16" height="10" rx="2" fill="#245E9B" />
-  <rect x="34" y="20" width="16" height="10" rx="2" fill="#245E9B" />
-  <circle cx="20" cy="44" r="5" fill="#FFFFFF" />
-  <circle cx="44" cy="44" r="5" fill="#FFFFFF" />
-  <circle cx="20" cy="44" r="2.2" fill="#17446B" />
-  <circle cx="44" cy="44" r="2.2" fill="#17446B" />
+const STANDARD_COMPANY_LOGO_SVG = `<svg viewBox="0 0 64 64" width="60" height="60" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="OPES AUTO Logo" style="display:block;flex-shrink:0;">
+  <rect x="2" y="2" width="60" height="60" rx="8" fill="#172B3E" />
+  <circle cx="32" cy="32" r="18" fill="none" stroke="#FFFFFF" stroke-width="5" />
+  <circle cx="32" cy="32" r="7" fill="#0F766E" stroke="#FFFFFF" stroke-width="2" />
+  <rect x="29" y="8" width="6" height="8" rx="1" fill="#FFFFFF" />
+  <rect x="29" y="48" width="6" height="8" rx="1" fill="#FFFFFF" />
+  <rect x="8" y="29" width="8" height="6" rx="1" fill="#FFFFFF" />
+  <rect x="48" y="29" width="8" height="6" rx="1" fill="#FFFFFF" />
 </svg>`;
 
 /**
@@ -207,16 +206,16 @@ export async function renderOfficialSheetHtml(
       return `<div class="${breakClass}" style="margin-top:14px;">
         ${
           tbl.title
-            ? `<h3 style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.04em;color:#17446B;border-bottom:1px solid #CBD5E1;padding-bottom:4px;margin:0 0 6px 0;">${escapeHtml(tbl.title)}</h3>`
+            ? `<h3 style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.04em;color:#172B3E;border-bottom:1px solid #CBD5E1;padding-bottom:4px;margin:0 0 6px 0;">${escapeHtml(tbl.title)}</h3>`
             : ''
         }
         <table style="width:100%;border-collapse:collapse;font-size:11px;">
           <thead>
-            <tr style="background:#17446B;color:#FFFFFF;">
+            <tr style="background:#172B3E;color:#FFFFFF;">
               ${tbl.headers
                 .map(
                   (h, hIdx) =>
-                    `<th style="border:1px solid #17446B;padding:6px 8px;font-weight:700;text-align:${alignAt(hIdx)};">${escapeHtml(h)}</th>`
+                    `<th style="border:1px solid #172B3E;padding:6px 8px;font-weight:700;text-align:${alignAt(hIdx)};">${escapeHtml(h)}</th>`
                 )
                 .join('')}
             </tr>
@@ -227,13 +226,13 @@ export async function renderOfficialSheetHtml(
                 const bg = r.isGrandTotal
                   ? '#EAF2FA'
                   : r.isSubtotal
-                    ? '#EDF2F6'
+                    ? '#E6ECF2'
                     : rIdx % 2 === 1
                       ? '#F8FAFC'
                       : '#FFFFFF';
                 const weight = r.isGrandTotal || r.isSubtotal ? '700' : '400';
-                const color = r.isGrandTotal ? '#17446B' : '#0F172A';
-                const borderTop = r.isGrandTotal ? '2px solid #17446B' : '1px solid #CBD5E1';
+                const color = r.isGrandTotal ? '#172B3E' : '#0F172A';
+                const borderTop = r.isGrandTotal ? '2px solid #172B3E' : '1px solid #CBD5E1';
                 return `<tr style="background:${bg};font-weight:${weight};color:${color};">
                   ${r.cells
                     .map((cell, cIdx) => {
@@ -258,11 +257,11 @@ export async function renderOfficialSheetHtml(
       ? `<div style="margin-top:14px;">
           <table style="width:100%;border-collapse:collapse;font-size:11.5px;">
             <thead>
-              <tr style="background:#17446B;color:#FFFFFF;">
-                <th style="border:1px solid #17446B;padding:7px 9px;text-align:left;font-weight:700;">Description / Poste</th>
-                <th style="border:1px solid #17446B;padding:7px 9px;text-align:right;font-weight:700;">Qté</th>
-                <th style="border:1px solid #17446B;padding:7px 9px;text-align:right;font-weight:700;">Unitaire (XAF)</th>
-                <th style="border:1px solid #17446B;padding:7px 9px;text-align:right;font-weight:700;">Total (XAF)</th>
+              <tr style="background:#172B3E;color:#FFFFFF;">
+                <th style="border:1px solid #172B3E;padding:7px 9px;text-align:left;font-weight:700;">Description / Poste</th>
+                <th style="border:1px solid #172B3E;padding:7px 9px;text-align:right;font-weight:700;">Qté</th>
+                <th style="border:1px solid #172B3E;padding:7px 9px;text-align:right;font-weight:700;">Unitaire (XAF)</th>
+                <th style="border:1px solid #172B3E;padding:7px 9px;text-align:right;font-weight:700;">Total (XAF)</th>
               </tr>
             </thead>
             <tbody>
@@ -279,8 +278,8 @@ export async function renderOfficialSheetHtml(
             </tbody>
             <tfoot>
               <tr style="background:#EAF2FA;font-weight:700;">
-                <td colspan="3" style="border:1px solid #CBD5E1;border-top:2px solid #17446B;padding:7px 9px;text-align:right;">TOTAL GÉNÉRAL (XAF)</td>
-                <td class="tabular-nums" style="border:1px solid #CBD5E1;border-top:2px solid #17446B;padding:7px 9px;text-align:right;color:#17446B;">${formatAmount(subtotal)} XAF</td>
+                <td colspan="3" style="border:1px solid #CBD5E1;border-top:2px solid #172B3E;padding:7px 9px;text-align:right;">TOTAL GÉNÉRAL (XAF)</td>
+                <td class="tabular-nums" style="border:1px solid #CBD5E1;border-top:2px solid #172B3E;padding:7px 9px;text-align:right;color:#172B3E;">${formatAmount(subtotal)} XAF</td>
               </tr>
             </tfoot>
           </table>
@@ -296,7 +295,7 @@ export async function renderOfficialSheetHtml(
           ${
             letterhead.stampUrl
               ? `<img src="${escapeHtml(letterhead.stampUrl)}" alt="Official stamp" style="height:68px;object-fit:contain;" />`
-              : `<div style="border:1.5px dashed #17446B;padding:10px 14px;display:inline-block;text-align:center;color:#17446B;min-width:190px;border-radius:4px;">
+              : `<div style="border:1.5px dashed #172B3E;padding:10px 14px;display:inline-block;text-align:center;color:#172B3E;min-width:190px;border-radius:4px;">
                   <div style="font-size:11px;font-weight:700;letter-spacing:0.04em;">${escapeHtml(letterhead.stampText)}</div>
                   <div style="font-size:10px;color:#475569;margin-top:2px;">${escapeHtml(letterhead.city)} · NIU ${escapeHtml(letterhead.niuTaxId)}</div>
                 </div>`
@@ -309,7 +308,7 @@ export async function renderOfficialSheetHtml(
           ${
             letterhead.signatureUrl
               ? `<img src="${escapeHtml(letterhead.signatureUrl)}" alt="Signature" style="height:56px;object-fit:contain;margin-left:auto;" />`
-              : `<div style="font-family:Georgia,serif;font-style:italic;font-size:18px;color:#17446B;border-bottom:1px solid #0F172A;padding-bottom:3px;display:inline-block;min-width:200px;">${escapeHtml(letterhead.signatureName)}</div>`
+              : `<div style="font-family:Georgia,serif;font-style:italic;font-size:18px;color:#172B3E;border-bottom:1px solid #0F172A;padding-bottom:3px;display:inline-block;min-width:200px;">${escapeHtml(letterhead.signatureName)}</div>`
           }
           <div style="font-size:12px;font-weight:700;color:#0F172A;margin-top:4px;">${escapeHtml(letterhead.signatureName)}</div>
           <div style="font-size:11px;color:#475569;">${escapeHtml(letterhead.signatureTitle)}</div>
@@ -327,7 +326,7 @@ export async function renderOfficialSheetHtml(
         <div style="display:flex;align-items:flex-start;gap:14px;min-width:0;">
           ${logoHtml}
           <div style="min-width:0;font-size:11px;line-height:1.4;color:#0F172A;">
-            <div style="font-size:17px;font-weight:700;color:#17446B;line-height:1.2;">${escapeHtml(letterhead.agencyName)}</div>
+            <div style="font-size:17px;font-weight:700;color:#172B3E;line-height:1.2;">${escapeHtml(letterhead.agencyName)}</div>
             ${letterhead.slogan ? `<div style="font-size:11px;font-weight:500;color:#475569;margin-top:1px;">${escapeHtml(letterhead.slogan)}</div>` : ''}
             <div style="font-size:11px;color:#475569;">${escapeHtml(letterhead.poBox)} · ${escapeHtml(letterhead.city)}</div>
             ${contactLine ? `<div style="font-size:11px;color:#475569;">${escapeHtml(contactLine)}</div>` : ''}
@@ -336,10 +335,10 @@ export async function renderOfficialSheetHtml(
         </div>
         <div style="display:flex;align-items:flex-start;gap:12px;text-align:right;">
           <div style="font-size:11px;line-height:1.35;">
-            <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.04em;color:#17446B;max-width:220px;">${escapeHtml(kindLabel)}</div>
+            <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.04em;color:#172B3E;max-width:220px;">${escapeHtml(kindLabel)}</div>
             <div class="tabular-nums" style="font-size:12px;font-weight:700;color:#0F172A;margin-top:3px;">Réf: ${escapeHtml(doc.docRef)}</div>
             <div class="tabular-nums" style="font-size:10px;color:#475569;margin-top:2px;">Émis le ${escapeHtml(doc.issueDate)}</div>
-            <div style="font-size:10px;font-weight:600;color:#176448;margin-top:2px;">SYSCOHADA Révisé · XAF</div>
+            <div style="font-size:10px;font-weight:600;color:#0F766E;margin-top:2px;">SYSCOHADA Révisé · XAF</div>
           </div>
           ${
             qrDataUrl
@@ -359,7 +358,7 @@ export async function renderOfficialSheetHtml(
           <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:#475569;">Conformité &amp; Certification</div>
           <div style="font-size:12px;color:#0F172A;margin-top:2px;">Date d&apos;édition : <strong class="tabular-nums">${escapeHtml(doc.issueDate)}</strong></div>
           ${doc.validUntilOrPeriod ? `<div style="font-size:12px;color:#0F172A;">Période / Exercice : <strong class="tabular-nums">${escapeHtml(doc.validUntilOrPeriod)}</strong></div>` : ''}
-          <div class="tabular-nums" style="font-size:10px;font-weight:600;color:#176448;margin-top:2px;">Empreinte PDF : ${fingerprint}</div>
+          <div class="tabular-nums" style="font-size:10px;font-weight:600;color:#0F766E;margin-top:2px;">Empreinte PDF : ${fingerprint}</div>
         </div>
       </div>
 
@@ -415,7 +414,7 @@ export async function generateBrandedPdf(
   document.body.appendChild(stage);
 
   const previousTitle = document.title;
-  const safePrefix = (options.filenamePrefix || letterhead.agencyName.split(' ')[0] || 'CAMTRANSPORT')
+  const safePrefix = (options.filenamePrefix || letterhead.agencyName.split(' ')[0] || 'OPESAUTO')
     .replace(/[^A-Z0-9_-]/gi, '')
     .toUpperCase();
   const safeRef = doc.docRef.replace(/[^A-Z0-9_-]/gi, '_');
@@ -477,10 +476,10 @@ export async function downloadStandalonePrintableDocument(
     * { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     body { margin: 0; padding: 24px; background: #E2E8F0; color: #0F172A; font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif; }
     .tabular-nums { font-variant-numeric: tabular-nums; font-family: 'JetBrains Mono', ui-monospace, monospace; }
-    .toolbar { max-width: ${orientation === 'landscape' ? '1122px' : '794px'}; margin: 0 auto 16px auto; display: flex; justify-content: space-between; align-items: center; background: #17446B; color: #FFFFFF; padding: 12px 16px; border-radius: 6px; font-size: 13px; }
-    .toolbar button { background: #FFFFFF; color: #17446B; border: none; padding: 8px 14px; border-radius: 5px; font-weight: 700; cursor: pointer; }
+    .toolbar { max-width: ${orientation === 'landscape' ? '1122px' : '794px'}; margin: 0 auto 16px auto; display: flex; justify-content: space-between; align-items: center; background: #172B3E; color: #FFFFFF; padding: 12px 16px; border-radius: 6px; font-size: 13px; }
+    .toolbar button { background: #FFFFFF; color: #172B3E; border: none; padding: 8px 14px; border-radius: 5px; font-weight: 700; cursor: pointer; }
     .official-doc-sheet { position: relative; width: 100%; max-width: ${orientation === 'landscape' ? '1122px' : '794px'}; margin: 0 auto; background: #FFFFFF; padding: 34px 38px; border: 1px solid #CBD5E1; border-radius: 4px; font-size: 13px; line-height: 1.45; }
-    .doc-header-grid { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 20px; align-items: start; padding-bottom: 14px; border-bottom: 2px solid #17446B; }
+    .doc-header-grid { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 20px; align-items: start; padding-bottom: 14px; border-bottom: 2px solid #172B3E; }
     .doc-party-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border: 1px solid #CBD5E1; }
     .doc-party-cell { padding: 12px 14px; }
     .doc-party-cell + .doc-party-cell { border-left: 1px solid #CBD5E1; }
@@ -872,13 +871,13 @@ export function buildNotesAnnexesPdfDocument(
         alignments: ['center', 'left', 'left'],
         rows: [
           { cells: ['N1', 'Principes & Méthodes Comptables', 'Coût historique, amortissement linéaire flotte 7–10 ans, TVA Cameroun 19,25% (17,5% + CAC 10%).'] },
-          { cells: ['N2', 'Immobilisations & Amortissements (Cl. 2)', `Actif immobilisé net intégré au Bilan (Matériel transport autocars VIP, bâtiments agences, logiciels ERP).`] },
-          { cells: ['N3', 'Créances Clients & Échéancier (411)', 'Comptes entreprises corporate et conventions agences, suivis par balance âgée 0-30 / 31-60 / 61-90 / >90j.'] },
+          { cells: ['N2', 'Immobilisations & Amortissements (Cl. 2)', `Actif immobilisé net intégré au Bilan (Véhicules utilitaires, rayonnages entrepôt, bâtiments magasins, logiciels ERP).`] },
+          { cells: ['N3', 'Créances Clients & Échéancier (411)', 'Comptes garages & entreprises partenaires, suivis par balance âgée 0-30 / 31-60 / 61-90 / >90j.'] },
           { cells: ['N4', 'Trésorerie & Équivalents (Cl. 5)', `Trésorerie nette clôture : ${formatAmount(statements.kpis.tresorerieNetteXaf)} XAF (Banques 521, Mobile Money 522, Caisses 571).`] },
           { cells: ['N5', 'Capitaux Propres & Réserves (Cl. 1)', `Capitaux propres : ${formatAmount(statements.bilanPassif.find((l) => l.ref === 'CP')?.netXaf ?? 0)} XAF dont capital social libéré et résultat net de l'exercice.`] },
-          { cells: ['N6', 'Emprunts & Dettes Financières (162)', 'Financements flotte autocars auprès des banques CEMAC, échéanciers à jour sans incident.'] },
+          { cells: ['N6', 'Emprunts & Dettes Financières (162)', 'Financements équipements & stocks stratégiques auprès des banques CEMAC, échéanciers à jour sans incident.'] },
           { cells: ['N7', 'Dettes Fiscales & Sociales (43/44)', `TVA nette à reverser : ${formatAmount(statements.tvaSummary.tvaNetAPayerXaf)} XAF · Cotisations CNPS (${formatAmount(statements.tvaSummary.cnpsPayableXaf)} XAF) & IRPP déclarés mensuellement.`] },
-          { cells: ['N8', 'Chiffre d\'Affaires par Activité (706)', `CA Net ${formatAmount(statements.kpis.chiffreAffairesXaf)} XAF (Billetterie Interurbaine VIP/Classique, Messagerie Colis, Affrètements).`] },
+          { cells: ['N8', 'Chiffre d\'Affaires par Activité (701)', `CA Net ${formatAmount(statements.kpis.chiffreAffairesXaf)} XAF (Ventes comptoir B2C, Commandes Garages B2B, Flottes & Entretiens).`] },
           { cells: ['N9', 'Charges de Personnel & Effectifs (66)', 'Salaires conducteurs, agents guichets, mécaniciens et encadrement + charges patronales CNPS.'] },
           { cells: ['N10', 'Engagements Hors-Bilan & Risques', 'Aucun litige non provisionné susceptible d\'affecter la continuité d\'exploitation.'] },
         ],

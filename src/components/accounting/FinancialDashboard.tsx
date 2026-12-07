@@ -271,8 +271,8 @@ export const FinancialDashboard: React.FC<FinancialDashboardProps> = ({
 
   const balanceMix = useMemo(
     () => [
-      { name: 'Capitaux Propres (Cl. 1)', value: Math.max(0, summary.equity), color: '#176448' },
-      { name: 'Dettes & Passif (Cl. 1/4)', value: Math.max(0, summary.liabilities), color: '#17446B' },
+      { name: 'Capitaux Propres (Cl. 1)', value: Math.max(0, summary.equity), color: '#0F766E' },
+      { name: 'Dettes & Passif (Cl. 1/4)', value: Math.max(0, summary.liabilities), color: '#172B3E' },
     ],
     [summary]
   );
@@ -282,9 +282,9 @@ export const FinancialDashboard: React.FC<FinancialDashboardProps> = ({
     const icf = Math.abs(chartSeries.reduce((s, p) => s + p.investingCashFlow, 0));
     const fcf = Math.abs(chartSeries.reduce((s, p) => s + p.financingCashFlow, 0));
     return [
-      { name: 'Flux Opérationnels (+)', value: ocf, color: '#176448' },
+      { name: 'Flux Opérationnels (+)', value: ocf, color: '#0F766E' },
       { name: 'Investissements Flotte (-)', value: icf, color: '#C26D1F' },
-      { name: 'Remboursements Fin. (-)', value: fcf, color: '#17446B' },
+      { name: 'Remboursements Fin. (-)', value: fcf, color: '#172B3E' },
     ];
   }, [chartSeries]);
 
@@ -461,12 +461,12 @@ export const FinancialDashboard: React.FC<FinancialDashboardProps> = ({
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <div className="flex items-center gap-2">
-              <BarChart3 className="w-5 h-5 text-[#17446B]" aria-hidden="true" />
-              <h3 className="text-base font-bold text-[#172B3A]">
+              <BarChart3 className="w-5 h-5 text-[#172B3E]" aria-hidden="true" />
+              <h3 className="text-base font-bold text-[#172B3E]">
                 Financial Analytics Dashboard (Recharts — Balance Sheet, Cash Flow &amp; Budget Projections)
               </h3>
             </div>
-            <p className="text-xs text-[#465A69] mt-0.5">
+            <p className="text-xs text-[#4B5E71] mt-0.5">
               {activeView === 'BUDGET_PROJECTIONS'
                 ? `Budget Projections — Next Fiscal Quarter (Q1 2027) · Scénario ${projScenario} · ${BRANCH_FACTORS[branchScope]?.label}`
                 : `${viewLabel} · ${BRANCH_FACTORS[branchScope]?.label}`}
@@ -477,10 +477,10 @@ export const FinancialDashboard: React.FC<FinancialDashboardProps> = ({
             <button
               type="button"
               onClick={() => setActiveView('OVERVIEW')}
-              className={`min-h-[38px] px-3.5 text-xs font-semibold rounded-[6px] border inline-flex items-center gap-1.5 ${
+              className={`min-h-[40px] px-3.5 text-xs font-semibold rounded-[6px] border inline-flex items-center gap-1.5 ${
                 activeView === 'OVERVIEW'
-                  ? 'bg-[#17446B] text-white border-[#17446B]'
-                  : 'bg-white text-[#172B3A] border-[#D6DFE7] hover:bg-[#F6F8FA]'
+                  ? 'bg-[#172B3E] text-white border-[#172B3E]'
+                  : 'bg-white text-[#172B3E] border-[#D9E0E7] hover:bg-[#F6F8FA]'
               }`}
             >
               <BarChart3 className="w-3.5 h-3.5" aria-hidden="true" />
@@ -489,10 +489,10 @@ export const FinancialDashboard: React.FC<FinancialDashboardProps> = ({
             <button
               type="button"
               onClick={() => setActiveView('BUDGET_PROJECTIONS')}
-              className={`min-h-[38px] px-3.5 text-xs font-semibold rounded-[6px] border inline-flex items-center gap-1.5 ${
+              className={`min-h-[40px] px-3.5 text-xs font-semibold rounded-[6px] border inline-flex items-center gap-1.5 ${
                 activeView === 'BUDGET_PROJECTIONS'
-                  ? 'bg-[#17446B] text-white border-[#17446B]'
-                  : 'bg-white text-[#172B3A] border-[#D6DFE7] hover:bg-[#F6F8FA]'
+                  ? 'bg-[#172B3E] text-white border-[#172B3E]'
+                  : 'bg-white text-[#172B3E] border-[#D9E0E7] hover:bg-[#F6F8FA]'
               }`}
             >
               <Flame className="w-3.5 h-3.5" aria-hidden="true" />
@@ -502,8 +502,8 @@ export const FinancialDashboard: React.FC<FinancialDashboardProps> = ({
         </div>
 
         {/* Action Export Row */}
-        <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#EDF2F6]">
-          <div className="text-xs text-[#465A69]">
+        <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#E6ECF2]">
+          <div className="text-xs text-[#4B5E71]">
             {activeView === 'BUDGET_PROJECTIONS'
               ? `Basé sur l'historique 2026 + ${budgetProjectionModel.postedJournalsCount} écritures validées (tendance organique Q3→Q4 : ${budgetProjectionModel.historicalOrganicGrowthPct >= 0 ? '+' : ''}${budgetProjectionModel.historicalOrganicGrowthPct}%)`
               : 'Données synchronisées en direct avec le Grand Livre et les états SYSCOHADA.'}
@@ -515,7 +515,7 @@ export const FinancialDashboard: React.FC<FinancialDashboardProps> = ({
                 <button
                   type="button"
                   onClick={() => void handlePrintDashboardPdf('BUDGET_Q1')}
-                  className="erp-btn-primary min-h-[36px] px-3 text-xs inline-flex items-center gap-1.5"
+                  className="erp-btn-primary min-h-[40px] px-3 text-xs inline-flex items-center gap-1.5"
                 >
                   <Printer className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>PDF Budget Q1 2027</span>
@@ -540,7 +540,7 @@ export const FinancialDashboard: React.FC<FinancialDashboardProps> = ({
                       ])
                     )
                   }
-                  className="erp-btn-secondary min-h-[36px] px-3 text-xs inline-flex items-center gap-1.5"
+                  className="erp-btn-secondary min-h-[40px] px-3 text-xs inline-flex items-center gap-1.5"
                 >
                   <FileDown className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>CSV Prévisions</span>
@@ -551,17 +551,17 @@ export const FinancialDashboard: React.FC<FinancialDashboardProps> = ({
                 <button
                   type="button"
                   onClick={() => void handlePrintDashboardPdf('BILAN')}
-                  className="erp-btn-secondary min-h-[36px] px-3 text-xs inline-flex items-center gap-1.5"
+                  className="erp-btn-secondary min-h-[40px] px-3 text-xs inline-flex items-center gap-1.5"
                 >
-                  <Printer className="w-3.5 h-3.5 text-[#17446B]" aria-hidden="true" />
+                  <Printer className="w-3.5 h-3.5 text-[#172B3E]" aria-hidden="true" />
                   <span>PDF Bilan</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => void handlePrintDashboardPdf('TFT')}
-                  className="erp-btn-secondary min-h-[36px] px-3 text-xs inline-flex items-center gap-1.5"
+                  className="erp-btn-secondary min-h-[40px] px-3 text-xs inline-flex items-center gap-1.5"
                 >
-                  <Printer className="w-3.5 h-3.5 text-[#176448]" aria-hidden="true" />
+                  <Printer className="w-3.5 h-3.5 text-[#0F766E]" aria-hidden="true" />
                   <span>PDF Cash Flow</span>
                 </button>
                 <button
@@ -569,9 +569,9 @@ export const FinancialDashboard: React.FC<FinancialDashboardProps> = ({
                   onClick={() =>
                     exportCompleteSyscohadaExcelPack(letterhead, statements, accounts, journals, auditChain, viewLabel)
                   }
-                  className="erp-btn-secondary min-h-[36px] px-3 text-xs inline-flex items-center gap-1.5"
+                  className="erp-btn-secondary min-h-[40px] px-3 text-xs inline-flex items-center gap-1.5"
                 >
-                  <FileSpreadsheet className="w-3.5 h-3.5 text-[#176448]" aria-hidden="true" />
+                  <FileSpreadsheet className="w-3.5 h-3.5 text-[#0F766E]" aria-hidden="true" />
                   <span>Excel</span>
                 </button>
                 <button
@@ -595,7 +595,7 @@ export const FinancialDashboard: React.FC<FinancialDashboardProps> = ({
                       ])
                     )
                   }
-                  className="erp-btn-secondary min-h-[36px] px-3 text-xs inline-flex items-center gap-1.5"
+                  className="erp-btn-secondary min-h-[40px] px-3 text-xs inline-flex items-center gap-1.5"
                 >
                   <FileDown className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>CSV</span>
@@ -603,7 +603,7 @@ export const FinancialDashboard: React.FC<FinancialDashboardProps> = ({
                 <button
                   type="button"
                   onClick={() => onOpenDocument(buildBilanPdfDocument(statements, viewLabel))}
-                  className="erp-btn-primary min-h-[36px] px-3 text-xs inline-flex items-center gap-1.5"
+                  className="erp-btn-primary min-h-[40px] px-3 text-xs inline-flex items-center gap-1.5"
                 >
                   <TrendingUp className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>Aperçu A4</span>
@@ -615,9 +615,9 @@ export const FinancialDashboard: React.FC<FinancialDashboardProps> = ({
 
         {/* Context Filters: Granularity (Overview) OR Scenario Parameters (Budget Projections) */}
         {activeView === 'OVERVIEW' ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-2 border-t border-[#EDF2F6] text-xs">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-2 border-t border-[#E6ECF2] text-xs">
             <div>
-              <label htmlFor="fin-granularity-select" className="block font-semibold text-[#465A69] mb-1">
+              <label htmlFor="fin-granularity-select" className="block font-semibold text-[#4B5E71] mb-1">
                 <Calendar className="w-3.5 h-3.5 inline mr-1" aria-hidden="true" />
                 Périodicité d&apos;Analyse (View)
               </label>
@@ -625,7 +625,7 @@ export const FinancialDashboard: React.FC<FinancialDashboardProps> = ({
                 id="fin-granularity-select"
                 value={granularity}
                 onChange={(e) => setGranularity(e.target.value as DashboardTimeGranularity)}
-                className="erp-input w-full min-h-[38px] text-xs font-semibold"
+                className="erp-input w-full min-h-[40px] text-xs font-semibold"
               >
                 <option value="monthly">Monthly — Vue Mensuelle (Jan–Déc 2026)</option>
                 <option value="quarterly">Quarterly — Vue Trimestrielle (T1–T4)</option>
@@ -634,14 +634,14 @@ export const FinancialDashboard: React.FC<FinancialDashboardProps> = ({
             </div>
 
             <div>
-              <label htmlFor="fin-branch-select" className="block font-semibold text-[#465A69] mb-1">
+              <label htmlFor="fin-branch-select" className="block font-semibold text-[#4B5E71] mb-1">
                 Périmètre Agence
               </label>
               <select
                 id="fin-branch-select"
                 value={branchScope}
                 onChange={(e) => setBranchScope(e.target.value)}
-                className="erp-input w-full min-h-[38px] text-xs"
+                className="erp-input w-full min-h-[40px] text-xs"
               >
                 {Object.entries(BRANCH_FACTORS).map(([key, item]) => (
                   <option key={key} value={key}>
@@ -654,14 +654,14 @@ export const FinancialDashboard: React.FC<FinancialDashboardProps> = ({
             {granularity === 'monthly' ? (
               <>
                 <div>
-                  <label htmlFor="fin-month-from" className="block font-semibold text-[#465A69] mb-1">
+                  <label htmlFor="fin-month-from" className="block font-semibold text-[#4B5E71] mb-1">
                     Mois Début
                   </label>
                   <select
                     id="fin-month-from"
                     value={monthFromIdx}
                     onChange={(e) => setMonthFromIdx(Number(e.target.value))}
-                    className="erp-input w-full min-h-[38px] text-xs"
+                    className="erp-input w-full min-h-[40px] text-xs"
                   >
                     {HISTORICAL_MONTHLY_FINANCE_2026.map((m, idx) => (
                       <option key={m.month} value={idx}>
@@ -671,14 +671,14 @@ export const FinancialDashboard: React.FC<FinancialDashboardProps> = ({
                   </select>
                 </div>
                 <div>
-                  <label htmlFor="fin-month-to" className="block font-semibold text-[#465A69] mb-1">
+                  <label htmlFor="fin-month-to" className="block font-semibold text-[#4B5E71] mb-1">
                     Mois Fin
                   </label>
                   <select
                     id="fin-month-to"
                     value={monthToIdx}
                     onChange={(e) => setMonthToIdx(Number(e.target.value))}
-                    className="erp-input w-full min-h-[38px] text-xs"
+                    className="erp-input w-full min-h-[40px] text-xs"
                   >
                     {HISTORICAL_MONTHLY_FINANCE_2026.map((m, idx) => (
                       <option key={m.month} value={idx}>
@@ -702,9 +702,9 @@ export const FinancialDashboard: React.FC<FinancialDashboardProps> = ({
             )}
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 pt-2 border-t border-[#EDF2F6] text-xs">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 pt-2 border-t border-[#E6ECF2] text-xs">
             <div>
-              <span className="block font-semibold text-[#465A69] mb-1">
+              <span className="block font-semibold text-[#4B5E71] mb-1">
                 <SlidersHorizontal className="w-3.5 h-3.5 inline mr-1" aria-hidden="true" />
                 Scénario Budgétaire Q1
               </span>
@@ -714,10 +714,10 @@ export const FinancialDashboard: React.FC<FinancialDashboardProps> = ({
                     key={mode}
                     type="button"
                     onClick={() => applyProjectionPreset(mode)}
-                    className={`flex-1 min-h-[36px] px-2 rounded-[5px] border text-[11px] font-semibold ${
+                    className={`flex-1 min-h-[40px] px-2 rounded-[5px] border text-[11px] font-semibold ${
                       projScenario === mode
-                        ? 'bg-[#17446B] text-white border-[#17446B]'
-                        : 'bg-white text-[#172B3A] border-[#D6DFE7] hover:bg-[#F6F8FA]'
+                        ? 'bg-[#172B3E] text-white border-[#172B3E]'
+                        : 'bg-white text-[#172B3E] border-[#D9E0E7] hover:bg-[#F6F8FA]'
                     }`}
                   >
                     {mode === 'CONSERVATIVE' ? 'Prudent' : mode === 'BASE' ? 'Base' : 'Croiss.'}
@@ -727,14 +727,14 @@ export const FinancialDashboard: React.FC<FinancialDashboardProps> = ({
             </div>
 
             <div>
-              <label htmlFor="proj-branch-select" className="block font-semibold text-[#465A69] mb-1">
+              <label htmlFor="proj-branch-select" className="block font-semibold text-[#4B5E71] mb-1">
                 Périmètre Agence
               </label>
               <select
                 id="proj-branch-select"
                 value={branchScope}
                 onChange={(e) => setBranchScope(e.target.value)}
-                className="erp-input w-full min-h-[36px] text-xs"
+                className="erp-input w-full min-h-[40px] text-xs"
               >
                 {Object.entries(BRANCH_FACTORS).map(([key, item]) => (
                   <option key={key} value={key}>
@@ -745,8 +745,8 @@ export const FinancialDashboard: React.FC<FinancialDashboardProps> = ({
             </div>
 
             <div>
-              <label htmlFor="proj-rev-growth" className="block font-semibold text-[#465A69] mb-1">
-                Croissance Revenus : <strong className="text-[#17446B]">{revGrowthOverridePct >= 0 ? '+' : ''}{revGrowthOverridePct}%</strong>
+              <label htmlFor="proj-rev-growth" className="block font-semibold text-[#4B5E71] mb-1">
+                Croissance Revenus : <strong className="text-[#172B3E]">{revGrowthOverridePct >= 0 ? '+' : ''}{revGrowthOverridePct}%</strong>
               </label>
               <input
                 id="proj-rev-growth"
@@ -755,12 +755,12 @@ export const FinancialDashboard: React.FC<FinancialDashboardProps> = ({
                 max={25}
                 value={revGrowthOverridePct}
                 onChange={(e) => setRevGrowthOverridePct(Number(e.target.value))}
-                className="w-full accent-[#17446B]"
+                className="w-full accent-[#172B3E]"
               />
             </div>
 
             <div>
-              <label htmlFor="proj-burn-infl" className="block font-semibold text-[#465A69] mb-1">
+              <label htmlFor="proj-burn-infl" className="block font-semibold text-[#4B5E71] mb-1">
                 Inflation Coûts / Burn : <strong className="text-[#C26D1F]">{burnInflationPct >= 0 ? '+' : ''}{burnInflationPct}%</strong>
               </label>
               <input
@@ -775,7 +775,7 @@ export const FinancialDashboard: React.FC<FinancialDashboardProps> = ({
             </div>
 
             <div>
-              <label htmlFor="proj-q1-capex" className="block font-semibold text-[#465A69] mb-1">
+              <label htmlFor="proj-q1-capex" className="block font-semibold text-[#4B5E71] mb-1">
                 CAPEX Prévu Q1 (XAF)
               </label>
               <input
@@ -785,7 +785,7 @@ export const FinancialDashboard: React.FC<FinancialDashboardProps> = ({
                 min={0}
                 value={plannedQuarterCapexXaf}
                 onChange={(e) => setPlannedQuarterCapexXaf(Math.max(0, Number(e.target.value || 0)))}
-                className="erp-input w-full min-h-[36px] text-xs text-right tabular-nums"
+                className="erp-input w-full min-h-[40px] text-xs text-right tabular-nums"
               />
             </div>
           </div>
@@ -828,10 +828,10 @@ export const FinancialDashboard: React.FC<FinancialDashboardProps> = ({
         <div className="erp-panel p-5 space-y-3">
           <div className="flex items-center justify-between gap-2">
             <div>
-              <h4 className="text-sm font-bold text-[#172B3A]">
+              <h4 className="text-sm font-bold text-[#172B3E]">
                 Évolution du Bilan — Balance Sheet Trends (XAF)
               </h4>
-              <p className="text-xs text-[#465A69]">
+              <p className="text-xs text-[#4B5E71]">
                 Actif Total, Capitaux Propres (Classe 1) et Passif / Dettes ({granularity.toUpperCase()})
               </p>
             </div>
@@ -842,13 +842,13 @@ export const FinancialDashboard: React.FC<FinancialDashboardProps> = ({
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart data={chartSeries} margin={{ top: 10, right: 12, left: 0, bottom: 0 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
-                <XAxis dataKey="periodLabel" tick={{ fontSize: 11, fill: '#465A69' }} />
-                <YAxis tickFormatter={formatCompact} tick={{ fontSize: 11, fill: '#465A69' }} width={58} />
+                <XAxis dataKey="periodLabel" tick={{ fontSize: 11, fill: '#4B5E71' }} />
+                <YAxis tickFormatter={formatCompact} tick={{ fontSize: 11, fill: '#4B5E71' }} width={58} />
                 <Tooltip
                   formatter={(value: unknown) => `${Math.round(Number(value || 0)).toLocaleString('fr-FR')} XAF`}
                   contentStyle={{
                     borderRadius: 6,
-                    border: '1px solid #D6DFE7',
+                    border: '1px solid #D9E0E7',
                     fontSize: 12,
                     backgroundColor: '#FFFFFF',
                   }}
@@ -858,8 +858,8 @@ export const FinancialDashboard: React.FC<FinancialDashboardProps> = ({
                   type="monotone"
                   dataKey="totalAssets"
                   name="Total Actif"
-                  stroke="#17446B"
-                  fill="#17446B"
+                  stroke="#172B3E"
+                  fill="#172B3E"
                   fillOpacity={0.14}
                   strokeWidth={2.5}
                 />
@@ -867,8 +867,8 @@ export const FinancialDashboard: React.FC<FinancialDashboardProps> = ({
                   type="monotone"
                   dataKey="equity"
                   name="Capitaux Propres"
-                  stroke="#176448"
-                  fill="#176448"
+                  stroke="#0F766E"
+                  fill="#0F766E"
                   fillOpacity={0.2}
                   strokeWidth={2}
                 />
@@ -890,10 +890,10 @@ export const FinancialDashboard: React.FC<FinancialDashboardProps> = ({
         <div className="erp-panel p-5 space-y-3">
           <div className="flex items-center justify-between gap-2">
             <div>
-              <h4 className="text-sm font-bold text-[#172B3A]">
+              <h4 className="text-sm font-bold text-[#172B3E]">
                 Diagramme des Flux de Trésorerie — Cash Flow (TFT OHADA)
               </h4>
-              <p className="text-xs text-[#465A69]">
+              <p className="text-xs text-[#4B5E71]">
                 Flux Opérationnels, Investissement, Financement &amp; Trésorerie Cumulée
               </p>
             </div>
@@ -904,27 +904,27 @@ export const FinancialDashboard: React.FC<FinancialDashboardProps> = ({
             <ResponsiveContainer width="100%" height="100%">
               <ComposedChart data={chartSeries} margin={{ top: 10, right: 12, left: 0, bottom: 0 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
-                <XAxis dataKey="periodLabel" tick={{ fontSize: 11, fill: '#465A69' }} />
-                <YAxis tickFormatter={formatCompact} tick={{ fontSize: 11, fill: '#465A69' }} width={58} />
+                <XAxis dataKey="periodLabel" tick={{ fontSize: 11, fill: '#4B5E71' }} />
+                <YAxis tickFormatter={formatCompact} tick={{ fontSize: 11, fill: '#4B5E71' }} width={58} />
                 <ReferenceLine y={0} stroke="#64748B" strokeDasharray="2 2" />
                 <Tooltip
                   formatter={(value: unknown) => `${Math.round(Number(value || 0)).toLocaleString('fr-FR')} XAF`}
                   contentStyle={{
                     borderRadius: 6,
-                    border: '1px solid #D6DFE7',
+                    border: '1px solid #D9E0E7',
                     fontSize: 12,
                     backgroundColor: '#FFFFFF',
                   }}
                 />
                 <Legend wrapperStyle={{ fontSize: 12 }} />
-                <Bar dataKey="operatingCashFlow" name="Flux Opérationnels" fill="#176448" radius={[3, 3, 0, 0]} />
+                <Bar dataKey="operatingCashFlow" name="Flux Opérationnels" fill="#0F766E" radius={[3, 3, 0, 0]} />
                 <Bar dataKey="investingCashFlow" name="Investissements" fill="#C26D1F" radius={[3, 3, 0, 0]} />
                 <Bar dataKey="financingCashFlow" name="Financement" fill="#A12222" radius={[3, 3, 0, 0]} />
                 <Line
                   type="monotone"
                   dataKey="closingCash"
                   name="Trésorerie Clôture"
-                  stroke="#17446B"
+                  stroke="#172B3E"
                   strokeWidth={2.5}
                   dot={{ r: 3.5 }}
                 />
@@ -938,10 +938,10 @@ export const FinancialDashboard: React.FC<FinancialDashboardProps> = ({
       <div className="grid grid-cols-1 xl:grid-cols-3 gap-5">
         <div className="erp-panel p-5 space-y-3 xl:col-span-2">
           <div>
-            <h4 className="text-sm font-bold text-[#172B3A]">
+            <h4 className="text-sm font-bold text-[#172B3E]">
               Synthèse Compte de Résultat (Profit &amp; Loss — CA, Charges &amp; Résultat Net)
             </h4>
-            <p className="text-xs text-[#465A69]">
+            <p className="text-xs text-[#4B5E71]">
               Comparaison Revenus vs Charges et trajectoire de rentabilité ({granularity.toUpperCase()})
             </p>
           </div>
@@ -949,34 +949,34 @@ export const FinancialDashboard: React.FC<FinancialDashboardProps> = ({
             <ResponsiveContainer width="100%" height="100%">
               <ComposedChart data={chartSeries} margin={{ top: 10, right: 12, left: 0, bottom: 0 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
-                <XAxis dataKey="periodLabel" tick={{ fontSize: 11, fill: '#465A69' }} />
-                <YAxis tickFormatter={formatCompact} tick={{ fontSize: 11, fill: '#465A69' }} width={58} />
+                <XAxis dataKey="periodLabel" tick={{ fontSize: 11, fill: '#4B5E71' }} />
+                <YAxis tickFormatter={formatCompact} tick={{ fontSize: 11, fill: '#4B5E71' }} width={58} />
                 <Tooltip
                   formatter={(value: unknown) => `${Math.round(Number(value || 0)).toLocaleString('fr-FR')} XAF`}
                   contentStyle={{
                     borderRadius: 6,
-                    border: '1px solid #D6DFE7',
+                    border: '1px solid #D9E0E7',
                     fontSize: 12,
                     backgroundColor: '#FFFFFF',
                   }}
                 />
                 <Legend wrapperStyle={{ fontSize: 12 }} />
-                <Bar dataKey="revenue" name="Chiffre d'Affaires" fill="#17446B" radius={[3, 3, 0, 0]} />
+                <Bar dataKey="revenue" name="Chiffre d'Affaires" fill="#172B3E" radius={[3, 3, 0, 0]} />
                 <Bar dataKey="expenses" name="Charges Totales" fill="#94A3B8" radius={[3, 3, 0, 0]} />
-                <Line type="monotone" dataKey="ebitda" name="EBE (EBITDA)" stroke="#245E9B" strokeWidth={2} />
-                <Line type="monotone" dataKey="netIncome" name="Résultat Net" stroke="#176448" strokeWidth={2.5} />
+                <Line type="monotone" dataKey="ebitda" name="EBE (EBITDA)" stroke="#0F766E" strokeWidth={2} />
+                <Line type="monotone" dataKey="netIncome" name="Résultat Net" stroke="#0F766E" strokeWidth={2.5} />
               </ComposedChart>
             </ResponsiveContainer>
           </div>
         </div>
 
         <div className="erp-panel p-5 space-y-4">
-          <h4 className="text-sm font-bold text-[#172B3A]">
+          <h4 className="text-sm font-bold text-[#172B3E]">
             Structure Passif &amp; Flux (Cercles)
           </h4>
           <div className="grid grid-cols-2 gap-2">
             <div className="h-[150px]">
-              <div className="text-[11px] font-semibold text-center text-[#465A69] mb-1">
+              <div className="text-[11px] font-semibold text-center text-[#4B5E71] mb-1">
                 Financement Bilan
               </div>
               <ResponsiveContainer width="100%" height="100%">
@@ -991,7 +991,7 @@ export const FinancialDashboard: React.FC<FinancialDashboardProps> = ({
               </ResponsiveContainer>
             </div>
             <div className="h-[150px]">
-              <div className="text-[11px] font-semibold text-center text-[#465A69] mb-1">
+              <div className="text-[11px] font-semibold text-center text-[#4B5E71] mb-1">
                 Flux Trésorerie
               </div>
               <ResponsiveContainer width="100%" height="100%">
@@ -1007,14 +1007,14 @@ export const FinancialDashboard: React.FC<FinancialDashboardProps> = ({
             </div>
           </div>
 
-          <div className="space-y-1.5 pt-2 border-t border-[#EDF2F6] text-xs">
+          <div className="space-y-1.5 pt-2 border-t border-[#E6ECF2] text-xs">
             {balanceMix.map((b) => (
               <div key={b.name} className="flex items-center justify-between">
-                <span className="inline-flex items-center gap-1.5 text-[#465A69]">
+                <span className="inline-flex items-center gap-1.5 text-[#4B5E71]">
                   <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: b.color }} />
                   {b.name}
                 </span>
-                <span className="font-mono font-bold text-[#172B3A]">{formatCompact(b.value)} XAF</span>
+                <span className="font-mono font-bold text-[#172B3E]">{formatCompact(b.value)} XAF</span>
               </div>
             ))}
           </div>
@@ -1062,10 +1062,10 @@ export const FinancialDashboard: React.FC<FinancialDashboardProps> = ({
             <div className="erp-panel p-5 space-y-3">
               <div className="flex items-center justify-between gap-2">
                 <div>
-                  <h4 className="text-sm font-bold text-[#172B3A]">
+                  <h4 className="text-sm font-bold text-[#172B3E]">
                     Prévisions de Revenus vs Burn Rate Mensuel (Q4 2026 → Q1 2027)
                   </h4>
-                  <p className="text-xs text-[#465A69]">
+                  <p className="text-xs text-[#4B5E71]">
                     Transition Réalisé Q4 vers Prévisions Prochain Trimestre Fiscal avec flux net
                   </p>
                 </div>
@@ -1076,32 +1076,32 @@ export const FinancialDashboard: React.FC<FinancialDashboardProps> = ({
                 <ResponsiveContainer width="100%" height="100%">
                   <ComposedChart data={budgetProjectionModel.combinedSeries} margin={{ top: 10, right: 12, left: 0, bottom: 0 }}>
                     <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
-                    <XAxis dataKey="month" tick={{ fontSize: 11, fill: '#465A69' }} />
-                    <YAxis tickFormatter={formatCompact} tick={{ fontSize: 11, fill: '#465A69' }} width={58} />
+                    <XAxis dataKey="month" tick={{ fontSize: 11, fill: '#4B5E71' }} />
+                    <YAxis tickFormatter={formatCompact} tick={{ fontSize: 11, fill: '#4B5E71' }} width={58} />
                     <ReferenceLine
                       x="Déc 26"
-                      stroke="#17446B"
+                      stroke="#172B3E"
                       strokeDasharray="4 4"
-                      label={{ value: 'Prévisions Q1 →', position: 'insideTopRight', fill: '#17446B', fontSize: 10 }}
+                      label={{ value: 'Prévisions Q1 →', position: 'insideTopRight', fill: '#172B3E', fontSize: 10 }}
                     />
                     <ReferenceLine y={0} stroke="#64748B" strokeDasharray="2 2" />
                     <Tooltip
                       formatter={(value: unknown) => `${Math.round(Number(value || 0)).toLocaleString('fr-FR')} XAF`}
                       contentStyle={{
                         borderRadius: 6,
-                        border: '1px solid #D6DFE7',
+                        border: '1px solid #D9E0E7',
                         fontSize: 12,
                         backgroundColor: '#FFFFFF',
                       }}
                     />
                     <Legend wrapperStyle={{ fontSize: 12 }} />
-                    <Bar dataKey="revenueForecast" name="Revenus (Réel / Prévu)" fill="#17446B" radius={[3, 3, 0, 0]} />
+                    <Bar dataKey="revenueForecast" name="Revenus (Réel / Prévu)" fill="#172B3E" radius={[3, 3, 0, 0]} />
                     <Bar dataKey="monthlyBurnRate" name="Burn Rate Mensuel" fill="#C26D1F" radius={[3, 3, 0, 0]} />
                     <Line
                       type="monotone"
                       dataKey="netCashFlow"
                       name="Flux Net Mensuel"
-                      stroke="#176448"
+                      stroke="#0F766E"
                       strokeWidth={2.5}
                       dot={{ r: 4 }}
                     />
@@ -1114,10 +1114,10 @@ export const FinancialDashboard: React.FC<FinancialDashboardProps> = ({
             <div className="erp-panel p-5 space-y-3">
               <div className="flex items-center justify-between gap-2">
                 <div>
-                  <h4 className="text-sm font-bold text-[#172B3A]">
+                  <h4 className="text-sm font-bold text-[#172B3E]">
                     Décomposition du Burn Rate Mensuel &amp; Trajectoire Trésorerie
                   </h4>
-                  <p className="text-xs text-[#465A69]">
+                  <p className="text-xs text-[#4B5E71]">
                     Carburant, Masse Salariale, Maintenance Flotte &amp; Autres OPEX / CAPEX
                   </p>
                 </div>
@@ -1128,22 +1128,22 @@ export const FinancialDashboard: React.FC<FinancialDashboardProps> = ({
                 <ResponsiveContainer width="100%" height="100%">
                   <AreaChart data={budgetProjectionModel.combinedSeries} margin={{ top: 10, right: 12, left: 0, bottom: 0 }}>
                     <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
-                    <XAxis dataKey="month" tick={{ fontSize: 11, fill: '#465A69' }} />
-                    <YAxis tickFormatter={formatCompact} tick={{ fontSize: 11, fill: '#465A69' }} width={58} />
-                    <ReferenceLine x="Déc 26" stroke="#17446B" strokeDasharray="4 4" />
+                    <XAxis dataKey="month" tick={{ fontSize: 11, fill: '#4B5E71' }} />
+                    <YAxis tickFormatter={formatCompact} tick={{ fontSize: 11, fill: '#4B5E71' }} width={58} />
+                    <ReferenceLine x="Déc 26" stroke="#172B3E" strokeDasharray="4 4" />
                     <Tooltip
                       formatter={(value: unknown) => `${Math.round(Number(value || 0)).toLocaleString('fr-FR')} XAF`}
                       contentStyle={{
                         borderRadius: 6,
-                        border: '1px solid #D6DFE7',
+                        border: '1px solid #D9E0E7',
                         fontSize: 12,
                         backgroundColor: '#FFFFFF',
                       }}
                     />
                     <Legend wrapperStyle={{ fontSize: 12 }} />
                     <Area type="monotone" dataKey="fuelBurn" stackId="burn" name="Carburant" stroke="#C26D1F" fill="#C26D1F" fillOpacity={0.65} />
-                    <Area type="monotone" dataKey="payrollBurn" stackId="burn" name="Personnel" stroke="#17446B" fill="#17446B" fillOpacity={0.65} />
-                    <Area type="monotone" dataKey="maintenanceBurn" stackId="burn" name="Maintenance" stroke="#245E9B" fill="#245E9B" fillOpacity={0.55} />
+                    <Area type="monotone" dataKey="payrollBurn" stackId="burn" name="Personnel" stroke="#172B3E" fill="#172B3E" fillOpacity={0.65} />
+                    <Area type="monotone" dataKey="maintenanceBurn" stackId="burn" name="Maintenance" stroke="#0F766E" fill="#0F766E" fillOpacity={0.55} />
                     <Area type="monotone" dataKey="otherAndCapexBurn" stackId="burn" name="OPEX / Fin. / CAPEX" stroke="#A12222" fill="#A12222" fillOpacity={0.45} />
                   </AreaChart>
                 </ResponsiveContainer>
@@ -1152,13 +1152,13 @@ export const FinancialDashboard: React.FC<FinancialDashboardProps> = ({
           </div>
 
           {/* Detailed Next Fiscal Quarter Budget & Burn Table */}
-          <div className="overflow-x-auto border border-[#D6DFE7] rounded-[8px] bg-white">
-            <div className="bg-[#EDF2F6] px-4 py-2.5 text-xs font-bold uppercase tracking-wide text-[#465A69] flex flex-wrap items-center justify-between gap-2">
+          <div className="overflow-x-auto border border-[#D9E0E7] rounded-[8px] bg-white">
+            <div className="bg-[#E6ECF2] px-4 py-2.5 text-xs font-bold uppercase tracking-wide text-[#4B5E71] flex flex-wrap items-center justify-between gap-2">
               <span>Tableau Prévisionnel — Prochain Trimestre Fiscal (T1 2027)</span>
               <span>Fourchette de Confiance Revenus : ±9% · Devise : XAF</span>
             </div>
             <table className="w-full text-left text-xs sm:text-sm">
-              <thead className="bg-[#F6F8FA] text-[#465A69]">
+              <thead className="bg-[#F6F8FA] text-[#4B5E71]">
                 <tr>
                   <th className="p-3 font-semibold">Mois Prévisionnel</th>
                   <th className="p-3 font-semibold text-right">Revenu Prévu (Base)</th>
@@ -1169,14 +1169,14 @@ export const FinancialDashboard: React.FC<FinancialDashboardProps> = ({
                   <th className="p-3 font-semibold text-right">Trésorerie Fin Mois</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#EDF2F6]">
+              <tbody className="divide-y divide-[#E6ECF2]">
                 {budgetProjectionModel.nextQuarterForecast.map((row) => (
                   <tr key={row.month} className="hover:bg-[#F6F8FA]">
-                    <td className="p-3 font-bold text-[#17446B]">{row.month}</td>
-                    <td className="p-3 text-right tabular-nums font-bold text-[#172B3A]">
+                    <td className="p-3 font-bold text-[#172B3E]">{row.month}</td>
+                    <td className="p-3 text-right tabular-nums font-bold text-[#172B3E]">
                       {formatXaf(row.revenueForecast, locale)}
                     </td>
-                    <td className="p-3 text-right tabular-nums text-xs text-[#465A69]">
+                    <td className="p-3 text-right tabular-nums text-xs text-[#4B5E71]">
                       {formatCompact(row.revenueDownside)} – {formatCompact(row.revenueUpside)}
                     </td>
                     <td className="p-3 text-right tabular-nums font-semibold text-[#C26D1F]">
@@ -1187,19 +1187,19 @@ export const FinancialDashboard: React.FC<FinancialDashboardProps> = ({
                     </td>
                     <td
                       className={`p-3 text-right tabular-nums font-bold ${
-                        row.netCashFlow >= 0 ? 'text-[#176448]' : 'text-[#A12222]'
+                        row.netCashFlow >= 0 ? 'text-[#0F766E]' : 'text-[#A12222]'
                       }`}
                     >
                       {row.netCashFlow >= 0 ? '+' : ''}
                       {formatXaf(row.netCashFlow, locale)}
                     </td>
-                    <td className="p-3 text-right tabular-nums font-bold text-[#17446B]">
+                    <td className="p-3 text-right tabular-nums font-bold text-[#172B3E]">
                       {formatXaf(row.projectedCash, locale)}
                     </td>
                   </tr>
                 ))}
               </tbody>
-              <tfoot className="bg-[#EAF2FA] font-bold text-xs sm:text-sm text-[#17446B]">
+              <tfoot className="bg-[#EAF2FA] font-bold text-xs sm:text-sm text-[#172B3E]">
                 <tr>
                   <td className="p-3">TOTAL Q1 2027</td>
                   <td className="p-3 text-right tabular-nums">
@@ -1219,7 +1219,7 @@ export const FinancialDashboard: React.FC<FinancialDashboardProps> = ({
                   </td>
                   <td
                     className={`p-3 text-right tabular-nums ${
-                      budgetProjectionModel.totalQ1NetCash >= 0 ? 'text-[#176448]' : 'text-[#A12222]'
+                      budgetProjectionModel.totalQ1NetCash >= 0 ? 'text-[#0F766E]' : 'text-[#A12222]'
                     }`}
                   >
                     {budgetProjectionModel.totalQ1NetCash >= 0 ? '+' : ''}

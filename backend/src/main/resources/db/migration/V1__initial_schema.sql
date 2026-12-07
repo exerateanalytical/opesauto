@@ -7,7 +7,7 @@ CREATE EXTENSION IF NOT EXISTS "btree_gist";
 CREATE EXTENSION IF NOT EXISTS "pgcrypto";
 
 CREATE SCHEMA IF NOT EXISTS identity;
-CREATE SCHEMA IF NOT EXISTS authorization;
+CREATE SCHEMA IF NOT EXISTS "authorization";
 CREATE SCHEMA IF NOT EXISTS workspace;
 CREATE SCHEMA IF NOT EXISTS audit;
 CREATE SCHEMA IF NOT EXISTS outbox;
@@ -31,7 +31,7 @@ CREATE TABLE identity.principal (
 );
 
 -- Explicit Deny-by-Default Permission Catalog (176 page reads + 793 action grants; no wildcards)
-CREATE TABLE authorization.permission (
+CREATE TABLE "authorization".permission (
   code TEXT PRIMARY KEY,
   module_id VARCHAR(16) NOT NULL,
   page_id VARCHAR(32) NOT NULL,
@@ -45,7 +45,7 @@ CREATE TABLE authorization.permission (
   CHECK (code NOT LIKE '%*%')
 );
 
-CREATE TABLE authorization.role_definition (
+CREATE TABLE "authorization".role_definition (
   role_code VARCHAR(64) PRIMARY KEY,
   title TEXT NOT NULL,
   entry_route TEXT NOT NULL,
@@ -54,10 +54,10 @@ CREATE TABLE authorization.role_definition (
   is_staff BOOLEAN NOT NULL DEFAULT TRUE
 );
 
-CREATE TABLE authorization.role_permission (
+CREATE TABLE "authorization".role_permission (
   id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
-  role_code VARCHAR(64) NOT NULL REFERENCES authorization.role_definition(role_code),
-  permission_code TEXT NOT NULL REFERENCES authorization.permission(code),
+  role_code VARCHAR(64) NOT NULL REFERENCES "authorization".role_definition(role_code),
+  permission_code TEXT NOT NULL REFERENCES "authorization".permission(code),
   grant_status TEXT NOT NULL CHECK (grant_status IN ('CONDITIONAL_ALLOW','WITHHELD')),
   context_rule TEXT NOT NULL,
   withheld_reason TEXT,
@@ -67,10 +67,10 @@ CREATE TABLE authorization.role_permission (
   UNIQUE (role_code, permission_code, policy_version)
 );
 
-CREATE TABLE authorization.role_assignment (
+CREATE TABLE "authorization".role_assignment (
   id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
   principal_id UUID NOT NULL REFERENCES identity.principal(id),
-  role_code VARCHAR(64) NOT NULL REFERENCES authorization.role_definition(role_code),
+  role_code VARCHAR(64) NOT NULL REFERENCES "authorization".role_definition(role_code),
   scope_type TEXT NOT NULL,
   scope_id TEXT NOT NULL,
   permissions_version INTEGER NOT NULL DEFAULT 1,
@@ -89,11 +89,11 @@ CREATE TABLE authorization.role_assignment (
 );
 
 -- Separation of Duties Immutable Approval Registry
-CREATE TABLE authorization.approval (
+CREATE TABLE "authorization".approval (
   id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
   owner_service TEXT NOT NULL,
   subject_ref TEXT NOT NULL,
-  action_code TEXT NOT NULL REFERENCES authorization.permission(code),
+  action_code TEXT NOT NULL REFERENCES "authorization".permission(code),
   payload_digest TEXT NOT NULL,
   source_version BIGINT NOT NULL,
   amount_minor BIGINT,
@@ -122,7 +122,7 @@ CREATE TABLE workspace.task (
   task_type TEXT NOT NULL,
   subject_ref TEXT NOT NULL,
   title TEXT NOT NULL,
-  assigned_role VARCHAR(64) NOT NULL REFERENCES authorization.role_definition(role_code),
+  assigned_role VARCHAR(64) NOT NULL REFERENCES "authorization".role_definition(role_code),
   scope_type TEXT NOT NULL,
   scope_id TEXT NOT NULL,
   claimed_by UUID REFERENCES identity.principal(id),

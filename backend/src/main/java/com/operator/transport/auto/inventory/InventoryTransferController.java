@@ -7,11 +7,12 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
 /**
- * Typed REST Controller for OPES AUTO Stock Transfers, Dispatch, Receipt & Discrepancy Resolution (M05–M08).
+ * Typed REST Controller for OPES AUTO Stock Balances, Transfers, Dispatch, Receipt, Discrepancy & Stocktake (M05–M08).
  */
 @RestController
 @RequestMapping("/api/v1/auto/inventory")
@@ -23,6 +24,64 @@ public class InventoryTransferController {
     public InventoryTransferController(ActorContextResolver actorResolver, InventoryTransferService service) {
         this.actorResolver = actorResolver;
         this.service = service;
+    }
+
+    @GetMapping("/balances")
+    public List<Map<String, Object>> listBalances(
+            @AuthenticationPrincipal Jwt jwt,
+            @RequestParam(required = false) String locationCode,
+            @RequestParam(required = false) String search
+    ) {
+        ActorContext actor = actorResolver.resolve(jwt, null, null);
+        return service.listBalances(actor, locationCode, search);
+    }
+
+    @GetMapping("/transfers")
+    public List<Map<String, Object>> listTransfers(@AuthenticationPrincipal Jwt jwt) {
+        ActorContext actor = actorResolver.resolve(jwt, null, null);
+        return service.listTransfers(actor);
+    }
+
+    @GetMapping("/discrepancies")
+    public List<Map<String, Object>> listDiscrepancies(@AuthenticationPrincipal Jwt jwt) {
+        ActorContext actor = actorResolver.resolve(jwt, null, null);
+        return service.listDiscrepancies(actor);
+    }
+
+    @GetMapping("/movements")
+    public List<Map<String, Object>> listMovements(@AuthenticationPrincipal Jwt jwt) {
+        ActorContext actor = actorResolver.resolve(jwt, null, null);
+        return service.listMovements(actor);
+    }
+
+    @GetMapping("/stocktakes")
+    public List<Map<String, Object>> listStocktakes(@AuthenticationPrincipal Jwt jwt) {
+        ActorContext actor = actorResolver.resolve(jwt, null, null);
+        return service.listStocktakes(actor);
+    }
+
+    @PostMapping("/stocktakes")
+    @ResponseStatus(HttpStatus.CREATED)
+    public Map<String, Object> submitBlindStocktake(
+            @AuthenticationPrincipal Jwt jwt,
+            @RequestBody Map<String, Object> body
+    ) {
+        ActorContext actor = actorResolver.resolve(jwt, null, null);
+        return service.submitBlindStocktake(
+            actor,
+            UUID.fromString(String.valueOf(body.get("locationId"))),
+            UUID.fromString(String.valueOf(body.get("partId"))),
+            Long.parseLong(String.valueOf(body.get("physicalQty")))
+        );
+    }
+
+    @PostMapping("/stocktakes/{countId}/approve")
+    public Map<String, Object> approveStocktake(
+            @AuthenticationPrincipal Jwt jwt,
+            @PathVariable UUID countId
+    ) {
+        ActorContext actor = actorResolver.resolve(jwt, null, null);
+        return service.approveStocktake(actor, countId);
     }
 
     @PostMapping("/transfers")

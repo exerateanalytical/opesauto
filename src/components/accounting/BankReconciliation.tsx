@@ -266,8 +266,8 @@ export const BankReconciliation: React.FC<BankReconciliationProps> = ({
   const [newFxForeignAmt, setNewFxForeignAmt] = useState('2500');
   const [newFxBookingRate, setNewFxBookingRate] = useState('655.957');
 
-  const canModify = ['HQ_EXEC', 'FINANCE_MANAGER', 'SYSTEM_ADMIN', 'ACCOUNTANT'].includes(roleCode);
-  const canApprove = ['HQ_EXEC', 'FINANCE_MANAGER', 'SYSTEM_ADMIN'].includes(roleCode);
+  const canModify = ['OWNER', 'ADMINISTRATOR', 'FINANCE', 'ACCOUNTANT', 'TREASURY_OFFICER', 'BRANCH_MANAGER', 'HQ_EXEC', 'FINANCE_MANAGER', 'SYSTEM_ADMIN'].includes(roleCode);
+  const canApprove = ['OWNER', 'ADMINISTRATOR', 'FINANCE', 'TREASURY_OFFICER', 'HQ_EXEC', 'FINANCE_MANAGER', 'SYSTEM_ADMIN'].includes(roleCode);
 
   useEffect(() => {
     const unsubscribe = CurrencyService.subscribe((next) => setFxSnapshot(next));
@@ -839,8 +839,8 @@ export const BankReconciliation: React.FC<BankReconciliationProps> = ({
         id: `BST-SMP-1-${ts}`,
         bankAccountCode: selectedBankCode,
         date: '2026-12-04',
-        reference: 'SWIFT-EUR-YUTONG',
-        description: 'Virement SWIFT sortant Yutong Parts Europe (1 250 EUR)',
+        reference: 'SWIFT-EUR-BOSCH',
+        description: 'Virement SWIFT sortant Bosch Automotive Aftermarket Europe (1 250 EUR)',
         currency: 'EUR',
         foreignAmount: -1250,
         exchangeRateToXaf: eurRate,
@@ -851,8 +851,8 @@ export const BankReconciliation: React.FC<BankReconciliationProps> = ({
         id: `BST-SMP-2-${ts}`,
         bankAccountCode: selectedBankCode,
         date: '2026-12-04',
-        reference: 'SWIFT-GBP-UK-DIASP',
-        description: 'Crédit SWIFT Diaspora Travel UK Ltd (950 GBP)',
+        reference: 'SWIFT-GBP-DAF-PARTS',
+        description: 'Règlement Import Pièces Poids Lourds UK (950 GBP)',
         currency: 'GBP',
         foreignAmount: 950,
         exchangeRateToXaf: gbpRate,
@@ -1132,26 +1132,26 @@ export const BankReconciliation: React.FC<BankReconciliationProps> = ({
 
       {/* Top Header & Workspace Switcher */}
       <div className="erp-panel p-5 space-y-4">
-        <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#EDF2F6] pb-3.5">
+        <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#E6ECF2] pb-3.5">
           <div>
             <div className="flex items-center gap-2">
-              <Landmark className="w-5 h-5 text-[#17446B]" aria-hidden="true" />
-              <h3 className="text-base font-bold text-[#172B3A]">
+              <Landmark className="w-5 h-5 text-[#172B3E]" aria-hidden="true" />
+              <h3 className="text-base font-bold text-[#172B3E]">
                 Rapprochement Bancaire (Classe 5) &amp; Multi-Devises FX (676 / 776)
               </h3>
             </div>
-            <p className="text-xs text-[#465A69] mt-1">
+            <p className="text-xs text-[#4B5E71] mt-1">
               Importez vos relevés bancaires (.csv / .xlsx), appariez-les aux écritures du Grand Livre, détectez automatiquement les écarts et gérez les gains/pertes de change en temps réel.
             </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <div className="flex items-center gap-1 bg-[#EDF2F6] p-1 rounded-[6px] border border-[#D6DFE7]">
+            <div className="flex items-center gap-1 bg-[#E6ECF2] p-1 rounded-[6px] border border-[#D9E0E7]">
               <button
                 type="button"
                 onClick={() => setActiveView('RECON')}
-                className={`min-h-[34px] px-3 text-xs font-semibold rounded-[5px] inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 ${
-                  activeView === 'RECON' ? 'bg-[#17446B] text-white' : 'text-[#172B3A] hover:bg-white'
+                className={`min-h-[40px] px-3 text-xs font-semibold rounded-[5px] inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 ${
+                  activeView === 'RECON' ? 'bg-[#172B3E] text-white' : 'text-[#172B3E] hover:bg-white'
                 }`}
               >
                 <ArrowLeftRight className="w-3.5 h-3.5" aria-hidden="true" />
@@ -1160,8 +1160,8 @@ export const BankReconciliation: React.FC<BankReconciliationProps> = ({
               <button
                 type="button"
                 onClick={() => setActiveView('FX_DESK')}
-                className={`min-h-[34px] px-3 text-xs font-semibold rounded-[5px] inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 ${
-                  activeView === 'FX_DESK' ? 'bg-[#17446B] text-white' : 'text-[#172B3A] hover:bg-white'
+                className={`min-h-[40px] px-3 text-xs font-semibold rounded-[5px] inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 ${
+                  activeView === 'FX_DESK' ? 'bg-[#172B3E] text-white' : 'text-[#172B3E] hover:bg-white'
                 }`}
               >
                 <Globe className="w-3.5 h-3.5" aria-hidden="true" />
@@ -1174,7 +1174,7 @@ export const BankReconciliation: React.FC<BankReconciliationProps> = ({
         {activeView === 'RECON' && (
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-2.5 flex-1 min-w-[260px]">
-              <label htmlFor="recon-bank-acct" className="text-xs font-semibold text-[#465A69] whitespace-nowrap">
+              <label htmlFor="recon-bank-acct" className="text-xs font-semibold text-[#4B5E71] whitespace-nowrap">
                 Compte Bancaire / Trésorerie :
               </label>
               <select
@@ -1185,7 +1185,7 @@ export const BankReconciliation: React.FC<BankReconciliationProps> = ({
                   setSelectedBankLineId(null);
                   setSelectedGlLineId(null);
                 }}
-                className="erp-input min-h-[38px] text-xs flex-1 max-w-[440px]"
+                className="erp-input min-h-[40px] text-xs flex-1 max-w-[440px]"
               >
                 {BANK_ACCOUNT_OPTIONS.map((opt) => (
                   <option key={opt.code} value={opt.code}>
@@ -1207,23 +1207,23 @@ export const BankReconciliation: React.FC<BankReconciliationProps> = ({
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
-                className="erp-btn-secondary min-h-[38px] px-3 text-xs inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
+                className="erp-btn-secondary min-h-[40px] px-3 text-xs inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
               >
-                <Upload className="w-3.5 h-3.5 text-[#17446B]" aria-hidden="true" />
+                <Upload className="w-3.5 h-3.5 text-[#172B3E]" aria-hidden="true" />
                 <span>Importer (CSV / XLSX / OFX / MT940 / CAMT)</span>
               </button>
               <button
                 type="button"
                 onClick={handleLoadSampleBatch}
-                className="erp-btn-secondary min-h-[38px] px-3 text-xs inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
+                className="erp-btn-secondary min-h-[40px] px-3 text-xs inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
               >
-                <Plus className="w-3.5 h-3.5 text-[#176448]" aria-hidden="true" />
+                <Plus className="w-3.5 h-3.5 text-[#0F766E]" aria-hidden="true" />
                 <span>Lot Relevé SWIFT Démo</span>
               </button>
               <button
                 type="button"
                 onClick={() => setShowAddStmtForm((v) => !v)}
-                className="erp-btn-secondary min-h-[38px] px-3 text-xs inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
+                className="erp-btn-secondary min-h-[40px] px-3 text-xs inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
               >
                 <Plus className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>Ligne Manuelle</span>
@@ -1231,7 +1231,7 @@ export const BankReconciliation: React.FC<BankReconciliationProps> = ({
               <button
                 type="button"
                 onClick={handleRunAutoMatch}
-                className="erp-btn-primary min-h-[38px] px-3.5 text-xs inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
+                className="erp-btn-primary min-h-[40px] px-3.5 text-xs inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
               >
                 <Wand2 className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>Auto-Match &amp; Détecter Écarts</span>
@@ -1248,57 +1248,57 @@ export const BankReconciliation: React.FC<BankReconciliationProps> = ({
         <>
           {/* Optional Manual Statement Line Drawer */}
           {showAddStmtForm && (
-            <form onSubmit={handleAddManualStatementLine} className="erp-panel p-4 space-y-3 bg-[#F8FBFE] border-[#17446B]/40">
+            <form onSubmit={handleAddManualStatementLine} className="erp-panel p-4 space-y-3 bg-[#F8FBFE] border-[#172B3E]/40">
               <div className="flex items-center justify-between">
-                <h4 className="text-xs font-bold text-[#17446B]">
+                <h4 className="text-xs font-bold text-[#172B3E]">
                   Ajouter une Ligne de Relevé Bancaire (XAF ou Devise Étrangère)
                 </h4>
                 <button
                   type="button"
                   onClick={() => setShowAddStmtForm(false)}
-                  className="text-xs text-[#465A69] underline"
+                  className="text-xs text-[#4B5E71] underline"
                 >
                   Fermer
                 </button>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2.5 text-xs">
                 <div>
-                  <label htmlFor="stmt-date" className="block font-semibold text-[#465A69] mb-1">Date</label>
+                  <label htmlFor="stmt-date" className="block font-semibold text-[#4B5E71] mb-1">Date</label>
                   <input
                     id="stmt-date"
                     type="date"
                     value={stmtDate}
                     onChange={(e) => setStmtDate(e.target.value)}
-                    className="erp-input w-full min-h-[36px] text-xs tabular-nums"
+                    className="erp-input w-full min-h-[40px] text-xs tabular-nums"
                   />
                 </div>
                 <div>
-                  <label htmlFor="stmt-ref" className="block font-semibold text-[#465A69] mb-1">Référence Banque</label>
+                  <label htmlFor="stmt-ref" className="block font-semibold text-[#4B5E71] mb-1">Référence Banque</label>
                   <input
                     id="stmt-ref"
                     type="text"
                     value={stmtRef}
                     onChange={(e) => setStmtRef(e.target.value)}
-                    className="erp-input w-full min-h-[36px] text-xs"
+                    className="erp-input w-full min-h-[40px] text-xs"
                   />
                 </div>
                 <div className="lg:col-span-2">
-                  <label htmlFor="stmt-desc" className="block font-semibold text-[#465A69] mb-1">Libellé Relevé</label>
+                  <label htmlFor="stmt-desc" className="block font-semibold text-[#4B5E71] mb-1">Libellé Relevé</label>
                   <input
                     id="stmt-desc"
                     type="text"
                     value={stmtDesc}
                     onChange={(e) => setStmtDesc(e.target.value)}
-                    className="erp-input w-full min-h-[36px] text-xs"
+                    className="erp-input w-full min-h-[40px] text-xs"
                   />
                 </div>
                 <div>
-                  <label htmlFor="stmt-curr" className="block font-semibold text-[#465A69] mb-1">Devise</label>
+                  <label htmlFor="stmt-curr" className="block font-semibold text-[#4B5E71] mb-1">Devise</label>
                   <select
                     id="stmt-curr"
                     value={stmtCurrency}
                     onChange={(e) => setStmtCurrency(e.target.value as SupportedCurrencyCode)}
-                    className="erp-input w-full min-h-[36px] text-xs"
+                    className="erp-input w-full min-h-[40px] text-xs"
                   >
                     {(Object.keys(fxSnapshot.quotes) as SupportedCurrencyCode[]).map((c) => (
                       <option key={c} value={c}>
@@ -1308,28 +1308,28 @@ export const BankReconciliation: React.FC<BankReconciliationProps> = ({
                   </select>
                 </div>
                 <div>
-                  <label htmlFor="stmt-amt" className="block font-semibold text-[#465A69] mb-1">Montant (+ / −)</label>
+                  <label htmlFor="stmt-amt" className="block font-semibold text-[#4B5E71] mb-1">Montant (+ / −)</label>
                   <input
                     id="stmt-amt"
                     type="number"
                     step="any"
                     value={stmtForeignAmt}
                     onChange={(e) => setStmtForeignAmt(e.target.value)}
-                    className="erp-input w-full min-h-[36px] text-xs tabular-nums"
+                    className="erp-input w-full min-h-[40px] text-xs tabular-nums"
                   />
                 </div>
               </div>
               <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                <span className="text-[#465A69] tabular-nums">
+                <span className="text-[#4B5E71] tabular-nums">
                   Contre-valeur XAF estimée :{' '}
-                  <strong className="text-[#17446B]">
+                  <strong className="text-[#172B3E]">
                     {formatXaf(
                       CurrencyService.convertToBaseXaf(Number(stmtForeignAmt) || 0, stmtCurrency),
                       locale
                     )}
                   </strong>
                 </span>
-                <button type="submit" className="erp-btn-primary min-h-[36px] px-4 text-xs">
+                <button type="submit" className="erp-btn-primary min-h-[40px] px-4 text-xs">
                   Ajouter au Relevé
                 </button>
               </div>
@@ -1385,10 +1385,10 @@ export const BankReconciliation: React.FC<BankReconciliationProps> = ({
                   key={id}
                   type="button"
                   onClick={() => setDiscrepancyFilter(id)}
-                  className={`min-h-[34px] px-3 text-xs font-semibold rounded-[5px] border whitespace-nowrap ${
+                  className={`min-h-[40px] px-3 text-xs font-semibold rounded-[5px] border whitespace-nowrap ${
                     discrepancyFilter === id
-                      ? 'bg-[#17446B] text-white border-[#17446B]'
-                      : 'bg-white text-[#172B3A] border-[#D6DFE7] hover:bg-[#F6F8FA]'
+                      ? 'bg-[#172B3E] text-white border-[#172B3E]'
+                      : 'bg-white text-[#172B3E] border-[#D9E0E7] hover:bg-[#F6F8FA]'
                   }`}
                 >
                   {label}
@@ -1401,7 +1401,7 @@ export const BankReconciliation: React.FC<BankReconciliationProps> = ({
                 <button
                   type="button"
                   onClick={handleManualPair}
-                  className="erp-btn-primary min-h-[36px] px-3.5 text-xs inline-flex items-center gap-1.5 whitespace-nowrap"
+                  className="erp-btn-primary min-h-[40px] px-3.5 text-xs inline-flex items-center gap-1.5 whitespace-nowrap"
                 >
                   <Link2 className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>Rapprocher Paire Sélectionnée</span>
@@ -1410,23 +1410,23 @@ export const BankReconciliation: React.FC<BankReconciliationProps> = ({
               <button
                 type="button"
                 onClick={handleExportXlsx}
-                className="erp-btn-secondary min-h-[36px] px-3 text-xs inline-flex items-center gap-1.5"
+                className="erp-btn-secondary min-h-[40px] px-3 text-xs inline-flex items-center gap-1.5"
               >
-                <FileSpreadsheet className="w-3.5 h-3.5 text-[#176448]" aria-hidden="true" />
+                <FileSpreadsheet className="w-3.5 h-3.5 text-[#0F766E]" aria-hidden="true" />
                 <span>XLSX</span>
               </button>
               <button
                 type="button"
                 onClick={handleExportCsv}
-                className="erp-btn-secondary min-h-[36px] px-3 text-xs inline-flex items-center gap-1.5"
+                className="erp-btn-secondary min-h-[40px] px-3 text-xs inline-flex items-center gap-1.5"
               >
-                <FileDown className="w-3.5 h-3.5 text-[#17446B]" aria-hidden="true" />
+                <FileDown className="w-3.5 h-3.5 text-[#172B3E]" aria-hidden="true" />
                 <span>CSV</span>
               </button>
               <button
                 type="button"
                 onClick={() => onOpenDocument(buildReconReportDoc())}
-                className="erp-btn-secondary min-h-[36px] px-3 text-xs inline-flex items-center gap-1.5"
+                className="erp-btn-secondary min-h-[40px] px-3 text-xs inline-flex items-center gap-1.5"
               >
                 <Eye className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>Aperçu A4</span>
@@ -1434,9 +1434,9 @@ export const BankReconciliation: React.FC<BankReconciliationProps> = ({
               <button
                 type="button"
                 onClick={() => void handleExportPdf()}
-                className="erp-btn-secondary min-h-[36px] px-3 text-xs inline-flex items-center gap-1.5"
+                className="erp-btn-secondary min-h-[40px] px-3 text-xs inline-flex items-center gap-1.5"
               >
-                <Printer className="w-3.5 h-3.5 text-[#17446B]" aria-hidden="true" />
+                <Printer className="w-3.5 h-3.5 text-[#172B3E]" aria-hidden="true" />
                 <span>PDF Rapprochement</span>
               </button>
             </div>
@@ -1446,19 +1446,19 @@ export const BankReconciliation: React.FC<BankReconciliationProps> = ({
           <div className="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
             {/* LEFT PANEL: IMPORTED BANK STATEMENT LINES (7 cols) */}
             <div className="xl:col-span-7 erp-panel overflow-hidden">
-              <div className="p-3.5 border-b border-[#EDF2F6] flex items-center justify-between">
+              <div className="p-3.5 border-b border-[#E6ECF2] flex items-center justify-between">
                 <div>
-                  <h4 className="text-sm font-bold text-[#172B3A]">
+                  <h4 className="text-sm font-bold text-[#172B3E]">
                     Relevé Bancaire Importé — Compte {selectedBankCode}
                   </h4>
-                  <p className="text-xs text-[#465A69]">
+                  <p className="text-xs text-[#4B5E71]">
                     Sélectionnez une ligne non rapprochée puis une ligne Grand Livre à droite pour apparier, ou postez directement au GL.
                   </p>
                 </div>
               </div>
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
-                  <thead className="bg-[#EDF2F6] text-[#465A69]">
+                  <thead className="bg-[#E6ECF2] text-[#4B5E71]">
                     <tr>
                       <th className="p-2.5 font-semibold">Date / Réf</th>
                       <th className="p-2.5 font-semibold">Libellé &amp; Anomalie</th>
@@ -1467,10 +1467,10 @@ export const BankReconciliation: React.FC<BankReconciliationProps> = ({
                       <th className="p-2.5 font-semibold">Action</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#EDF2F6] bg-white">
+                  <tbody className="divide-y divide-[#E6ECF2] bg-white">
                     {visibleBankRows.length === 0 ? (
                       <tr>
-                        <td colSpan={5} className="p-6 text-center text-[#465A69]">
+                        <td colSpan={5} className="p-6 text-center text-[#4B5E71]">
                           Aucune ligne relevé pour ce filtre. Importez un relevé (.csv / .xlsx) ci-dessus.
                         </td>
                       </tr>
@@ -1494,20 +1494,20 @@ export const BankReconciliation: React.FC<BankReconciliationProps> = ({
                             }`}
                           >
                             <td className="p-2.5 whitespace-nowrap">
-                              <div className="tabular-nums font-semibold text-[#172B3A]">{line.date}</div>
-                              <div className="font-mono text-[11px] text-[#17446B]">{line.reference}</div>
+                              <div className="tabular-nums font-semibold text-[#172B3E]">{line.date}</div>
+                              <div className="font-mono text-[11px] text-[#172B3E]">{line.reference}</div>
                             </td>
                             <td className="p-2.5 max-w-[240px]">
-                              <div className="font-semibold text-[#172B3A]">{line.description}</div>
+                              <div className="font-semibold text-[#172B3E]">{line.description}</div>
                               {line.currency !== 'XAF' && (
-                                <div className="text-[11px] font-mono text-[#17446B]">
+                                <div className="text-[11px] font-mono text-[#172B3E]">
                                   Devise: {line.foreignAmount.toLocaleString('fr-FR')} {line.currency} @ {line.exchangeRateToXaf}
                                 </div>
                               )}
                               <div
                                 className={`text-[11px] mt-0.5 flex items-start gap-1 ${
                                   flag === 'MATCHED'
-                                    ? 'text-[#176448]'
+                                    ? 'text-[#0F766E]'
                                     : flag === 'AMOUNT_MISMATCH' || flag === 'DUPLICATE_SUSPECT'
                                       ? 'text-[#A12222] font-medium'
                                       : 'text-[#C26D1F] font-medium'
@@ -1521,7 +1521,7 @@ export const BankReconciliation: React.FC<BankReconciliationProps> = ({
                             </td>
                             <td
                               className={`p-2.5 text-right tabular-nums font-bold whitespace-nowrap ${
-                                line.amountXaf >= 0 ? 'text-[#176448]' : 'text-[#A12222]'
+                                line.amountXaf >= 0 ? 'text-[#0F766E]' : 'text-[#A12222]'
                               }`}
                             >
                               {line.amountXaf >= 0 ? '+' : ''}
@@ -1552,7 +1552,7 @@ export const BankReconciliation: React.FC<BankReconciliationProps> = ({
                                 <button
                                   type="button"
                                   onClick={() => handleUnmatch(line.id)}
-                                  className="erp-btn-secondary min-h-[30px] px-2 text-[11px] inline-flex items-center gap-1"
+                                  className="erp-btn-secondary min-h-[40px] px-2 text-[11px] inline-flex items-center gap-1"
                                   title="Délier cette écriture"
                                 >
                                   <Unlink className="w-3 h-3" aria-hidden="true" />
@@ -1563,7 +1563,7 @@ export const BankReconciliation: React.FC<BankReconciliationProps> = ({
                                   type="button"
                                   disabled={!canModify}
                                   onClick={() => handlePostUnrecordedToGl(line)}
-                                  className="erp-btn-primary min-h-[30px] px-2.5 text-[11px]"
+                                  className="erp-btn-primary min-h-[40px] px-2.5 text-[11px]"
                                 >
                                   Poster au GL
                                 </button>
@@ -1574,7 +1574,7 @@ export const BankReconciliation: React.FC<BankReconciliationProps> = ({
                                     setBankLines((prev) => prev.filter((b) => b.id !== line.id));
                                     setBanner({ tone: 'info', text: `Doublon ${line.reference} écarté du relevé.` });
                                   }}
-                                  className="erp-btn-danger min-h-[30px] px-2 text-[11px]"
+                                  className="erp-btn-danger min-h-[40px] px-2 text-[11px]"
                                 >
                                   Écarter
                                 </button>
@@ -1582,7 +1582,7 @@ export const BankReconciliation: React.FC<BankReconciliationProps> = ({
                                 <button
                                   type="button"
                                   onClick={() => setSelectedBankLineId(isSelected ? null : line.id)}
-                                  className="erp-btn-secondary min-h-[30px] px-2 text-[11px]"
+                                  className="erp-btn-secondary min-h-[40px] px-2 text-[11px]"
                                 >
                                   {isSelected ? 'Sélectionné' : 'Apparier'}
                                 </button>
@@ -1599,17 +1599,17 @@ export const BankReconciliation: React.FC<BankReconciliationProps> = ({
 
             {/* RIGHT PANEL: GENERAL LEDGER MOVEMENTS ON SELECTED BANK ACCOUNT (5 cols) */}
             <div className="xl:col-span-5 erp-panel overflow-hidden">
-              <div className="p-3.5 border-b border-[#EDF2F6]">
-                <h4 className="text-sm font-bold text-[#172B3A]">
+              <div className="p-3.5 border-b border-[#E6ECF2]">
+                <h4 className="text-sm font-bold text-[#172B3E]">
                   Grand Livre SYSCOHADA — Compte {selectedBankCode} ({glMovements.length})
                 </h4>
-                <p className="text-xs text-[#465A69]">
+                <p className="text-xs text-[#4B5E71]">
                   {unmatchedGlMovements.length} écriture(s) GL en transit non encore pointée(s) sur le relevé.
                 </p>
               </div>
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
-                  <thead className="bg-[#EDF2F6] text-[#465A69]">
+                  <thead className="bg-[#E6ECF2] text-[#4B5E71]">
                     <tr>
                       <th className="p-2.5 font-semibold">Date / Pièce</th>
                       <th className="p-2.5 font-semibold">Libellé GL</th>
@@ -1617,10 +1617,10 @@ export const BankReconciliation: React.FC<BankReconciliationProps> = ({
                       <th className="p-2.5 font-semibold">Pointage</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#EDF2F6] bg-white">
+                  <tbody className="divide-y divide-[#E6ECF2] bg-white">
                     {glMovements.length === 0 ? (
                       <tr>
-                        <td colSpan={4} className="p-6 text-center text-[#465A69]">
+                        <td colSpan={4} className="p-6 text-center text-[#4B5E71]">
                           Aucun mouvement validé sur le compte {selectedBankCode}.
                         </td>
                       </tr>
@@ -1645,18 +1645,18 @@ export const BankReconciliation: React.FC<BankReconciliationProps> = ({
                             }`}
                           >
                             <td className="p-2.5 whitespace-nowrap">
-                              <div className="tabular-nums font-semibold text-[#172B3A]">{g.postingDate}</div>
-                              <div className="font-mono text-[11px] text-[#17446B]">{g.journalNo}</div>
+                              <div className="tabular-nums font-semibold text-[#172B3E]">{g.postingDate}</div>
+                              <div className="font-mono text-[11px] text-[#172B3E]">{g.journalNo}</div>
                             </td>
                             <td className="p-2.5">
-                              <div className="font-medium text-[#172B3A]">{g.description}</div>
-                              <div className="text-[11px] text-[#465A69]">
+                              <div className="font-medium text-[#172B3E]">{g.description}</div>
+                              <div className="text-[11px] text-[#4B5E71]">
                                 Réf {g.sourceDocRef} {g.lettrage ? `· Lettr. ${g.lettrage}` : ''}
                               </div>
                             </td>
                             <td
                               className={`p-2.5 text-right tabular-nums font-bold whitespace-nowrap ${
-                                g.amountXaf >= 0 ? 'text-[#176448]' : 'text-[#A12222]'
+                                g.amountXaf >= 0 ? 'text-[#0F766E]' : 'text-[#A12222]'
                               }`}
                             >
                               {g.amountXaf >= 0 ? '+' : ''}
@@ -1680,41 +1680,41 @@ export const BankReconciliation: React.FC<BankReconciliationProps> = ({
 
           {/* SYSCOHADA Reconciliation Proof Table */}
           <div className="erp-panel p-5">
-            <h4 className="text-sm font-bold text-[#172B3A] mb-3">
+            <h4 className="text-sm font-bold text-[#172B3E] mb-3">
               Preuve d&apos;Équilibre — État de Rapprochement Bancaire ({selectedBankCode})
             </h4>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
-              <div className="border border-[#D6DFE7] rounded-[6px] p-3.5 bg-[#F6F8FA] space-y-2">
-                <div className="font-bold text-[#17446B] border-b border-[#D6DFE7] pb-1.5">
+              <div className="border border-[#D9E0E7] rounded-[6px] p-3.5 bg-[#F6F8FA] space-y-2">
+                <div className="font-bold text-[#172B3E] border-b border-[#D9E0E7] pb-1.5">
                   Côté Comptabilité (Grand Livre {selectedBankCode})
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-[#465A69]">Solde Comptable Fin de Période</span>
+                  <span className="text-[#4B5E71]">Solde Comptable Fin de Période</span>
                   <span className="tabular-nums font-semibold">{formatXaf(reconProof.glClosingBalance, locale)}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-[#465A69]">+ / − Opérations Relevé Non Comptabilisées / Écarts</span>
+                  <span className="text-[#4B5E71]">+ / − Opérations Relevé Non Comptabilisées / Écarts</span>
                   <span className="tabular-nums font-semibold">{formatXaf(reconProof.unrecordedBankTotal, locale)}</span>
                 </div>
-                <div className="flex justify-between border-t border-[#D6DFE7] pt-1.5 font-bold text-[#17446B]">
+                <div className="flex justify-between border-t border-[#D9E0E7] pt-1.5 font-bold text-[#172B3E]">
                   <span>Solde Comptable Rapproché</span>
                   <span className="tabular-nums">{formatXaf(reconProof.adjustedGlBalance, locale)}</span>
                 </div>
               </div>
 
-              <div className="border border-[#D6DFE7] rounded-[6px] p-3.5 bg-[#F6F8FA] space-y-2">
-                <div className="font-bold text-[#17446B] border-b border-[#D6DFE7] pb-1.5">
+              <div className="border border-[#D9E0E7] rounded-[6px] p-3.5 bg-[#F6F8FA] space-y-2">
+                <div className="font-bold text-[#172B3E] border-b border-[#D9E0E7] pb-1.5">
                   Côté Banque (Relevé Importé)
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-[#465A69]">Solde Relevé Bancaire Importé</span>
+                  <span className="text-[#4B5E71]">Solde Relevé Bancaire Importé</span>
                   <span className="tabular-nums font-semibold">{formatXaf(reconProof.bankStatementBalance, locale)}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-[#465A69]">+ / − Écritures GL en Transit (Chèques / Remises)</span>
+                  <span className="text-[#4B5E71]">+ / − Écritures GL en Transit (Chèques / Remises)</span>
                   <span className="tabular-nums font-semibold">{formatXaf(reconProof.timingDiffGlTotal, locale)}</span>
                 </div>
-                <div className="flex justify-between border-t border-[#D6DFE7] pt-1.5 font-bold text-[#17446B]">
+                <div className="flex justify-between border-t border-[#D9E0E7] pt-1.5 font-bold text-[#172B3E]">
                   <span>Solde Bancaire Rapproché</span>
                   <span className="tabular-nums">{formatXaf(reconProof.adjustedBankBalance, locale)}</span>
                 </div>
@@ -1760,12 +1760,12 @@ export const BankReconciliation: React.FC<BankReconciliationProps> = ({
           {/* Live Exchange Rates Panel + Quick Converter */}
           <div className="grid grid-cols-1 xl:grid-cols-12 gap-4">
             <div className="xl:col-span-8 erp-panel overflow-hidden">
-              <div className="p-4 border-b border-[#EDF2F6] flex flex-wrap items-center justify-between gap-2">
+              <div className="p-4 border-b border-[#E6ECF2] flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <h4 className="text-sm font-bold text-[#172B3A]">
+                  <h4 className="text-sm font-bold text-[#172B3E]">
                     Cours de Change en Temps Réel (Base XAF — Parité BEAC 1 EUR = 655,957 XAF)
                   </h4>
-                  <p className="text-xs text-[#465A69]">
+                  <p className="text-xs text-[#4B5E71]">
                     Source : {fxSnapshot.sourceLabel} · Dernière synchro : {formatDoualaDateTime(fxSnapshot.lastSyncedIso, locale)}
                   </p>
                 </div>
@@ -1773,7 +1773,7 @@ export const BankReconciliation: React.FC<BankReconciliationProps> = ({
                   type="button"
                   disabled={fxLoading}
                   onClick={() => void handleRefreshLiveRates()}
-                  className="erp-btn-primary min-h-[36px] px-3.5 text-xs inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
+                  className="erp-btn-primary min-h-[40px] px-3.5 text-xs inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
                 >
                   <RefreshCw className={`w-3.5 h-3.5 ${fxLoading ? 'animate-spin' : ''}`} aria-hidden="true" />
                   <span>{fxLoading ? 'Synchronisation...' : 'Actualiser Taux Live (API)'}</span>
@@ -1781,7 +1781,7 @@ export const BankReconciliation: React.FC<BankReconciliationProps> = ({
               </div>
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
-                  <thead className="bg-[#EDF2F6] text-[#465A69]">
+                  <thead className="bg-[#E6ECF2] text-[#4B5E71]">
                     <tr>
                       <th className="p-2.5 font-semibold">Devise</th>
                       <th className="p-2.5 font-semibold text-right">Cours (1 Devise → XAF)</th>
@@ -1790,7 +1790,7 @@ export const BankReconciliation: React.FC<BankReconciliationProps> = ({
                       <th className="p-2.5 font-semibold">Ajustement Taux Clôture</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#EDF2F6] bg-white">
+                  <tbody className="divide-y divide-[#E6ECF2] bg-white">
                     {(Object.keys(fxSnapshot.quotes) as SupportedCurrencyCode[])
                       .filter((c) => c !== 'XAF')
                       .map((code) => {
@@ -1798,19 +1798,19 @@ export const BankReconciliation: React.FC<BankReconciliationProps> = ({
                         return (
                           <tr key={code} className="hover:bg-[#F6F8FA]">
                             <td className="p-2.5">
-                              <span className="font-mono font-bold text-[#17446B]">{q.code}</span>
-                              <span className="text-[#465A69] ml-1.5">{q.name}</span>
+                              <span className="font-mono font-bold text-[#172B3E]">{q.code}</span>
+                              <span className="text-[#4B5E71] ml-1.5">{q.name}</span>
                             </td>
-                            <td className="p-2.5 text-right tabular-nums font-bold text-[#172B3A]">
+                            <td className="p-2.5 text-right tabular-nums font-bold text-[#172B3E]">
                               {q.rateToXaf.toLocaleString('fr-FR', { minimumFractionDigits: code === 'NGN' ? 4 : 2 })} XAF
                             </td>
                             <td
                               className={`p-2.5 text-right tabular-nums font-semibold ${
                                 q.deltaPct > 0
-                                  ? 'text-[#176448]'
+                                  ? 'text-[#0F766E]'
                                   : q.deltaPct < 0
                                     ? 'text-[#A12222]'
-                                    : 'text-[#465A69]'
+                                    : 'text-[#4B5E71]'
                               }`}
                             >
                               {q.deltaPct > 0 ? '+' : ''}
@@ -1832,7 +1832,7 @@ export const BankReconciliation: React.FC<BankReconciliationProps> = ({
                             </td>
                             <td className="p-2.5">
                               {q.isPegged ? (
-                                <span className="text-[11px] text-[#465A69]">Parité fixe BEAC</span>
+                                <span className="text-[11px] text-[#4B5E71]">Parité fixe BEAC</span>
                               ) : (
                                 <div className="flex items-center gap-1.5">
                                   <input
@@ -1843,12 +1843,12 @@ export const BankReconciliation: React.FC<BankReconciliationProps> = ({
                                       setRateEdits((prev) => ({ ...prev, [code]: e.target.value }))
                                     }
                                     aria-label={`Taux personnalisé ${code}`}
-                                    className="erp-input w-[88px] min-h-[30px] text-xs tabular-nums"
+                                    className="erp-input w-[88px] min-h-[40px] text-xs tabular-nums"
                                   />
                                   <button
                                     type="button"
                                     onClick={() => handleApplyManualRate(code)}
-                                    className="erp-btn-secondary min-h-[30px] px-2 text-[11px]"
+                                    className="erp-btn-secondary min-h-[40px] px-2 text-[11px]"
                                   >
                                     Appliquer
                                   </button>
@@ -1865,12 +1865,12 @@ export const BankReconciliation: React.FC<BankReconciliationProps> = ({
 
             {/* Quick Multi-Currency Converter */}
             <div className="xl:col-span-4 erp-panel p-4 space-y-3">
-              <h4 className="text-sm font-bold text-[#172B3A] border-b border-[#EDF2F6] pb-2">
+              <h4 className="text-sm font-bold text-[#172B3E] border-b border-[#E6ECF2] pb-2">
                 Convertisseur Multi-Devises Instantané
               </h4>
               <div className="space-y-2.5 text-xs">
                 <div>
-                  <label htmlFor="fx-conv-amt" className="block font-semibold text-[#465A69] mb-1">
+                  <label htmlFor="fx-conv-amt" className="block font-semibold text-[#4B5E71] mb-1">
                     Montant à convertir
                   </label>
                   <input
@@ -1879,17 +1879,17 @@ export const BankReconciliation: React.FC<BankReconciliationProps> = ({
                     step="any"
                     value={convAmount}
                     onChange={(e) => setConvAmount(e.target.value)}
-                    className="erp-input w-full min-h-[38px] text-xs tabular-nums"
+                    className="erp-input w-full min-h-[40px] text-xs tabular-nums"
                   />
                 </div>
                 <div className="grid grid-cols-2 gap-2">
                   <div>
-                    <label htmlFor="fx-conv-from" className="block font-semibold text-[#465A69] mb-1">De</label>
+                    <label htmlFor="fx-conv-from" className="block font-semibold text-[#4B5E71] mb-1">De</label>
                     <select
                       id="fx-conv-from"
                       value={convFrom}
                       onChange={(e) => setConvFrom(e.target.value as SupportedCurrencyCode)}
-                      className="erp-input w-full min-h-[38px] text-xs"
+                      className="erp-input w-full min-h-[40px] text-xs"
                     >
                       {(Object.keys(fxSnapshot.quotes) as SupportedCurrencyCode[]).map((c) => (
                         <option key={c} value={c}>{c}</option>
@@ -1897,12 +1897,12 @@ export const BankReconciliation: React.FC<BankReconciliationProps> = ({
                     </select>
                   </div>
                   <div>
-                    <label htmlFor="fx-conv-to" className="block font-semibold text-[#465A69] mb-1">Vers</label>
+                    <label htmlFor="fx-conv-to" className="block font-semibold text-[#4B5E71] mb-1">Vers</label>
                     <select
                       id="fx-conv-to"
                       value={convTo}
                       onChange={(e) => setConvTo(e.target.value as SupportedCurrencyCode)}
-                      className="erp-input w-full min-h-[38px] text-xs"
+                      className="erp-input w-full min-h-[40px] text-xs"
                     >
                       {(Object.keys(fxSnapshot.quotes) as SupportedCurrencyCode[]).map((c) => (
                         <option key={c} value={c}>{c}</option>
@@ -1910,12 +1910,12 @@ export const BankReconciliation: React.FC<BankReconciliationProps> = ({
                     </select>
                   </div>
                 </div>
-                <div className="border border-[#D6DFE7] rounded-[6px] p-3.5 bg-[#EAF2FA]">
-                  <div className="text-[11px] text-[#465A69]">Équivalent Converti</div>
-                  <div className="text-xl font-bold text-[#17446B] tabular-nums mt-0.5">
+                <div className="border border-[#D9E0E7] rounded-[6px] p-3.5 bg-[#EAF2FA]">
+                  <div className="text-[11px] text-[#4B5E71]">Équivalent Converti</div>
+                  <div className="text-xl font-bold text-[#172B3E] tabular-nums mt-0.5">
                     {convertedPreview.toLocaleString('fr-FR')} {convTo}
                   </div>
-                  <div className="text-[11px] text-[#465A69] tabular-nums mt-1">
+                  <div className="text-[11px] text-[#4B5E71] tabular-nums mt-1">
                     1 {convFrom} = {CurrencyService.convertBetween(1, convFrom, convTo).toLocaleString('fr-FR')} {convTo}
                   </div>
                 </div>
@@ -1925,17 +1925,17 @@ export const BankReconciliation: React.FC<BankReconciliationProps> = ({
 
           {/* Cross-Border FX Positions & Gain/Loss Revaluation Table */}
           <div className="erp-panel overflow-hidden">
-            <div className="p-4 border-b border-[#EDF2F6]">
-              <h4 className="text-sm font-bold text-[#172B3A]">
+            <div className="p-4 border-b border-[#E6ECF2]">
+              <h4 className="text-sm font-bold text-[#172B3E]">
                 Registre des Opérations Transfrontalières &amp; Calcul Gains/Pertes de Change (SYSCOHADA 776000 / 676000)
               </h4>
-              <p className="text-xs text-[#465A69]">
+              <p className="text-xs text-[#4B5E71]">
                 Compare le cours historique de facturation au cours live/règlement pour générer automatiquement les écritures d&apos;écart de change.
               </p>
             </div>
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
-                <thead className="bg-[#EDF2F6] text-[#465A69]">
+                <thead className="bg-[#E6ECF2] text-[#4B5E71]">
                   <tr>
                     <th className="p-2.5 font-semibold">Réf / Contrepartie</th>
                     <th className="p-2.5 font-semibold">Sens</th>
@@ -1947,26 +1947,26 @@ export const BankReconciliation: React.FC<BankReconciliationProps> = ({
                     <th className="p-2.5 font-semibold">Action SYSCOHADA</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#EDF2F6] bg-white">
+                <tbody className="divide-y divide-[#E6ECF2] bg-white">
                   {fxPortfolio.positions.map((pos) => (
                     <tr key={pos.id} className="hover:bg-[#F6F8FA]">
                       <td className="p-2.5 max-w-[230px]">
-                        <div className="font-mono font-bold text-[#17446B]">{pos.ref}</div>
-                        <div className="font-semibold text-[#172B3A]">{pos.counterparty}</div>
-                        <div className="text-[11px] text-[#465A69]">{pos.description}</div>
+                        <div className="font-mono font-bold text-[#172B3E]">{pos.ref}</div>
+                        <div className="font-semibold text-[#172B3E]">{pos.counterparty}</div>
+                        <div className="text-[11px] text-[#4B5E71]">{pos.description}</div>
                       </td>
                       <td className="p-2.5 whitespace-nowrap">
                         <StatusLabel
                           tone={pos.side === 'RECEIVABLE' ? 'info' : 'neutral'}
                           label={pos.side === 'RECEIVABLE' ? 'Créance 411' : 'Dette 401'}
                         />
-                        <div className="text-[10px] text-[#465A69] mt-0.5">{pos.status}</div>
+                        <div className="text-[10px] text-[#4B5E71] mt-0.5">{pos.status}</div>
                       </td>
                       <td className="p-2.5 text-right tabular-nums font-bold whitespace-nowrap">
                         {pos.foreignAmount.toLocaleString('fr-FR')} {pos.currency}
                       </td>
-                      <td className="p-2.5 text-right tabular-nums whitespace-nowrap text-[#465A69]">
-                        {pos.bookingRateToXaf} → <strong className="text-[#172B3A]">{pos.eval.comparisonRateToXaf}</strong>
+                      <td className="p-2.5 text-right tabular-nums whitespace-nowrap text-[#4B5E71]">
+                        {pos.bookingRateToXaf} → <strong className="text-[#172B3E]">{pos.eval.comparisonRateToXaf}</strong>
                       </td>
                       <td className="p-2.5 text-right tabular-nums whitespace-nowrap">
                         {formatXaf(pos.eval.bookedXaf, locale)}
@@ -1977,10 +1977,10 @@ export const BankReconciliation: React.FC<BankReconciliationProps> = ({
                       <td
                         className={`p-2.5 text-right tabular-nums font-bold whitespace-nowrap ${
                           pos.eval.fxDeltaXaf > 0
-                            ? 'text-[#176448]'
+                            ? 'text-[#0F766E]'
                             : pos.eval.fxDeltaXaf < 0
                               ? 'text-[#A12222]'
-                              : 'text-[#465A69]'
+                              : 'text-[#4B5E71]'
                         }`}
                       >
                         <div>
@@ -1993,7 +1993,7 @@ export const BankReconciliation: React.FC<BankReconciliationProps> = ({
                       </td>
                       <td className="p-2.5 whitespace-nowrap">
                         {pos.postedFxJournalNo ? (
-                          <span className="inline-flex items-center gap-1 text-[#176448] font-semibold">
+                          <span className="inline-flex items-center gap-1 text-[#0F766E] font-semibold">
                             <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
                             <span className="font-mono">{pos.postedFxJournalNo}</span>
                           </span>
@@ -2004,7 +2004,7 @@ export const BankReconciliation: React.FC<BankReconciliationProps> = ({
                                 type="button"
                                 disabled={!canModify}
                                 onClick={() => handlePostFxJournal(pos, true)}
-                                className="erp-btn-primary min-h-[30px] px-2 text-[11px]"
+                                className="erp-btn-primary min-h-[40px] px-2 text-[11px]"
                               >
                                 Régler + FX
                               </button>
@@ -2014,7 +2014,7 @@ export const BankReconciliation: React.FC<BankReconciliationProps> = ({
                                 type="button"
                                 disabled={!canModify}
                                 onClick={() => handlePostFxJournal(pos, false)}
-                                className="erp-btn-secondary min-h-[30px] px-2 text-[11px]"
+                                className="erp-btn-secondary min-h-[40px] px-2 text-[11px]"
                               >
                                 Poster {pos.eval.syscohadaAccount}
                               </button>
@@ -2030,27 +2030,27 @@ export const BankReconciliation: React.FC<BankReconciliationProps> = ({
 
             {/* Add New Cross-Border FX Position Form */}
             {canModify && (
-              <form onSubmit={handleAddFxPosition} className="p-4 border-t border-[#EDF2F6] bg-[#F6F8FA] space-y-2.5 text-xs">
-                <div className="font-bold text-[#172B3A]">Enregistrer une Opération Transfrontalière en Devise</div>
+              <form onSubmit={handleAddFxPosition} className="p-4 border-t border-[#E6ECF2] bg-[#F6F8FA] space-y-2.5 text-xs">
+                <div className="font-bold text-[#172B3E]">Enregistrer une Opération Transfrontalière en Devise</div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2">
                   <input
                     type="text"
                     value={newFxCounterparty}
                     onChange={(e) => setNewFxCounterparty(e.target.value)}
                     placeholder="Contrepartie (Client / Fournisseur)"
-                    className="erp-input min-h-[36px] text-xs"
+                    className="erp-input min-h-[40px] text-xs"
                   />
                   <input
                     type="text"
                     value={newFxDesc}
                     onChange={(e) => setNewFxDesc(e.target.value)}
                     placeholder="Libellé facture / virement"
-                    className="erp-input min-h-[36px] text-xs"
+                    className="erp-input min-h-[40px] text-xs"
                   />
                   <select
                     value={newFxSide}
                     onChange={(e) => setNewFxSide(e.target.value as 'RECEIVABLE' | 'PAYABLE')}
-                    className="erp-input min-h-[36px] text-xs"
+                    className="erp-input min-h-[40px] text-xs"
                   >
                     <option value="RECEIVABLE">Créance Client (411)</option>
                     <option value="PAYABLE">Dette Fournisseur (401)</option>
@@ -2062,7 +2062,7 @@ export const BankReconciliation: React.FC<BankReconciliationProps> = ({
                       setNewFxCurrency(nextC);
                       setNewFxBookingRate(String(CurrencyService.getRateToXaf(nextC)));
                     }}
-                    className="erp-input min-h-[36px] text-xs"
+                    className="erp-input min-h-[40px] text-xs"
                   >
                     {(['EUR', 'USD', 'GBP', 'NGN', 'CAD', 'XOF'] as SupportedCurrencyCode[]).map((c) => (
                       <option key={c} value={c}>{c}</option>
@@ -2074,7 +2074,7 @@ export const BankReconciliation: React.FC<BankReconciliationProps> = ({
                     value={newFxForeignAmt}
                     onChange={(e) => setNewFxForeignAmt(e.target.value)}
                     placeholder="Montant devise"
-                    className="erp-input min-h-[36px] text-xs tabular-nums"
+                    className="erp-input min-h-[40px] text-xs tabular-nums"
                   />
                   <div className="flex gap-1.5">
                     <input
@@ -2083,9 +2083,9 @@ export const BankReconciliation: React.FC<BankReconciliationProps> = ({
                       value={newFxBookingRate}
                       onChange={(e) => setNewFxBookingRate(e.target.value)}
                       placeholder="Cours fact."
-                      className="erp-input w-full min-h-[36px] text-xs tabular-nums"
+                      className="erp-input w-full min-h-[40px] text-xs tabular-nums"
                     />
-                    <button type="submit" className="erp-btn-primary min-h-[36px] px-3 text-xs shrink-0">
+                    <button type="submit" className="erp-btn-primary min-h-[40px] px-3 text-xs shrink-0">
                       Ajouter
                     </button>
                   </div>

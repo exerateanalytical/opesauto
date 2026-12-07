@@ -7,17 +7,17 @@ import {
 import {
   SYNTHETIC_EMPLOYEES,
   EMPLOYEE_360_MAP,
-  SYNTHETIC_TRIPS,
   SYNTHETIC_EMPLOYEE_TASKS,
   SYNTHETIC_ANNOUNCEMENTS,
   SYNTHETIC_COLLAB_MESSAGES,
   SYNTHETIC_EMPLOYEE_PAYSLIPS,
   AuditChainEntry,
+  Employee360Detail,
   EmployeeTaskItem,
   CompanyAnnouncementItem,
   TeamCollabMessage,
 } from '../../data/domainSeedData';
-import { LocaleCode, formatXaf, formatDoualaDateTime, t } from '../../i18n/translations';
+import { LocaleCode, formatDoualaDateTime, formatXaf, t } from '../../i18n/translations';
 import {
   AutoSaveStatusIndicator,
   FeedbackBanner,
@@ -83,6 +83,10 @@ export const EmployeePortalWorkspace: React.FC<{
   onChangeSection: (section: EmployeePortalSection) => void;
   locale: LocaleCode;
   roleCode: string;
+  actorUsername?: string;
+  actorDisplayName?: string;
+  actorBranchId?: string;
+  actorLocationCode?: string;
   isOffline?: boolean;
   backendStatus?: BackendConnectionStatus;
   formDrafts?: Record<string, Record<string, string>>;
@@ -94,6 +98,10 @@ export const EmployeePortalWorkspace: React.FC<{
   onChangeSection,
   locale,
   roleCode,
+  actorUsername = 'ess.staff',
+  actorDisplayName,
+  actorBranchId = 'BR-DLA',
+  actorLocationCode,
   isOffline = false,
   backendStatus = 'UNAVAILABLE_IN_PREVIEW',
   formDrafts,
@@ -102,8 +110,53 @@ export const EmployeePortalWorkspace: React.FC<{
   onRecordAudit,
 }) => {
   const store = useErpStore();
-  const baseEmployee = store.employees[0] || SYNTHETIC_EMPLOYEES[0];
-  const baseDetail = EMPLOYEE_360_MAP[baseEmployee.code];
+  const isFr = locale === 'fr-CM';
+  const normalizedActor = (actorDisplayName || '').toLowerCase().replace(/^(m\.|mme|mr\.|ms\.)\s+/i, '').trim();
+  const matchedStoreEmp = store.employees.find((e) => {
+    if (roleCode === 'EMPLOYEE_SELF_SERVICE' && e.code === 'EMP-0001') return false;
+    return normalizedActor.length > 0 && e.fullName.toLowerCase().includes(normalizedActor);
+  });
+  const baseEmployee = matchedStoreEmp || (
+    roleCode === 'EMPLOYEE_SELF_SERVICE'
+      ? {
+          code: 'EMP-0010',
+          fullName: actorDisplayName || 'Samuel Bikim',
+          roleTitle: actorLocationCode ? `Employé Exploitation (${actorLocationCode})` : 'Employé Exploitation & Magasin',
+          branchId: actorBranchId || 'BR-DLA',
+          licenseExpiry: 'N/A',
+          baseSalaryXaf: 225000,
+          cnpsRatePct: 4.2,
+          status: 'ACTIVE' as const,
+          transportAllowanceXaf: 35000,
+          housingAllowanceXaf: 25000,
+        }
+      : store.employees[0] || SYNTHETIC_EMPLOYEES[0]
+  );
+  const matchedDetail = EMPLOYEE_360_MAP[baseEmployee.code];
+  const baseDetail: Employee360Detail | undefined =
+    roleCode === 'EMPLOYEE_SELF_SERVICE' && (!matchedDetail || baseEmployee.code === 'EMP-0001')
+      ? {
+          code: baseEmployee.code,
+          hireDate: '2022-04-04',
+          department: actorLocationCode ? `Exploitation (${actorLocationCode})` : 'Logistique & Comptoir',
+          contractType: 'CDI (Temps Plein)',
+          cnpsNumber: 'CM-329-011842-4',
+          nationalId: 'CM-119048215',
+          phone: '+237 699 42 18 73',
+          email: `${actorUsername.replace(/[^a-z0-9.]/gi, '') || 's.bikim'}@opesauto.cm`,
+          emergencyContact: 'Mme Nadine Bikim (+237 699 42 18 73)',
+          bankAccount: 'BICEC Cameroun · 10001-06800-029184001-12',
+          leaveBalanceDays: 18,
+          allowancesXaf: 60000,
+          irppWithheldXaf: 14500,
+          qualifications: ['Habilitation Préparation & Contrôle Pièces OEM', 'Sécurité Entrepôt & Inventaire Aveugle'],
+          workHistory: [
+            { period: '2022–2026', role: 'Agent Exploitation / Magasinier', branch: actorBranchId || 'BR-DLA', note: 'Affectation active en CDI' },
+          ],
+          achievements: ['Objectif Zéro Écart Inventaire Trimestre T3-2026', 'Habilitation Contrôle Pièces & Caisse'],
+          shifts: [{ day: 'Lun–Ven', window: '07:30 – 16:30', assignment: `${actorBranchId} ${actorLocationCode || 'SH1'}`.trim() }],
+        }
+      : matchedDetail;
 
   const [banner, setBanner] = useState<{ tone: 'success' | 'danger' | 'info'; text: string } | null>(
     null
@@ -135,14 +188,14 @@ export const EmployeePortalWorkspace: React.FC<{
   const [newTaskOpen, setNewTaskOpen] = useState(false);
 
   const contactForm = useAutoSaveForm({
-    formKey: 'EMP_SELF_CONTACT',
+    formKey: `EMP_SELF_CONTACT_${actorUsername || baseEmployee.code}`,
     initialValues: {
-      phone: baseDetail?.phone || '+237 677 41 88 10',
-      email: baseDetail?.email || 'r.mbarga@opesauto.cm',
-      emergencyContact: baseDetail?.emergencyContact || 'Mme Clarisse Mbarga (+237 677 10 24 89)',
-      bankAccount: baseDetail?.bankAccount || 'Afriland First Bank · 10005-00214-084912201-48',
+      phone: baseDetail?.phone || '+237 699 42 18 73',
+      email: baseDetail?.email || `${actorUsername || 'staff'}@opesauto.cm`,
+      emergencyContact: baseDetail?.emergencyContact || 'Contact urgence personnel',
+      bankAccount: baseDetail?.bankAccount || 'BICEC Cameroun · Compte personnel',
     },
-    persistedValues: formDrafts?.EMP_SELF_CONTACT,
+    persistedValues: formDrafts?.[`EMP_SELF_CONTACT_${actorUsername || baseEmployee.code}`],
     moduleId: 'M29',
     roleCode,
     isOffline,
@@ -172,8 +225,8 @@ export const EmployeePortalWorkspace: React.FC<{
     initialValues: {
       title: '',
       category: 'DISPATCH',
-      dueLabel: '2026-12-04',
-      relatedRef: 'CM-104-VIP',
+      dueLabel: '2026-12-08',
+      relatedRef: 'TR-WH1-SH1',
     },
     persistedValues: formDrafts?.EMP_NEW_TASK,
     moduleId: 'M30',
@@ -195,7 +248,7 @@ export const EmployeePortalWorkspace: React.FC<{
       leaveType: 'Annual Paid Leave',
       startDate: '2026-12-18',
       leaveDays: '3',
-      handoverColleague: 'Alain Kamga (EMP-0039)',
+      handoverColleague: 'Fabrice Nkoa (EMP-0009)',
       reason: 'Scheduled family travel and rest period',
     },
     persistedValues: formDrafts?.FIELD_ESS_LEAVE,
@@ -209,7 +262,7 @@ export const EmployeePortalWorkspace: React.FC<{
   const collabForm = useAutoSaveForm({
     formKey: `EMP_COLLAB_${collabChannel}`,
     initialValues: {
-      refTag: 'CM-104-VIP',
+      refTag: 'TR-WH1-SH1',
       message: '',
     },
     persistedValues: formDrafts?.[`EMP_COLLAB_${collabChannel}`],
@@ -221,15 +274,39 @@ export const EmployeePortalWorkspace: React.FC<{
   });
 
   const cleanName = baseEmployee.fullName.replace(' (DEMO)', '');
-  const assignedTrips = store.trips.filter(
-    (tr) => tr.driverName.includes('Samuel') || tr.id === 'TRP-01' || tr.id === 'TRP-02' || tr.id === store.trips[0]?.id
-  );
+  const siteAssignments = [
+    {
+      id: 'ASSGN-01',
+      code: 'SHIFT-WH1-AM',
+      site: 'Entrepôt Central Douala WH1',
+      branchCode: 'BR-DLA',
+      window: '07:30 – 16:30',
+      safetyCleared: true,
+      notes: 'Préparation transferts inter-agences & inventaire aveugle baies A1–C4',
+    },
+    {
+      id: 'ASSGN-02',
+      code: 'SHIFT-SH1-POS',
+      site: 'Boutique Comptoir Douala Akwa SH1',
+      branchCode: 'BR-DLA',
+      window: '08:00 – 17:00',
+      safetyCleared: true,
+      notes: 'Comptoir ventes pièces légères/lourds & contrôle caisse aveugle',
+    },
+  ];
   const openTasksCount = tasks.filter((tk) => tk.status !== 'COMPLETED').length;
   const unreadAnnouncementsCount = announcements.filter((a) => !a.acknowledged).length;
 
-  // Merge live CNPS payroll runs from M31 Payroll into employee self-service payslips
-  const liveCnpsProfile = store.employees.find((e) => e.code === baseEmployee.code) || store.employees[0];
-  const liveCalc = liveCnpsProfile ? computeCameroonCnpsPayroll(liveCnpsProfile) : null;
+  // Merge live CNPS payroll runs only for the signed-in employee's own record (never leak EMP-0001!)
+  const liveCnpsProfile = store.employees.find((e) => e.code === baseEmployee.code) || {
+    ...store.employees[0],
+    ...baseEmployee,
+    transportAllowanceXaf: 35000,
+    housingAllowanceXaf: 25000,
+    dependentsCount: 1,
+    department: baseDetail?.department || 'Exploitation',
+  };
+  const liveCalc = computeCameroonCnpsPayroll(liveCnpsProfile);
   const dynamicPayslips = [
     ...(liveCalc
       ? store.payrollRuns.map((pr) => ({
@@ -323,28 +400,28 @@ export const EmployeePortalWorkspace: React.FC<{
     });
   };
 
-  const openTripManifestDoc = (trip: (typeof SYNTHETIC_TRIPS)[number]) => {
+  const openSiteAssignmentDoc = (assgn: (typeof siteAssignments)[number]) => {
     if (!onOpenDocument) return;
     onOpenDocument({
-      kind: 'TRIP_MANIFEST',
-      docRef: `MAN-${trip.tripCode}`,
-      recipientTitle: `${trip.originCity} → ${trip.destCity}`,
-      recipientSubtitle: `Coach ${trip.vehiclePlate} · Captain: ${trip.driverName} · Conductor: ${trip.conductorName}`,
-      subjectLine: `Official Crew & Passenger Manifest — ${trip.tripCode}`,
-      issueDate: formatDoualaDateTime(trip.departureIso, locale),
-      validUntilOrPeriod: trip.safetyCleared ? 'SAFETY CLEARED' : 'HOLD',
+      kind: 'TRANSFER_SLIP',
+      docRef: `ORD-${assgn.code}`,
+      recipientTitle: assgn.site,
+      recipientSubtitle: `${cleanName} · ${baseEmployee.code} · ${assgn.branchCode}`,
+      subjectLine: `Ordre de Service & Affectation Poste — ${assgn.code}`,
+      issueDate: new Date().toISOString().slice(0, 10),
+      validUntilOrPeriod: assgn.window,
       metaFields: [
-        { label: 'Booked Seats', value: `${trip.occupiedSeats.length} / ${trip.totalSeats}` },
-        { label: 'Distance', value: `${trip.distanceKm} km` },
-        { label: 'Fuel Allocation', value: `${trip.fuelLitersEst} L` },
-        { label: 'Dispatch Status', value: trip.dispatchState.replace(/_/g, ' ') },
+        { label: 'Site Affectation', value: assgn.site },
+        { label: 'Agence', value: assgn.branchCode },
+        { label: 'Plage Horaire', value: assgn.window },
+        { label: 'Statut Habilitation', value: assgn.safetyCleared ? 'VALIDÉ' : 'BLOQUÉ' },
       ],
       lineItems: [
         {
-          description: `Confirmed Passenger Manifest (${trip.occupiedSeats.length} boarded seats)`,
-          qty: trip.occupiedSeats.length,
-          unitPriceXaf: trip.fareXaf,
-          totalXaf: trip.occupiedSeats.length * trip.fareXaf,
+          description: assgn.notes,
+          qty: 1,
+          unitPriceXaf: 0,
+          totalXaf: 0,
         },
       ],
     });
@@ -388,7 +465,7 @@ export const EmployeePortalWorkspace: React.FC<{
       {/* Unified Employee Identity & Quick Access Header */}
       <div className="erp-panel p-5 flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-start gap-3.5 min-w-0">
-          <div className="w-12 h-12 rounded-[8px] bg-[#17446B] text-white font-bold text-base flex items-center justify-center shrink-0">
+          <div className="w-12 h-12 rounded-[8px] bg-[#172B3E] text-white font-bold text-base flex items-center justify-center shrink-0">
             {cleanName
               .split(' ')
               .slice(0, 2)
@@ -396,8 +473,8 @@ export const EmployeePortalWorkspace: React.FC<{
               .join('')}
           </div>
           <div className="min-w-0 space-y-0.5">
-            <h2 className="text-xl font-bold text-[#172B3A] truncate">{cleanName}</h2>
-            <div className="text-xs text-[#465A69]">
+            <h2 className="text-xl font-bold text-[#172B3E] truncate">{cleanName}</h2>
+            <div className="text-xs text-[#4B5E71]">
               <span>{baseEmployee.code}</span>
               <span aria-hidden="true"> · </span>
               <span>{baseEmployee.roleTitle}</span>
@@ -417,7 +494,7 @@ export const EmployeePortalWorkspace: React.FC<{
             className="erp-btn-secondary min-h-[42px] px-3 text-xs inline-flex items-center gap-1.5"
           >
             <Printer className="w-4 h-4" aria-hidden="true" />
-            <span>Latest Payslip</span>
+            <span>{isFr ? 'Dernier bulletin' : 'Latest Payslip'}</span>
           </button>
           <button
             type="button"
@@ -425,7 +502,7 @@ export const EmployeePortalWorkspace: React.FC<{
             className="erp-btn-primary min-h-[42px] px-3 text-xs inline-flex items-center gap-1.5"
           >
             <Edit3 className="w-4 h-4" aria-hidden="true" />
-            <span>Update Contact Info</span>
+            <span>{isFr ? 'Mettre à jour mes coordonnées' : 'Update Contact Info'}</span>
           </button>
         </div>
       </div>
@@ -448,8 +525,8 @@ export const EmployeePortalWorkspace: React.FC<{
             onClick={() => onChangeSection(sec.id)}
             className={`px-3 py-2 min-h-[42px] rounded-[6px] border text-xs font-semibold whitespace-nowrap shrink-0 inline-flex items-center gap-1.5 ${
               activeSection === sec.id
-                ? 'bg-[#17446B] text-white border-[#17446B]'
-                : 'bg-white text-[#172B3A] border-[#D6DFE7]'
+                ? 'bg-[#172B3E] text-white border-[#172B3E]'
+                : 'bg-white text-[#172B3E] border-[#D9E0E7]'
             }`}
           >
             <UserCheck className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
@@ -463,14 +540,14 @@ export const EmployeePortalWorkspace: React.FC<{
         <div className="space-y-5 text-sm">
           <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
             <div className="erp-panel p-4 space-y-2">
-              <div className="text-xs font-semibold text-[#465A69]">Net Monthly Pay (Nov 2026)</div>
-              <div className="text-xl font-bold text-[#17446B] tabular-nums">
+              <div className="text-xs font-semibold text-[#4B5E71]">Net Monthly Pay (Nov 2026)</div>
+              <div className="text-xl font-bold text-[#172B3E] tabular-nums">
                 {formatXaf(latestPayslip.netPayXaf, locale)}
               </div>
               <button
                 type="button"
                 onClick={() => onChangeSection('SALARY')}
-                className="text-xs font-semibold text-[#17446B] hover:underline inline-flex items-center gap-1"
+                className="text-xs font-semibold text-[#172B3E] hover:underline inline-flex items-center gap-1"
               >
                 <Banknote className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>View Salary &amp; Payslips</span>
@@ -478,14 +555,14 @@ export const EmployeePortalWorkspace: React.FC<{
             </div>
 
             <div className="erp-panel p-4 space-y-2">
-              <div className="text-xs font-semibold text-[#465A69]">Next Shift Window</div>
-              <div className="text-base font-bold text-[#172B3A]">
+              <div className="text-xs font-semibold text-[#4B5E71]">Next Shift Window</div>
+              <div className="text-base font-bold text-[#172B3E]">
                 {baseDetail?.shifts[0]?.window || '06:30 – 14:30'}
               </div>
               <button
                 type="button"
                 onClick={() => onChangeSection('SHIFTS')}
-                className="text-xs font-semibold text-[#17446B] hover:underline inline-flex items-center gap-1"
+                className="text-xs font-semibold text-[#172B3E] hover:underline inline-flex items-center gap-1"
               >
                 <CalendarClock className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>Open Shift Roster</span>
@@ -493,14 +570,14 @@ export const EmployeePortalWorkspace: React.FC<{
             </div>
 
             <div className="erp-panel p-4 space-y-2">
-              <div className="text-xs font-semibold text-[#465A69]">Open Tasks &amp; Assignments</div>
-              <div className="text-xl font-bold text-[#172B3A] tabular-nums">
-                {openTasksCount} Tasks · {assignedTrips.length} Trips
+              <div className="text-xs font-semibold text-[#4B5E71]">Open Tasks &amp; Assignments</div>
+              <div className="text-xl font-bold text-[#172B3E] tabular-nums">
+                {openTasksCount} {locale === 'fr-CM' ? 'Tâches' : 'Tasks'} · {siteAssignments.length} {locale === 'fr-CM' ? 'Postes' : 'Sites'}
               </div>
               <button
                 type="button"
                 onClick={() => onChangeSection('TASKS')}
-                className="text-xs font-semibold text-[#17446B] hover:underline inline-flex items-center gap-1"
+                className="text-xs font-semibold text-[#172B3E] hover:underline inline-flex items-center gap-1"
               >
                 <ClipboardCheck className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>Manage My Tasks</span>
@@ -508,14 +585,14 @@ export const EmployeePortalWorkspace: React.FC<{
             </div>
 
             <div className="erp-panel p-4 space-y-2">
-              <div className="text-xs font-semibold text-[#465A69]">Leave &amp; Unread Memos</div>
-              <div className="text-xl font-bold text-[#176448] tabular-nums">
+              <div className="text-xs font-semibold text-[#4B5E71]">Leave &amp; Unread Memos</div>
+              <div className="text-xl font-bold text-[#0F766E] tabular-nums">
                 {baseDetail?.leaveBalanceDays ?? 14} Days · {unreadAnnouncementsCount} Urgent
               </div>
               <button
                 type="button"
                 onClick={() => onChangeSection('ANNOUNCEMENTS')}
-                className="text-xs font-semibold text-[#17446B] hover:underline inline-flex items-center gap-1"
+                className="text-xs font-semibold text-[#172B3E] hover:underline inline-flex items-center gap-1"
               >
                 <Megaphone className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>Read Announcements</span>
@@ -525,34 +602,36 @@ export const EmployeePortalWorkspace: React.FC<{
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
             <div className="erp-panel p-5 space-y-3">
-              <h3 className="text-base font-bold text-[#172B3A]">Employment &amp; Personal Record</h3>
-              <div className="divide-y divide-[#EDF2F6] text-xs sm:text-sm">
+              <h3 className="text-base font-bold text-[#172B3E]">
+                {isFr ? 'Dossier Personnel & Contrat (Isolé)' : 'Employment & Personal Record'}
+              </h3>
+              <div className="divide-y divide-[#E6ECF2] text-xs sm:text-sm">
                 <div className="py-2 flex justify-between gap-2">
-                  <span className="text-[#465A69]">Hire Date &amp; Seniority</span>
-                  <strong className="tabular-nums">{baseDetail?.hireDate} (7+ yrs)</strong>
+                  <span className="text-[#4B5E71]">{isFr ? 'Date d’embauche & Ancienneté' : 'Hire Date & Seniority'}</span>
+                  <strong className="tabular-nums">{baseDetail?.hireDate}</strong>
                 </div>
                 <div className="py-2 flex justify-between gap-2">
-                  <span className="text-[#465A69]">CNPS Registration</span>
+                  <span className="text-[#4B5E71]">{isFr ? 'Matricule CNPS' : 'CNPS Registration'}</span>
                   <strong className="tabular-nums">{baseDetail?.cnpsNumber}</strong>
                 </div>
                 <div className="py-2 flex justify-between gap-2">
-                  <span className="text-[#465A69]">National ID (CNI)</span>
+                  <span className="text-[#4B5E71]">{isFr ? 'Pièce CNI' : 'National ID (CNI)'}</span>
                   <strong className="tabular-nums">{baseDetail?.nationalId}</strong>
                 </div>
                 <div className="py-2 flex justify-between gap-2">
-                  <span className="text-[#465A69]">Work Phone</span>
+                  <span className="text-[#4B5E71]">{isFr ? 'Téléphone professionnel' : 'Work Phone'}</span>
                   <strong className="tabular-nums">{contactForm.values.phone}</strong>
                 </div>
                 <div className="py-2 flex justify-between gap-2">
-                  <span className="text-[#465A69]">Official Email</span>
+                  <span className="text-[#4B5E71]">{isFr ? 'Email professionnel' : 'Official Email'}</span>
                   <strong>{contactForm.values.email}</strong>
                 </div>
                 <div className="py-2 flex justify-between gap-2">
-                  <span className="text-[#465A69]">Emergency Contact</span>
+                  <span className="text-[#4B5E71]">{isFr ? 'Contact d’urgence' : 'Emergency Contact'}</span>
                   <strong className="text-right">{contactForm.values.emergencyContact}</strong>
                 </div>
                 <div className="py-2 flex justify-between gap-2">
-                  <span className="text-[#465A69]">Bank Settlement Account</span>
+                  <span className="text-[#4B5E71]">{isFr ? 'Compte bancaire virement' : 'Bank Settlement Account'}</span>
                   <strong className="tabular-nums text-right">{contactForm.values.bankAccount}</strong>
                 </div>
               </div>
@@ -563,18 +642,18 @@ export const EmployeePortalWorkspace: React.FC<{
                   className="erp-btn-secondary min-h-[40px] px-3 text-xs inline-flex items-center gap-1.5"
                 >
                   <FileText className="w-4 h-4" aria-hidden="true" />
-                  <span>Preview Employment Contract</span>
+                  <span>{isFr ? 'Aperçu Contrat de Travail' : 'Preview Employment Contract'}</span>
                 </button>
               </div>
             </div>
 
             <div className="erp-panel p-5 space-y-4">
               <div className="flex items-center justify-between gap-2">
-                <h3 className="text-base font-bold text-[#172B3A]">Highlights Across Modules</h3>
+                <h3 className="text-base font-bold text-[#172B3E]">Highlights Across Modules</h3>
                 <button
                   type="button"
                   onClick={() => onChangeSection('COLLABORATE')}
-                  className="erp-btn-secondary min-h-[38px] px-3 text-xs inline-flex items-center gap-1.5"
+                  className="erp-btn-secondary min-h-[40px] px-3 text-xs inline-flex items-center gap-1.5"
                 >
                   <MessageSquare className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>Open Team Chat</span>
@@ -582,17 +661,19 @@ export const EmployeePortalWorkspace: React.FC<{
               </div>
               <div className="space-y-3 text-xs sm:text-sm">
                 <div className="erp-panel-muted p-3.5 space-y-1">
-                  <div className="font-bold text-[#172B3A]">Latest Achievement</div>
-                  <div className="text-[#465A69]">{baseDetail?.achievements[0]}</div>
+                  <div className="font-bold text-[#172B3E]">Latest Achievement</div>
+                  <div className="text-[#4B5E71]">{baseDetail?.achievements[0]}</div>
                 </div>
                 <div className="erp-panel-muted p-3.5 space-y-1">
-                  <div className="font-bold text-[#172B3A]">Urgent Directive: {announcements[0].title}</div>
-                  <div className="text-[#465A69]">{announcements[0].department} · {announcements[0].publishedAt}</div>
+                  <div className="font-bold text-[#172B3E]">Urgent Directive: {announcements[0].title}</div>
+                  <div className="text-[#4B5E71]">{announcements[0].department} · {announcements[0].publishedAt}</div>
                 </div>
                 <div className="erp-panel-muted p-3.5 space-y-1">
-                  <div className="font-bold text-[#172B3A]">Active Crew Assignment: {assignedTrips[0].tripCode}</div>
-                  <div className="text-[#465A69]">
-                    Coach {assignedTrips[0].vehiclePlate} · {assignedTrips[0].originCity} → {assignedTrips[0].destCity}
+                  <div className="font-bold text-[#172B3E]">
+                    {locale === 'fr-CM' ? 'Affectation Active :' : 'Active Site Assignment:'} {siteAssignments[0].code}
+                  </div>
+                  <div className="text-[#4B5E71]">
+                    {siteAssignments[0].site} · {siteAssignments[0].window}
                   </div>
                 </div>
               </div>
@@ -606,26 +687,26 @@ export const EmployeePortalWorkspace: React.FC<{
         <div className="space-y-5 text-sm">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <div className="erp-panel p-4">
-              <div className="text-xs text-[#465A69]">Base Salary</div>
-              <div className="text-xl font-bold text-[#172B3A] tabular-nums mt-1">
+              <div className="text-xs text-[#4B5E71]">Base Salary</div>
+              <div className="text-xl font-bold text-[#172B3E] tabular-nums mt-1">
                 {formatXaf(baseEmployee.baseSalaryXaf, locale)}
               </div>
             </div>
             <div className="erp-panel p-4">
-              <div className="text-xs text-[#465A69]">Route &amp; Mission Allowances</div>
-              <div className="text-xl font-bold text-[#172B3A] tabular-nums mt-1">
+              <div className="text-xs text-[#4B5E71]">Route &amp; Mission Allowances</div>
+              <div className="text-xl font-bold text-[#172B3E] tabular-nums mt-1">
                 {formatXaf(baseDetail?.allowancesXaf || 65000, locale)}
               </div>
             </div>
             <div className="erp-panel p-4">
-              <div className="text-xs text-[#465A69]">CNPS + IRPP Deductions</div>
+              <div className="text-xs text-[#4B5E71]">CNPS + IRPP Deductions</div>
               <div className="text-xl font-bold text-[#7A4600] tabular-nums mt-1">
                 {formatXaf(latestPayslip.cnpsXaf + latestPayslip.irppXaf, locale)}
               </div>
             </div>
             <div className="erp-panel p-4">
-              <div className="text-xs text-[#465A69]">Net Take-Home Pay</div>
-              <div className="text-xl font-bold text-[#176448] tabular-nums mt-1">
+              <div className="text-xs text-[#4B5E71]">Net Take-Home Pay</div>
+              <div className="text-xl font-bold text-[#0F766E] tabular-nums mt-1">
                 {formatXaf(latestPayslip.netPayXaf, locale)}
               </div>
             </div>
@@ -633,19 +714,19 @@ export const EmployeePortalWorkspace: React.FC<{
 
           <div className="erp-panel p-5 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h3 className="text-base font-bold text-[#172B3A]">Monthly Certified Payslips &amp; Contract</h3>
+              <h3 className="text-base font-bold text-[#172B3E]">Monthly Certified Payslips &amp; Contract</h3>
               <button
                 type="button"
                 onClick={openEmploymentContractDoc}
-                className="erp-btn-secondary min-h-[38px] px-3 text-xs inline-flex items-center gap-1.5"
+                className="erp-btn-secondary min-h-[40px] px-3 text-xs inline-flex items-center gap-1.5"
               >
                 <FileText className="w-4 h-4" aria-hidden="true" />
                 <span>Print Employment Contract</span>
               </button>
             </div>
-            <div className="overflow-x-auto border border-[#D6DFE7] rounded-[8px]">
+            <div className="overflow-x-auto border border-[#D9E0E7] rounded-[8px]">
               <table className="w-full text-left text-xs sm:text-sm">
-                <thead className="bg-[#EDF2F6] text-[#465A69]">
+                <thead className="bg-[#E6ECF2] text-[#4B5E71]">
                   <tr>
                     <th className="p-3 font-semibold">Payslip Ref</th>
                     <th className="p-3 font-semibold">Pay Period</th>
@@ -656,7 +737,7 @@ export const EmployeePortalWorkspace: React.FC<{
                     <th className="p-3 font-semibold">Document</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#EDF2F6] bg-white">
+                <tbody className="divide-y divide-[#E6ECF2] bg-white">
                   {dynamicPayslips.map((ps) => (
                     <tr key={ps.ref}>
                       <td className="p-3 font-bold tabular-nums">{ps.ref}</td>
@@ -667,7 +748,7 @@ export const EmployeePortalWorkspace: React.FC<{
                       <td className="p-3 text-right tabular-nums text-[#7A4600]">
                         {formatXaf(ps.cnpsXaf + ps.irppXaf, locale)}
                       </td>
-                      <td className="p-3 text-right tabular-nums font-bold text-[#176448]">
+                      <td className="p-3 text-right tabular-nums font-bold text-[#0F766E]">
                         {formatXaf(ps.netPayXaf, locale)}
                       </td>
                       <td className="p-3">
@@ -677,7 +758,7 @@ export const EmployeePortalWorkspace: React.FC<{
                         <button
                           type="button"
                           onClick={() => openPayslipDoc(ps)}
-                          className="erp-btn-secondary min-h-[36px] px-3 py-1 text-xs inline-flex items-center gap-1.5"
+                          className="erp-btn-secondary min-h-[40px] px-3 py-1 text-xs inline-flex items-center gap-1.5"
                         >
                           <Printer className="w-3.5 h-3.5" aria-hidden="true" />
                           <span>Preview &amp; Print</span>
@@ -697,8 +778,8 @@ export const EmployeePortalWorkspace: React.FC<{
         <div className="space-y-4 text-sm">
           <div className="erp-panel p-5 flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h3 className="text-base font-bold text-[#172B3A]">Daily Attendance Timeclock (Synced to M30 HR)</h3>
-              <div className="text-xs text-[#465A69]">
+              <h3 className="text-base font-bold text-[#172B3E]">Daily Attendance Timeclock (Synced to M30 HR)</h3>
+              <div className="text-xs text-[#4B5E71]">
                 {myAttendanceLogs[0]
                   ? `Latest log (${myAttendanceLogs[0].date}): In ${myAttendanceLogs[0].clockIn} · Out ${myAttendanceLogs[0].clockOut} (${myAttendanceLogs[0].status})`
                   : 'Clock in when starting shift — records sync live to HR Attendance & Overtime.'}
@@ -741,8 +822,8 @@ export const EmployeePortalWorkspace: React.FC<{
           <div className="erp-panel p-5 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h3 className="text-base font-bold text-[#172B3A]">Weekly Duty Shift Schedule</h3>
-                <div className="text-xs text-[#465A69]">Home Base: Yaoundé Mvan Terminal · Operations Supervisor: M. Atemengue</div>
+                <h3 className="text-base font-bold text-[#172B3E]">Weekly Duty Shift Schedule</h3>
+                <div className="text-xs text-[#4B5E71]">Home Base: Yaoundé Mvan Terminal · Operations Supervisor: M. Atemengue</div>
               </div>
               <button
                 type="button"
@@ -754,9 +835,9 @@ export const EmployeePortalWorkspace: React.FC<{
               </button>
             </div>
 
-          <div className="overflow-x-auto border border-[#D6DFE7] rounded-[8px]">
+          <div className="overflow-x-auto border border-[#D9E0E7] rounded-[8px]">
             <table className="w-full text-left text-xs sm:text-sm">
-              <thead className="bg-[#EDF2F6] text-[#465A69]">
+              <thead className="bg-[#E6ECF2] text-[#4B5E71]">
                 <tr>
                   <th className="p-3.5 font-semibold">Days</th>
                   <th className="p-3.5 font-semibold">Duty Window</th>
@@ -764,10 +845,10 @@ export const EmployeePortalWorkspace: React.FC<{
                   <th className="p-3.5 font-semibold">Status</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#EDF2F6] bg-white">
+              <tbody className="divide-y divide-[#E6ECF2] bg-white">
                 {(baseDetail?.shifts || []).map((sh, idx) => (
                   <tr key={idx}>
-                    <td className="p-3.5 font-bold text-[#172B3A]">{sh.day}</td>
+                    <td className="p-3.5 font-bold text-[#172B3E]">{sh.day}</td>
                     <td className="p-3.5 tabular-nums">{sh.window}</td>
                     <td className="p-3.5">{sh.assignment}</td>
                     <td className="p-3.5">
@@ -776,9 +857,9 @@ export const EmployeePortalWorkspace: React.FC<{
                   </tr>
                 ))}
                 <tr>
-                  <td className="p-3.5 font-bold text-[#172B3A]">Saturday Rotation</td>
-                  <td className="p-3.5 tabular-nums">12:00 – 20:00</td>
-                  <td className="p-3.5">Douala Akwa Return VIP Coach Turnaround</td>
+                  <td className="p-3.5 font-bold text-[#172B3E]">{locale === 'fr-CM' ? 'Rotation Samedi' : 'Saturday Rotation'}</td>
+                  <td className="p-3.5 tabular-nums">08:00 – 13:00</td>
+                  <td className="p-3.5">{locale === 'fr-CM' ? 'Inventaire hebdomadaire Entrepôt Central WH1' : 'Central Warehouse WH1 Weekly Cycle Count'}</td>
                   <td className="p-3.5">
                     <StatusLabel tone="info" label="SCHEDULED" />
                   </td>
@@ -790,26 +871,28 @@ export const EmployeePortalWorkspace: React.FC<{
         </div>
       )}
 
-      {/* SECTION 4: TRIP & OPERATIONAL ASSIGNMENTS */}
+      {/* SECTION 4: SITE & WAREHOUSE ASSIGNMENTS */}
       {activeSection === 'ASSIGNMENTS' && (
         <div className="erp-panel p-5 space-y-4 text-sm">
-          <h3 className="text-base font-bold text-[#172B3A]">Assigned Interurban Trips &amp; Coach Duties</h3>
+          <h3 className="text-base font-bold text-[#172B3E]">
+            {locale === 'fr-CM' ? 'Affectations Entrepôts & Boutiques' : 'Warehouse & Counter Site Assignments'}
+          </h3>
           <div className="space-y-3">
-            {assignedTrips.map((tr) => {
-              const isAck = Boolean(acknowledgedTrips[tr.id]);
+            {siteAssignments.map((assgn) => {
+              const isAck = Boolean(acknowledgedTrips[assgn.id]);
               return (
-                <div key={tr.id} className="erp-panel-muted p-4 flex flex-wrap items-center justify-between gap-3">
+                <div key={assgn.id} className="erp-panel-muted p-4 flex flex-wrap items-center justify-between gap-3">
                   <div className="space-y-1 min-w-0">
-                    <div className="font-bold text-[#172B3A]">
-                      {tr.tripCode} · {tr.originCity} → {tr.destCity}
+                    <div className="font-bold text-[#172B3E]">
+                      {assgn.code} · {assgn.site}
                     </div>
-                    <div className="text-xs text-[#465A69] tabular-nums">
-                      Coach {tr.vehiclePlate} · Departure {formatDoualaDateTime(tr.departureIso, locale)} · {tr.occupiedSeats.length}/{tr.totalSeats} seats booked
+                    <div className="text-xs text-[#4B5E71] tabular-nums">
+                      {assgn.branchCode} · {assgn.window} · {assgn.notes}
                     </div>
                     <div className="pt-1 flex flex-wrap gap-2 items-center">
                       <StatusLabel
-                        tone={tr.safetyCleared ? 'success' : 'warning'}
-                        label={tr.safetyCleared ? 'SAFETY RELEASED' : 'SAFETY HOLD'}
+                        tone={assgn.safetyCleared ? 'success' : 'warning'}
+                        label={assgn.safetyCleared ? 'CLEARANCE ACTIVE' : 'HOLD'}
                       />
                       {isAck && <StatusLabel tone="info" label="DUTY ACKNOWLEDGED" />}
                     </div>
@@ -817,25 +900,32 @@ export const EmployeePortalWorkspace: React.FC<{
                   <div className="flex flex-wrap gap-2">
                     <button
                       type="button"
-                      onClick={() => openTripManifestDoc(tr)}
+                      onClick={() => openSiteAssignmentDoc(assgn)}
                       className="erp-btn-secondary min-h-[40px] px-3 text-xs inline-flex items-center gap-1.5"
                     >
                       <Printer className="w-4 h-4" aria-hidden="true" />
-                      <span>Print Manifest</span>
+                      <span>{locale === 'fr-CM' ? 'Imprimer Fiche' : 'Print Duty Sheet'}</span>
                     </button>
                     <button
                       type="button"
                       onClick={() => {
-                        setAcknowledgedTrips((prev) => ({ ...prev, [tr.id]: true }));
+                        setAcknowledgedTrips((prev) => ({ ...prev, [assgn.id]: true }));
                         setBanner({
                           tone: 'success',
-                          text: `Duty check-in acknowledged for ${tr.tripCode} (Coach ${tr.vehiclePlate}).`,
+                          text:
+                            locale === 'fr-CM'
+                              ? `Prise de poste confirmée pour ${assgn.code} (${assgn.site}).`
+                              : `Duty check-in acknowledged for ${assgn.code} (${assgn.site}).`,
                         });
                       }}
                       className="erp-btn-primary min-h-[40px] px-3 text-xs inline-flex items-center gap-1.5"
                     >
                       <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
-                      <span>{isAck ? 'Checked In' : 'Acknowledge Duty'}</span>
+                      <span>
+                        {isAck
+                          ? locale === 'fr-CM' ? 'Confirmé' : 'Checked In'
+                          : locale === 'fr-CM' ? 'Confirmer Poste' : 'Acknowledge Duty'}
+                      </span>
                     </button>
                   </div>
                 </div>
@@ -850,8 +940,8 @@ export const EmployeePortalWorkspace: React.FC<{
         <div className="erp-panel p-5 space-y-4 text-sm">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h3 className="text-base font-bold text-[#172B3A]">My Tasks &amp; Pre-Departure Checklists</h3>
-              <div className="text-xs text-[#465A69]">Click any task status button to advance workflow progress.</div>
+              <h3 className="text-base font-bold text-[#172B3E]">My Tasks &amp; Pre-Departure Checklists</h3>
+              <div className="text-xs text-[#4B5E71]">Click any task status button to advance workflow progress.</div>
             </div>
             <button
               type="button"
@@ -863,12 +953,12 @@ export const EmployeePortalWorkspace: React.FC<{
             </button>
           </div>
 
-          <div className="divide-y divide-[#EDF2F6] border border-[#D6DFE7] rounded-[8px] bg-white">
+          <div className="divide-y divide-[#E6ECF2] border border-[#D9E0E7] rounded-[8px] bg-white">
             {tasks.map((tk) => (
               <div key={tk.id} className="p-4 flex flex-wrap items-center justify-between gap-3">
                 <div className="space-y-1 min-w-0">
-                  <div className="font-bold text-[#172B3A]">{tk.title}</div>
-                  <div className="text-xs text-[#465A69]">
+                  <div className="font-bold text-[#172B3E]">{tk.title}</div>
+                  <div className="text-xs text-[#4B5E71]">
                     <span>{tk.category.replace(/_/g, ' ')}</span>
                     <span aria-hidden="true"> · </span>
                     <span>Assigned by {tk.assignedBy}</span>
@@ -877,7 +967,7 @@ export const EmployeePortalWorkspace: React.FC<{
                     {tk.relatedRef && (
                       <>
                         <span aria-hidden="true"> · </span>
-                        <span className="font-mono font-semibold text-[#17446B]">{tk.relatedRef}</span>
+                        <span className="font-mono font-semibold text-[#172B3E]">{tk.relatedRef}</span>
                       </>
                     )}
                   </div>
@@ -896,7 +986,7 @@ export const EmployeePortalWorkspace: React.FC<{
                   <button
                     type="button"
                     onClick={() => cycleTaskStatus(tk.id)}
-                    className="erp-btn-secondary min-h-[38px] px-3 text-xs inline-flex items-center gap-1.5"
+                    className="erp-btn-secondary min-h-[40px] px-3 text-xs inline-flex items-center gap-1.5"
                   >
                     <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
                     <span>
@@ -918,24 +1008,24 @@ export const EmployeePortalWorkspace: React.FC<{
       {activeSection === 'ACHIEVEMENTS' && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 text-sm">
           <div className="erp-panel p-5 space-y-4">
-            <h3 className="text-base font-bold text-[#172B3A]">Awards &amp; Safety Achievements</h3>
+            <h3 className="text-base font-bold text-[#172B3E]">Awards &amp; Safety Achievements</h3>
             <ul className="space-y-2.5">
               {(baseDetail?.achievements || []).map((ach, idx) => (
                 <li key={idx} className="erp-panel-muted p-3.5 flex items-start gap-2.5">
                   <Award className="w-5 h-5 text-[#7A4600] shrink-0 mt-0.5" aria-hidden="true" />
                   <div>
-                    <div className="font-bold text-[#172B3A]">{ach}</div>
-                    <div className="text-xs text-[#465A69] mt-0.5">Verified by Operations &amp; Safety Directorate</div>
+                    <div className="font-bold text-[#172B3E]">{ach}</div>
+                    <div className="text-xs text-[#4B5E71] mt-0.5">Verified by Operations &amp; Safety Directorate</div>
                   </div>
                 </li>
               ))}
             </ul>
 
-            <h3 className="text-base font-bold text-[#172B3A] pt-2">Active Licenses &amp; Qualifications</h3>
+            <h3 className="text-base font-bold text-[#172B3E] pt-2">Active Licenses &amp; Qualifications</h3>
             <ul className="space-y-2">
               {(baseDetail?.qualifications || []).map((ql, idx) => (
-                <li key={idx} className="border border-[#D6DFE7] rounded-[6px] p-3 flex items-center justify-between gap-2 bg-white">
-                  <span className="font-medium text-[#172B3A]">{ql}</span>
+                <li key={idx} className="border border-[#D9E0E7] rounded-[6px] p-3 flex items-center justify-between gap-2 bg-white">
+                  <span className="font-medium text-[#172B3E]">{ql}</span>
                   <StatusLabel tone="success" label="ACTIVE" />
                 </li>
               ))}
@@ -943,19 +1033,19 @@ export const EmployeePortalWorkspace: React.FC<{
           </div>
 
           <div className="erp-panel p-5 space-y-4">
-            <h3 className="text-base font-bold text-[#172B3A]">Career Work History</h3>
+            <h3 className="text-base font-bold text-[#172B3E]">Career Work History</h3>
             <div className="space-y-3">
               {(baseDetail?.workHistory || []).map((wh, idx) => (
                 <div key={idx} className="erp-panel-muted p-4 space-y-1">
                   <div className="flex items-center justify-between gap-2">
-                    <strong className="text-[#172B3A] inline-flex items-center gap-1.5">
-                      <Briefcase className="w-4 h-4 text-[#17446B]" aria-hidden="true" />
+                    <strong className="text-[#172B3E] inline-flex items-center gap-1.5">
+                      <Briefcase className="w-4 h-4 text-[#172B3E]" aria-hidden="true" />
                       <span>{wh.role}</span>
                     </strong>
-                    <span className="text-xs font-semibold tabular-nums text-[#17446B]">{wh.period}</span>
+                    <span className="text-xs font-semibold tabular-nums text-[#172B3E]">{wh.period}</span>
                   </div>
-                  <div className="text-xs font-semibold text-[#465A69]">{wh.branch}</div>
-                  <div className="text-xs text-[#172B3A]">{wh.note}</div>
+                  <div className="text-xs font-semibold text-[#4B5E71]">{wh.branch}</div>
+                  <div className="text-xs text-[#172B3E]">{wh.note}</div>
                 </div>
               ))}
             </div>
@@ -966,33 +1056,33 @@ export const EmployeePortalWorkspace: React.FC<{
       {/* SECTION 7: COMPANY ANNOUNCEMENTS & CIRCULARS */}
       {activeSection === 'ANNOUNCEMENTS' && (
         <div className="erp-panel p-5 space-y-4 text-sm">
-          <h3 className="text-base font-bold text-[#172B3A]">Official Agency Announcements &amp; Memos</h3>
+          <h3 className="text-base font-bold text-[#172B3E]">Official Agency Announcements &amp; Memos</h3>
           <div className="space-y-3">
             {announcements.map((ann) => (
               <div key={ann.id} className="erp-panel-muted p-4 space-y-2.5">
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div>
-                    <div className="text-xs text-[#465A69]">
+                    <div className="text-xs text-[#4B5E71]">
                       <span>{ann.department}</span>
                       <span aria-hidden="true"> · </span>
                       <span className="tabular-nums">{ann.publishedAt}</span>
                       <span aria-hidden="true"> · </span>
                       <span>{ann.author}</span>
                     </div>
-                    <h4 className="text-base font-bold text-[#172B3A] mt-0.5">{ann.title}</h4>
+                    <h4 className="text-base font-bold text-[#172B3E] mt-0.5">{ann.title}</h4>
                   </div>
                   <StatusLabel
                     tone={ann.priority === 'URGENT' ? 'danger' : ann.priority === 'POLICY' ? 'warning' : 'info'}
                     label={ann.priority}
                   />
                 </div>
-                <p className="text-xs sm:text-sm text-[#172B3A] leading-relaxed">{ann.body}</p>
+                <p className="text-xs sm:text-sm text-[#172B3E] leading-relaxed">{ann.body}</p>
                 <div className="flex flex-wrap items-center gap-2 pt-1">
                   {!ann.acknowledged ? (
                     <button
                       type="button"
                       onClick={() => toggleAnnouncementAck(ann.id)}
-                      className="erp-btn-primary min-h-[38px] px-3 text-xs inline-flex items-center gap-1.5"
+                      className="erp-btn-primary min-h-[40px] px-3 text-xs inline-flex items-center gap-1.5"
                     >
                       <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
                       <span>Acknowledge Memo</span>
@@ -1020,7 +1110,7 @@ export const EmployeePortalWorkspace: React.FC<{
                           notes: ann.body,
                         })
                       }
-                      className="erp-btn-secondary min-h-[38px] px-3 text-xs inline-flex items-center gap-1.5"
+                      className="erp-btn-secondary min-h-[40px] px-3 text-xs inline-flex items-center gap-1.5"
                     >
                       <Printer className="w-3.5 h-3.5" aria-hidden="true" />
                       <span>Print Circular</span>
@@ -1038,8 +1128,8 @@ export const EmployeePortalWorkspace: React.FC<{
         <div className="erp-panel p-5 space-y-4 text-sm">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h3 className="text-base font-bold text-[#172B3A]">Team Channels &amp; Operational Collaboration</h3>
-              <div className="text-xs text-[#465A69]">Coordinate live trip handoffs, safety checks, and payroll questions directly with branch teams.</div>
+              <h3 className="text-base font-bold text-[#172B3E]">Team Channels &amp; Operational Collaboration</h3>
+              <div className="text-xs text-[#4B5E71]">Coordinate live trip handoffs, safety checks, and payroll questions directly with branch teams.</div>
             </div>
             <AutoSaveStatusIndicator status={collabForm.autoSaveStatus} label={collabForm.autoSaveLabel} />
           </div>
@@ -1064,21 +1154,21 @@ export const EmployeePortalWorkspace: React.FC<{
             ))}
           </div>
 
-          <div className="border border-[#D6DFE7] rounded-[8px] bg-[#F6F8FA] p-4 space-y-3 max-h-[320px] overflow-y-auto">
+          <div className="border border-[#D9E0E7] rounded-[8px] bg-[#F6F8FA] p-4 space-y-3 max-h-[320px] overflow-y-auto">
             {messages
               .filter((m) => m.channel === collabChannel)
               .map((m) => (
-                <div key={m.id} className="bg-white border border-[#D6DFE7] rounded-[6px] p-3.5 space-y-1">
+                <div key={m.id} className="bg-white border border-[#D9E0E7] rounded-[6px] p-3.5 space-y-1">
                   <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                    <span className="font-bold text-[#172B3A]">
-                      {m.senderName} <span className="font-normal text-[#465A69]">· {m.senderRole}</span>
+                    <span className="font-bold text-[#172B3E]">
+                      {m.senderName} <span className="font-normal text-[#4B5E71]">· {m.senderRole}</span>
                     </span>
-                    <span className="tabular-nums text-[#465A69]">
+                    <span className="tabular-nums text-[#4B5E71]">
                       {m.refTag ? `${m.refTag} · ` : ''}
                       {m.timestamp}
                     </span>
                   </div>
-                  <p className="text-xs sm:text-sm text-[#172B3A]">{m.message}</p>
+                  <p className="text-xs sm:text-sm text-[#172B3E]">{m.message}</p>
                 </div>
               ))}
           </div>
@@ -1148,7 +1238,7 @@ export const EmployeePortalWorkspace: React.FC<{
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 text-sm">
           <div className="lg:col-span-7 erp-panel p-5 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h3 className="text-base font-bold text-[#172B3A]">Submit Leave Request</h3>
+              <h3 className="text-base font-bold text-[#172B3E]">Submit Leave Request</h3>
               <AutoSaveStatusIndicator
                 status={essLeaveForm.autoSaveStatus}
                 label={essLeaveForm.autoSaveLabel}
@@ -1284,20 +1374,20 @@ export const EmployeePortalWorkspace: React.FC<{
           </div>
 
           <div className="lg:col-span-5 erp-panel p-5 space-y-3">
-            <h3 className="text-base font-bold text-[#172B3A]">
+            <h3 className="text-base font-bold text-[#172B3E]">
               Live Leave Requests &amp; Balance ({liveCnpsProfile?.leaveBalanceDays ?? baseDetail?.leaveBalanceDays ?? 14} Days Available)
             </h3>
             <div className="space-y-2.5">
               {store.leaveRequests.map((lr) => (
                 <div key={lr.id} className="erp-panel-muted p-3.5 space-y-1 text-xs">
                   <div className="flex justify-between gap-2">
-                    <strong className="text-[#172B3A]">{lr.id} · {lr.leaveType} ({lr.empName})</strong>
+                    <strong className="text-[#172B3E]">{lr.id} · {lr.leaveType} ({lr.empName})</strong>
                     <StatusLabel
                       tone={lr.status === 'APPROVED' ? 'success' : lr.status === 'REJECTED' ? 'danger' : 'warning'}
                       label={lr.status.replace(/_/g, ' ')}
                     />
                   </div>
-                  <div className="text-[#465A69] tabular-nums">
+                  <div className="text-[#4B5E71] tabular-nums">
                     {lr.startDate} → {lr.endDate} · {lr.days} Days · {lr.reason}
                   </div>
                 </div>
@@ -1305,13 +1395,13 @@ export const EmployeePortalWorkspace: React.FC<{
               {leaveRequests.map((lr) => (
                 <div key={lr.id} className="erp-panel-muted p-3.5 space-y-1 text-xs opacity-80">
                   <div className="flex justify-between gap-2">
-                    <strong className="text-[#172B3A]">{lr.id} · {lr.type}</strong>
+                    <strong className="text-[#172B3E]">{lr.id} · {lr.type}</strong>
                     <StatusLabel
                       tone={lr.status === 'APPROVED' ? 'success' : 'warning'}
                       label={lr.status.replace(/_/g, ' ')}
                     />
                   </div>
-                  <div className="text-[#465A69] tabular-nums">
+                  <div className="text-[#4B5E71] tabular-nums">
                     Starts {lr.startDate} · {lr.days} Days · Handover: {lr.handover}
                   </div>
                 </div>

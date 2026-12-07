@@ -19,7 +19,7 @@ import {
 } from '../../store/OpesAutoEngine';
 import { AutoRoleCode } from '../../data/opesAutoModules';
 import { LocaleCode, formatDoualaDateTime } from '../../i18n/translations';
-import { FeedbackBanner, StatusLabel } from '../ui/SharedPrimitives';
+import { FeedbackBanner, QuickPopupModal, StatusLabel } from '../ui/SharedPrimitives';
 
 export const ALERT_ELIGIBLE_ROLES: AutoRoleCode[] = [
   'OWNER',
@@ -158,8 +158,7 @@ export const CriticalLowStockAlertsPanel: React.FC<CriticalLowStockAlertsPanelPr
     );
   };
 
-  const handleSaveRules = (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleSaveRules = (): boolean => {
     if (draftWatched.length === 0) {
       setFeedback({
         tone: 'warning',
@@ -167,7 +166,7 @@ export const CriticalLowStockAlertsPanel: React.FC<CriticalLowStockAlertsPanelPr
           ? 'Sélectionnez au moins un entrepôt ou site à surveiller.'
           : 'Select at least one warehouse or site to monitor.',
       });
-      return;
+      return false;
     }
     const res = OpesAutoEngine.updateLowStockAlertConfig({
       role,
@@ -181,6 +180,7 @@ export const CriticalLowStockAlertsPanel: React.FC<CriticalLowStockAlertsPanelPr
     });
     setFeedback({ tone: res.ok ? 'success' : 'danger', text: res.message });
     if (res.ok) setShowConfig(false);
+    return res.ok;
   };
 
   const handleManualScan = () => {
@@ -259,7 +259,7 @@ export const CriticalLowStockAlertsPanel: React.FC<CriticalLowStockAlertsPanelPr
           <button
             type="button"
             onClick={handleManualScan}
-            className="erp-btn-secondary !min-h-[36px] !py-1.5 !px-3 text-[12px] inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
+            className="erp-btn-secondary min-h-[40px] !py-1.5 !px-3 text-[12px] inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
           >
             <RefreshCw className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
             <span>{fr ? 'Contrôler seuils' : 'Run Check'}</span>
@@ -269,7 +269,7 @@ export const CriticalLowStockAlertsPanel: React.FC<CriticalLowStockAlertsPanelPr
             <button
               type="button"
               onClick={handleQueueEmailDigest}
-              className="erp-btn-secondary !min-h-[36px] !py-1.5 !px-3 text-[12px] inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
+              className="erp-btn-secondary min-h-[40px] !py-1.5 !px-3 text-[12px] inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
             >
               <Send className="w-3.5 h-3.5 shrink-0 text-[#0F766E]" aria-hidden="true" />
               <span>{fr ? 'Préparer e-mail responsables' : 'Queue Manager Email'}</span>
@@ -280,7 +280,7 @@ export const CriticalLowStockAlertsPanel: React.FC<CriticalLowStockAlertsPanelPr
             <button
               type="button"
               onClick={handleAcknowledgeAll}
-              className="erp-btn-secondary !min-h-[36px] !py-1.5 !px-3 text-[12px] inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
+              className="erp-btn-secondary min-h-[40px] !py-1.5 !px-3 text-[12px] inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
             >
               <CheckCheck className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
               <span>{fr ? 'Tout acquitter' : 'Acknowledge All'}</span>
@@ -294,7 +294,7 @@ export const CriticalLowStockAlertsPanel: React.FC<CriticalLowStockAlertsPanelPr
               aria-expanded={showConfig}
               className={`${
                 showConfig ? 'erp-btn-primary' : 'erp-btn-secondary'
-              } !min-h-[36px] !py-1.5 !px-3 text-[12px] inline-flex items-center gap-1.5 whitespace-nowrap shrink-0`}
+              } min-h-[40px] !py-1.5 !px-3 text-[12px] inline-flex items-center gap-1.5 whitespace-nowrap shrink-0`}
             >
               <Settings2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
               <span>{fr ? 'Règles & Destinataires' : 'Rules & Recipients'}</span>
@@ -331,138 +331,91 @@ export const CriticalLowStockAlertsPanel: React.FC<CriticalLowStockAlertsPanelPr
         </div>
       </div>
 
-      {/* Collapsible Rules & Warehouse Manager Recipients Configuration */}
-      {showConfig && canConfigure && (
-        <form onSubmit={handleSaveRules} className="border border-[#D5DCE4] rounded-[8px] bg-[#F8FAFC] p-4 space-y-4">
-          <div className="flex items-center justify-between gap-2 border-b border-[#D5DCE4] pb-2">
-            <h3 className="text-[14px] font-semibold text-[#172B3E]">
-              {fr ? 'Configuration du moteur de notification stock critique' : 'Critical Stock Notification Engine Settings'}
-            </h3>
-            <span className="text-[12px] text-[#92400E] font-medium">
-              {fr
-                ? 'Relais SMTP : Verrouillé (non configuré en aperçu)'
-                : 'SMTP Relay: Fail-Closed (unconfigured in preview)'}
+      <QuickPopupModal
+        open={showConfig && canConfigure}
+        size="lg"
+        locale={locale}
+        title={fr ? 'Règles d’Alerte Stock Critique & Destinataires' : 'Critical Stock Notification Engine Settings'}
+        subtitle={fr ? 'Relais SMTP : Verrouillé (non configuré en aperçu)' : 'SMTP Relay: Fail-Closed (unconfigured in preview)'}
+        submitLabel={fr ? 'Enregistrer & Recalculer' : 'Save & Recalculate'}
+        onClose={() => setShowConfig(false)}
+        onSubmit={handleSaveRules}
+      >
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-[13px]">
+          <label className="space-y-1">
+            <span className="font-semibold text-[#172B3E]">
+              {fr ? 'Seuil critique (% du stock min)' : 'Critical Threshold (% of Min Stock)'}
             </span>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-[13px]">
-            <label className="space-y-1">
-              <span className="font-semibold text-[#172B3E]">
-                {fr ? 'Seuil critique (% du stock min)' : 'Critical Threshold (% of Min Stock)'}
-              </span>
-              <select
-                value={draftPct}
-                onChange={(e) => setDraftPct(e.target.value)}
-                className="erp-input w-full"
-              >
-                <option value="25">25% ({fr ? 'Très strict' : 'Strict'})</option>
-                <option value="40">40% ({fr ? 'Standard entrepôt' : 'Warehouse Default'})</option>
-                <option value="50">50% ({fr ? 'Préventif' : 'Preventive'})</option>
-                <option value="75">75% ({fr ? 'Sensible' : 'High Sensitivity'})</option>
-                <option value="100">100% ({fr ? 'Tout stock sous Min' : 'All Below Min'})</option>
-              </select>
-            </label>
-
-            <div className="space-y-2">
-              <span className="font-semibold text-[#172B3E] block">
-                {fr ? 'Canaux de notification' : 'Notification Channels'}
-              </span>
-              <label className="flex items-center gap-2 cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={draftEnabled}
-                  onChange={(e) => setDraftEnabled(e.target.checked)}
-                  className="w-4 h-4 accent-[#0F766E]"
-                />
-                <span>{fr ? 'Surveillance automatique active' : 'Automated monitoring enabled'}</span>
-              </label>
-              <label className="flex items-center gap-2 cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={draftInApp}
-                  onChange={(e) => setDraftInApp(e.target.checked)}
-                  className="w-4 h-4 accent-[#0F766E]"
-                />
-                <span>{fr ? 'Alertes tableau de bord (In-App)' : 'In-App Dashboard Alerts'}</span>
-              </label>
-              <label className="flex items-center gap-2 cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={draftEmail}
-                  onChange={(e) => setDraftEmail(e.target.checked)}
-                  className="w-4 h-4 accent-[#0F766E]"
-                />
-                <span>{fr ? 'File e-mail responsables entrepôt' : 'Warehouse Manager Email Outbox'}</span>
-              </label>
-            </div>
-
-            <div className="space-y-2">
-              <span className="font-semibold text-[#172B3E] block">
-                {fr ? 'Sites surveillés' : 'Watched Warehouses & Shops'}
-              </span>
-              <div className="flex flex-wrap gap-2">
-                {state.locations.map((loc) => {
-                  const checked = draftWatched.includes(loc.code);
-                  return (
-                    <label
-                      key={loc.id}
-                      className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded border text-[12px] cursor-pointer ${
-                        checked
-                          ? 'bg-[#F0FDFA] border-[#0F766E] text-[#0F766E] font-semibold'
-                          : 'bg-white border-[#D5DCE4] text-[#4B5E71]'
-                      }`}
-                    >
-                      <input
-                        type="checkbox"
-                        checked={checked}
-                        onChange={() => toggleWatchedLocation(loc.code)}
-                        className="w-3.5 h-3.5 accent-[#0F766E]"
-                      />
-                      <span>{loc.code}</span>
-                    </label>
-                  );
-                })}
-              </div>
-            </div>
-          </div>
+            <select
+              value={draftPct}
+              onChange={(e) => setDraftPct(e.target.value)}
+              className="erp-input w-full"
+            >
+              <option value="25">25% ({fr ? 'Très strict' : 'Strict'})</option>
+              <option value="40">40% ({fr ? 'Standard entrepôt' : 'Warehouse Default'})</option>
+              <option value="50">50% ({fr ? 'Préventif' : 'Preventive'})</option>
+              <option value="75">75% ({fr ? 'Sensible' : 'High Sensitivity'})</option>
+              <option value="100">100% ({fr ? 'Tout stock sous Min' : 'All Below Min'})</option>
+            </select>
+          </label>
 
           <div className="space-y-2">
-            <div className="text-[12px] font-semibold text-[#172B3E]">
-              {fr ? 'Destinataires e-mail par entrepôt / site' : 'Warehouse Manager Email Routing'}
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
-              {draftContacts
-                .filter((c) => draftWatched.includes(c.locationCode))
-                .map((c) => (
-                  <label key={c.locationCode} className="space-y-1 text-[12px]">
-                    <span className="font-medium text-[#4B5E71]">
-                      {c.locationCode} · {c.managerName}
-                    </span>
-                    <input
-                      type="email"
-                      value={c.email}
-                      onChange={(e) => updateContactEmail(c.locationCode, e.target.value)}
-                      className="erp-input w-full !min-h-[34px] text-[12px]"
-                    />
-                  </label>
-                ))}
-            </div>
+            <span className="font-semibold text-[#172B3E] block">
+              {fr ? 'Canaux de notification' : 'Notification Channels'}
+            </span>
+            <label className="flex items-center gap-2 cursor-pointer">
+              <input type="checkbox" checked={draftEnabled} onChange={(e) => setDraftEnabled(e.target.checked)} className="w-4 h-4 accent-[#0F766E]" />
+              <span>{fr ? 'Surveillance automatique active' : 'Automated monitoring enabled'}</span>
+            </label>
+            <label className="flex items-center gap-2 cursor-pointer">
+              <input type="checkbox" checked={draftInApp} onChange={(e) => setDraftInApp(e.target.checked)} className="w-4 h-4 accent-[#0F766E]" />
+              <span>{fr ? 'Alertes tableau de bord (In-App)' : 'In-App Dashboard Alerts'}</span>
+            </label>
+            <label className="flex items-center gap-2 cursor-pointer">
+              <input type="checkbox" checked={draftEmail} onChange={(e) => setDraftEmail(e.target.checked)} className="w-4 h-4 accent-[#0F766E]" />
+              <span>{fr ? 'File e-mail responsables entrepôt' : 'Warehouse Manager Email Outbox'}</span>
+            </label>
           </div>
+        </div>
 
-          <div className="flex justify-end gap-2 pt-2 border-t border-[#D5DCE4]">
-            <button
-              type="button"
-              onClick={() => setShowConfig(false)}
-              className="erp-btn-secondary !min-h-[36px] text-[12px]"
-            >
-              {fr ? 'Annuler' : 'Cancel'}
-            </button>
-            <button type="submit" className="erp-btn-primary !min-h-[36px] text-[12px]">
-              {fr ? 'Enregistrer & Recalculer' : 'Save & Recalculate'}
-            </button>
+        <div className="space-y-2 text-[13px]">
+          <span className="font-semibold text-[#172B3E] block">
+            {fr ? 'Sites surveillés' : 'Watched Warehouses & Shops'}
+          </span>
+          <div className="flex flex-wrap gap-2">
+            {state.locations.map((loc) => {
+              const checked = draftWatched.includes(loc.code);
+              return (
+                <label
+                  key={loc.id}
+                  className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded border text-[12px] cursor-pointer ${
+                    checked ? 'bg-[#F0FDFA] border-[#0F766E] text-[#0F766E] font-semibold' : 'bg-white border-[#D5DCE4] text-[#4B5E71]'
+                  }`}
+                >
+                  <input type="checkbox" checked={checked} onChange={() => toggleWatchedLocation(loc.code)} className="w-3.5 h-3.5 accent-[#0F766E]" />
+                  <span>{loc.code}</span>
+                </label>
+              );
+            })}
           </div>
-        </form>
-      )}
+        </div>
+
+        <div className="space-y-2">
+          <div className="text-[12px] font-semibold text-[#172B3E]">
+            {fr ? 'Destinataires e-mail par entrepôt / site' : 'Warehouse Manager Email Routing'}
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            {draftContacts
+              .filter((c) => draftWatched.includes(c.locationCode))
+              .map((c) => (
+                <label key={c.locationCode} className="space-y-1 text-[12px]">
+                  <span className="font-medium text-[#4B5E71]">{c.locationCode} · {c.managerName}</span>
+                  <input type="email" value={c.email} onChange={(e) => updateContactEmail(c.locationCode, e.target.value)} className="erp-input w-full min-h-[40px] text-[12px]" />
+                </label>
+              ))}
+          </div>
+        </div>
+      </QuickPopupModal>
 
       {/* Filter Tabs + Site Filter */}
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -486,7 +439,7 @@ export const CriticalLowStockAlertsPanel: React.FC<CriticalLowStockAlertsPanelPr
               onClick={() => setStatusTab(tab.id)}
               className={`px-3 py-1.5 text-[12px] font-semibold rounded whitespace-nowrap transition-colors ${
                 statusTab === tab.id
-                  ? 'bg-white text-[#172B3E] shadow-xs'
+                  ? 'bg-white text-[#172B3E]'
                   : 'text-[#4B5E71] hover:text-[#172B3E]'
               }`}
             >
@@ -506,7 +459,7 @@ export const CriticalLowStockAlertsPanel: React.FC<CriticalLowStockAlertsPanelPr
               onClick={() => setScopeMode('BRANCH')}
               className={`px-2.5 py-1 text-[11px] font-semibold rounded whitespace-nowrap transition-colors ${
                 scopeMode === 'BRANCH'
-                  ? 'bg-white text-[#172B3E] shadow-xs'
+                  ? 'bg-white text-[#172B3E]'
                   : 'text-[#4B5E71] hover:text-[#172B3E]'
               }`}
             >
@@ -517,7 +470,7 @@ export const CriticalLowStockAlertsPanel: React.FC<CriticalLowStockAlertsPanelPr
               onClick={() => setScopeMode('ALL')}
               className={`px-2.5 py-1 text-[11px] font-semibold rounded whitespace-nowrap transition-colors ${
                 scopeMode === 'ALL'
-                  ? 'bg-white text-[#172B3E] shadow-xs'
+                  ? 'bg-white text-[#172B3E]'
                   : 'text-[#4B5E71] hover:text-[#172B3E]'
               }`}
             >
@@ -528,7 +481,7 @@ export const CriticalLowStockAlertsPanel: React.FC<CriticalLowStockAlertsPanelPr
             aria-label={fr ? 'Filtrer par entrepôt' : 'Filter alerts by warehouse'}
             value={locationFilter}
             onChange={(e) => setLocationFilter(e.target.value)}
-            className="erp-input !min-h-[34px] text-[12px] py-1"
+            className="erp-input min-h-[40px] text-[12px] py-1"
           >
             <option value="ALL">
               {scopeMode === 'BRANCH'
@@ -657,7 +610,7 @@ export const CriticalLowStockAlertsPanel: React.FC<CriticalLowStockAlertsPanelPr
                       <button
                         type="button"
                         onClick={() => setEmailPreviewAlert(alert)}
-                        className="erp-btn-secondary !min-h-[32px] !py-1 !px-2 text-[12px] inline-flex items-center gap-1 whitespace-nowrap shrink-0"
+                        className="erp-btn-secondary min-h-[40px] !py-1 !px-2 text-[12px] inline-flex items-center gap-1 whitespace-nowrap shrink-0"
                         title={fr ? 'Inspecter l’e-mail généré' : 'Inspect queued email'}
                       >
                         <Mail className="w-3.5 h-3.5 shrink-0 text-[#0F766E]" aria-hidden="true" />
@@ -668,7 +621,7 @@ export const CriticalLowStockAlertsPanel: React.FC<CriticalLowStockAlertsPanelPr
                         <button
                           type="button"
                           onClick={() => handleQuickReplenish(alert)}
-                          className="erp-btn-secondary !min-h-[32px] !py-1 !px-2 text-[12px] inline-flex items-center gap-1 whitespace-nowrap shrink-0"
+                          className="erp-btn-secondary min-h-[40px] !py-1 !px-2 text-[12px] inline-flex items-center gap-1 whitespace-nowrap shrink-0"
                         >
                           <ShoppingCart className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                           <span>{fr ? 'Réassort' : 'Reorder'}</span>
@@ -679,7 +632,7 @@ export const CriticalLowStockAlertsPanel: React.FC<CriticalLowStockAlertsPanelPr
                         <button
                           type="button"
                           onClick={() => handleAcknowledge(alert.id)}
-                          className="erp-btn-primary !min-h-[32px] !py-1 !px-2.5 text-[12px] inline-flex items-center gap-1 whitespace-nowrap shrink-0"
+                          className="erp-btn-primary min-h-[40px] !py-1 !px-2.5 text-[12px] inline-flex items-center gap-1 whitespace-nowrap shrink-0"
                         >
                           <Check className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                           <span>{fr ? 'Acquitter' : 'Ack'}</span>
@@ -705,7 +658,7 @@ export const CriticalLowStockAlertsPanel: React.FC<CriticalLowStockAlertsPanelPr
             if (e.target === e.currentTarget) setEmailPreviewAlert(null);
           }}
         >
-          <div className="bg-white border border-[#D5DCE4] rounded-[8px] w-full max-w-2xl shadow-lg overflow-hidden">
+          <div className="bg-white border border-[#D5DCE4] rounded-[8px] w-full max-w-2xl overflow-hidden">
             <div className="flex items-start justify-between gap-3 p-4 border-b border-[#D5DCE4]">
               <div>
                 <h3 id="email-alert-preview-title" className="text-[16px] font-bold text-[#172B3E] flex items-center gap-2">
@@ -766,7 +719,7 @@ export const CriticalLowStockAlertsPanel: React.FC<CriticalLowStockAlertsPanelPr
                     handleAcknowledge(emailPreviewAlert.id);
                     setEmailPreviewAlert(null);
                   }}
-                  className="erp-btn-secondary !min-h-[36px] text-[12px]"
+                  className="erp-btn-secondary min-h-[40px] text-[12px]"
                 >
                   {fr ? 'Acquitter l’alerte' : 'Acknowledge Alert'}
                 </button>
@@ -774,7 +727,7 @@ export const CriticalLowStockAlertsPanel: React.FC<CriticalLowStockAlertsPanelPr
               <button
                 type="button"
                 onClick={() => setEmailPreviewAlert(null)}
-                className="erp-btn-primary !min-h-[36px] text-[12px]"
+                className="erp-btn-primary min-h-[40px] text-[12px]"
               >
                 {fr ? 'Fermer' : 'Close'}
               </button>
@@ -876,7 +829,7 @@ export const WarehouseAlertBellMenu: React.FC<WarehouseAlertBellMenuProps> = ({
         <div
           role="dialog"
           aria-label={fr ? 'Centre d’alertes stock critique' : 'Critical stock alert center'}
-          className="absolute right-0 mt-2 w-[360px] max-w-[92vw] bg-white border border-[#D5DCE4] rounded-[8px] shadow-lg z-50 overflow-hidden"
+          className="absolute right-0 mt-2 w-[360px] max-w-[92vw] bg-white border border-[#D5DCE4] rounded-[8px] z-50 overflow-hidden"
         >
           <div className="px-3.5 py-2.5 border-b border-[#D5DCE4] flex items-center justify-between gap-2 bg-[#F8FAFC]">
             <div>

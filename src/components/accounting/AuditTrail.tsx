@@ -269,12 +269,12 @@ export const AuditTrail: React.FC<AuditTrailProps> = ({
       <div className="erp-panel p-4 flex flex-wrap items-center justify-between gap-3">
         <div className="space-y-0.5">
           <div className="flex items-center gap-2">
-            <ShieldCheck className="w-5 h-5 text-[#17446B]" aria-hidden="true" />
-            <h3 className="text-base font-bold text-[#172B3A]">
+            <ShieldCheck className="w-5 h-5 text-[#172B3E]" aria-hidden="true" />
+            <h3 className="text-base font-bold text-[#172B3E]">
               Audit Trail — Piste d&apos;Audit Chronologique &amp; Traçabilité Complète
             </h3>
           </div>
-          <p className="text-xs text-[#465A69]">
+          <p className="text-xs text-[#4B5E71]">
             Journal tabulaire unifié des écritures comptables, actions utilisateurs, clôtures de périodes et contrôles RBAC avec filtrage par utilisateur, type d&apos;action et plage de dates.
           </p>
         </div>
@@ -283,7 +283,7 @@ export const AuditTrail: React.FC<AuditTrailProps> = ({
           <button
             type="button"
             onClick={handleVerifyHashChain}
-            className="erp-btn-primary min-h-[38px] px-3.5 text-xs inline-flex items-center gap-1.5"
+            className="erp-btn-primary min-h-[40px] px-3.5 text-xs inline-flex items-center gap-1.5"
           >
             <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
             <span>Vérifier Intégrité Hash</span>
@@ -296,9 +296,9 @@ export const AuditTrail: React.FC<AuditTrailProps> = ({
               onDocumentGenerated?.(rec);
               setBanner({ tone: 'success', text: `Piste d'audit exportée en Excel (.xlsx) : ${rec.docRef}.` });
             }}
-            className="erp-btn-secondary min-h-[38px] px-3 text-xs inline-flex items-center gap-1"
+            className="erp-btn-secondary min-h-[40px] px-3 text-xs inline-flex items-center gap-1"
           >
-            <FileSpreadsheet className="w-3.5 h-3.5 text-[#176448]" aria-hidden="true" />
+            <FileSpreadsheet className="w-3.5 h-3.5 text-[#0F766E]" aria-hidden="true" />
             <span>Excel</span>
           </button>
           <button
@@ -309,7 +309,7 @@ export const AuditTrail: React.FC<AuditTrailProps> = ({
               onDocumentGenerated?.(rec);
               setBanner({ tone: 'info', text: `Piste d'audit exportée en CSV UTF-8.` });
             }}
-            className="erp-btn-secondary min-h-[38px] px-3 text-xs inline-flex items-center gap-1"
+            className="erp-btn-secondary min-h-[40px] px-3 text-xs inline-flex items-center gap-1"
           >
             <FileDown className="w-3.5 h-3.5" aria-hidden="true" />
             <span>CSV</span>
@@ -329,9 +329,9 @@ export const AuditTrail: React.FC<AuditTrailProps> = ({
                 setBanner({ tone: 'success', text: `Rapport d'audit PDF (${rec.docRef}) généré.` });
               })();
             }}
-            className="erp-btn-secondary min-h-[38px] px-3 text-xs inline-flex items-center gap-1"
+            className="erp-btn-secondary min-h-[40px] px-3 text-xs inline-flex items-center gap-1"
           >
-            <Printer className="w-3.5 h-3.5 text-[#17446B]" aria-hidden="true" />
+            <Printer className="w-3.5 h-3.5 text-[#172B3E]" aria-hidden="true" />
             <span>PDF Audit</span>
           </button>
         </div>
@@ -367,9 +367,9 @@ export const AuditTrail: React.FC<AuditTrailProps> = ({
 
       {/* Filter Bar: User, Action Type, Command, Date Range & Search */}
       <div className="erp-panel p-4 space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#EDF2F6] pb-2">
-          <div className="flex items-center gap-1.5 text-xs font-bold text-[#172B3A]">
-            <Filter className="w-4 h-4 text-[#17446B]" aria-hidden="true" />
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E6ECF2] pb-2">
+          <div className="flex items-center gap-1.5 text-xs font-bold text-[#172B3E]">
+            <Filter className="w-4 h-4 text-[#172B3E]" aria-hidden="true" />
             <span>Filtres Piste d&apos;Audit (Utilisateur, Type d&apos;Action, Plage de Dates)</span>
           </div>
           <div className="flex flex-wrap gap-1.5">
@@ -380,7 +380,7 @@ export const AuditTrail: React.FC<AuditTrailProps> = ({
                 setDateFrom(today);
                 setDateTo(today);
               }}
-              className="px-2.5 py-1 rounded-[5px] border border-[#D6DFE7] bg-white hover:bg-[#EDF2F6] text-xs font-semibold text-[#172B3A]"
+              className="px-2.5 py-1 rounded-[5px] border border-[#D9E0E7] bg-white hover:bg-[#E6ECF2] text-xs font-semibold text-[#172B3E]"
             >
               Aujourd&apos;hui
             </button>
@@ -390,14 +390,14 @@ export const AuditTrail: React.FC<AuditTrailProps> = ({
                 setDateFrom('2026-12-01');
                 setDateTo('2026-12-31');
               }}
-              className="px-2.5 py-1 rounded-[5px] border border-[#D6DFE7] bg-white hover:bg-[#EDF2F6] text-xs font-semibold text-[#172B3A]"
+              className="px-2.5 py-1 rounded-[5px] border border-[#D9E0E7] bg-white hover:bg-[#E6ECF2] text-xs font-semibold text-[#172B3E]"
             >
               Décembre 2026
             </button>
             <button
               type="button"
               onClick={handleResetFilters}
-              className="px-2.5 py-1 rounded-[5px] border border-[#D6DFE7] bg-[#F6F8FA] hover:bg-[#EDF2F6] text-xs font-semibold text-[#465A69] inline-flex items-center gap-1"
+              className="px-2.5 py-1 rounded-[5px] border border-[#D9E0E7] bg-[#F6F8FA] hover:bg-[#E6ECF2] text-xs font-semibold text-[#4B5E71] inline-flex items-center gap-1"
             >
               <RotateCcw className="w-3 h-3" aria-hidden="true" />
               <span>Réinitialiser</span>
@@ -407,7 +407,7 @@ export const AuditTrail: React.FC<AuditTrailProps> = ({
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2.5 text-xs">
           <div>
-            <label htmlFor="audit-user-filter" className="block font-semibold text-[#465A69] mb-1">
+            <label htmlFor="audit-user-filter" className="block font-semibold text-[#4B5E71] mb-1">
               <User className="w-3 h-3 inline mr-1" aria-hidden="true" />
               Utilisateur (Actor)
             </label>
@@ -415,7 +415,7 @@ export const AuditTrail: React.FC<AuditTrailProps> = ({
               id="audit-user-filter"
               value={selectedUser}
               onChange={(e) => setSelectedUser(e.target.value)}
-              className="erp-input w-full min-h-[38px] text-xs"
+              className="erp-input w-full min-h-[40px] text-xs"
             >
               <option value="ALL">Tous les utilisateurs ({uniqueUsers.length})</option>
               {uniqueUsers.map((u) => (
@@ -427,14 +427,14 @@ export const AuditTrail: React.FC<AuditTrailProps> = ({
           </div>
 
           <div>
-            <label htmlFor="audit-category-filter" className="block font-semibold text-[#465A69] mb-1">
+            <label htmlFor="audit-category-filter" className="block font-semibold text-[#4B5E71] mb-1">
               Type d&apos;Action
             </label>
             <select
               id="audit-category-filter"
               value={selectedActionType}
               onChange={(e) => setSelectedActionType(e.target.value)}
-              className="erp-input w-full min-h-[38px] text-xs"
+              className="erp-input w-full min-h-[40px] text-xs"
             >
               <option value="ALL">Tous types d&apos;action</option>
               {(Object.keys(ACTION_TYPE_LABELS) as AuditEventCategory[]).map((cat) => (
@@ -446,14 +446,14 @@ export const AuditTrail: React.FC<AuditTrailProps> = ({
           </div>
 
           <div>
-            <label htmlFor="audit-action-filter" className="block font-semibold text-[#465A69] mb-1">
+            <label htmlFor="audit-action-filter" className="block font-semibold text-[#4B5E71] mb-1">
               Commande / Événement
             </label>
             <select
               id="audit-action-filter"
               value={selectedActionName}
               onChange={(e) => setSelectedActionName(e.target.value)}
-              className="erp-input w-full min-h-[38px] text-xs"
+              className="erp-input w-full min-h-[40px] text-xs"
             >
               <option value="ALL">Toutes commandes</option>
               {uniqueActions.map((act) => (
@@ -465,7 +465,7 @@ export const AuditTrail: React.FC<AuditTrailProps> = ({
           </div>
 
           <div>
-            <label htmlFor="audit-date-from" className="block font-semibold text-[#465A69] mb-1">
+            <label htmlFor="audit-date-from" className="block font-semibold text-[#4B5E71] mb-1">
               <Calendar className="w-3 h-3 inline mr-1" aria-hidden="true" />
               Date Début
             </label>
@@ -474,12 +474,12 @@ export const AuditTrail: React.FC<AuditTrailProps> = ({
               type="date"
               value={dateFrom}
               onChange={(e) => setDateFrom(e.target.value)}
-              className="erp-input w-full min-h-[38px] text-xs tabular-nums"
+              className="erp-input w-full min-h-[40px] text-xs tabular-nums"
             />
           </div>
 
           <div>
-            <label htmlFor="audit-date-to" className="block font-semibold text-[#465A69] mb-1">
+            <label htmlFor="audit-date-to" className="block font-semibold text-[#4B5E71] mb-1">
               <Calendar className="w-3 h-3 inline mr-1" aria-hidden="true" />
               Date Fin
             </label>
@@ -488,23 +488,23 @@ export const AuditTrail: React.FC<AuditTrailProps> = ({
               type="date"
               value={dateTo}
               onChange={(e) => setDateTo(e.target.value)}
-              className="erp-input w-full min-h-[38px] text-xs tabular-nums"
+              className="erp-input w-full min-h-[40px] text-xs tabular-nums"
             />
           </div>
 
           <div>
-            <label htmlFor="audit-search-input" className="block font-semibold text-[#465A69] mb-1">
+            <label htmlFor="audit-search-input" className="block font-semibold text-[#4B5E71] mb-1">
               Recherche Libre
             </label>
             <div className="relative">
-              <Search className="w-3.5 h-3.5 text-[#465A69] absolute left-2.5 top-1/2 -translate-y-1/2" aria-hidden="true" />
+              <Search className="w-3.5 h-3.5 text-[#4B5E71] absolute left-2.5 top-1/2 -translate-y-1/2" aria-hidden="true" />
               <input
                 id="audit-search-input"
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Réf, compte, hash..."
-                className="erp-input w-full min-h-[38px] pl-8 text-xs"
+                className="erp-input w-full min-h-[40px] pl-8 text-xs"
               />
             </div>
           </div>
@@ -512,9 +512,9 @@ export const AuditTrail: React.FC<AuditTrailProps> = ({
       </div>
 
       {/* Tabular Audit Logs Table with Expandable Traceability Details */}
-      <div className="overflow-x-auto border border-[#D6DFE7] rounded-[8px] bg-white">
+      <div className="overflow-x-auto border border-[#D9E0E7] rounded-[8px] bg-white">
         <table className="w-full text-left text-xs">
-          <thead className="bg-[#EDF2F6] text-[#465A69]">
+          <thead className="bg-[#E6ECF2] text-[#4B5E71]">
             <tr>
               <th className="p-3 w-8 font-semibold" aria-label="Expand" />
               <th className="p-3 font-semibold">Horodatage</th>
@@ -526,10 +526,10 @@ export const AuditTrail: React.FC<AuditTrailProps> = ({
               <th className="p-3 font-semibold">Empreinte Hash</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-[#EDF2F6]">
+          <tbody className="divide-y divide-[#E6ECF2]">
             {filteredLogs.length === 0 ? (
               <tr>
-                <td colSpan={8} className="p-8 text-center text-sm text-[#465A69]">
+                <td colSpan={8} className="p-8 text-center text-sm text-[#4B5E71]">
                   Aucun enregistrement d&apos;audit ne correspond aux filtres sélectionnés.
                 </td>
               </tr>
@@ -543,33 +543,33 @@ export const AuditTrail: React.FC<AuditTrailProps> = ({
                   <React.Fragment key={evt.id}>
                     <tr
                       onClick={() => setExpandedRowId(isExpanded ? null : evt.id)}
-                      className={`cursor-pointer ${isExpanded ? 'bg-[#EDF2F6]/60' : 'hover:bg-[#F6F8FA]'}`}
+                      className={`cursor-pointer ${isExpanded ? 'bg-[#E6ECF2]/60' : 'hover:bg-[#F6F8FA]'}`}
                     >
-                      <td className="p-3 text-[#465A69]">
+                      <td className="p-3 text-[#4B5E71]">
                         {isExpanded ? (
                           <ChevronDown className="w-4 h-4" aria-hidden="true" />
                         ) : (
                           <ChevronRight className="w-4 h-4" aria-hidden="true" />
                         )}
                       </td>
-                      <td className="p-3 whitespace-nowrap tabular-nums text-[#172B3A]">
+                      <td className="p-3 whitespace-nowrap tabular-nums text-[#172B3E]">
                         {formatDoualaDateTime(evt.timestampIso, locale)}
                       </td>
                       <td className="p-3 whitespace-nowrap">
-                        <div className="font-semibold text-[#172B3A]">{evt.actor}</div>
-                        <div className="text-[11px] text-[#465A69]">
+                        <div className="font-semibold text-[#172B3E]">{evt.actor}</div>
+                        <div className="text-[11px] text-[#4B5E71]">
                           {evt.role} · {evt.branchId}
                         </div>
                       </td>
                       <td className="p-3 whitespace-nowrap">
-                        <div className="font-semibold text-[#17446B]">{ACTION_TYPE_LABELS[evt.category]}</div>
-                        <div className="font-mono text-[11px] text-[#465A69]">{evt.action}</div>
+                        <div className="font-semibold text-[#172B3E]">{ACTION_TYPE_LABELS[evt.category]}</div>
+                        <div className="font-mono text-[11px] text-[#4B5E71]">{evt.action}</div>
                       </td>
                       <td className="p-3 max-w-[300px]">
-                        <div className="font-mono font-bold text-[#172B3A]">{evt.entityRef}</div>
-                        <div className="text-[#465A69] truncate">{evt.summary}</div>
+                        <div className="font-mono font-bold text-[#172B3E]">{evt.entityRef}</div>
+                        <div className="text-[#4B5E71] truncate">{evt.summary}</div>
                       </td>
-                      <td className="p-3 text-right tabular-nums font-semibold whitespace-nowrap text-[#172B3A]">
+                      <td className="p-3 text-right tabular-nums font-semibold whitespace-nowrap text-[#172B3E]">
                         {evt.amountXaf && evt.amountXaf > 0 ? evt.amountXaf.toLocaleString('fr-FR') : '—'}
                       </td>
                       <td className="p-3 text-center whitespace-nowrap">
@@ -584,27 +584,27 @@ export const AuditTrail: React.FC<AuditTrailProps> = ({
                           label={evt.decision}
                         />
                       </td>
-                      <td className="p-3 font-mono text-[11px] text-[#465A69] whitespace-nowrap">
+                      <td className="p-3 font-mono text-[11px] text-[#4B5E71] whitespace-nowrap">
                         {evt.digest ? `${evt.digest.slice(0, 14)}…` : '—'}
                       </td>
                     </tr>
 
                     {isExpanded && (
                       <tr className="bg-[#F6F8FA]">
-                        <td colSpan={8} className="p-4 border-t border-[#D6DFE7]">
+                        <td colSpan={8} className="p-4 border-t border-[#D9E0E7]">
                           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
                             <div className="space-y-1">
-                              <div className="font-bold text-[#172B3A]">Traçabilité Avant / Après</div>
-                              <div className="text-[#465A69]">
+                              <div className="font-bold text-[#172B3E]">Traçabilité Avant / Après</div>
+                              <div className="text-[#4B5E71]">
                                 <strong>Avant :</strong> {evt.beforeState || 'État initial'}
                               </div>
-                              <div className="text-[#172B3A]">
+                              <div className="text-[#172B3E]">
                                 <strong>Après :</strong> {evt.afterState || evt.summary}
                               </div>
                               {evt.accountsImpacted && evt.accountsImpacted.length > 0 && (
-                                <div className="text-[#465A69]">
+                                <div className="text-[#4B5E71]">
                                   <strong>Comptes OHADA :</strong>{' '}
-                                  <span className="font-mono font-semibold text-[#17446B]">
+                                  <span className="font-mono font-semibold text-[#172B3E]">
                                     {evt.accountsImpacted.join(', ')}
                                   </span>
                                 </div>
@@ -612,22 +612,22 @@ export const AuditTrail: React.FC<AuditTrailProps> = ({
                             </div>
 
                             <div className="space-y-1">
-                              <div className="font-bold text-[#172B3A]">Chaîne Cryptographique</div>
-                              <div className="font-mono text-[11px] text-[#17446B] break-all">
+                              <div className="font-bold text-[#172B3E]">Chaîne Cryptographique</div>
+                              <div className="font-mono text-[11px] text-[#172B3E] break-all">
                                 Hash : {evt.digest || 'N/A'}
                               </div>
                               {evt.prevDigest && (
-                                <div className="font-mono text-[11px] text-[#465A69] break-all">
+                                <div className="font-mono text-[11px] text-[#4B5E71] break-all">
                                   Préc. : {evt.prevDigest}
                                 </div>
                               )}
-                              <div className="text-[11px] text-[#465A69]">
+                              <div className="text-[11px] text-[#4B5E71]">
                                 Module source : {evt.module} · ID : {evt.id}
                               </div>
                             </div>
 
                             <div className="flex flex-col justify-between items-start md:items-end gap-2">
-                              <div className="text-[11px] text-[#465A69] text-left md:text-right">
+                              <div className="text-[11px] text-[#4B5E71] text-left md:text-right">
                                 Résumé complet : {evt.summary}
                               </div>
                               {linkedJournal && (
@@ -637,9 +637,9 @@ export const AuditTrail: React.FC<AuditTrailProps> = ({
                                     e.stopPropagation();
                                     onOpenDocument(buildJournalVoucherPdfDocument(linkedJournal, accounts));
                                   }}
-                                  className="erp-btn-secondary min-h-[32px] px-3 text-xs inline-flex items-center gap-1.5"
+                                  className="erp-btn-secondary min-h-[40px] px-3 text-xs inline-flex items-center gap-1.5"
                                 >
-                                  <Printer className="w-3.5 h-3.5 text-[#17446B]" aria-hidden="true" />
+                                  <Printer className="w-3.5 h-3.5 text-[#172B3E]" aria-hidden="true" />
                                   <span>Voir Pièce Comptable ({linkedJournal.journalNo})</span>
                                 </button>
                               )}

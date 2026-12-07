@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Search, Plus, CheckCircle2, AlertTriangle, X } from 'lucide-react';
+import { Search, Plus, CheckCircle2, AlertTriangle, X, Printer, ShieldAlert } from 'lucide-react';
 import {
   AutoPart,
   OpesAutoEngine,
@@ -7,8 +7,10 @@ import {
   useOpesAutoState,
 } from '../../store/OpesAutoEngine';
 import { AutoRoleCode, getAutoRoleProfile } from '../../data/opesAutoModules';
-import { LocaleCode, formatXaf } from '../../i18n/translations';
-import { FeedbackBanner, StatusLabel } from '../ui/SharedPrimitives';
+import { evaluateActionPolicy } from '../../auth/rbacEngine';
+import { LocaleCode, formatXaf, t } from '../../i18n/translations';
+import { EmptyState, FeedbackBanner, JourneyStepper, QuickPopupModal, StatusLabel } from '../ui/SharedPrimitives';
+import { DocumentTemplatePayload } from '../documents/DocumentTemplateModal';
 import { SparePartQrLabelGenerator } from './SparePartQrLabelGenerator';
 
 interface CatalogFitmentWorkspaceProps {
@@ -16,6 +18,7 @@ interface CatalogFitmentWorkspaceProps {
   role: AutoRoleCode;
   locale: LocaleCode;
   isOffline: boolean;
+  onOpenDocument?: (doc: DocumentTemplatePayload) => void;
 }
 
 export const CatalogFitmentWorkspace: React.FC<CatalogFitmentWorkspaceProps> = ({
@@ -23,28 +26,49 @@ export const CatalogFitmentWorkspace: React.FC<CatalogFitmentWorkspaceProps> = (
   role,
   locale,
   isOffline,
+  onOpenDocument,
 }) => {
   const state = useOpesAutoState();
   const profile = getAutoRoleProfile(role);
   const fr = locale === 'fr-CM';
+  const canDraftCatalog = evaluateActionPolicy({ role, permission: 'auto.catalog.draft', isOffline: false }).allowed;
+  const canPublishCatalog = evaluateActionPolicy({ role, permission: 'auto.catalog.publish', isOffline: false }).allowed;
 
   const [query, setQuery] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('ALL');
   const [statusFilter, setStatusFilter] = useState<'ALL' | 'PUBLISHED' | 'DRAFT'>('ALL');
   const [selectedPart, setSelectedPart] = useState<AutoPart | null>(null);
   const [showDraftForm, setShowDraftForm] = useState(false);
+  const [showFitmentModal, setShowFitmentModal] = useState(false);
   const [feedback, setFeedback] = useState<{ tone: 'success' | 'danger' | 'info'; text: string } | null>(null);
 
   // Draft creation form state
   const [draftSku, setDraftSku] = useState('OA-2001');
   const [draftOem, setDraftOem] = useState('MB-9404210012');
+  const [draftMpn, setDraftMpn] = useState('WAB-4410328');
+  const [draftBarcode, setDraftBarcode] = useState('6170099002001');
   const [draftBrand, setDraftBrand] = useState('WABCO');
   const [draftCategory, setDraftCategory] = useState('Freinage');
+  const [draftShelfBin, setDraftShelfBin] = useState('B-02-R1');
+  const [draftCondition, setDraftCondition] = useState<'NEW' | 'REMANUFACTURED'>('NEW');
+  const [draftWarrantyMonths, setDraftWarrantyMonths] = useState('12');
   const [draftName, setDraftName] = useState('Disque de frein ventilé essieu avant Actros');
+  const [draftNameEn, setDraftNameEn] = useState('Ventilated Front Axle Brake Disc Actros');
   const [draftPrice, setDraftPrice] = useState('145000');
+  const [draftWholesalePrice, setDraftWholesalePrice] = useState('127500');
+  const [draftMinStock, setDraftMinStock] = useState('4');
+  const [draftMaxStock, setDraftMaxStock] = useState('16');
   const [draftMake, setDraftMake] = useState('Mercedes-Benz');
   const [draftModel, setDraftModel] = useState('Actros MP4');
   const [draftEvidence, setDraftEvidence] = useState('Catalogue constructeur WABCO 2026 p. 142');
+
+  // Standalone fitment addition state (inside Part 360° drawer)
+  const [fitMake, setFitMake] = useState('');
+  const [fitModel, setFitModel] = useState('');
+  const [fitYears, setFitYears] = useState('2019–2025');
+  const [fitEngine, setFitEngine] = useState('');
+  const [fitChassis, setFitChassis] = useState('');
+  const [fitEvidence, setFitEvidence] = useState('');
 
   const categories = useMemo(() => {
     const set = new Set(state.parts.map((p) => p.category));
@@ -83,8 +107,7 @@ export const CatalogFitmentWorkspace: React.FC<CatalogFitmentWorkspaceProps> = (
 
   const visibleParts = filteredParts.slice(0, 60);
 
-  const handleCreateDraft = (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleCreateDraft = (): boolean => {
     const res = OpesAutoEngine.createDraftPart({
       role,
       isOffline,
@@ -93,7 +116,16 @@ export const CatalogFitmentWorkspace: React.FC<CatalogFitmentWorkspaceProps> = (
       brand: draftBrand,
       category: draftCategory,
       nameFr: draftName,
+      nameEn: draftNameEn,
+      manufacturerRef: draftMpn,
+      barcode: draftBarcode,
+      shelfBin: draftShelfBin,
+      condition: draftCondition,
+      warrantyMonths: Number(draftWarrantyMonths),
       listPriceXaf: Number(draftPrice),
+      wholesalePriceXaf: Number(draftWholesalePrice),
+      minStock: Number(draftMinStock),
+      maxStock: Number(draftMaxStock),
       vehicleMake: draftMake,
       vehicleModel: draftModel,
       evidenceSource: draftEvidence,
@@ -102,12 +134,89 @@ export const CatalogFitmentWorkspace: React.FC<CatalogFitmentWorkspaceProps> = (
     if (res.ok) {
       setShowDraftForm(false);
       setDraftSku(`OA-${state.parts.length + 2}`);
+      return true;
     }
+    return false;
   };
 
   const handlePublishPart = (sku: string) => {
     const res = OpesAutoEngine.publishDraftPart({ role, isOffline, sku });
     setFeedback({ tone: res.ok ? 'success' : 'danger', text: res.message });
+  };
+
+  const handleFitmentAction = (
+    part: AutoPart,
+    action: 'VERIFY' | 'REJECT',
+    fitmentIndex = 0
+  ) => {
+    const res = OpesAutoEngine.managePartFitment({ role, isOffline, sku: part.sku, action, fitmentIndex });
+    setFeedback({ tone: res.ok ? 'success' : 'danger', text: res.message });
+    if (res.ok && res.data && selectedPart?.sku === part.sku) {
+      setSelectedPart(res.data);
+    }
+  };
+
+  const handleAddFitment = (): boolean => {
+    if (!selectedPart) return false;
+    const res = OpesAutoEngine.managePartFitment({
+      role,
+      isOffline,
+      sku: selectedPart.sku,
+      action: 'ADD',
+      vehicleMake: fitMake,
+      vehicleModel: fitModel,
+      years: fitYears,
+      engine: fitEngine,
+      chassis: fitChassis,
+      evidenceSource: fitEvidence,
+    });
+    setFeedback({ tone: res.ok ? 'success' : 'danger', text: res.message });
+    if (res.ok && res.data) {
+      setSelectedPart(res.data);
+      setFitMake('');
+      setFitModel('');
+      setFitEngine('');
+      setFitChassis('');
+      setFitEvidence('');
+      return true;
+    }
+    return false;
+  };
+
+  const handlePrintPartSheet = (part: AutoPart) => {
+    if (!onOpenDocument) return;
+    onOpenDocument({
+      kind: 'STOCKTAKE_SHEET',
+      docRef: `CAT-${part.sku}`,
+      recipientTitle: fr ? part.nameFr : part.nameEn,
+      recipientSubtitle: `OEM ${part.oemRef} · MPN ${part.manufacturerRef} · ${part.brand}`,
+      subjectLine: fr
+        ? `Fiche Technique Article & Stock Multi-Sites — ${part.sku}`
+        : `Technical Part Specification & Multi-Site Stock — ${part.sku}`,
+      issueDate: new Date().toISOString().slice(0, 10),
+      validUntilOrPeriod: `Tarif ${formatXaf(part.listPriceXaf, locale)}`,
+      metaFields: [
+        { label: 'SKU / Barcode', value: `${part.sku} · ${part.barcode}` },
+        { label: 'Shelf Bin', value: part.shelfBin },
+        { label: 'Category / Condition', value: `${part.category} · ${part.condition}` },
+        { label: 'Min / Max Stock', value: `${part.minStock} / ${part.maxStock} ${part.baseUom}` },
+      ],
+      structuredTables: [
+        {
+          title: fr ? 'Disponibilité par Dépôt & Boutique' : 'Availability by Warehouse & Shop',
+          headers: ['Site', 'Type', 'Sellable', 'Reserved', 'Available', 'In Transit'],
+          alignments: ['left', 'left', 'right', 'right', 'right', 'right'],
+          rows: state.locations.map((loc) => {
+            const b = OpesAutoEngine.getBalance(loc.code, part.sku);
+            return {
+              cells: [loc.code, loc.type, b.sellable, b.reserved, availableQty(b), b.inTransit],
+            };
+          }),
+        },
+      ],
+      lineItems: [],
+      notes: `Compatibilité principale : ${part.fitments.map((f) => `${f.vehicleMake} ${f.vehicleModel} (${f.status})`).join('; ')}`,
+    });
   };
 
   return (
@@ -132,6 +241,8 @@ export const CatalogFitmentWorkspace: React.FC<CatalogFitmentWorkspaceProps> = (
         </div>
         <button
           type="button"
+          disabled={!canDraftCatalog || isOffline}
+          title={!canDraftCatalog ? (fr ? 'Rôle en lecture seule pour le catalogue' : 'Role cannot draft catalog parts') : isOffline ? t(locale, 'offlineBlockedLabel') : ''}
           onClick={() => setShowDraftForm((v) => !v)}
           className="erp-btn-primary inline-flex items-center gap-2"
         >
@@ -140,9 +251,64 @@ export const CatalogFitmentWorkspace: React.FC<CatalogFitmentWorkspaceProps> = (
         </button>
       </div>
 
+      {(!canDraftCatalog || isOffline) && (
+        <div className="erp-panel-muted p-3 text-[12px] text-[#4B5E71] flex items-center gap-2">
+          <ShieldAlert className="w-4 h-4 text-[#B45309] shrink-0" aria-hidden="true" />
+          <span>
+            {isOffline
+              ? t(locale, 'offlineBlockedLabel')
+              : fr
+                ? 'Mode lecture seule : votre rôle actif ne permet pas de créer ou valider des fiches catalogue.'
+                : 'Read-only mode: current acting role is not permitted to create or publish catalog entries.'}
+          </span>
+        </div>
+      )}
+
       {feedback && (
         <FeedbackBanner tone={feedback.tone} text={feedback.text} onDismiss={() => setFeedback(null)} />
       )}
+
+      {/* Catalog Lifecycle Pipeline */}
+      <JourneyStepper
+        title={fr ? 'Cycle de Vie Référence OEM & Fitment' : 'OEM Part & Fitment Approval Journey'}
+        steps={[
+          {
+            id: 'DRAFT',
+            label: fr ? '1. Brouillons' : '1. Draft Parts',
+            status: statusFilter === 'DRAFT' ? 'active' : 'done',
+            count: state.parts.filter((p) => p.lifecycleStatus === 'DRAFT').length,
+          },
+          {
+            id: 'PUBLISHED',
+            label: fr ? '2. Publiés SoD' : '2. Published (SoD)',
+            status: statusFilter === 'PUBLISHED' ? 'active' : 'done',
+            count: state.parts.filter((p) => p.lifecycleStatus === 'PUBLISHED').length,
+          },
+          {
+            id: 'FIT_VERIFIED',
+            label: fr ? '3. Fitments Vérifiés' : '3. Verified Fitment',
+            status: mode === 'FITMENT' ? 'active' : 'done',
+            count: state.parts.filter((p) => p.fitments.some((f) => f.status === 'REVIEWED_VERIFIED')).length,
+          },
+          {
+            id: 'FIT_UNVERIFIED',
+            label: fr ? '4. À Vérifier' : '4. Pending Fitment',
+            status: 'pending',
+            count: state.parts.filter((p) => p.fitments.some((f) => f.status === 'UNVERIFIED')).length,
+          },
+          {
+            id: 'ALL',
+            label: fr ? '5. Catalogue Actif' : '5. Active Catalog',
+            status: statusFilter === 'ALL' && mode === 'CATALOG' ? 'active' : 'done',
+            count: state.parts.length,
+          },
+        ]}
+        onSelectStep={(id) => {
+          if (id === 'DRAFT' || id === 'PUBLISHED' || id === 'ALL') {
+            setStatusFilter(id);
+          }
+        }}
+      />
 
       {/* Explicit Licensed Fitment Data Notice */}
       {mode === 'FITMENT' && (
@@ -157,61 +323,96 @@ export const CatalogFitmentWorkspace: React.FC<CatalogFitmentWorkspaceProps> = (
         </div>
       )}
 
-      {/* Draft Part Form */}
-      {showDraftForm && (
-        <form onSubmit={handleCreateDraft} className="erp-panel p-4 space-y-4">
-          <div className="flex items-center justify-between border-b border-[#EAEEF3] pb-2">
-            <h2 className="text-[16px] font-semibold text-[#172B3E]">
-              {fr ? 'Créer un brouillon catalogue (Revue indépendante requise)' : 'Create Draft Part (Independent Review Required)'}
-            </h2>
-            <button type="button" onClick={() => setShowDraftForm(false)} className="text-[#4B5E71] hover:text-[#172B3E]">
-              <X className="w-4 h-4" />
-            </button>
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-            <label className="space-y-1 text-[13px]">
-              <span className="font-medium text-[#172B3E]">SKU</span>
-              <input value={draftSku} onChange={(e) => setDraftSku(e.target.value)} className="erp-input w-full" required />
-            </label>
-            <label className="space-y-1 text-[13px]">
-              <span className="font-medium text-[#172B3E]">{fr ? 'Réf. OEM' : 'OEM Ref'}</span>
-              <input value={draftOem} onChange={(e) => setDraftOem(e.target.value)} className="erp-input w-full" required />
-            </label>
-            <label className="space-y-1 text-[13px]">
-              <span className="font-medium text-[#172B3E]">{fr ? 'Marque' : 'Brand'}</span>
-              <input value={draftBrand} onChange={(e) => setDraftBrand(e.target.value)} className="erp-input w-full" required />
-            </label>
-            <label className="space-y-1 text-[13px]">
-              <span className="font-medium text-[#172B3E]">{fr ? 'Prix tarif XAF' : 'List Price XAF'}</span>
-              <input type="number" min={500} value={draftPrice} onChange={(e) => setDraftPrice(e.target.value)} className="erp-input w-full tabular-nums" required />
-            </label>
-            <label className="space-y-1 text-[13px] sm:col-span-2">
-              <span className="font-medium text-[#172B3E]">{fr ? 'Désignation' : 'Part Name'}</span>
-              <input value={draftName} onChange={(e) => setDraftName(e.target.value)} className="erp-input w-full" required />
-            </label>
-            <label className="space-y-1 text-[13px]">
-              <span className="font-medium text-[#172B3E]">{fr ? 'Constructeur véhicule' : 'Vehicle Make'}</span>
-              <input value={draftMake} onChange={(e) => setDraftMake(e.target.value)} className="erp-input w-full" />
-            </label>
-            <label className="space-y-1 text-[13px]">
-              <span className="font-medium text-[#172B3E]">{fr ? 'Modèle véhicule' : 'Vehicle Model'}</span>
-              <input value={draftModel} onChange={(e) => setDraftModel(e.target.value)} className="erp-input w-full" />
-            </label>
-            <label className="space-y-1 text-[13px] sm:col-span-2 lg:col-span-4">
-              <span className="font-medium text-[#172B3E]">{fr ? 'Preuve / Source de compatibilité' : 'Fitment Evidence Source'}</span>
-              <input value={draftEvidence} onChange={(e) => setDraftEvidence(e.target.value)} className="erp-input w-full" required />
-            </label>
-          </div>
-          <div className="flex justify-end gap-2">
-            <button type="button" onClick={() => setShowDraftForm(false)} className="erp-btn-secondary">
-              {fr ? 'Annuler' : 'Cancel'}
-            </button>
-            <button type="submit" className="erp-btn-primary">
-              {fr ? 'Enregistrer brouillon' : 'Save Draft'}
-            </button>
-          </div>
-        </form>
-      )}
+      {/* Popup Modal: Create Draft Spare Part */}
+      <QuickPopupModal
+        open={showDraftForm}
+        size="xl"
+        locale={locale}
+        title={fr ? 'Nouvelle Référence Pièce / Brouillon Catalogue' : 'Create Draft Part (Independent Review Required)'}
+        subtitle={fr ? 'Remplissez la fiche complète OEM, tarification et compatibilité initiale avant publication SoD.' : 'Enter complete OEM specs, pricing, and initial vehicle fitment prior to SoD publication.'}
+        submitLabel={fr ? 'Enregistrer brouillon' : 'Save Draft'}
+        onClose={() => setShowDraftForm(false)}
+        onSubmit={handleCreateDraft}
+      >
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <label className="space-y-1 text-[13px]">
+            <span className="font-medium text-[#172B3E]">SKU</span>
+            <input value={draftSku} onChange={(e) => setDraftSku(e.target.value)} className="erp-input w-full" required />
+          </label>
+          <label className="space-y-1 text-[13px]">
+            <span className="font-medium text-[#172B3E]">{fr ? 'Réf. OEM' : 'OEM Ref'}</span>
+            <input value={draftOem} onChange={(e) => setDraftOem(e.target.value)} className="erp-input w-full" required />
+          </label>
+          <label className="space-y-1 text-[13px]">
+            <span className="font-medium text-[#172B3E]">{fr ? 'Marque' : 'Brand'}</span>
+            <input value={draftBrand} onChange={(e) => setDraftBrand(e.target.value)} className="erp-input w-full" required />
+          </label>
+          <label className="space-y-1 text-[13px]">
+            <span className="font-medium text-[#172B3E]">{fr ? 'Prix tarif XAF' : 'List Price XAF'}</span>
+            <input type="number" min={500} value={draftPrice} onChange={(e) => setDraftPrice(e.target.value)} className="erp-input w-full tabular-nums" required />
+          </label>
+          <label className="space-y-1 text-[13px]">
+            <span className="font-medium text-[#172B3E]">{fr ? 'Réf. Fabricant (MPN)' : 'Manufacturer Ref'}</span>
+            <input value={draftMpn} onChange={(e) => setDraftMpn(e.target.value)} className="erp-input w-full" required />
+          </label>
+          <label className="space-y-1 text-[13px]">
+            <span className="font-medium text-[#172B3E]">{fr ? 'Code-barres EAN' : 'Barcode'}</span>
+            <input value={draftBarcode} onChange={(e) => setDraftBarcode(e.target.value)} className="erp-input w-full tabular-nums" />
+          </label>
+          <label className="space-y-1 text-[13px]">
+            <span className="font-medium text-[#172B3E]">{fr ? 'Catégorie' : 'Category'}</span>
+            <select value={draftCategory} onChange={(e) => setDraftCategory(e.target.value)} className="erp-input w-full">
+              {['Freinage', 'Filtration', 'Pneumatiques', 'Moteur & Turbo', 'Transmission', 'Suspension', 'Électrique', 'Lubrifiants'].map((c) => (
+                <option key={c} value={c}>{c}</option>
+              ))}
+            </select>
+          </label>
+          <label className="space-y-1 text-[13px]">
+            <span className="font-medium text-[#172B3E]">{fr ? 'Prix gros XAF' : 'Wholesale XAF'}</span>
+            <input type="number" min={500} value={draftWholesalePrice} onChange={(e) => setDraftWholesalePrice(e.target.value)} className="erp-input w-full tabular-nums" required />
+          </label>
+          <label className="space-y-1 text-[13px] sm:col-span-2">
+            <span className="font-medium text-[#172B3E]">{fr ? 'Désignation FR' : 'Part Name (FR)'}</span>
+            <input value={draftName} onChange={(e) => setDraftName(e.target.value)} className="erp-input w-full" required />
+          </label>
+          <label className="space-y-1 text-[13px] sm:col-span-2">
+            <span className="font-medium text-[#172B3E]">{fr ? 'Désignation EN' : 'Part Name (EN)'}</span>
+            <input value={draftNameEn} onChange={(e) => setDraftNameEn(e.target.value)} className="erp-input w-full" required />
+          </label>
+          <label className="space-y-1 text-[13px]">
+            <span className="font-medium text-[#172B3E]">{fr ? 'Casier / Rayon' : 'Shelf Bin'}</span>
+            <input value={draftShelfBin} onChange={(e) => setDraftShelfBin(e.target.value)} className="erp-input w-full tabular-nums" />
+          </label>
+          <label className="space-y-1 text-[13px]">
+            <span className="font-medium text-[#172B3E]">{fr ? 'État & Garantie (mois)' : 'Condition / Warranty'}</span>
+            <div className="flex gap-2">
+              <select value={draftCondition} onChange={(e) => setDraftCondition(e.target.value as 'NEW' | 'REMANUFACTURED')} className="erp-input flex-1">
+                <option value="NEW">NEW</option>
+                <option value="REMANUFACTURED">REMAN</option>
+              </select>
+              <input type="number" min={0} max={36} value={draftWarrantyMonths} onChange={(e) => setDraftWarrantyMonths(e.target.value)} className="erp-input w-20 tabular-nums" aria-label="Warranty months" />
+            </div>
+          </label>
+          <label className="space-y-1 text-[13px]">
+            <span className="font-medium text-[#172B3E]">{fr ? 'Stock Min / Max' : 'Min / Max Stock'}</span>
+            <div className="flex gap-2">
+              <input type="number" min={0} value={draftMinStock} onChange={(e) => setDraftMinStock(e.target.value)} className="erp-input w-1/2 tabular-nums" aria-label="Min stock" />
+              <input type="number" min={1} value={draftMaxStock} onChange={(e) => setDraftMaxStock(e.target.value)} className="erp-input w-1/2 tabular-nums" aria-label="Max stock" />
+            </div>
+          </label>
+          <label className="space-y-1 text-[13px]">
+            <span className="font-medium text-[#172B3E]">{fr ? 'Constructeur / Modèle' : 'Vehicle Make / Model'}</span>
+            <div className="flex gap-2">
+              <input value={draftMake} onChange={(e) => setDraftMake(e.target.value)} className="erp-input w-1/2" placeholder="Make" />
+              <input value={draftModel} onChange={(e) => setDraftModel(e.target.value)} className="erp-input w-1/2" placeholder="Model" />
+            </div>
+          </label>
+          <label className="space-y-1 text-[13px] sm:col-span-2 lg:col-span-4">
+            <span className="font-medium text-[#172B3E]">{fr ? 'Preuve / Source de compatibilité' : 'Fitment Evidence Source'}</span>
+            <input value={draftEvidence} onChange={(e) => setDraftEvidence(e.target.value)} className="erp-input w-full" required />
+          </label>
+        </div>
+      </QuickPopupModal>
 
       {/* Search & Filter Bar */}
       <div className="erp-panel p-4 flex flex-wrap items-center gap-3">
@@ -320,19 +521,30 @@ export const CatalogFitmentWorkspace: React.FC<CatalogFitmentWorkspaceProps> = (
                       {part.lifecycleStatus === 'DRAFT' && (
                         <button
                           type="button"
+                          disabled={!canPublishCatalog || isOffline}
                           onClick={() => handlePublishPart(part.sku)}
-                          className="erp-btn-primary !min-h-[34px] !py-1 !px-3 text-[12px] inline-flex items-center gap-1"
+                          className="erp-btn-primary min-h-[40px] !py-1 !px-3 text-[12px] inline-flex items-center gap-1"
                         >
                           <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
                           <span>{fr ? 'Publier' : 'Publish'}</span>
                         </button>
                       )}
+                      {mode === 'FITMENT' && fit && fit.status === 'UNVERIFIED' && canPublishCatalog && (
+                        <button
+                          type="button"
+                          disabled={isOffline}
+                          onClick={() => handleFitmentAction(part, 'VERIFY', 0)}
+                          className="erp-btn-primary min-h-[40px] !py-1 !px-3 text-[12px]"
+                        >
+                          {fr ? 'Vérifier' : 'Verify'}
+                        </button>
+                      )}
                       <button
                         type="button"
                         onClick={() => setSelectedPart(part)}
-                        className="erp-btn-secondary !min-h-[34px] !py-1 !px-3 text-[12px]"
+                        className="erp-btn-secondary min-h-[40px] !py-1 !px-3 text-[12px]"
                       >
-                        {fr ? 'Stock sites' : 'Site Stock'}
+                        {fr ? 'Fiche 360° & Stock' : '360° & Stock'}
                       </button>
                     </div>
                   </td>
@@ -341,6 +553,20 @@ export const CatalogFitmentWorkspace: React.FC<CatalogFitmentWorkspaceProps> = (
             })}
           </tbody>
         </table>
+        {visibleParts.length === 0 && (
+          <div className="p-4">
+            <EmptyState
+              title={fr ? 'Aucune pièce correspondante' : 'No matching spare parts'}
+              description={fr ? 'Modifiez vos filtres ou recherchez un autre code SKU, OEM ou modèle véhicule.' : 'Adjust filters or search another SKU, OEM reference, or vehicle model.'}
+              actionLabel={fr ? 'Réinitialiser la recherche' : 'Clear search'}
+              onAction={() => {
+                setQuery('');
+                setCategoryFilter('ALL');
+                setStatusFilter('ALL');
+              }}
+            />
+          </div>
+        )}
         {filteredParts.length > 60 && (
           <div className="px-4 py-3 border-t border-[#EAEEF3] text-[12px] text-[#4B5E71]">
             {fr
@@ -363,14 +589,26 @@ export const CatalogFitmentWorkspace: React.FC<CatalogFitmentWorkspaceProps> = (
                   OEM {selectedPart.oemRef} · MPN {selectedPart.manufacturerRef} · {selectedPart.brand} · {selectedPart.condition}
                 </p>
               </div>
-              <button
-                type="button"
-                aria-label={fr ? 'Fermer la fiche' : 'Close drawer'}
-                onClick={() => setSelectedPart(null)}
-                className="erp-btn-secondary !min-h-[36px] !px-2.5"
-              >
-                <X className="w-4 h-4" />
-              </button>
+              <div className="flex items-center gap-2">
+                {onOpenDocument && (
+                  <button
+                    type="button"
+                    onClick={() => handlePrintPartSheet(selectedPart)}
+                    className="erp-btn-secondary min-h-[40px] px-3 text-xs inline-flex items-center gap-1.5"
+                  >
+                    <Printer className="w-4 h-4" aria-hidden="true" />
+                    <span>{fr ? 'Fiche PDF' : 'Spec Sheet'}</span>
+                  </button>
+                )}
+                <button
+                  type="button"
+                  aria-label={fr ? 'Fermer la fiche' : 'Close drawer'}
+                  onClick={() => setSelectedPart(null)}
+                  className="erp-btn-secondary min-h-[40px] !px-2.5"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
             </div>
 
             {/* Technical Specs & Commercial Parameters */}
@@ -448,16 +686,54 @@ export const CatalogFitmentWorkspace: React.FC<CatalogFitmentWorkspaceProps> = (
                           <div className="text-[#4B5E71]">{f.axle}</div>
                         </td>
                         <td>
-                          <StatusLabel
-                            tone={f.status === 'REVIEWED_VERIFIED' ? 'success' : 'warning'}
-                            label={f.status}
-                          />
+                          <div className="flex flex-col items-start gap-1">
+                            <StatusLabel
+                              tone={f.status === 'REVIEWED_VERIFIED' ? 'success' : 'warning'}
+                              label={f.status}
+                            />
+                            {canPublishCatalog && (
+                              <div className="flex gap-1.5">
+                                {f.status !== 'REVIEWED_VERIFIED' ? (
+                                  <button
+                                    type="button"
+                                    disabled={isOffline}
+                                    onClick={() => handleFitmentAction(selectedPart, 'VERIFY', idx)}
+                                    className="text-[11px] font-semibold text-[#0F766E] underline"
+                                  >
+                                    {fr ? 'Valider' : 'Verify'}
+                                  </button>
+                                ) : (
+                                  <button
+                                    type="button"
+                                    disabled={isOffline}
+                                    onClick={() => handleFitmentAction(selectedPart, 'REJECT', idx)}
+                                    className="text-[11px] font-semibold text-[#B91C1C] underline"
+                                  >
+                                    {fr ? 'Invalider' : 'Unverify'}
+                                  </button>
+                                )}
+                              </div>
+                            )}
+                          </div>
                         </td>
                       </tr>
                     ))}
                   </tbody>
                 </table>
               </div>
+              {canDraftCatalog && (
+                <div className="flex justify-end pt-1">
+                  <button
+                    type="button"
+                    disabled={isOffline}
+                    onClick={() => setShowFitmentModal(true)}
+                    className="erp-btn-secondary text-xs inline-flex items-center gap-1.5"
+                  >
+                    <Plus className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>{fr ? 'Ajouter une compatibilité véhicule (Pop-up)' : 'Add Vehicle Fitment (Modal)'}</span>
+                  </button>
+                </div>
+              )}
             </div>
 
             {/* Multi-Site 6-Bucket Stock */}
@@ -576,6 +852,43 @@ export const CatalogFitmentWorkspace: React.FC<CatalogFitmentWorkspaceProps> = (
           </div>
         </div>
       )}
+      <QuickPopupModal
+        open={showFitmentModal && !!selectedPart}
+        size="md"
+        locale={locale}
+        title={fr ? `Ajouter Compatibilité Véhicule — ${selectedPart?.sku || ''}` : `Add Vehicle Fitment — ${selectedPart?.sku || ''}`}
+        subtitle={fr ? 'Toute nouvelle compatibilité démarre en statut UNVERIFIED jusqu’à revue indépendante.' : 'New fitments enter UNVERIFIED until independent review.'}
+        submitLabel={fr ? 'Ajouter compatibilité' : 'Save Fitment'}
+        onClose={() => setShowFitmentModal(false)}
+        onSubmit={handleAddFitment}
+      >
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-[13px]">
+          <label className="space-y-1">
+            <span className="font-medium text-[#172B3E]">{fr ? 'Constructeur' : 'Make'}</span>
+            <input value={fitMake} onChange={(e) => setFitMake(e.target.value)} placeholder="Volvo / Mercedes-Benz" className="erp-input w-full" required />
+          </label>
+          <label className="space-y-1">
+            <span className="font-medium text-[#172B3E]">{fr ? 'Modèle' : 'Model'}</span>
+            <input value={fitModel} onChange={(e) => setFitModel(e.target.value)} placeholder="FH16 / Actros MP4" className="erp-input w-full" required />
+          </label>
+          <label className="space-y-1">
+            <span className="font-medium text-[#172B3E]">{fr ? 'Années' : 'Model Years'}</span>
+            <input value={fitYears} onChange={(e) => setFitYears(e.target.value)} placeholder="2019–2025" className="erp-input w-full" />
+          </label>
+          <label className="space-y-1">
+            <span className="font-medium text-[#172B3E]">{fr ? 'Moteur / Cylindrée' : 'Engine'}</span>
+            <input value={fitEngine} onChange={(e) => setFitEngine(e.target.value)} placeholder="OM471 / D13K" className="erp-input w-full" />
+          </label>
+          <label className="space-y-1 sm:col-span-2">
+            <span className="font-medium text-[#172B3E]">{fr ? 'Châssis / Essieu' : 'Chassis / Axle'}</span>
+            <input value={fitChassis} onChange={(e) => setFitChassis(e.target.value)} placeholder="6x4 / 8x4" className="erp-input w-full" />
+          </label>
+          <label className="space-y-1 sm:col-span-2">
+            <span className="font-medium text-[#172B3E]">{fr ? 'Source / Preuve Constructeur *' : 'OEM Evidence Source *'}</span>
+            <input value={fitEvidence} onChange={(e) => setFitEvidence(e.target.value)} placeholder={fr ? 'Réf. catalogue constructeur / fiche OEM' : 'OEM catalog page or technical bulletin'} className="erp-input w-full" required />
+          </label>
+        </div>
+      </QuickPopupModal>
     </div>
   );
 };

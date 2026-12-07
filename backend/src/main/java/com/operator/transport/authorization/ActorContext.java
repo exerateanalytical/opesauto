@@ -20,4 +20,8 @@ public record ActorContext(
     public boolean isStaff() {
         return !"CUSTOMER".equals(actingRole) && !"PUBLIC".equals(actingRole);
     }
+
+    public UUID branchId() {
+        return activeBranchId;
+    }
 }

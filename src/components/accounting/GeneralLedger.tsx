@@ -149,7 +149,7 @@ export const GeneralLedger: React.FC<GeneralLedgerProps> = ({
   );
   const [banner, setBanner] = useState<{ tone: 'success' | 'warning' | 'danger' | 'info'; text: string } | null>(null);
 
-  const canClosePeriod = ['HQ_EXEC', 'FINANCE_MANAGER', 'SYSTEM_ADMIN', 'ACCOUNTANT'].includes(roleCode);
+  const canClosePeriod = ['OWNER', 'ADMINISTRATOR', 'FINANCE', 'ACCOUNTANT', 'TREASURY_OFFICER', 'BRANCH_MANAGER', 'HQ_EXEC', 'FINANCE_MANAGER', 'SYSTEM_ADMIN'].includes(roleCode);
   const selectedPeriod = useMemo(
     () => periods.find((p) => p.periodCode === targetPeriodCode) || periods[0],
     [periods, targetPeriodCode]
@@ -296,26 +296,26 @@ export const GeneralLedger: React.FC<GeneralLedgerProps> = ({
       <div className="erp-panel p-4 flex flex-wrap items-center justify-between gap-3">
         <div className="space-y-0.5">
           <div className="flex items-center gap-2">
-            <BookOpen className="w-5 h-5 text-[#17446B]" aria-hidden="true" />
-            <h3 className="text-base font-bold text-[#172B3A]">
+            <BookOpen className="w-5 h-5 text-[#172B3E]" aria-hidden="true" />
+            <h3 className="text-base font-bold text-[#172B3E]">
               General Ledger — Grand Livre SYSCOHADA (Débit / Crédit &amp; Clôture)
             </h3>
           </div>
-          <p className="text-xs text-[#465A69]">
+          <p className="text-xs text-[#4B5E71]">
             Suivi chronologique des écritures Débit/Crédit, filtrage par plage de dates et contrôle de clôture de période fiscale.
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <div className="flex items-center gap-1.5 bg-[#F6F8FA] border border-[#D6DFE7] rounded-[6px] px-2.5 py-1">
-            <label htmlFor="gl-period-select" className="text-xs font-semibold text-[#465A69]">
+          <div className="flex items-center gap-1.5 bg-[#F6F8FA] border border-[#D9E0E7] rounded-[6px] px-2.5 py-1">
+            <label htmlFor="gl-period-select" className="text-xs font-semibold text-[#4B5E71]">
               Période :
             </label>
             <select
               id="gl-period-select"
               value={targetPeriodCode}
               onChange={(e) => setTargetPeriodCode(e.target.value)}
-              className="bg-transparent text-xs font-bold text-[#172B3A] focus:outline-none tabular-nums"
+              className="bg-transparent text-xs font-bold text-[#172B3E] focus:outline-none tabular-nums"
             >
               {periods.map((p) => (
                 <option key={p.periodCode} value={p.periodCode}>
@@ -378,10 +378,10 @@ export const GeneralLedger: React.FC<GeneralLedgerProps> = ({
           <button
             type="button"
             onClick={() => setWorkspaceMode('LEDGER_VIEW')}
-            className={`min-h-[38px] px-3.5 text-xs font-semibold rounded-[6px] border inline-flex items-center gap-1.5 ${
+            className={`min-h-[40px] px-3.5 text-xs font-semibold rounded-[6px] border inline-flex items-center gap-1.5 ${
               workspaceMode === 'LEDGER_VIEW'
-                ? 'bg-[#17446B] text-white border-[#17446B]'
-                : 'bg-white text-[#172B3A] border-[#D6DFE7] hover:bg-[#F6F8FA]'
+                ? 'bg-[#172B3E] text-white border-[#172B3E]'
+                : 'bg-white text-[#172B3E] border-[#D9E0E7] hover:bg-[#F6F8FA]'
             }`}
           >
             <BookOpen className="w-4 h-4" aria-hidden="true" />
@@ -390,10 +390,10 @@ export const GeneralLedger: React.FC<GeneralLedgerProps> = ({
           <button
             type="button"
             onClick={() => setWorkspaceMode('PERIOD_CLOSING')}
-            className={`min-h-[38px] px-3.5 text-xs font-semibold rounded-[6px] border inline-flex items-center gap-1.5 ${
+            className={`min-h-[40px] px-3.5 text-xs font-semibold rounded-[6px] border inline-flex items-center gap-1.5 ${
               workspaceMode === 'PERIOD_CLOSING'
-                ? 'bg-[#17446B] text-white border-[#17446B]'
-                : 'bg-white text-[#172B3A] border-[#D6DFE7] hover:bg-[#F6F8FA]'
+                ? 'bg-[#172B3E] text-white border-[#172B3E]'
+                : 'bg-white text-[#172B3E] border-[#D9E0E7] hover:bg-[#F6F8FA]'
             }`}
           >
             <ShieldCheck className="w-4 h-4" aria-hidden="true" />
@@ -402,10 +402,10 @@ export const GeneralLedger: React.FC<GeneralLedgerProps> = ({
           <button
             type="button"
             onClick={() => setWorkspaceMode('JOURNAL_COMPOSER')}
-            className={`min-h-[38px] px-3.5 text-xs font-semibold rounded-[6px] border inline-flex items-center gap-1.5 ${
+            className={`min-h-[40px] px-3.5 text-xs font-semibold rounded-[6px] border inline-flex items-center gap-1.5 ${
               workspaceMode === 'JOURNAL_COMPOSER'
-                ? 'bg-[#17446B] text-white border-[#17446B]'
-                : 'bg-white text-[#172B3A] border-[#D6DFE7] hover:bg-[#F6F8FA]'
+                ? 'bg-[#172B3E] text-white border-[#172B3E]'
+                : 'bg-white text-[#172B3E] border-[#D9E0E7] hover:bg-[#F6F8FA]'
             }`}
           >
             <Layers className="w-4 h-4" aria-hidden="true" />
@@ -434,9 +434,9 @@ export const GeneralLedger: React.FC<GeneralLedgerProps> = ({
                 text: `Grand Livre filtré (${filteredRows.length} lignes) exporté en classeur Excel (.xlsx) : ${rec.docRef}.`,
               });
             }}
-            className="erp-btn-secondary min-h-[36px] px-3 text-xs inline-flex items-center gap-1.5"
+            className="erp-btn-secondary min-h-[40px] px-3 text-xs inline-flex items-center gap-1.5"
           >
-            <FileSpreadsheet className="w-3.5 h-3.5 text-[#176448]" aria-hidden="true" />
+            <FileSpreadsheet className="w-3.5 h-3.5 text-[#0F766E]" aria-hidden="true" />
             <span>Excel (.xlsx)</span>
           </button>
           <button
@@ -468,7 +468,7 @@ export const GeneralLedger: React.FC<GeneralLedgerProps> = ({
               });
             }}
             title="Exporter les données brutes de la vue filtrée actuelle au format CSV UTF-8"
-            className="erp-btn-primary min-h-[36px] px-3.5 text-xs inline-flex items-center gap-1.5"
+            className="erp-btn-primary min-h-[40px] px-3.5 text-xs inline-flex items-center gap-1.5"
           >
             <FileDown className="w-3.5 h-3.5" aria-hidden="true" />
             <span>Export CSV</span>
@@ -476,7 +476,7 @@ export const GeneralLedger: React.FC<GeneralLedgerProps> = ({
           <button
             type="button"
             onClick={() => exportSyscohadaFecAuditFile(accounts, journals, letterhead.niuTaxId, targetPeriodCode)}
-            className="erp-btn-secondary min-h-[36px] px-3 text-xs inline-flex items-center gap-1.5"
+            className="erp-btn-secondary min-h-[40px] px-3 text-xs inline-flex items-center gap-1.5"
           >
             <FileDown className="w-3.5 h-3.5" aria-hidden="true" />
             <span>FEC (.txt)</span>
@@ -484,9 +484,9 @@ export const GeneralLedger: React.FC<GeneralLedgerProps> = ({
           <button
             type="button"
             onClick={() => void handleExportPdf()}
-            className="erp-btn-secondary min-h-[36px] px-3 text-xs inline-flex items-center gap-1.5"
+            className="erp-btn-secondary min-h-[40px] px-3 text-xs inline-flex items-center gap-1.5"
           >
-            <Printer className="w-3.5 h-3.5 text-[#17446B]" aria-hidden="true" />
+            <Printer className="w-3.5 h-3.5 text-[#172B3E]" aria-hidden="true" />
             <span>PDF Grand Livre</span>
           </button>
         </div>
@@ -530,30 +530,30 @@ export const GeneralLedger: React.FC<GeneralLedgerProps> = ({
 
           {/* Filterable Date Range Selector & Account/Class Filters */}
           <div className="erp-panel p-4 space-y-3">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#EDF2F6] pb-2.5">
-              <div className="flex items-center gap-1.5 text-xs font-bold text-[#172B3A]">
-                <Calendar className="w-4 h-4 text-[#17446B]" aria-hidden="true" />
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E6ECF2] pb-2.5">
+              <div className="flex items-center gap-1.5 text-xs font-bold text-[#172B3E]">
+                <Calendar className="w-4 h-4 text-[#172B3E]" aria-hidden="true" />
                 <span>Plage de Dates &amp; Filtres du Grand Livre</span>
               </div>
               <div className="flex flex-wrap gap-1.5 text-xs">
                 <button
                   type="button"
                   onClick={() => applyDatePreset('2026-01-01', '2026-12-31')}
-                  className="px-2.5 py-1 rounded-[5px] border border-[#D6DFE7] bg-white hover:bg-[#EDF2F6] text-xs font-semibold text-[#172B3A]"
+                  className="px-2.5 py-1 rounded-[5px] border border-[#D9E0E7] bg-white hover:bg-[#E6ECF2] text-xs font-semibold text-[#172B3E]"
                 >
                   FY 2026
                 </button>
                 <button
                   type="button"
                   onClick={() => applyDatePreset('2026-10-01', '2026-12-31')}
-                  className="px-2.5 py-1 rounded-[5px] border border-[#D6DFE7] bg-white hover:bg-[#EDF2F6] text-xs font-semibold text-[#172B3A]"
+                  className="px-2.5 py-1 rounded-[5px] border border-[#D9E0E7] bg-white hover:bg-[#E6ECF2] text-xs font-semibold text-[#172B3E]"
                 >
                   T4 2026
                 </button>
                 <button
                   type="button"
                   onClick={() => applyDatePreset('2026-12-01', '2026-12-31')}
-                  className="px-2.5 py-1 rounded-[5px] border border-[#D6DFE7] bg-white hover:bg-[#EDF2F6] text-xs font-semibold text-[#172B3A]"
+                  className="px-2.5 py-1 rounded-[5px] border border-[#D9E0E7] bg-white hover:bg-[#E6ECF2] text-xs font-semibold text-[#172B3E]"
                 >
                   Décembre 2026
                 </button>
@@ -567,7 +567,7 @@ export const GeneralLedger: React.FC<GeneralLedgerProps> = ({
                     setSelectedJournalCode('ALL');
                     setSearchQuery('');
                   }}
-                  className="px-2.5 py-1 rounded-[5px] border border-[#D6DFE7] bg-[#F6F8FA] hover:bg-[#EDF2F6] text-xs font-semibold text-[#465A69] inline-flex items-center gap-1"
+                  className="px-2.5 py-1 rounded-[5px] border border-[#D9E0E7] bg-[#F6F8FA] hover:bg-[#E6ECF2] text-xs font-semibold text-[#4B5E71] inline-flex items-center gap-1"
                 >
                   <RotateCcw className="w-3 h-3" aria-hidden="true" />
                   <span>Reset</span>
@@ -577,7 +577,7 @@ export const GeneralLedger: React.FC<GeneralLedgerProps> = ({
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2.5 text-xs">
               <div>
-                <label htmlFor="gl-date-from" className="block font-semibold text-[#465A69] mb-1">
+                <label htmlFor="gl-date-from" className="block font-semibold text-[#4B5E71] mb-1">
                   Date Début (From)
                 </label>
                 <input
@@ -585,11 +585,11 @@ export const GeneralLedger: React.FC<GeneralLedgerProps> = ({
                   type="date"
                   value={dateFrom}
                   onChange={(e) => setDateFrom(e.target.value)}
-                  className="erp-input w-full min-h-[38px] text-xs tabular-nums"
+                  className="erp-input w-full min-h-[40px] text-xs tabular-nums"
                 />
               </div>
               <div>
-                <label htmlFor="gl-date-to" className="block font-semibold text-[#465A69] mb-1">
+                <label htmlFor="gl-date-to" className="block font-semibold text-[#4B5E71] mb-1">
                   Date Fin (To)
                 </label>
                 <input
@@ -597,18 +597,18 @@ export const GeneralLedger: React.FC<GeneralLedgerProps> = ({
                   type="date"
                   value={dateTo}
                   onChange={(e) => setDateTo(e.target.value)}
-                  className="erp-input w-full min-h-[38px] text-xs tabular-nums"
+                  className="erp-input w-full min-h-[40px] text-xs tabular-nums"
                 />
               </div>
               <div>
-                <label htmlFor="gl-acct-filter" className="block font-semibold text-[#465A69] mb-1">
+                <label htmlFor="gl-acct-filter" className="block font-semibold text-[#4B5E71] mb-1">
                   Compte SYSCOHADA
                 </label>
                 <select
                   id="gl-acct-filter"
                   value={selectedAccount}
                   onChange={(e) => setSelectedAccount(e.target.value)}
-                  className="erp-input w-full min-h-[38px] text-xs"
+                  className="erp-input w-full min-h-[40px] text-xs"
                 >
                   <option value="ALL">Tous les comptes</option>
                   {accounts.map((a) => (
@@ -619,14 +619,14 @@ export const GeneralLedger: React.FC<GeneralLedgerProps> = ({
                 </select>
               </div>
               <div>
-                <label htmlFor="gl-class-filter" className="block font-semibold text-[#465A69] mb-1">
+                <label htmlFor="gl-class-filter" className="block font-semibold text-[#4B5E71] mb-1">
                   Classe OHADA
                 </label>
                 <select
                   id="gl-class-filter"
                   value={selectedClass}
                   onChange={(e) => setSelectedClass(e.target.value)}
-                  className="erp-input w-full min-h-[38px] text-xs"
+                  className="erp-input w-full min-h-[40px] text-xs"
                 >
                   <option value="ALL">Toutes classes (1–8)</option>
                   {(Object.keys(SYSCOHADA_CLASS_LABELS) as SyscohadaClass[]).map((c) => (
@@ -637,14 +637,14 @@ export const GeneralLedger: React.FC<GeneralLedgerProps> = ({
                 </select>
               </div>
               <div>
-                <label htmlFor="gl-jrn-filter" className="block font-semibold text-[#465A69] mb-1">
+                <label htmlFor="gl-jrn-filter" className="block font-semibold text-[#4B5E71] mb-1">
                   Journal
                 </label>
                 <select
                   id="gl-jrn-filter"
                   value={selectedJournalCode}
                   onChange={(e) => setSelectedJournalCode(e.target.value)}
-                  className="erp-input w-full min-h-[38px] text-xs"
+                  className="erp-input w-full min-h-[40px] text-xs"
                 >
                   <option value="ALL">Tous journaux</option>
                   {(Object.keys(JOURNAL_CODE_LABELS) as JournalCode[]).map((jc) => (
@@ -655,19 +655,19 @@ export const GeneralLedger: React.FC<GeneralLedgerProps> = ({
                 </select>
               </div>
               <div>
-                <label htmlFor="gl-search" className="block font-semibold text-[#465A69] mb-1">
+                <label htmlFor="gl-search" className="block font-semibold text-[#4B5E71] mb-1">
                   <Filter className="w-3 h-3 inline mr-1" aria-hidden="true" />
                   Recherche
                 </label>
                 <div className="relative">
-                  <Search className="w-3.5 h-3.5 text-[#465A69] absolute left-2.5 top-1/2 -translate-y-1/2" aria-hidden="true" />
+                  <Search className="w-3.5 h-3.5 text-[#4B5E71] absolute left-2.5 top-1/2 -translate-y-1/2" aria-hidden="true" />
                   <input
                     id="gl-search"
                     type="text"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder="Pièce, libellé, compte..."
-                    className="erp-input w-full min-h-[38px] pl-8 text-xs"
+                    className="erp-input w-full min-h-[40px] pl-8 text-xs"
                   />
                 </div>
               </div>
@@ -675,9 +675,9 @@ export const GeneralLedger: React.FC<GeneralLedgerProps> = ({
           </div>
 
           {/* Standardized Debit / Credit General Ledger Table */}
-          <div className="overflow-x-auto border border-[#D6DFE7] rounded-[8px] bg-white">
+          <div className="overflow-x-auto border border-[#D9E0E7] rounded-[8px] bg-white">
             <table className="w-full text-left text-xs sm:text-sm">
-              <thead className="bg-[#EDF2F6] text-[#465A69]">
+              <thead className="bg-[#E6ECF2] text-[#4B5E71]">
                 <tr>
                   <th className="p-3 font-semibold">Date</th>
                   <th className="p-3 font-semibold">Pièce N°</th>
@@ -690,10 +690,10 @@ export const GeneralLedger: React.FC<GeneralLedgerProps> = ({
                   <th className="p-3 font-semibold text-center">Pièce PDF</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#EDF2F6]">
+              <tbody className="divide-y divide-[#E6ECF2]">
                 {filteredRows.length === 0 ? (
                   <tr>
-                    <td colSpan={9} className="p-8 text-center text-sm text-[#465A69]">
+                    <td colSpan={9} className="p-8 text-center text-sm text-[#4B5E71]">
                       Aucune transaction trouvée pour la plage de dates sélectionnée ({dateFrom} → {dateTo}).
                     </td>
                   </tr>
@@ -704,45 +704,45 @@ export const GeneralLedger: React.FC<GeneralLedgerProps> = ({
                       <tr key={row.lineId} className="hover:bg-[#F6F8FA]">
                         <td className="p-3 tabular-nums whitespace-nowrap text-xs">{row.postingDate}</td>
                         <td className="p-3 whitespace-nowrap">
-                          <div className="font-mono font-bold text-xs text-[#17446B]">{row.journalNo}</div>
-                          <div className="text-[11px] text-[#465A69]">
+                          <div className="font-mono font-bold text-xs text-[#172B3E]">{row.journalNo}</div>
+                          <div className="text-[11px] text-[#4B5E71]">
                             {row.journalCode} · {row.status}
                           </div>
                         </td>
                         <td className="p-3">
-                          <div className="font-mono font-bold text-xs text-[#172B3A]">{row.accountCode}</div>
-                          <div className="text-[11px] text-[#465A69] truncate max-w-[180px]">{row.accountName}</div>
+                          <div className="font-mono font-bold text-xs text-[#172B3E]">{row.accountCode}</div>
+                          <div className="text-[11px] text-[#4B5E71] truncate max-w-[180px]">{row.accountName}</div>
                         </td>
                         <td className="p-3 max-w-[260px]">
-                          <div className="text-xs font-medium text-[#172B3A]">{row.label}</div>
-                          <div className="text-[11px] text-[#465A69]">
+                          <div className="text-xs font-medium text-[#172B3E]">{row.label}</div>
+                          <div className="text-[11px] text-[#4B5E71]">
                             {row.costCenter} · Réf {row.sourceDocRef}
                           </div>
                         </td>
                         <td className="p-3 text-center">
                           {row.lettrage ? (
-                            <span className="font-mono text-xs font-bold text-[#176448]">{row.lettrage}</span>
+                            <span className="font-mono text-xs font-bold text-[#0F766E]">{row.lettrage}</span>
                           ) : (
                             <button
                               type="button"
                               onClick={() =>
                                 onLettrageLine(row.journalId, row.lineId, `L${String(row.lineId).slice(-3).toUpperCase()}`)
                               }
-                              className="text-[11px] text-[#17446B] underline hover:text-[#123653]"
+                              className="text-[11px] text-[#172B3E] underline hover:text-[#123653]"
                             >
                               Lettrer
                             </button>
                           )}
                         </td>
-                        <td className="p-3 text-right tabular-nums font-semibold text-xs text-[#172B3A] whitespace-nowrap">
+                        <td className="p-3 text-right tabular-nums font-semibold text-xs text-[#172B3E] whitespace-nowrap">
                           {row.debitXaf > 0 ? row.debitXaf.toLocaleString('fr-FR') : '—'}
                         </td>
-                        <td className="p-3 text-right tabular-nums font-semibold text-xs text-[#172B3A] whitespace-nowrap">
+                        <td className="p-3 text-right tabular-nums font-semibold text-xs text-[#172B3E] whitespace-nowrap">
                           {row.creditXaf > 0 ? row.creditXaf.toLocaleString('fr-FR') : '—'}
                         </td>
                         <td
                           className={`p-3 text-right tabular-nums font-bold text-xs whitespace-nowrap ${
-                            row.runningBalanceXaf >= 0 ? 'text-[#17446B]' : 'text-[#176448]'
+                            row.runningBalanceXaf >= 0 ? 'text-[#172B3E]' : 'text-[#0F766E]'
                           }`}
                         >
                           {row.runningBalanceXaf.toLocaleString('fr-FR')}
@@ -752,7 +752,7 @@ export const GeneralLedger: React.FC<GeneralLedgerProps> = ({
                             <button
                               type="button"
                               onClick={() => onOpenDocument(buildJournalVoucherPdfDocument(parentJournal, accounts))}
-                              className="erp-btn-secondary min-h-[30px] px-2 text-[11px] inline-flex items-center gap-1"
+                              className="erp-btn-secondary min-h-[40px] px-2 text-[11px] inline-flex items-center gap-1"
                               title="Ouvrir la pièce comptable officielle"
                             >
                               <Printer className="w-3 h-3" aria-hidden="true" />
@@ -765,22 +765,22 @@ export const GeneralLedger: React.FC<GeneralLedgerProps> = ({
                   })
                 )}
               </tbody>
-              <tfoot className="bg-[#EDF2F6] font-bold text-xs text-[#172B3A]">
+              <tfoot className="bg-[#E6ECF2] font-bold text-xs text-[#172B3E]">
                 <tr>
                   <td colSpan={5} className="p-3 text-right">
                     TOTAUX GRAND LIVRE ({filteredRows.length} LIGNES)
                   </td>
-                  <td className="p-3 text-right tabular-nums text-[#17446B]">
+                  <td className="p-3 text-right tabular-nums text-[#172B3E]">
                     {totals.debit.toLocaleString('fr-FR')} XAF
                   </td>
-                  <td className="p-3 text-right tabular-nums text-[#17446B]">
+                  <td className="p-3 text-right tabular-nums text-[#172B3E]">
                     {totals.credit.toLocaleString('fr-FR')} XAF
                   </td>
                   <td className="p-3 text-right tabular-nums">
                     {totals.net.toLocaleString('fr-FR')} XAF
                   </td>
                   <td className="p-3 text-center">
-                    {totals.balanced && <CheckCircle2 className="w-4 h-4 text-[#176448] mx-auto" aria-label="Balanced" />}
+                    {totals.balanced && <CheckCircle2 className="w-4 h-4 text-[#0F766E] mx-auto" aria-label="Balanced" />}
                   </td>
                 </tr>
               </tfoot>

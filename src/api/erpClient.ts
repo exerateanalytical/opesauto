@@ -91,6 +91,21 @@ async function requestJson<T>(
   }
 }
 
+export async function fetchWorkspaceContext() {
+  return requestJson<{
+    principalId: string;
+    username: string;
+    actingRole: string;
+    scopeType: string;
+    scopeId: string;
+    locale?: string;
+    currency?: string;
+  }>('/api/v1/workspace/context', {
+    method: 'GET',
+    headers: buildHeaders(false),
+  });
+}
+
 export async function switchWorkspaceContext(roleCode: string, scopeId: string) {
   return requestJson('/api/v1/workspace/context/switch', {
     method: 'POST',
@@ -285,6 +300,161 @@ export async function approveStrictSaleReleaseApi(
       headers: buildHeaders(isOffline, idempotencyKey, { 'If-Match': String(expectedVersion) }),
     }
   );
+}
+
+// ---------- Live OPES AUTO Backend Endpoints ----------
+
+export async function fetchAutoDashboardSummaryApi() {
+  return requestJson<Record<string, unknown>>('/api/v1/auto/dashboard/summary', {
+    method: 'GET',
+    headers: buildHeaders(false),
+  });
+}
+
+export async function fetchAutoOrgSummaryApi() {
+  return requestJson<{
+    branches: Record<string, unknown>[];
+    locations: Record<string, unknown>[];
+    departments: Record<string, unknown>[];
+  }>('/api/v1/auto/org/summary', {
+    method: 'GET',
+    headers: buildHeaders(false),
+  });
+}
+
+export async function createAutoOrgLocationApi(
+  payload: { code: string; locationType: string; name: string; branchId: string },
+  isOffline: boolean
+) {
+  return requestJson('/api/v1/auto/org/locations', {
+    method: 'POST',
+    headers: buildHeaders(isOffline, createIdempotencyKey('LOC')),
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function fetchAutoCatalogPartsApi(q = '', limit = 100) {
+  return requestJson<Record<string, unknown>[]>(
+    `/api/v1/auto/catalog/parts?q=${encodeURIComponent(q)}&limit=${limit}`,
+    { method: 'GET', headers: buildHeaders(false) }
+  );
+}
+
+export async function draftAutoCatalogPartApi(payload: Record<string, unknown>, isOffline: boolean) {
+  return requestJson('/api/v1/auto/catalog/parts/draft', {
+    method: 'POST',
+    headers: buildHeaders(isOffline, createIdempotencyKey('CAT')),
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function publishAutoCatalogPartApi(partId: string, isOffline: boolean) {
+  return requestJson(`/api/v1/auto/catalog/parts/${encodeURIComponent(partId)}/publish`, {
+    method: 'POST',
+    headers: buildHeaders(isOffline, createIdempotencyKey('PUB')),
+  });
+}
+
+export async function fetchAutoInventoryBalancesApi(locationId?: string) {
+  const qs = locationId ? `?locationId=${encodeURIComponent(locationId)}` : '';
+  return requestJson<Record<string, unknown>[]>(`/api/v1/auto/inventory/balances${qs}`, {
+    method: 'GET',
+    headers: buildHeaders(false),
+  });
+}
+
+export async function fetchAutoTransfersApi() {
+  return requestJson<Record<string, unknown>[]>('/api/v1/auto/inventory/transfers', {
+    method: 'GET',
+    headers: buildHeaders(false),
+  });
+}
+
+export async function fetchAutoDiscrepanciesApi() {
+  return requestJson<Record<string, unknown>[]>('/api/v1/auto/inventory/discrepancies', {
+    method: 'GET',
+    headers: buildHeaders(false),
+  });
+}
+
+export async function resolveAutoDiscrepancyApi(
+  discrepancyId: string,
+  resolutionAction: string,
+  isOffline: boolean
+) {
+  return requestJson(`/api/v1/auto/inventory/discrepancies/${encodeURIComponent(discrepancyId)}/resolve`, {
+    method: 'POST',
+    headers: buildHeaders(isOffline, createIdempotencyKey('DSC')),
+    body: JSON.stringify({ resolutionAction }),
+  });
+}
+
+export async function fetchAutoStocktakesApi() {
+  return requestJson<Record<string, unknown>[]>('/api/v1/auto/inventory/stocktakes', {
+    method: 'GET',
+    headers: buildHeaders(false),
+  });
+}
+
+export async function submitAutoStocktakeApi(
+  payload: Record<string, unknown>,
+  isOffline: boolean
+) {
+  return requestJson('/api/v1/auto/inventory/stocktakes', {
+    method: 'POST',
+    headers: buildHeaders(isOffline, createIdempotencyKey('STK')),
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function approveAutoStocktakeApi(stocktakeId: string, isOffline: boolean) {
+  return requestJson(`/api/v1/auto/inventory/stocktakes/${encodeURIComponent(stocktakeId)}/approve`, {
+    method: 'POST',
+    headers: buildHeaders(isOffline, createIdempotencyKey('STKA')),
+  });
+}
+
+export async function createAutoPosSaleApi(payload: Record<string, unknown>, isOffline: boolean) {
+  return requestJson('/api/v1/auto/commerce/sales', {
+    method: 'POST',
+    headers: buildHeaders(isOffline, createIdempotencyKey('SALE')),
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function fetchAutoPosSalesApi() {
+  return requestJson<Record<string, unknown>[]>('/api/v1/auto/commerce/sales', {
+    method: 'GET',
+    headers: buildHeaders(false),
+  });
+}
+
+export async function fetchAutoAuditLogsApi() {
+  return requestJson<Record<string, unknown>[]>('/api/v1/auto/governance/audit', {
+    method: 'GET',
+    headers: buildHeaders(false),
+  });
+}
+
+export async function toggleStrictSaleReleaseBackendApi(strictMode: boolean, isOffline: boolean) {
+  return requestJson('/api/v1/auto/governance/strict-release', {
+    method: 'POST',
+    headers: buildHeaders(isOffline, createIdempotencyKey('POL')),
+    body: JSON.stringify({ strictMode }),
+  });
+}
+
+export async function logDocumentPrintApi(
+  docType: string,
+  docRef: string,
+  format: string,
+  isOffline: boolean
+) {
+  return requestJson('/api/v1/auto/governance/documents/log', {
+    method: 'POST',
+    headers: buildHeaders(isOffline, createIdempotencyKey('DOC')),
+    body: JSON.stringify({ docType, docRef, format }),
+  });
 }
 
 export async function transitionParcelCustodyApi(waybill: string, status: string, isOffline: boolean) {

@@ -14,17 +14,29 @@ import {
   History,
   QrCode,
   BarChart3,
+  Printer,
+  Plus,
 } from 'lucide-react';
 import {
   AutoPart,
   OpesAutoEngine,
+  StockCountRecord,
+  StockTransferRecord,
   availableQty,
   physicalOnHandQty,
   useOpesAutoState,
 } from '../../store/OpesAutoEngine';
 import { AutoRoleCode, getAutoRoleProfile } from '../../data/opesAutoModules';
-import { LocaleCode, formatDoualaDateTime, formatXaf } from '../../i18n/translations';
-import { FeedbackBanner, StatusLabel } from '../ui/SharedPrimitives';
+import { LocaleCode, formatDoualaDateTime, formatXaf, t } from '../../i18n/translations';
+import {
+  EmptyState,
+  FeedbackBanner,
+  JourneyStepper,
+  QuickPopupModal,
+  SlideOverDrawer,
+  StatusLabel,
+} from '../ui/SharedPrimitives';
+import { DocumentTemplatePayload } from '../documents/DocumentTemplateModal';
 import { exportStatementCsv } from '../../utils/documentExporters';
 import { InventoryQrScannerModal } from './InventoryQrScannerModal';
 import { SparePartQrLabelGenerator } from './SparePartQrLabelGenerator';
@@ -37,6 +49,7 @@ interface InventoryAndTransfersWorkspaceProps {
   role: AutoRoleCode;
   locale: LocaleCode;
   isOffline: boolean;
+  onOpenDocument?: (doc: DocumentTemplatePayload) => void;
 }
 
 export const InventoryAndTransfersWorkspace: React.FC<InventoryAndTransfersWorkspaceProps> = ({
@@ -44,6 +57,7 @@ export const InventoryAndTransfersWorkspace: React.FC<InventoryAndTransfersWorks
   role,
   locale,
   isOffline,
+  onOpenDocument,
 }) => {
   const state = useOpesAutoState();
   const profile = getAutoRoleProfile(role);
@@ -74,6 +88,14 @@ export const InventoryAndTransfersWorkspace: React.FC<InventoryAndTransfersWorks
   const [lowStockOnly, setLowStockOnly] = useState(false);
   const [showInventoryOverview, setShowInventoryOverview] = useState(false);
   const [stocktakeTab, setStocktakeTab] = useState<'AUDIT' | 'BLIND_SINGLE'>('AUDIT');
+  const [selectedTransfer, setSelectedTransfer] = useState<StockTransferRecord | null>(null);
+  const [showTransferModal, setShowTransferModal] = useState(false);
+  const [receiptModalTrf, setReceiptModalTrf] = useState<StockTransferRecord | null>(null);
+  const [modalGoodQty, setModalGoodQty] = useState('0');
+  const [modalDamagedQty, setModalDamagedQty] = useState('0');
+  const [modalMissingQty, setModalMissingQty] = useState('0');
+  const [modalEvidenceNote, setModalEvidenceNote] = useState('');
+  const [showBlindCountModal, setShowBlindCountModal] = useState(false);
 
   const selectedLocationMeta = useMemo(
     () => branchLocations.find((l) => l.code === selectedLoc) || state.locations.find((l) => l.code === selectedLoc),
@@ -536,8 +558,7 @@ export const InventoryAndTransfersWorkspace: React.FC<InventoryAndTransfersWorks
     return alerts;
   }, [state.balances, branchLocations, state.parts, fr]);
 
-  const handleRequestTransfer = (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleRequestTransfer = (): boolean => {
     const res = OpesAutoEngine.requestTransfer({
       role,
       isOffline,
@@ -548,6 +569,7 @@ export const InventoryAndTransfersWorkspace: React.FC<InventoryAndTransfersWorks
       reason: reqReason,
     });
     setFeedback({ tone: res.ok ? 'success' : 'danger', text: res.message });
+    return res.ok;
   };
 
   const handleApproveTransfer = (trfId: string, defaultQty: number, version: number) => {
@@ -560,26 +582,129 @@ export const InventoryAndTransfersWorkspace: React.FC<InventoryAndTransfersWorks
       expectedVersion: version,
     });
     setFeedback({ tone: res.ok ? 'success' : 'danger', text: res.message });
+    if (res.ok && res.data && selectedTransfer?.id === trfId) setSelectedTransfer(res.data);
   };
 
   const handleDispatch = (trfId: string, version: number) => {
     const res = OpesAutoEngine.dispatchTransfer({ role, isOffline, transferId: trfId, expectedVersion: version });
     setFeedback({ tone: res.ok ? 'success' : 'danger', text: res.message });
+    if (res.ok && res.data && selectedTransfer?.id === trfId) setSelectedTransfer(res.data);
   };
 
-  const handleConfirmReceipt = (trfId: string, dispatchedQty: number, version: number) => {
-    const inp = receiptInputs[trfId] || { good: String(dispatchedQty), damaged: '0', missing: '0', note: '' };
+  const openReceiptPopup = (trf: StockTransferRecord) => {
+    setReceiptModalTrf(trf);
+    setModalGoodQty(String(trf.dispatchedQty));
+    setModalDamagedQty('0');
+    setModalMissingQty('0');
+    setModalEvidenceNote('');
+  };
+
+  const handleConfirmReceiptModal = (): boolean => {
+    if (!receiptModalTrf) return false;
+    const good = Number(modalGoodQty);
+    const damaged = Number(modalDamagedQty || 0);
+    const missing = Number(modalMissingQty || 0);
+    const note = modalEvidenceNote.trim();
+    if (
+      Number.isNaN(good) ||
+      Number.isNaN(damaged) ||
+      Number.isNaN(missing) ||
+      good < 0 ||
+      damaged < 0 ||
+      missing < 0 ||
+      good + damaged + missing !== receiptModalTrf.dispatchedQty
+    ) {
+      setFeedback({
+        tone: 'danger',
+        text: fr
+          ? `Somme Bon (${good}) + Avarié (${damaged}) + Manquant (${missing}) doit égaler exactement ${receiptModalTrf.dispatchedQty}.`
+          : `Good (${good}) + Damaged (${damaged}) + Missing (${missing}) must equal dispatched qty (${receiptModalTrf.dispatchedQty}).`,
+      });
+      return false;
+    }
+    if ((damaged > 0 || missing > 0) && !note) {
+      setFeedback({
+        tone: 'danger',
+        text: fr ? 'Preuve / observation obligatoire lorsqu’un avarié ou manquant est signalé.' : 'Evidence note is required whenever damaged or missing qty > 0.',
+      });
+      return false;
+    }
     const res = OpesAutoEngine.confirmReceipt({
       role,
       isOffline,
-      transferId: trfId,
-      goodQty: Number(inp.good),
-      damagedQty: Number(inp.damaged),
-      missingQty: Number(inp.missing),
-      evidenceNote: inp.note,
-      expectedVersion: version,
+      transferId: receiptModalTrf.id,
+      goodQty: good,
+      damagedQty: damaged,
+      missingQty: missing,
+      evidenceNote: note,
+      expectedVersion: receiptModalTrf.version,
     });
     setFeedback({ tone: res.ok ? 'success' : 'danger', text: res.message });
+    if (res.ok && res.data && selectedTransfer?.id === receiptModalTrf.id) setSelectedTransfer(res.data);
+    return res.ok;
+  };
+
+  const openTransferDoc = (
+    trf: StockTransferRecord,
+    kind: 'TRANSFER_SLIP' | 'PICK_LIST' | 'DELIVERY_NOTE'
+  ) => {
+    if (!onOpenDocument) return;
+    onOpenDocument({
+      kind,
+      docRef: `${kind === 'PICK_LIST' ? 'PKL' : kind === 'DELIVERY_NOTE' ? 'BL' : 'TRF'}-${trf.reference}`,
+      recipientTitle: `${trf.sourceLocationCode} -> ${trf.destinationLocationCode}`,
+      recipientSubtitle: `${trf.sku} · ${trf.partName}`,
+      subjectLine:
+        kind === 'PICK_LIST'
+          ? fr ? `Bon de Prélèvement Entrepôt — ${trf.reference}` : `Warehouse Pick List — ${trf.reference}`
+          : kind === 'DELIVERY_NOTE'
+            ? fr ? `Bon de Livraison / Colisage Transit — ${trf.reference}` : `Dispatch Delivery Note — ${trf.reference}`
+            : fr ? `Bordereau de Transfert Inter-Sites — ${trf.reference}` : `Inter-Site Stock Transfer Slip — ${trf.reference}`,
+      issueDate: formatDoualaDateTime(trf.updatedAtIso, locale),
+      validUntilOrPeriod: trf.status,
+      metaFields: [
+        { label: fr ? 'Demandeur' : 'Requester', value: trf.requesterName },
+        { label: fr ? 'Approbateur (SoD)' : 'Approver', value: trf.approverName || '—' },
+        { label: fr ? 'Expéditeur' : 'Dispatcher', value: trf.dispatcherName || '—' },
+        { label: fr ? 'Réceptionnaire' : 'Receiver', value: trf.receiverName || '—' },
+      ],
+      lineItems: [
+        {
+          description: `${trf.sku} — ${trf.partName} (${trf.sourceLocationCode} -> ${trf.destinationLocationCode})`,
+          qty: trf.dispatchedQty || trf.approvedQty || trf.requestedQty,
+          unitPriceXaf: trf.unitCostSnapshotXaf,
+          totalXaf: (trf.dispatchedQty || trf.approvedQty || trf.requestedQty) * trf.unitCostSnapshotXaf,
+        },
+      ],
+      notes: trf.reason || 'Chaîne de contrôle OPES AUTO (SoD appliquée).',
+    });
+  };
+
+  const openStocktakeDoc = (c: StockCountRecord) => {
+    if (!onOpenDocument) return;
+    onOpenDocument({
+      kind: 'STOCKTAKE_SHEET',
+      docRef: c.reference,
+      recipientTitle: `${c.locationCode} — ${c.sku}`,
+      recipientSubtitle: c.partName,
+      subjectLine: fr ? `Feuille de Comptage & Écart d'Inventaire — ${c.reference}` : `Stocktake Sheet & Variance Record — ${c.reference}`,
+      issueDate: formatDoualaDateTime(c.createdAtIso, locale),
+      validUntilOrPeriod: c.status,
+      metaFields: [
+        { label: fr ? 'Compteur' : 'Counter', value: c.countedByName },
+        { label: fr ? 'Valideur' : 'Approver', value: c.approvedByName || '—' },
+        { label: fr ? 'Qté Comptée' : 'Counted Qty', value: String(c.physicalCountedQty) },
+        { label: fr ? 'Écart' : 'Delta', value: String(c.deltaQty) },
+      ],
+      lineItems: [
+        {
+          description: `${c.sku} — ${c.partName} (${c.reason})`,
+          qty: c.physicalCountedQty,
+          unitPriceXaf: 0,
+          totalXaf: 0,
+        },
+      ],
+    });
   };
 
   const handleResolveDiscrepancy = (
@@ -590,8 +715,7 @@ export const InventoryAndTransfersWorkspace: React.FC<InventoryAndTransfersWorks
     setFeedback({ tone: res.ok ? 'success' : 'danger', text: res.message });
   };
 
-  const handleBlindCount = (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleBlindCount = (): boolean => {
     const res = OpesAutoEngine.submitBlindStockCount({
       role,
       isOffline,
@@ -601,6 +725,7 @@ export const InventoryAndTransfersWorkspace: React.FC<InventoryAndTransfersWorks
       reason: countReason,
     });
     setFeedback({ tone: res.ok ? 'success' : 'danger', text: res.message });
+    return res.ok;
   };
 
   const handleApproveCount = (countId: string) => {
@@ -638,6 +763,43 @@ export const InventoryAndTransfersWorkspace: React.FC<InventoryAndTransfersWorks
       {feedback && (
         <FeedbackBanner tone={feedback.tone} text={feedback.text} onDismiss={() => setFeedback(null)} />
       )}
+
+      {/* Visual End-to-End Stock & Transfer Journey Stepper */}
+      <JourneyStepper
+        title={fr ? 'Cycle de Vie Stock, Transferts Inter-Sites & Inventaires (M05–M08 · M19)' : 'End-to-End Stock, Transfer & Audit Journey'}
+        steps={[
+          {
+            id: 'INVENTORY',
+            label: fr ? '1. Stock Réseau 6 Compartiments' : '1. 6-Bucket Stock',
+            status: activeSection === 'INVENTORY' ? 'active' : 'done',
+            count: branchLocations.length,
+          },
+          {
+            id: 'REQUESTED',
+            label: fr ? '2. Transferts Demandés' : '2. Requested Transfers',
+            status: activeSection === 'TRANSFERS' ? 'active' : 'done',
+            count: branchTransfers.filter((t) => t.status === 'SUBMITTED').length,
+          },
+          {
+            id: 'APPROVED',
+            label: fr ? '3. À Expédier (Réservé)' : '3. Ready for Dispatch',
+            status: activeSection === 'DISPATCH' ? 'active' : 'done',
+            count: branchTransfers.filter((t) => t.status === 'APPROVED_RESERVED').length,
+          },
+          {
+            id: 'TRANSIT',
+            label: fr ? '4. En Transit / Écarts' : '4. Transit / Discrepancies',
+            status: branchDiscrepancies.some((d) => d.status !== 'RESOLVED') ? 'blocked' : 'done',
+            count: branchTransfers.filter((t) => t.status === 'DISPATCHED_IN_TRANSIT').length,
+          },
+          {
+            id: 'STOCKTAKE',
+            label: fr ? '5. Inventaires & Réappro' : '5. Stocktakes & Replen.',
+            status: activeSection === 'STOCKTAKE' || activeSection === 'REPLENISHMENT' ? 'active' : 'done',
+            count: branchStockCounts.filter((c) => c.status === 'SUBMITTED_BLIND').length + replenishmentAlerts.length,
+          },
+        ]}
+      />
 
       {/* M05: INVENTORY BALANCES BY 6 BUCKETS */}
       {activeSection === 'INVENTORY' && (
@@ -831,7 +993,7 @@ export const InventoryAndTransfersWorkspace: React.FC<InventoryAndTransfersWorks
                       onClick={() => setBatchAction('CATEGORY')}
                       className={`px-3 py-1.5 text-[12px] font-semibold rounded whitespace-nowrap transition-colors ${
                         batchAction === 'CATEGORY'
-                          ? 'bg-white text-[#172B3E] shadow-xs'
+                          ? 'bg-white text-[#172B3E]'
                           : 'text-[#4B5E71] hover:text-[#172B3E]'
                       }`}
                     >
@@ -842,7 +1004,7 @@ export const InventoryAndTransfersWorkspace: React.FC<InventoryAndTransfersWorks
                       onClick={() => setBatchAction('WAREHOUSE')}
                       className={`px-3 py-1.5 text-[12px] font-semibold rounded whitespace-nowrap transition-colors ${
                         batchAction === 'WAREHOUSE'
-                          ? 'bg-white text-[#172B3E] shadow-xs'
+                          ? 'bg-white text-[#172B3E]'
                           : 'text-[#4B5E71] hover:text-[#172B3E]'
                       }`}
                     >
@@ -1140,7 +1302,7 @@ export const InventoryAndTransfersWorkspace: React.FC<InventoryAndTransfersWorks
                           <button
                             type="button"
                             onClick={() => setDetailPart(part)}
-                            className="erp-btn-secondary !min-h-[34px] !py-1 !px-2.5 text-[12px] inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
+                            className="erp-btn-secondary min-h-[40px] !py-1 !px-2.5 text-[12px] inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
                           >
                             <QrCode className="w-3.5 h-3.5 shrink-0 text-[#0F766E]" aria-hidden="true" />
                             <span>{fr ? 'Détails / QR' : 'Details / QR'}</span>
@@ -1151,7 +1313,7 @@ export const InventoryAndTransfersWorkspace: React.FC<InventoryAndTransfersWorks
                               setHistoryScope('LOCATION');
                               setHistoryPart(part);
                             }}
-                            className="erp-btn-secondary !min-h-[34px] !py-1 !px-2.5 text-[12px] inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
+                            className="erp-btn-secondary min-h-[40px] !py-1 !px-2.5 text-[12px] inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
                           >
                             <History className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                             <span>{fr ? 'Historique' : 'History'}</span>
@@ -1183,7 +1345,7 @@ export const InventoryAndTransfersWorkspace: React.FC<InventoryAndTransfersWorks
                   }
                 }}
               >
-                <div className="bg-white border border-[#D5DCE4] rounded-[8px] w-full max-w-4xl max-h-[85vh] flex flex-col shadow-lg">
+                <div className="bg-white border border-[#D5DCE4] rounded-[8px] w-full max-w-4xl max-h-[85vh] flex flex-col">
                   <div className="flex items-start justify-between gap-4 p-4 border-b border-[#D5DCE4]">
                     <div className="space-y-1 min-w-0">
                       <h2 id="stock-history-modal-title" className="text-[18px] font-bold text-[#172B3E] tabular-nums">
@@ -1242,7 +1404,7 @@ export const InventoryAndTransfersWorkspace: React.FC<InventoryAndTransfersWorks
                           onClick={() => setHistoryScope('LOCATION')}
                           className={`px-2.5 py-1 text-[12px] font-semibold rounded whitespace-nowrap transition-colors ${
                             historyScope === 'LOCATION'
-                              ? 'bg-white text-[#172B3E] shadow-xs'
+                              ? 'bg-white text-[#172B3E]'
                               : 'text-[#4B5E71] hover:text-[#172B3E]'
                           }`}
                         >
@@ -1253,7 +1415,7 @@ export const InventoryAndTransfersWorkspace: React.FC<InventoryAndTransfersWorks
                           onClick={() => setHistoryScope('ALL')}
                           className={`px-2.5 py-1 text-[12px] font-semibold rounded whitespace-nowrap transition-colors ${
                             historyScope === 'ALL'
-                              ? 'bg-white text-[#172B3E] shadow-xs'
+                              ? 'bg-white text-[#172B3E]'
                               : 'text-[#4B5E71] hover:text-[#172B3E]'
                           }`}
                         >
@@ -1265,7 +1427,7 @@ export const InventoryAndTransfersWorkspace: React.FC<InventoryAndTransfersWorks
                         <button
                           type="button"
                           onClick={handleExportPartHistoryCsv}
-                          className="erp-btn-secondary !min-h-[32px] !py-1 !px-2.5 text-[12px] inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
+                          className="erp-btn-secondary min-h-[40px] !py-1 !px-2.5 text-[12px] inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
                         >
                           <Download className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                           <span>CSV</span>
@@ -1422,7 +1584,7 @@ export const InventoryAndTransfersWorkspace: React.FC<InventoryAndTransfersWorks
                       type="button"
                       onClick={() => setDetailPart(null)}
                       aria-label={fr ? 'Fermer les détails de stock' : 'Close inventory details'}
-                      className="erp-btn-secondary !min-h-[36px] !px-2.5 shrink-0"
+                      className="erp-btn-secondary min-h-[40px] !px-2.5 shrink-0"
                     >
                       <X className="w-4 h-4" aria-hidden="true" />
                     </button>
@@ -1570,59 +1732,77 @@ export const InventoryAndTransfersWorkspace: React.FC<InventoryAndTransfersWorks
 
       {/* M06: TRANSFER REQUEST & INDEPENDENT MANAGER APPROVAL */}
       {activeSection === 'TRANSFERS' && (
-        <div className="space-y-6">
-          <form onSubmit={handleRequestTransfer} className="erp-panel p-4 space-y-4">
-            <h2 className="text-[16px] font-semibold text-[#172B3E] flex items-center gap-2">
-              <ArrowLeftRight className="w-4 h-4 text-[#0F766E]" aria-hidden="true" />
-              <span>{fr ? '1. Soumettre une demande de transfert inter-sites' : '1. Submit Inter-Site Stock Transfer Request'}</span>
-            </h2>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
-              <label className="space-y-1 text-[13px]">
-                <span className="font-medium">{fr ? 'Site Source' : 'Source'}</span>
+        <div className="space-y-4">
+          <div className="erp-panel p-4 flex flex-wrap items-center justify-between gap-3">
+            <div className="space-y-0.5">
+              <div className="text-[15px] font-semibold text-[#172B3E] flex items-center gap-2">
+                <ArrowLeftRight className="w-4 h-4 text-[#0F766E]" aria-hidden="true" />
+                <span>{fr ? 'Demandes de Transfert Inter-Sites & Réservation SoD' : 'Inter-Site Stock Transfers & Atomic Reservation'}</span>
+              </div>
+              <p className="text-[12px] text-[#4B5E71]">
+                {fr
+                  ? 'Le demandeur ne peut jamais auto-approuver son propre transfert (séparation des tâches).'
+                  : 'Requesters can never self-approve their own transfer (enforced SoD).'}
+              </p>
+            </div>
+            <button
+              type="button"
+              disabled={isOffline}
+              onClick={() => setShowTransferModal(true)}
+              className="erp-btn-primary inline-flex items-center gap-2"
+            >
+              <Plus className="w-4 h-4" aria-hidden="true" />
+              <span>{fr ? 'Nouveau Transfert Inter-Sites' : 'New Transfer Request'}</span>
+            </button>
+          </div>
+
+          <QuickPopupModal
+            open={showTransferModal}
+            size="lg"
+            locale={locale}
+            title={fr ? 'Nouvelle Demande de Transfert Inter-Sites' : 'New Inter-Site Stock Transfer Request'}
+            subtitle={fr ? 'Soumettez le mouvement vers la file d’approbation SoD et réservation atomique.' : 'Submits to manager SoD approval and atomic stock reservation.'}
+            submitLabel={fr ? 'Soumettre la demande' : 'Submit Transfer Request'}
+            onClose={() => setShowTransferModal(false)}
+            onSubmit={handleRequestTransfer}
+          >
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-[13px]">
+              <label className="space-y-1">
+                <span className="font-medium text-[#172B3E]">{fr ? 'Site Source' : 'Source'}</span>
                 <select value={reqSrc} onChange={(e) => setReqSrc(e.target.value)} className="erp-input w-full">
                   {state.locations.map((l) => (
                     <option key={l.id} value={l.code}>{l.code} ({l.type})</option>
                   ))}
                 </select>
               </label>
-              <label className="space-y-1 text-[13px]">
-                <span className="font-medium">{fr ? 'Site Destination' : 'Destination'}</span>
+              <label className="space-y-1">
+                <span className="font-medium text-[#172B3E]">{fr ? 'Site Destination' : 'Destination'}</span>
                 <select value={reqDst} onChange={(e) => setReqDst(e.target.value)} className="erp-input w-full">
                   {state.locations.map((l) => (
                     <option key={l.id} value={l.code}>{l.code} ({l.type})</option>
                   ))}
                 </select>
               </label>
-              <label className="space-y-1 text-[13px]">
-                <span className="font-medium">SKU</span>
+              <label className="space-y-1 sm:col-span-2">
+                <span className="font-medium text-[#172B3E]">SKU</span>
                 <select value={reqSku} onChange={(e) => setReqSku(e.target.value)} className="erp-input w-full">
                   {state.parts.slice(0, 40).map((p) => (
                     <option key={p.sku} value={p.sku}>
-                      {p.sku} — {p.brand} (dispo {reqSrc}: {availableQty(OpesAutoEngine.getBalance(reqSrc, p.sku))})
+                      {p.sku} — {fr ? p.nameFr : p.nameEn} (dispo {reqSrc}: {availableQty(OpesAutoEngine.getBalance(reqSrc, p.sku))})
                     </option>
                   ))}
                 </select>
               </label>
-              <label className="space-y-1 text-[13px]">
-                <span className="font-medium">{fr ? 'Quantité demandée' : 'Requested Qty'}</span>
+              <label className="space-y-1">
+                <span className="font-medium text-[#172B3E]">{fr ? 'Quantité demandée' : 'Requested Qty'}</span>
                 <input type="number" min={1} value={reqQty} onChange={(e) => setReqQty(e.target.value)} className="erp-input w-full tabular-nums" required />
               </label>
-              <label className="space-y-1 text-[13px]">
-                <span className="font-medium">{fr ? 'Motif' : 'Reason'}</span>
+              <label className="space-y-1">
+                <span className="font-medium text-[#172B3E]">{fr ? 'Motif du transfert' : 'Reason'}</span>
                 <input value={reqReason} onChange={(e) => setReqReason(e.target.value)} className="erp-input w-full" required />
               </label>
             </div>
-            <div className="flex items-center justify-between gap-4">
-              <span className="text-[12px] text-[#4B5E71]">
-                {fr
-                  ? 'Le demandeur ne peut jamais auto-approuver son propre transfert (séparation des tâches).'
-                  : 'Requesters can never self-approve their own transfer (enforced SoD).'}
-              </span>
-              <button type="submit" className="erp-btn-primary">
-                {fr ? 'Soumettre la demande' : 'Submit Transfer Request'}
-              </button>
-            </div>
-          </form>
+          </QuickPopupModal>
 
           <section className="erp-panel p-4 space-y-3">
             <h2 className="text-[16px] font-semibold text-[#172B3E]">
@@ -1646,7 +1826,13 @@ export const InventoryAndTransfersWorkspace: React.FC<InventoryAndTransfersWorks
                   {branchTransfers.map((trf) => (
                     <tr key={trf.id}>
                       <td className="font-semibold tabular-nums">
-                        {trf.reference}
+                        <button
+                          type="button"
+                          onClick={() => setSelectedTransfer(trf)}
+                          className="text-[#172B3E] hover:text-[#0F766E] underline font-semibold text-left"
+                        >
+                          {trf.reference}
+                        </button>
                         <div className="text-[11px] font-normal text-[#4B5E71]">v{trf.version}</div>
                       </td>
                       <td className="font-medium">
@@ -1675,34 +1861,56 @@ export const InventoryAndTransfersWorkspace: React.FC<InventoryAndTransfersWorks
                         />
                       </td>
                       <td className="text-right">
-                        {trf.status === 'SUBMITTED' ? (
-                          <div className="inline-flex items-center gap-2">
-                            <input
-                              type="number"
-                              min={1}
-                              max={trf.requestedQty}
-                              value={approveQtyMap[trf.id] ?? String(trf.requestedQty)}
-                              onChange={(e) => setApproveQtyMap({ ...approveQtyMap, [trf.id]: e.target.value })}
-                              className="erp-input !min-h-[34px] w-16 text-right tabular-nums !py-1"
-                              aria-label="Approved quantity"
-                            />
+                        <div className="inline-flex items-center justify-end gap-2">
+                          {onOpenDocument && (
                             <button
                               type="button"
-                              onClick={() => handleApproveTransfer(trf.id, trf.requestedQty, trf.version)}
-                              className="erp-btn-primary !min-h-[34px] !py-1 !px-3 text-[12px] inline-flex items-center gap-1"
+                              onClick={() => openTransferDoc(trf, 'TRANSFER_SLIP')}
+                              className="erp-btn-secondary min-h-[40px] px-2.5 text-[12px] inline-flex items-center gap-1"
+                              title={fr ? 'Bordereau de transfert' : 'Transfer Slip'}
                             >
-                              <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
-                              <span>{fr ? 'Approuver & Réserver' : 'Approve & Reserve'}</span>
+                              <Printer className="w-3.5 h-3.5" aria-hidden="true" />
                             </button>
-                          </div>
-                        ) : (
-                          <span className="text-[12px] text-[#4B5E71]">—</span>
-                        )}
+                          )}
+                          {trf.status === 'SUBMITTED' ? (
+                            <div className="inline-flex items-center gap-2">
+                              <input
+                                type="number"
+                                min={1}
+                                max={trf.requestedQty}
+                                value={approveQtyMap[trf.id] ?? String(trf.requestedQty)}
+                                onChange={(e) => setApproveQtyMap({ ...approveQtyMap, [trf.id]: e.target.value })}
+                                className="erp-input min-h-[40px] w-16 text-right tabular-nums !py-1"
+                                aria-label="Approved quantity"
+                              />
+                              <button
+                                type="button"
+                                disabled={!profile.canApproveTransfer || isOffline}
+                                title={isOffline ? t(locale, 'offlineBlockedLabel') : ''}
+                                onClick={() => handleApproveTransfer(trf.id, trf.requestedQty, trf.version)}
+                                className="erp-btn-primary min-h-[40px] !py-1 !px-3 text-[12px] inline-flex items-center gap-1"
+                              >
+                                <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
+                                <span>{fr ? 'Approuver & Réserver' : 'Approve & Reserve'}</span>
+                              </button>
+                            </div>
+                          ) : (
+                            <span className="text-[12px] text-[#4B5E71]">—</span>
+                          )}
+                        </div>
                       </td>
                     </tr>
                   ))}
                 </tbody>
               </table>
+              {branchTransfers.length === 0 && (
+                <div className="pt-3">
+                  <EmptyState
+                    title={fr ? 'Aucun transfert sur cette agence' : 'No stock transfers in this branch'}
+                    description={fr ? 'Créez une demande de transfert inter-sites ci-dessus.' : 'Submit a new inter-site transfer request above.'}
+                  />
+                </div>
+              )}
             </div>
           </section>
         </div>
@@ -1745,13 +1953,26 @@ export const InventoryAndTransfersWorkspace: React.FC<InventoryAndTransfersWorks
                           <td className="text-right font-semibold tabular-nums">{trf.approvedQty}</td>
                           <td>{trf.approverName}</td>
                           <td className="text-right">
-                            <button
-                              type="button"
-                              onClick={() => handleDispatch(trf.id, trf.version)}
-                              className="erp-btn-primary !min-h-[34px] !py-1 !px-3 text-[12px]"
-                            >
-                              {fr ? 'Expédier en transit' : 'Dispatch to Transit'}
-                            </button>
+                            <div className="inline-flex items-center justify-end gap-2">
+                              {onOpenDocument && (
+                                <button
+                                  type="button"
+                                  onClick={() => openTransferDoc(trf, 'PICK_LIST')}
+                                  className="erp-btn-secondary min-h-[40px] px-2.5 text-[12px] inline-flex items-center gap-1"
+                                >
+                                  <Printer className="w-3.5 h-3.5" aria-hidden="true" />
+                                  <span>Pick</span>
+                                </button>
+                              )}
+                              <button
+                                type="button"
+                                disabled={!profile.canDispatchTransfer || isOffline}
+                                onClick={() => handleDispatch(trf.id, trf.version)}
+                                className="erp-btn-primary min-h-[40px] !py-1 !px-3 text-[12px]"
+                              >
+                                {fr ? 'Expédier en transit' : 'Dispatch to Transit'}
+                              </button>
+                            </div>
                           </td>
                         </tr>
                       ))}
@@ -1772,83 +1993,59 @@ export const InventoryAndTransfersWorkspace: React.FC<InventoryAndTransfersWorks
                 {fr ? `Aucun colis en transit en attente de réception pour ${activeBranch.code}.` : `No shipments currently in transit for ${activeBranch.code}.`}
               </p>
             ) : (
-              <div className="space-y-3">
-                {branchTransfers
-                  .filter((t) => t.status === 'DISPATCHED_IN_TRANSIT')
-                  .map((trf) => {
-                    const inp = receiptInputs[trf.id] || {
-                      good: String(trf.dispatchedQty),
-                      damaged: '0',
-                      missing: '0',
-                      note: '',
-                    };
-                    return (
-                      <div key={trf.id} className="border border-[#D5DCE4] rounded-md p-4 space-y-3">
-                        <div className="flex flex-wrap items-center justify-between gap-2">
-                          <div className="font-semibold text-[#172B3E]">
-                            {trf.reference} · {trf.sourceLocationCode} → {trf.destinationLocationCode} · {trf.sku} ({trf.dispatchedQty} u.)
-                          </div>
-                          <div className="text-[12px] text-[#4B5E71]">
-                            {fr ? 'Expédié par :' : 'Dispatched by:'} {trf.dispatcherName}
-                          </div>
-                        </div>
-                        <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
-                          <label className="space-y-1 text-[12px]">
-                            <span className="font-semibold text-[#15803D]">{fr ? 'Qté conforme (Vendable)' : 'Good Qty (Sellable)'}</span>
-                            <input
-                              type="number"
-                              min={0}
-                              max={trf.dispatchedQty}
-                              value={inp.good}
-                              onChange={(e) => setReceiptInputs({ ...receiptInputs, [trf.id]: { ...inp, good: e.target.value } })}
-                              className="erp-input w-full tabular-nums"
-                            />
-                          </label>
-                          <label className="space-y-1 text-[12px]">
-                            <span className="font-semibold text-[#92400E]">{fr ? 'Qté avariée (Quarantaine)' : 'Damaged (Quarantine)'}</span>
-                            <input
-                              type="number"
-                              min={0}
-                              max={trf.dispatchedQty}
-                              value={inp.damaged}
-                              onChange={(e) => setReceiptInputs({ ...receiptInputs, [trf.id]: { ...inp, damaged: e.target.value } })}
-                              className="erp-input w-full tabular-nums"
-                            />
-                          </label>
-                          <label className="space-y-1 text-[12px]">
-                            <span className="font-semibold text-[#B91C1C]">{fr ? 'Qté manquante' : 'Missing Qty'}</span>
-                            <input
-                              type="number"
-                              min={0}
-                              max={trf.dispatchedQty}
-                              value={inp.missing}
-                              onChange={(e) => setReceiptInputs({ ...receiptInputs, [trf.id]: { ...inp, missing: e.target.value } })}
-                              className="erp-input w-full tabular-nums"
-                            />
-                          </label>
-                          <label className="space-y-1 text-[12px]">
-                            <span className="font-semibold text-[#172B3E]">{fr ? 'Preuve / Observation' : 'Evidence Note'}</span>
-                            <input
-                              value={inp.note}
-                              onChange={(e) => setReceiptInputs({ ...receiptInputs, [trf.id]: { ...inp, note: e.target.value } })}
-                              placeholder={fr ? 'Ex: scellé intact / carton percé' : 'e.g. seal intact / torn box'}
-                              className="erp-input w-full"
-                            />
-                          </label>
-                        </div>
-                        <div className="flex justify-end">
-                          <button
-                            type="button"
-                            onClick={() => handleConfirmReceipt(trf.id, trf.dispatchedQty, trf.version)}
-                            className="erp-btn-primary"
-                          >
-                            {fr ? 'Confirmer la réception indépendante' : 'Confirm Independent Receipt'}
-                          </button>
-                        </div>
-                      </div>
-                    );
-                  })}
-              </div>
+                <div className="overflow-x-auto">
+                  <table className="erp-table">
+                    <thead>
+                      <tr>
+                        <th>{fr ? 'Réf.' : 'Ref.'}</th>
+                        <th>{fr ? 'Trajet' : 'Route'}</th>
+                        <th>SKU</th>
+                        <th className="text-right">{fr ? 'Expédié' : 'Dispatched'}</th>
+                        <th>{fr ? 'Expéditeur' : 'Dispatcher'}</th>
+                        <th className="text-right">{fr ? 'Action' : 'Action'}</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {branchTransfers
+                        .filter((t) => t.status === 'DISPATCHED_IN_TRANSIT')
+                        .map((trf) => (
+                          <tr key={trf.id}>
+                            <td className="font-semibold tabular-nums">
+                              <button type="button" onClick={() => setSelectedTransfer(trf)} className="text-[#172B3E] hover:text-[#0F766E] underline">
+                                {trf.reference}
+                              </button>
+                            </td>
+                            <td>{trf.sourceLocationCode} → {trf.destinationLocationCode}</td>
+                            <td className="tabular-nums">{trf.sku}</td>
+                            <td className="text-right font-semibold tabular-nums">{trf.dispatchedQty}</td>
+                            <td className="text-[12px] text-[#4B5E71]">{trf.dispatcherName}</td>
+                            <td className="text-right">
+                              <div className="inline-flex items-center justify-end gap-2">
+                                {onOpenDocument && (
+                                  <button
+                                    type="button"
+                                    onClick={() => openTransferDoc(trf, 'DELIVERY_NOTE')}
+                                    className="erp-btn-secondary min-h-[40px] px-2.5 text-xs"
+                                    title={fr ? 'Bon de livraison' : 'Delivery Note'}
+                                  >
+                                    <Printer className="w-3.5 h-3.5" aria-hidden="true" />
+                                  </button>
+                                )}
+                                <button
+                                  type="button"
+                                  disabled={!profile.canConfirmReceipt || isOffline}
+                                  onClick={() => openReceiptPopup(trf)}
+                                  className="erp-btn-primary min-h-[40px] !py-1 !px-3 text-[12px]"
+                                >
+                                  {fr ? 'Contrôler & Réceptionner...' : 'Inspect & Confirm Receipt...'}
+                                </button>
+                              </div>
+                            </td>
+                          </tr>
+                        ))}
+                    </tbody>
+                  </table>
+                </div>
             )}
           </section>
 
@@ -1893,15 +2090,25 @@ export const InventoryAndTransfersWorkspace: React.FC<InventoryAndTransfersWorks
                           <div className="inline-flex flex-wrap justify-end gap-1.5">
                             <button
                               type="button"
+                              disabled={!profile.canApproveAdjustment || isOffline}
+                              onClick={() => handleResolveDiscrepancy(d.id, 'RETURN_TO_SOURCE')}
+                              className="erp-btn-secondary min-h-[40px] !py-1 !px-2.5 text-[12px]"
+                            >
+                              {fr ? 'Retour source' : 'Return to Source'}
+                            </button>
+                            <button
+                              type="button"
+                              disabled={!profile.canApproveAdjustment || isOffline}
                               onClick={() => handleResolveDiscrepancy(d.id, 'WRITE_OFF_LOSS')}
-                              className="erp-btn-danger !min-h-[34px] !py-1 !px-2.5 text-[12px]"
+                              className="erp-btn-danger min-h-[40px] !py-1 !px-2.5 text-[12px]"
                             >
                               {fr ? 'Passer en perte (GL 658)' : 'Write-off Loss (GL 658)'}
                             </button>
                             <button
                               type="button"
+                              disabled={!profile.canApproveAdjustment || isOffline}
                               onClick={() => handleResolveDiscrepancy(d.id, 'RECOVERED_LATE')}
-                              className="erp-btn-secondary !min-h-[34px] !py-1 !px-2.5 text-[12px]"
+                              className="erp-btn-secondary min-h-[40px] !py-1 !px-2.5 text-[12px]"
                             >
                               {fr ? 'Retrouvé' : 'Recovered'}
                             </button>
@@ -1914,6 +2121,14 @@ export const InventoryAndTransfersWorkspace: React.FC<InventoryAndTransfersWorks
                   ))}
                 </tbody>
               </table>
+              {branchTransfers.length === 0 && (
+                <div className="pt-3">
+                  <EmptyState
+                    title={fr ? 'Aucun transfert sur cette agence' : 'No stock transfers in this branch'}
+                    description={fr ? 'Créez une demande de transfert inter-sites ci-dessus.' : 'Submit a new inter-site transfer request above.'}
+                  />
+                </div>
+              )}
             </div>
           </section>
         </div>
@@ -1934,7 +2149,7 @@ export const InventoryAndTransfersWorkspace: React.FC<InventoryAndTransfersWorks
               onClick={() => setStocktakeTab('AUDIT')}
               className={`px-3.5 py-2 text-[13px] font-semibold rounded-[6px] whitespace-nowrap transition-colors ${
                 stocktakeTab === 'AUDIT'
-                  ? 'bg-white text-[#172B3E] shadow-xs'
+                  ? 'bg-white text-[#172B3E]'
                   : 'text-[#4B5E71] hover:text-[#172B3E]'
               }`}
             >
@@ -1949,7 +2164,7 @@ export const InventoryAndTransfersWorkspace: React.FC<InventoryAndTransfersWorks
               onClick={() => setStocktakeTab('BLIND_SINGLE')}
               className={`px-3.5 py-2 text-[13px] font-semibold rounded-[6px] whitespace-nowrap transition-colors ${
                 stocktakeTab === 'BLIND_SINGLE'
-                  ? 'bg-white text-[#172B3E] shadow-xs'
+                  ? 'bg-white text-[#172B3E]'
                   : 'text-[#4B5E71] hover:text-[#172B3E]'
               }`}
             >
@@ -1962,44 +2177,64 @@ export const InventoryAndTransfersWorkspace: React.FC<InventoryAndTransfersWorks
           {stocktakeTab === 'AUDIT' ? (
             <InventoryAuditWorkspace role={role} locale={locale} isOffline={isOffline} />
           ) : (
-            <div className="space-y-6">
-              <form onSubmit={handleBlindCount} className="erp-panel p-4 space-y-4">
-                <h2 className="text-[16px] font-semibold text-[#172B3E] flex items-center gap-2">
-                  <ClipboardCheck className="w-4 h-4 text-[#0F766E]" aria-hidden="true" />
-                  <span>{fr ? 'Saisir un comptage physique aveugle (solde théorique masqué)' : 'Submit Blind Physical Stock Count (System Balance Hidden)'}</span>
-                </h2>
-                <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
-                  <label className="space-y-1 text-[13px]">
-                    <span className="font-medium">{fr ? `Site (${activeBranch.code})` : `Location (${activeBranch.code})`}</span>
+            <div className="space-y-4">
+              <div className="erp-panel p-4 flex flex-wrap items-center justify-between gap-3">
+                <div className="space-y-0.5">
+                  <div className="text-[15px] font-semibold text-[#172B3E] flex items-center gap-2">
+                    <ClipboardCheck className="w-4 h-4 text-[#0F766E]" aria-hidden="true" />
+                    <span>{fr ? 'Comptage Physique Aveugle Unitaire (Solde Masqué)' : 'Single-SKU Blind Physical Count'}</span>
+                  </div>
+                  <p className="text-[12px] text-[#4B5E71]">
+                    {fr ? 'Le solde théorique reste caché pendant le comptage ; tout écart passe en approbation SoD.' : 'Theoretical balance stays blind during counting; variances route to SoD approval.'}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  disabled={isOffline}
+                  onClick={() => setShowBlindCountModal(true)}
+                  className="erp-btn-primary inline-flex items-center gap-2"
+                >
+                  <Plus className="w-4 h-4" aria-hidden="true" />
+                  <span>{fr ? 'Saisir Comptage Aveugle' : 'Submit Blind Count'}</span>
+                </button>
+              </div>
+
+              <QuickPopupModal
+                open={showBlindCountModal}
+                size="lg"
+                locale={locale}
+                title={fr ? 'Saisir Comptage Physique Aveugle' : 'Submit Blind Physical Stock Count'}
+                submitLabel={fr ? 'Enregistrer comptage aveugle' : 'Submit Blind Count'}
+                onClose={() => setShowBlindCountModal(false)}
+                onSubmit={handleBlindCount}
+              >
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-[13px]">
+                  <label className="space-y-1">
+                    <span className="font-medium text-[#172B3E]">{fr ? `Site (${activeBranch.code})` : `Location (${activeBranch.code})`}</span>
                     <select value={countLoc} onChange={(e) => setCountLoc(e.target.value)} className="erp-input w-full">
                       {branchLocations.map((l) => (
                         <option key={l.id} value={l.code}>{l.code} — {l.type}</option>
                       ))}
                     </select>
                   </label>
-                  <label className="space-y-1 text-[13px]">
-                    <span className="font-medium">SKU</span>
+                  <label className="space-y-1">
+                    <span className="font-medium text-[#172B3E]">SKU</span>
                     <select value={countSku} onChange={(e) => setCountSku(e.target.value)} className="erp-input w-full">
-                      {state.parts.slice(0, 30).map((p) => (
-                        <option key={p.sku} value={p.sku}>{p.sku} — {p.brand}</option>
+                      {state.parts.slice(0, 40).map((p) => (
+                        <option key={p.sku} value={p.sku}>{p.sku} — {fr ? p.nameFr : p.nameEn}</option>
                       ))}
                     </select>
                   </label>
-                  <label className="space-y-1 text-[13px]">
-                    <span className="font-medium">{fr ? 'Quantité physique comptée' : 'Physical Counted Qty'}</span>
+                  <label className="space-y-1">
+                    <span className="font-medium text-[#172B3E]">{fr ? 'Quantité physique comptée' : 'Physical Counted Qty'}</span>
                     <input type="number" min={0} value={countQty} onChange={(e) => setCountQty(e.target.value)} className="erp-input w-full tabular-nums" required />
                   </label>
-                  <label className="space-y-1 text-[13px]">
-                    <span className="font-medium">{fr ? 'Motif / Zone' : 'Reason / Bin'}</span>
+                  <label className="space-y-1">
+                    <span className="font-medium text-[#172B3E]">{fr ? 'Motif / Zone' : 'Reason / Bin'}</span>
                     <input value={countReason} onChange={(e) => setCountReason(e.target.value)} className="erp-input w-full" required />
                   </label>
                 </div>
-                <div className="flex justify-end">
-                  <button type="submit" className="erp-btn-primary">
-                    {fr ? 'Enregistrer comptage aveugle' : 'Submit Blind Count'}
-                  </button>
-                </div>
-              </form>
+              </QuickPopupModal>
 
               <section className="erp-panel p-4 space-y-3">
                 <h2 className="text-[16px] font-semibold text-[#172B3E]">
@@ -2049,34 +2284,48 @@ export const InventoryAndTransfersWorkspace: React.FC<InventoryAndTransfersWorks
                             />
                           </td>
                           <td className="text-right">
-                            {c.status === 'SUBMITTED_BLIND' ? (
-                              <div className="inline-flex items-center justify-end gap-1.5">
+                            <div className="inline-flex items-center justify-end gap-1.5">
+                              {onOpenDocument && (
                                 <button
                                   type="button"
-                                  onClick={() => handleApproveCount(c.id)}
-                                  className="erp-btn-primary !min-h-[34px] !py-1 !px-3 text-[12px] whitespace-nowrap"
+                                  onClick={() => openStocktakeDoc(c)}
+                                  className="erp-btn-secondary min-h-[40px] px-2.5 text-[12px]"
+                                  title={fr ? 'Feuille inventaire' : 'Stocktake Sheet'}
                                 >
-                                  {fr ? 'Approuver' : 'Approve'}
+                                  <Printer className="w-3.5 h-3.5" aria-hidden="true" />
                                 </button>
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    const res = OpesAutoEngine.rejectStockCountAdjustment({
-                                      role,
-                                      isOffline,
-                                      countId: c.id,
-                                      reason: fr ? 'Recomptage requis' : 'Recount required',
-                                    });
-                                    setFeedback({ tone: res.ok ? 'warning' : 'danger', text: res.message });
-                                  }}
-                                  className="erp-btn-secondary !min-h-[34px] !py-1 !px-2.5 text-[12px] whitespace-nowrap"
-                                >
-                                  {fr ? 'Rejeter' : 'Reject'}
-                                </button>
-                              </div>
-                            ) : (
-                              <span className="text-[12px] text-[#4B5E71]">{c.approvedByName}</span>
-                            )}
+                              )}
+                              {c.status === 'SUBMITTED_BLIND' ? (
+                                <div className="inline-flex items-center justify-end gap-1.5">
+                                  <button
+                                    type="button"
+                                    disabled={!profile.canApproveAdjustment || isOffline}
+                                    onClick={() => handleApproveCount(c.id)}
+                                    className="erp-btn-primary min-h-[40px] !py-1 !px-3 text-[12px] whitespace-nowrap"
+                                  >
+                                    {fr ? 'Approuver' : 'Approve'}
+                                  </button>
+                                  <button
+                                    type="button"
+                                    disabled={!profile.canApproveAdjustment || isOffline}
+                                    onClick={() => {
+                                      const res = OpesAutoEngine.rejectStockCountAdjustment({
+                                        role,
+                                        isOffline,
+                                        countId: c.id,
+                                        reason: fr ? 'Recomptage requis' : 'Recount required',
+                                      });
+                                      setFeedback({ tone: res.ok ? 'warning' : 'danger', text: res.message });
+                                    }}
+                                    className="erp-btn-secondary min-h-[40px] !py-1 !px-2.5 text-[12px] whitespace-nowrap"
+                                  >
+                                    {fr ? 'Rejeter' : 'Reject'}
+                                  </button>
+                                </div>
+                              ) : (
+                                <span className="text-[12px] text-[#4B5E71]">{c.approvedByName}</span>
+                              )}
+                            </div>
                           </td>
                         </tr>
                       ))}
@@ -2149,7 +2398,7 @@ export const InventoryAndTransfersWorkspace: React.FC<InventoryAndTransfersWorks
                             });
                             setFeedback({ tone: res.ok ? 'success' : 'danger', text: res.message });
                           }}
-                          className="erp-btn-secondary !min-h-[34px] !py-1 !px-3 text-[12px]"
+                          className="erp-btn-secondary min-h-[40px] !py-1 !px-3 text-[12px]"
                         >
                           {a.locationType === 'SHOP'
                             ? fr
@@ -2164,10 +2413,183 @@ export const InventoryAndTransfersWorkspace: React.FC<InventoryAndTransfersWorks
                   ))}
                 </tbody>
               </table>
+              {branchTransfers.length === 0 && (
+                <div className="pt-3">
+                  <EmptyState
+                    title={fr ? 'Aucun transfert sur cette agence' : 'No stock transfers in this branch'}
+                    description={fr ? 'Créez une demande de transfert inter-sites ci-dessus.' : 'Submit a new inter-site transfer request above.'}
+                  />
+                </div>
+              )}
             </div>
           </section>
         </div>
       )}
+
+      {/* Popup Modal: Independent Transfer Receipt Inspection (M07) */}
+      <QuickPopupModal
+        open={!!receiptModalTrf}
+        size="lg"
+        locale={locale}
+        title={fr ? `Contrôle & Réception — ${receiptModalTrf?.reference || ''}` : `Inspect & Confirm Receipt — ${receiptModalTrf?.reference || ''}`}
+        subtitle={receiptModalTrf ? `${receiptModalTrf.sourceLocationCode} → ${receiptModalTrf.destinationLocationCode} · ${receiptModalTrf.sku} (${receiptModalTrf.dispatchedQty} u.)` : undefined}
+        submitLabel={fr ? 'Confirmer Réception Indépendante' : 'Confirm Independent Receipt'}
+        onClose={() => setReceiptModalTrf(null)}
+        onSubmit={handleConfirmReceiptModal}
+      >
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-[13px]">
+          <label className="space-y-1">
+            <span className="font-semibold text-[#15803D]">{fr ? 'Qté conforme (Vendable)' : 'Good Qty (Sellable)'}</span>
+            <input
+              type="number"
+              min={0}
+              max={receiptModalTrf?.dispatchedQty}
+              value={modalGoodQty}
+              onChange={(e) => setModalGoodQty(e.target.value)}
+              className="erp-input w-full tabular-nums"
+              required
+            />
+          </label>
+          <label className="space-y-1">
+            <span className="font-semibold text-[#92400E]">{fr ? 'Qté avariée (Quarantaine)' : 'Damaged (Quarantine)'}</span>
+            <input
+              type="number"
+              min={0}
+              max={receiptModalTrf?.dispatchedQty}
+              value={modalDamagedQty}
+              onChange={(e) => setModalDamagedQty(e.target.value)}
+              className="erp-input w-full tabular-nums"
+            />
+          </label>
+          <label className="space-y-1">
+            <span className="font-semibold text-[#B91C1C]">{fr ? 'Qté manquante' : 'Missing Qty'}</span>
+            <input
+              type="number"
+              min={0}
+              max={receiptModalTrf?.dispatchedQty}
+              value={modalMissingQty}
+              onChange={(e) => setModalMissingQty(e.target.value)}
+              className="erp-input w-full tabular-nums"
+            />
+          </label>
+          <label className="space-y-1 sm:col-span-3">
+            <span className="font-semibold text-[#172B3E]">{fr ? 'Preuve / Observation (requis si écart > 0)' : 'Evidence Note (required if variance > 0)'}</span>
+            <input
+              value={modalEvidenceNote}
+              onChange={(e) => setModalEvidenceNote(e.target.value)}
+              placeholder={fr ? 'Ex: scellé intact / carton percé' : 'e.g. seal intact / torn box'}
+              className="erp-input w-full"
+            />
+          </label>
+        </div>
+      </QuickPopupModal>
+
+      {/* Unified Transfer & Discrepancy 360° Slide-Over Drawer */}
+      <SlideOverDrawer
+        open={!!selectedTransfer}
+        title={selectedTransfer ? `${selectedTransfer.reference} · ${selectedTransfer.sourceLocationCode} → ${selectedTransfer.destinationLocationCode}` : ''}
+        subtitle={selectedTransfer ? `${selectedTransfer.sku} — ${selectedTransfer.partName} (v${selectedTransfer.version})` : undefined}
+        onClose={() => setSelectedTransfer(null)}
+        footer={
+          selectedTransfer && (
+            <>
+              {selectedTransfer.status === 'SUBMITTED' && profile.canApproveTransfer && (
+                <button
+                  type="button"
+                  disabled={isOffline}
+                  onClick={() => handleApproveTransfer(selectedTransfer.id, selectedTransfer.requestedQty, selectedTransfer.version)}
+                  className="erp-btn-primary text-xs"
+                >
+                  {fr ? 'Approuver & Réserver' : 'Approve & Reserve'}
+                </button>
+              )}
+              {selectedTransfer.status === 'APPROVED_RESERVED' && profile.canDispatchTransfer && (
+                <button
+                  type="button"
+                  disabled={isOffline}
+                  onClick={() => handleDispatch(selectedTransfer.id, selectedTransfer.version)}
+                  className="erp-btn-primary text-xs"
+                >
+                  {fr ? 'Expédier en Transit' : 'Dispatch to Transit'}
+                </button>
+              )}
+              {selectedTransfer.status === 'DISPATCHED_IN_TRANSIT' && profile.canConfirmReceipt && (
+                <button
+                  type="button"
+                  disabled={isOffline}
+                  onClick={() => openReceiptPopup(selectedTransfer)}
+                  className="erp-btn-primary text-xs"
+                >
+                  {fr ? 'Contrôler & Réceptionner' : 'Inspect & Confirm Receipt'}
+                </button>
+              )}
+              {onOpenDocument && (
+                <>
+                  <button type="button" onClick={() => openTransferDoc(selectedTransfer, 'TRANSFER_SLIP')} className="erp-btn-secondary text-xs inline-flex items-center gap-1">
+                    <Printer className="w-3.5 h-3.5" />
+                    <span>{fr ? 'Bordereau' : 'Slip'}</span>
+                  </button>
+                  <button type="button" onClick={() => openTransferDoc(selectedTransfer, 'PICK_LIST')} className="erp-btn-secondary text-xs inline-flex items-center gap-1">
+                    <Printer className="w-3.5 h-3.5" />
+                    <span>Pick List</span>
+                  </button>
+                  <button type="button" onClick={() => openTransferDoc(selectedTransfer, 'DELIVERY_NOTE')} className="erp-btn-secondary text-xs inline-flex items-center gap-1">
+                    <Printer className="w-3.5 h-3.5" />
+                    <span>{fr ? 'BL' : 'DN'}</span>
+                  </button>
+                </>
+              )}
+            </>
+          )
+        }
+      >
+        {selectedTransfer && (
+          <div className="space-y-4">
+            <JourneyStepper
+              title={fr ? 'Traçabilité & Garde de Stock (SoD)' : 'Custody & SoD Progression'}
+              steps={[
+                { id: 'REQ', label: fr ? '1. Demandé' : '1. Requested', status: 'done' },
+                { id: 'APP', label: fr ? '2. Réservé SoD' : '2. Reserved', status: selectedTransfer.approverName ? 'done' : 'active' },
+                { id: 'DSP', label: fr ? '3. Expédié' : '3. Dispatched', status: selectedTransfer.dispatcherName ? 'done' : selectedTransfer.status === 'APPROVED_RESERVED' ? 'active' : 'pending' },
+                { id: 'RCV', label: fr ? '4. Réceptionné' : '4. Received', status: selectedTransfer.receiverName ? (selectedTransfer.status === 'DISCREPANCY_OPEN' ? 'blocked' : 'done') : selectedTransfer.status === 'DISPATCHED_IN_TRANSIT' ? 'active' : 'pending' },
+                { id: 'CLS', label: fr ? '5. Clôturé' : '5. Closed', status: selectedTransfer.status === 'RECEIVED_OK' || selectedTransfer.status === 'RESOLVED_CLOSED' ? 'done' : 'pending' },
+              ]}
+            />
+            <div className="grid grid-cols-2 gap-3 text-xs">
+              <div className="erp-panel-muted p-3">
+                <div className="text-[#4B5E71]">{fr ? 'Statut' : 'Status'}</div>
+                <div className="mt-1"><StatusLabel tone={selectedTransfer.status === 'DISCREPANCY_OPEN' ? 'danger' : 'info'} label={selectedTransfer.status} /></div>
+              </div>
+              <div className="erp-panel-muted p-3 tabular-nums">
+                <div className="text-[#4B5E71]">{fr ? 'Coût unitaire CMP' : 'Unit WAC Cost'}</div>
+                <div className="font-bold text-[#172B3E] mt-1">{formatXaf(selectedTransfer.unitCostSnapshotXaf, locale)}</div>
+              </div>
+              <div className="erp-panel-muted p-3 tabular-nums">
+                <div className="text-[#4B5E71]">{fr ? 'Demandé / Approuvé / Expédié' : 'Req / Appr / Sent'}</div>
+                <div className="font-bold text-[#172B3E] mt-1">
+                  {selectedTransfer.requestedQty} / {selectedTransfer.approvedQty} / {selectedTransfer.dispatchedQty}
+                </div>
+              </div>
+              <div className="erp-panel-muted p-3 tabular-nums">
+                <div className="text-[#4B5E71]">{fr ? 'Reçu Bon / Avarié / Manq.' : 'Good / Dam / Miss'}</div>
+                <div className="font-bold text-[#172B3E] mt-1">
+                  {selectedTransfer.receivedGoodQty} / {selectedTransfer.receivedDamagedQty} / {selectedTransfer.receivedMissingQty}
+                </div>
+              </div>
+            </div>
+            <div className="space-y-2 text-xs">
+              <div className="font-semibold text-[#172B3E]">{fr ? 'Chaîne de responsabilité (SoD)' : 'Custody & SoD Chain'}</div>
+              <div className="erp-panel p-3 space-y-1.5 text-[#4B5E71]">
+                <div>1. {fr ? 'Demandeur' : 'Requester'}: <strong className="text-[#172B3E]">{selectedTransfer.requesterName}</strong></div>
+                <div>2. {fr ? 'Approbateur' : 'Approver'}: <strong className="text-[#172B3E]">{selectedTransfer.approverName || '—'}</strong></div>
+                <div>3. {fr ? 'Expéditeur' : 'Dispatcher'}: <strong className="text-[#172B3E]">{selectedTransfer.dispatcherName || '—'}</strong></div>
+                <div>4. {fr ? 'Réceptionnaire' : 'Receiver'}: <strong className="text-[#172B3E]">{selectedTransfer.receiverName || '—'}</strong></div>
+                <div>5. {fr ? 'Motif' : 'Reason'}: <strong className="text-[#172B3E]">{selectedTransfer.reason}</strong></div>
+              </div>
+            </div>
+          </div>
+        )}
+      </SlideOverDrawer>
     </div>
   );
 };

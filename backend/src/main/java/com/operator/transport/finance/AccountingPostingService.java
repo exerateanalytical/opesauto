@@ -81,8 +81,31 @@ public class AccountingPostingService {
         UUID corrId = UUID.randomUUID();
         var decision = policy.decide(actor, "accounting.m32-p02.post", actor.scopeId(), null, false, corrId);
         if (!decision.allowed()) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN, decision.safeReason());
+            var autoDecision = policy.decide(actor, "auto.accounting.post", actor.scopeId(), null, false, corrId);
+            if (!autoDecision.allowed()) {
+                throw new ResponseStatusException(HttpStatus.FORBIDDEN, autoDecision.safeReason());
+            }
         }
+        return insertBalancedJournal(actor, entryRef, description, lines, corrId, "auto.accounting.post");
+    }
+
+    /**
+     * Posts a balanced SYSCOHADA journal triggered by an already-authorized domain operation
+     * (e.g., GRN receipt, POS sale release, transfer discrepancy write-off, asset depreciation).
+     */
+    @Transactional
+    public UUID postDomainBalancedJournal(ActorContext actor, String entryRef, String description, List<JournalLine> lines) {
+        return insertBalancedJournal(actor, entryRef, description, lines, UUID.randomUUID(), "auto.domain.posting");
+    }
+
+    private UUID insertBalancedJournal(
+            ActorContext actor,
+            String entryRef,
+            String description,
+            List<JournalLine> lines,
+            UUID corrId,
+            String auditAction
+    ) {
         if (lines == null || lines.size() < 2) {
             throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY, "SYSCOHADA journal requires at least two balanced lines.");
         }
@@ -153,6 +176,10 @@ public class AccountingPostingService {
             throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY, "Unbalanced journal rejected: debit=" + totalDebit + " XAF, credit=" + totalCredit + " XAF.");
         }
 
+        UUID headerBranchId = actor.branchId() != null
+            ? actor.branchId()
+            : (!resolved.isEmpty() ? resolved.get(0).branchId() : null);
+
         jdbc.sql("""
             INSERT INTO accounting.journal_entry (id, journal_no, source_event_id, period_id, posting_date, branch_id, currency, status)
             VALUES (:id, :journalNo, :sourceEventId, :periodId, :postingDate, :branchId, 'XAF', 'POSTED')
@@ -162,7 +189,7 @@ public class AccountingPostingService {
             .param("sourceEventId", corrId)
             .param("periodId", openPeriodId)
             .param("postingDate", LocalDate.now())
-            .param("branchId", actor.branchId())
+            .param("branchId", headerBranchId)
             .update();
 
         for (ResolvedLine rl : resolved) {
@@ -193,7 +220,7 @@ public class AccountingPostingService {
             .param("idemKey", "OUTBOX-JRN-" + journalId)
             .update();
 
-        audit.recordDecision(actor, "accounting.m32-p02.post", journalId.toString(), "ALLOW", "BALANCED_POSTING_" + totalDebit + "_XAF", corrId, description);
+        audit.recordDecision(actor, auditAction, journalId.toString(), "ALLOW", "BALANCED_POSTING_" + totalDebit + "_XAF", corrId, description);
         return journalId;
     }
 

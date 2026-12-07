@@ -251,7 +251,7 @@ export const FixedAssetRegister: React.FC<FixedAssetRegisterProps> = ({
   const [autoPostCapitalization, setAutoPostCapitalization] = useState<boolean>(true);
 
   const isReadOnlyRole = roleCode === 'AUDITOR';
-  const canPost = ['HQ_EXEC', 'FINANCE_MANAGER', 'SYSTEM_ADMIN', 'ACCOUNTANT'].includes(roleCode);
+  const canPost = ['OWNER', 'ADMINISTRATOR', 'FINANCE', 'ACCOUNTANT', 'TREASURY_OFFICER', 'BRANCH_MANAGER', 'HQ_EXEC', 'FINANCE_MANAGER', 'SYSTEM_ADMIN'].includes(roleCode);
 
   const selectedAsset = useMemo(
     () => assets.find((a) => a.id === selectedAssetId) || assets[0] || null,
@@ -722,12 +722,12 @@ export const FixedAssetRegister: React.FC<FixedAssetRegisterProps> = ({
       <div className="erp-panel p-4 flex flex-wrap items-center justify-between gap-3">
         <div className="space-y-0.5">
           <div className="flex items-center gap-2">
-            <Building2 className="w-5 h-5 text-[#17446B]" aria-hidden="true" />
-            <h3 className="text-base font-bold text-[#172B3A]">
+            <Building2 className="w-5 h-5 text-[#172B3E]" aria-hidden="true" />
+            <h3 className="text-base font-bold text-[#172B3E]">
               Fixed Asset Register — Registre des Immobilisations &amp; Amortissements SYSCOHADA
             </h3>
           </div>
-          <p className="text-xs text-[#465A69]">
+          <p className="text-xs text-[#4B5E71]">
             Suivi du patrimoine Classe 2 (213 / 231 / 244 / 245), calcul automatique des tableaux d&apos;amortissement et comptabilisation mensuelle directe au Grand Livre (681 / 28x).
           </p>
         </div>
@@ -737,7 +737,7 @@ export const FixedAssetRegister: React.FC<FixedAssetRegisterProps> = ({
             aria-label="Méthode d'amortissement"
             value={method}
             onChange={(e) => setMethod(e.target.value as DepreciationMethod)}
-            className="erp-input min-h-[38px] text-xs font-semibold"
+            className="erp-input min-h-[40px] text-xs font-semibold"
           >
             <option value="LINEAR">Méthode Linéaire (OHADA Normal)</option>
             <option value="DECLINING_BALANCE">Dégressif Fiscal (CGI Cameroun)</option>
@@ -747,7 +747,7 @@ export const FixedAssetRegister: React.FC<FixedAssetRegisterProps> = ({
             aria-label="Période de dotation"
             value={targetPeriod}
             onChange={(e) => setTargetPeriod(e.target.value)}
-            className="erp-input min-h-[38px] text-xs font-bold tabular-nums"
+            className="erp-input min-h-[40px] text-xs font-bold tabular-nums"
           >
             {periods.map((p) => (
               <option key={p.periodCode} value={p.periodCode}>
@@ -763,7 +763,7 @@ export const FixedAssetRegister: React.FC<FixedAssetRegisterProps> = ({
               <button
                 type="button"
                 onClick={handleRunMonthlyDepreciation}
-                className="erp-btn-primary min-h-[38px] px-3.5 text-xs inline-flex items-center gap-1.5"
+                className="erp-btn-primary min-h-[40px] px-3.5 text-xs inline-flex items-center gap-1.5"
               >
                 <Calculator className="w-4 h-4" aria-hidden="true" />
                 <span>Comptabiliser Dotation ({targetPeriod})</span>
@@ -771,9 +771,9 @@ export const FixedAssetRegister: React.FC<FixedAssetRegisterProps> = ({
               <button
                 type="button"
                 onClick={() => setAddFormOpen((v) => !v)}
-                className="erp-btn-secondary min-h-[38px] px-3 text-xs inline-flex items-center gap-1.5"
+                className="erp-btn-secondary min-h-[40px] px-3 text-xs inline-flex items-center gap-1.5"
               >
-                <Plus className="w-4 h-4 text-[#17446B]" aria-hidden="true" />
+                <Plus className="w-4 h-4 text-[#172B3E]" aria-hidden="true" />
                 <span>{addFormOpen ? 'Fermer' : 'Nouvelle Immobilisation'}</span>
               </button>
             </>
@@ -812,18 +812,18 @@ export const FixedAssetRegister: React.FC<FixedAssetRegisterProps> = ({
       {/* Add / Capitalize Fixed Asset Form */}
       {addFormOpen && (
         <form onSubmit={handleAddFixedAsset} className="erp-panel p-5 space-y-4">
-          <div className="border-b border-[#EDF2F6] pb-2.5">
-            <h4 className="text-sm font-bold text-[#172B3A]">
+          <div className="border-b border-[#E6ECF2] pb-2.5">
+            <h4 className="text-sm font-bold text-[#172B3E]">
               Acquisition &amp; Capitalisation d&apos;une Immobilisation (Classe 2 SYSCOHADA)
             </h4>
-            <p className="text-xs text-[#465A69]">
+            <p className="text-xs text-[#4B5E71]">
               Enregistre l&apos;actif dans le registre et peut générer automatiquement l&apos;écriture d&apos;acquisition au Grand Livre.
             </p>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 text-xs">
             <div className="sm:col-span-2">
-              <label htmlFor="fa-name" className="block font-semibold text-[#465A69] mb-1">
+              <label htmlFor="fa-name" className="block font-semibold text-[#4B5E71] mb-1">
                 Désignation de l&apos;Immobilisation
               </label>
               <input
@@ -831,18 +831,18 @@ export const FixedAssetRegister: React.FC<FixedAssetRegisterProps> = ({
                 type="text"
                 value={newName}
                 onChange={(e) => setNewName(e.target.value)}
-                className="erp-input w-full min-h-[38px] text-xs"
+                className="erp-input w-full min-h-[40px] text-xs"
               />
             </div>
             <div className="sm:col-span-2">
-              <label htmlFor="fa-cat" className="block font-semibold text-[#465A69] mb-1">
+              <label htmlFor="fa-cat" className="block font-semibold text-[#4B5E71] mb-1">
                 Catégorie &amp; Compte SYSCOHADA
               </label>
               <select
                 id="fa-cat"
                 value={newCatKey}
                 onChange={(e) => handleCategoryChange(e.target.value)}
-                className="erp-input w-full min-h-[38px] text-xs"
+                className="erp-input w-full min-h-[40px] text-xs"
               >
                 {ASSET_CATEGORY_PRESETS.map((c) => (
                   <option key={c.key} value={c.key}>
@@ -852,7 +852,7 @@ export const FixedAssetRegister: React.FC<FixedAssetRegisterProps> = ({
               </select>
             </div>
             <div>
-              <label htmlFor="fa-date" className="block font-semibold text-[#465A69] mb-1">
+              <label htmlFor="fa-date" className="block font-semibold text-[#4B5E71] mb-1">
                 Date Mise en Service
               </label>
               <input
@@ -860,11 +860,11 @@ export const FixedAssetRegister: React.FC<FixedAssetRegisterProps> = ({
                 type="date"
                 value={newAcqDate}
                 onChange={(e) => setNewAcqDate(e.target.value)}
-                className="erp-input w-full min-h-[38px] text-xs tabular-nums"
+                className="erp-input w-full min-h-[40px] text-xs tabular-nums"
               />
             </div>
             <div>
-              <label htmlFor="fa-life" className="block font-semibold text-[#465A69] mb-1">
+              <label htmlFor="fa-life" className="block font-semibold text-[#4B5E71] mb-1">
                 Durée (Mois)
               </label>
               <input
@@ -874,12 +874,12 @@ export const FixedAssetRegister: React.FC<FixedAssetRegisterProps> = ({
                 max={360}
                 value={newLifeMonths}
                 onChange={(e) => setNewLifeMonths(e.target.value)}
-                className="erp-input w-full min-h-[38px] text-xs tabular-nums"
+                className="erp-input w-full min-h-[40px] text-xs tabular-nums"
               />
             </div>
 
             <div>
-              <label htmlFor="fa-cost" className="block font-semibold text-[#465A69] mb-1">
+              <label htmlFor="fa-cost" className="block font-semibold text-[#4B5E71] mb-1">
                 Coût Acquisition (XAF)
               </label>
               <input
@@ -888,11 +888,11 @@ export const FixedAssetRegister: React.FC<FixedAssetRegisterProps> = ({
                 min={1}
                 value={newCost}
                 onChange={(e) => setNewCost(e.target.value)}
-                className="erp-input w-full min-h-[38px] text-xs tabular-nums"
+                className="erp-input w-full min-h-[40px] text-xs tabular-nums"
               />
             </div>
             <div>
-              <label htmlFor="fa-res" className="block font-semibold text-[#465A69] mb-1">
+              <label htmlFor="fa-res" className="block font-semibold text-[#4B5E71] mb-1">
                 Valeur Résiduelle (XAF)
               </label>
               <input
@@ -901,25 +901,25 @@ export const FixedAssetRegister: React.FC<FixedAssetRegisterProps> = ({
                 min={0}
                 value={newResidual}
                 onChange={(e) => setNewResidual(e.target.value)}
-                className="erp-input w-full min-h-[38px] text-xs tabular-nums"
+                className="erp-input w-full min-h-[40px] text-xs tabular-nums"
               />
             </div>
             <div className="sm:col-span-2">
-              <label htmlFor="fa-cp" className="block font-semibold text-[#465A69] mb-1">
+              <label htmlFor="fa-cp" className="block font-semibold text-[#4B5E71] mb-1">
                 Compte de Contrepartie (Acquisition)
               </label>
               <select
                 id="fa-cp"
                 value={newCounterpartAcct}
                 onChange={(e) => setNewCounterpartAcct(e.target.value as '401100' | '521100')}
-                className="erp-input w-full min-h-[38px] text-xs"
+                className="erp-input w-full min-h-[40px] text-xs"
               >
                 <option value="401100">401100 — Fournisseur d&apos;Immobilisations</option>
                 <option value="521100">521100 — Règlement Banque Afriland / SG</option>
               </select>
             </div>
             <div className="sm:col-span-2 flex items-end justify-between gap-2">
-              <label className="inline-flex items-center gap-2 text-xs text-[#172B3A] cursor-pointer mb-2">
+              <label className="inline-flex items-center gap-2 text-xs text-[#172B3E] cursor-pointer mb-2">
                 <input
                   type="checkbox"
                   checked={autoPostCapitalization}
@@ -927,7 +927,7 @@ export const FixedAssetRegister: React.FC<FixedAssetRegisterProps> = ({
                 />
                 <span>Poster l&apos;écriture au Grand Livre</span>
               </label>
-              <button type="submit" className="erp-btn-primary min-h-[38px] px-4 text-xs">
+              <button type="submit" className="erp-btn-primary min-h-[40px] px-4 text-xs">
                 Capitaliser
               </button>
             </div>
@@ -937,7 +937,7 @@ export const FixedAssetRegister: React.FC<FixedAssetRegisterProps> = ({
 
       {/* Export Bar */}
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="text-xs font-bold text-[#172B3A]">
+        <div className="text-xs font-bold text-[#172B3E]">
           Inventaire des Immobilisations ({assets.length} fiches) — Cliquez sur un actif pour inspecter son tableau d&apos;amortissement mensuel
         </div>
         <div className="flex flex-wrap gap-2">
@@ -949,9 +949,9 @@ export const FixedAssetRegister: React.FC<FixedAssetRegisterProps> = ({
               onDocumentGenerated?.(rec);
               setBanner({ tone: 'success', text: `Registre des immobilisations exporté en Excel (.xlsx).` });
             }}
-            className="erp-btn-secondary min-h-[34px] px-3 text-xs inline-flex items-center gap-1"
+            className="erp-btn-secondary min-h-[40px] px-3 text-xs inline-flex items-center gap-1"
           >
-            <FileSpreadsheet className="w-3.5 h-3.5 text-[#176448]" aria-hidden="true" />
+            <FileSpreadsheet className="w-3.5 h-3.5 text-[#0F766E]" aria-hidden="true" />
             <span>Excel (.xlsx)</span>
           </button>
           <button
@@ -962,7 +962,7 @@ export const FixedAssetRegister: React.FC<FixedAssetRegisterProps> = ({
               onDocumentGenerated?.(rec);
               setBanner({ tone: 'info', text: `Registre des immobilisations exporté en CSV.` });
             }}
-            className="erp-btn-secondary min-h-[34px] px-3 text-xs inline-flex items-center gap-1"
+            className="erp-btn-secondary min-h-[40px] px-3 text-xs inline-flex items-center gap-1"
           >
             <FileDown className="w-3.5 h-3.5" aria-hidden="true" />
             <span>CSV</span>
@@ -982,18 +982,18 @@ export const FixedAssetRegister: React.FC<FixedAssetRegisterProps> = ({
                 setBanner({ tone: 'success', text: `Tableau des Immobilisations Note 3 PDF (${rec.docRef}) généré.` });
               })();
             }}
-            className="erp-btn-secondary min-h-[34px] px-3 text-xs inline-flex items-center gap-1"
+            className="erp-btn-secondary min-h-[40px] px-3 text-xs inline-flex items-center gap-1"
           >
-            <Printer className="w-3.5 h-3.5 text-[#17446B]" aria-hidden="true" />
+            <Printer className="w-3.5 h-3.5 text-[#172B3E]" aria-hidden="true" />
             <span>PDF Note 3 OHADA</span>
           </button>
         </div>
       </div>
 
       {/* Main Fixed Asset Register Table */}
-      <div className="overflow-x-auto border border-[#D6DFE7] rounded-[8px] bg-white">
+      <div className="overflow-x-auto border border-[#D9E0E7] rounded-[8px] bg-white">
         <table className="w-full text-left text-xs">
-          <thead className="bg-[#EDF2F6] text-[#465A69]">
+          <thead className="bg-[#E6ECF2] text-[#4B5E71]">
             <tr>
               <th className="p-3 font-semibold">Code &amp; Immobilisation</th>
               <th className="p-3 font-semibold">Comptes OHADA</th>
@@ -1006,7 +1006,7 @@ export const FixedAssetRegister: React.FC<FixedAssetRegisterProps> = ({
               <th className="p-3 font-semibold text-center">Actions</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-[#EDF2F6] tabular-nums">
+          <tbody className="divide-y divide-[#E6ECF2] tabular-nums">
             {assets.map((asset) => {
               const nbv = Math.max(0, asset.acquisitionCostXaf - asset.accumulatedDepXaf);
               const monthlyCharge = computeMonthlyDepreciationCharge(asset, method);
@@ -1016,41 +1016,41 @@ export const FixedAssetRegister: React.FC<FixedAssetRegisterProps> = ({
                 <tr
                   key={asset.id}
                   onClick={() => setSelectedAssetId(asset.id)}
-                  className={`cursor-pointer ${isSelected ? 'bg-[#EDF2F6]/70' : 'hover:bg-[#F6F8FA]'}`}
+                  className={`cursor-pointer ${isSelected ? 'bg-[#E6ECF2]/70' : 'hover:bg-[#F6F8FA]'}`}
                 >
                   <td className="p-3 max-w-[260px]">
-                    <div className="font-mono font-bold text-[#17446B]">{asset.assetCode}</div>
-                    <div className="font-semibold text-[#172B3A]">{asset.name}</div>
-                    <div className="text-[11px] text-[#465A69]">
+                    <div className="font-mono font-bold text-[#172B3E]">{asset.assetCode}</div>
+                    <div className="font-semibold text-[#172B3E]">{asset.name}</div>
+                    <div className="text-[11px] text-[#4B5E71]">
                       Acquis {asset.acquisitionDate} · {asset.branchId} · Résid. {asset.residualValueXaf.toLocaleString('fr-FR')}
                     </div>
                   </td>
-                  <td className="p-3 whitespace-nowrap font-mono text-[11px] text-[#465A69]">
-                    <div>Actif : <strong className="text-[#172B3A]">{asset.accountCode}</strong></div>
-                    <div>Cumul : <strong className="text-[#17446B]">{asset.accumDepAccountCode}</strong></div>
+                  <td className="p-3 whitespace-nowrap font-mono text-[11px] text-[#4B5E71]">
+                    <div>Actif : <strong className="text-[#172B3E]">{asset.accountCode}</strong></div>
+                    <div>Cumul : <strong className="text-[#172B3E]">{asset.accumDepAccountCode}</strong></div>
                     <div>Charge : <strong className="text-[#7A4600]">{asset.expenseAccountCode}</strong></div>
                   </td>
                   <td className="p-3 text-center whitespace-nowrap">
-                    <div className="font-semibold text-[#172B3A]">
+                    <div className="font-semibold text-[#172B3E]">
                       {asset.monthsDepreciated} / {asset.usefulLifeMonths} mois
                     </div>
-                    <div className="w-24 h-1.5 bg-[#EDF2F6] rounded-sm overflow-hidden mx-auto mt-1 border border-[#D6DFE7]">
-                      <div className="h-full bg-[#17446B]" style={{ width: `${progressPct}%` }} />
+                    <div className="w-24 h-1.5 bg-[#E6ECF2] rounded-sm overflow-hidden mx-auto mt-1 border border-[#D9E0E7]">
+                      <div className="h-full bg-[#172B3E]" style={{ width: `${progressPct}%` }} />
                     </div>
-                    <div className="text-[10px] text-[#465A69] mt-0.5">
+                    <div className="text-[10px] text-[#4B5E71] mt-0.5">
                       {(1200 / Math.max(1, asset.usefulLifeMonths)).toFixed(1)}% / an
                     </div>
                   </td>
-                  <td className="p-3 text-right font-semibold text-[#172B3A] whitespace-nowrap">
+                  <td className="p-3 text-right font-semibold text-[#172B3E] whitespace-nowrap">
                     {asset.acquisitionCostXaf.toLocaleString('fr-FR')}
                   </td>
                   <td className="p-3 text-right font-semibold text-[#7A4600] whitespace-nowrap">
                     {asset.accumulatedDepXaf.toLocaleString('fr-FR')}
                   </td>
-                  <td className="p-3 text-right font-bold text-[#176448] whitespace-nowrap">
+                  <td className="p-3 text-right font-bold text-[#0F766E] whitespace-nowrap">
                     {nbv.toLocaleString('fr-FR')}
                   </td>
-                  <td className="p-3 text-right font-bold text-[#17446B] whitespace-nowrap">
+                  <td className="p-3 text-right font-bold text-[#172B3E] whitespace-nowrap">
                     {monthlyCharge > 0 ? monthlyCharge.toLocaleString('fr-FR') : '—'}
                   </td>
                   <td className="p-3 text-center whitespace-nowrap">
@@ -1070,7 +1070,7 @@ export const FixedAssetRegister: React.FC<FixedAssetRegisterProps> = ({
                       <button
                         type="button"
                         onClick={() => setSelectedAssetId(asset.id)}
-                        className="erp-btn-secondary min-h-[28px] px-2 text-[11px] inline-flex items-center gap-1"
+                        className="erp-btn-secondary min-h-[40px] px-2 text-[11px] inline-flex items-center gap-1"
                         title="Voir tableau d'amortissement"
                       >
                         <Eye className="w-3 h-3" aria-hidden="true" />
@@ -1080,7 +1080,7 @@ export const FixedAssetRegister: React.FC<FixedAssetRegisterProps> = ({
                         <button
                           type="button"
                           onClick={() => handleDisposeAsset(asset)}
-                          className="erp-btn-secondary min-h-[28px] px-2 text-[11px] text-[#A12222]"
+                          className="erp-btn-secondary min-h-[40px] px-2 text-[11px] text-[#A12222]"
                           title="Sortie / Mise au rebut (OD au Grand Livre)"
                         >
                           <Trash2 className="w-3 h-3" aria-hidden="true" />
@@ -1098,15 +1098,15 @@ export const FixedAssetRegister: React.FC<FixedAssetRegisterProps> = ({
       {/* Selected Asset Amortization Schedule (Monthly / Annual) */}
       {selectedAsset && (
         <div className="erp-panel p-5 space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#EDF2F6] pb-3">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E6ECF2] pb-3">
             <div>
-              <h4 className="text-sm font-bold text-[#172B3A] flex items-center gap-2">
-                <TrendingDown className="w-4 h-4 text-[#17446B]" aria-hidden="true" />
+              <h4 className="text-sm font-bold text-[#172B3E] flex items-center gap-2">
+                <TrendingDown className="w-4 h-4 text-[#172B3E]" aria-hidden="true" />
                 <span>
                   Tableau d&apos;Amortissement SYSCOHADA — {selectedAsset.assetCode} ({selectedAsset.name})
                 </span>
               </h4>
-              <p className="text-xs text-[#465A69] tabular-nums">
+              <p className="text-xs text-[#4B5E71] tabular-nums">
                 Base amortissable : {formatXaf(selectedAsset.acquisitionCostXaf - selectedAsset.residualValueXaf, locale)} · Durée : {selectedAsset.usefulLifeMonths} mois ({(selectedAsset.usefulLifeMonths / 12).toFixed(1)} ans) · Méthode : {method === 'LINEAR' ? 'Linéaire OHADA' : 'Dégressif CGI'}
               </p>
             </div>
@@ -1114,10 +1114,10 @@ export const FixedAssetRegister: React.FC<FixedAssetRegisterProps> = ({
               <button
                 type="button"
                 onClick={() => setScheduleGranularity('MONTHLY')}
-                className={`min-h-[34px] px-3 text-xs font-semibold rounded-[6px] border inline-flex items-center gap-1 ${
+                className={`min-h-[40px] px-3 text-xs font-semibold rounded-[6px] border inline-flex items-center gap-1 ${
                   scheduleGranularity === 'MONTHLY'
-                    ? 'bg-[#17446B] text-white border-[#17446B]'
-                    : 'bg-white text-[#172B3A] border-[#D6DFE7]'
+                    ? 'bg-[#172B3E] text-white border-[#172B3E]'
+                    : 'bg-white text-[#172B3E] border-[#D9E0E7]'
                 }`}
               >
                 <Calendar className="w-3.5 h-3.5" aria-hidden="true" />
@@ -1126,10 +1126,10 @@ export const FixedAssetRegister: React.FC<FixedAssetRegisterProps> = ({
               <button
                 type="button"
                 onClick={() => setScheduleGranularity('ANNUAL')}
-                className={`min-h-[34px] px-3 text-xs font-semibold rounded-[6px] border ${
+                className={`min-h-[40px] px-3 text-xs font-semibold rounded-[6px] border ${
                   scheduleGranularity === 'ANNUAL'
-                    ? 'bg-[#17446B] text-white border-[#17446B]'
-                    : 'bg-white text-[#172B3A] border-[#D6DFE7]'
+                    ? 'bg-[#172B3E] text-white border-[#172B3E]'
+                    : 'bg-white text-[#172B3E] border-[#D9E0E7]'
                 }`}
               >
                 Synthèse Annuelle ({annualSchedule.length} exercices)
@@ -1137,10 +1137,10 @@ export const FixedAssetRegister: React.FC<FixedAssetRegisterProps> = ({
             </div>
           </div>
 
-          <div className="overflow-x-auto border border-[#D6DFE7] rounded-[6px] bg-white max-h-[340px]">
+          <div className="overflow-x-auto border border-[#D9E0E7] rounded-[6px] bg-white max-h-[340px]">
             {scheduleGranularity === 'MONTHLY' ? (
               <table className="w-full text-left text-xs">
-                <thead className="bg-[#EDF2F6] text-[#465A69] sticky top-0">
+                <thead className="bg-[#E6ECF2] text-[#4B5E71] sticky top-0">
                   <tr>
                     <th className="p-2.5 font-semibold">Mois #</th>
                     <th className="p-2.5 font-semibold">Période</th>
@@ -1151,15 +1151,15 @@ export const FixedAssetRegister: React.FC<FixedAssetRegisterProps> = ({
                     <th className="p-2.5 font-semibold text-center">Statut</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#EDF2F6] tabular-nums">
+                <tbody className="divide-y divide-[#E6ECF2] tabular-nums">
                   {selectedSchedule.map((row) => (
                     <tr key={row.monthIndex} className={row.status === 'POSTED' ? 'bg-[#F6F8FA]' : 'hover:bg-[#F6F8FA]'}>
-                      <td className="p-2.5 font-mono text-[#465A69]">M{String(row.monthIndex).padStart(3, '0')}</td>
-                      <td className="p-2.5 font-bold text-[#172B3A]">{row.periodCode}</td>
+                      <td className="p-2.5 font-mono text-[#4B5E71]">M{String(row.monthIndex).padStart(3, '0')}</td>
+                      <td className="p-2.5 font-bold text-[#172B3E]">{row.periodCode}</td>
                       <td className="p-2.5 text-right">{row.openingNbvXaf.toLocaleString('fr-FR')}</td>
-                      <td className="p-2.5 text-right font-semibold text-[#17446B]">{row.monthlyChargeXaf.toLocaleString('fr-FR')}</td>
+                      <td className="p-2.5 text-right font-semibold text-[#172B3E]">{row.monthlyChargeXaf.toLocaleString('fr-FR')}</td>
                       <td className="p-2.5 text-right text-[#7A4600]">{row.accumulatedDepXaf.toLocaleString('fr-FR')}</td>
-                      <td className="p-2.5 text-right font-bold text-[#176448]">{row.closingNbvXaf.toLocaleString('fr-FR')}</td>
+                      <td className="p-2.5 text-right font-bold text-[#0F766E]">{row.closingNbvXaf.toLocaleString('fr-FR')}</td>
                       <td className="p-2.5 text-center">
                         <StatusLabel tone={row.status === 'POSTED' ? 'success' : 'neutral'} label={row.status} />
                       </td>
@@ -1169,7 +1169,7 @@ export const FixedAssetRegister: React.FC<FixedAssetRegisterProps> = ({
               </table>
             ) : (
               <table className="w-full text-left text-xs">
-                <thead className="bg-[#EDF2F6] text-[#465A69] sticky top-0">
+                <thead className="bg-[#E6ECF2] text-[#4B5E71] sticky top-0">
                   <tr>
                     <th className="p-2.5 font-semibold">Exercice</th>
                     <th className="p-2.5 font-semibold text-center">Mois</th>
@@ -1179,15 +1179,15 @@ export const FixedAssetRegister: React.FC<FixedAssetRegisterProps> = ({
                     <th className="p-2.5 font-semibold text-right">VNC Fin Exercice</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#EDF2F6] tabular-nums">
+                <tbody className="divide-y divide-[#E6ECF2] tabular-nums">
                   {annualSchedule.map((yr) => (
                     <tr key={yr.year} className="hover:bg-[#F6F8FA]">
-                      <td className="p-2.5 font-bold text-[#17446B]">{yr.year}</td>
+                      <td className="p-2.5 font-bold text-[#172B3E]">{yr.year}</td>
                       <td className="p-2.5 text-center">{yr.monthsCount}</td>
                       <td className="p-2.5 text-right">{yr.openingNbvXaf.toLocaleString('fr-FR')}</td>
-                      <td className="p-2.5 text-right font-semibold text-[#17446B]">{yr.annualChargeXaf.toLocaleString('fr-FR')}</td>
+                      <td className="p-2.5 text-right font-semibold text-[#172B3E]">{yr.annualChargeXaf.toLocaleString('fr-FR')}</td>
                       <td className="p-2.5 text-right text-[#7A4600]">{yr.accumulatedDepXaf.toLocaleString('fr-FR')}</td>
-                      <td className="p-2.5 text-right font-bold text-[#176448]">{yr.closingNbvXaf.toLocaleString('fr-FR')}</td>
+                      <td className="p-2.5 text-right font-bold text-[#0F766E]">{yr.closingNbvXaf.toLocaleString('fr-FR')}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -1214,22 +1214,22 @@ export const FixedAssetRegister: React.FC<FixedAssetRegisterProps> = ({
 
       {/* Posted Depreciation Runs History */}
       <div className="erp-panel p-4 space-y-3">
-        <div className="flex items-center justify-between border-b border-[#EDF2F6] pb-2">
-          <h4 className="text-sm font-bold text-[#172B3A] flex items-center gap-1.5">
-            <CheckCircle2 className="w-4 h-4 text-[#176448]" aria-hidden="true" />
+        <div className="flex items-center justify-between border-b border-[#E6ECF2] pb-2">
+          <h4 className="text-sm font-bold text-[#172B3E] flex items-center gap-1.5">
+            <CheckCircle2 className="w-4 h-4 text-[#0F766E]" aria-hidden="true" />
             <span>Dotations Mensuelles Comptabilisées au Grand Livre</span>
           </h4>
-          <span className="text-xs text-[#465A69] tabular-nums">{runs.length} lot(s) posté(s)</span>
+          <span className="text-xs text-[#4B5E71] tabular-nums">{runs.length} lot(s) posté(s)</span>
         </div>
 
         {runs.length === 0 ? (
-          <div className="text-xs text-[#465A69] py-3 text-center">
+          <div className="text-xs text-[#4B5E71] py-3 text-center">
             Cliquez sur &laquo; Comptabiliser Dotation ({targetPeriod}) &raquo; en haut pour poster l&apos;écriture OD 681 / 28x directement dans le Grand Livre.
           </div>
         ) : (
-          <div className="overflow-x-auto border border-[#D6DFE7] rounded-[6px] bg-white">
+          <div className="overflow-x-auto border border-[#D9E0E7] rounded-[6px] bg-white">
             <table className="w-full text-left text-xs">
-              <thead className="bg-[#EDF2F6] text-[#465A69]">
+              <thead className="bg-[#E6ECF2] text-[#4B5E71]">
                 <tr>
                   <th className="p-2.5 font-semibold">Période</th>
                   <th className="p-2.5 font-semibold">Pièce OD Grand Livre</th>
@@ -1239,22 +1239,22 @@ export const FixedAssetRegister: React.FC<FixedAssetRegisterProps> = ({
                   <th className="p-2.5 font-semibold text-center">Pièce PDF</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#EDF2F6] tabular-nums">
+              <tbody className="divide-y divide-[#E6ECF2] tabular-nums">
                 {runs.map((run) => {
                   const jrn = journals.find((j) => j.id === run.journalId || j.journalNo === run.journalNo);
                   return (
                     <tr key={run.id} className="hover:bg-[#F6F8FA]">
-                      <td className="p-2.5 font-bold text-[#172B3A]">{run.periodCode}</td>
-                      <td className="p-2.5 font-mono font-bold text-[#17446B]">{run.journalNo}</td>
+                      <td className="p-2.5 font-bold text-[#172B3E]">{run.periodCode}</td>
+                      <td className="p-2.5 font-mono font-bold text-[#172B3E]">{run.journalNo}</td>
                       <td className="p-2.5 text-center">{run.assetsDepreciated} actifs</td>
-                      <td className="p-2.5 text-right font-bold text-[#176448]">{formatXaf(run.totalChargeXaf, locale)}</td>
+                      <td className="p-2.5 text-right font-bold text-[#0F766E]">{formatXaf(run.totalChargeXaf, locale)}</td>
                       <td className="p-2.5">{run.executedBy}</td>
                       <td className="p-2.5 text-center">
                         {jrn && (
                           <button
                             type="button"
                             onClick={() => onOpenDocument(buildJournalVoucherPdfDocument(jrn, accounts))}
-                            className="erp-btn-secondary min-h-[28px] px-2 text-[11px] inline-flex items-center gap-1"
+                            className="erp-btn-secondary min-h-[40px] px-2 text-[11px] inline-flex items-center gap-1"
                           >
                             <Printer className="w-3 h-3" aria-hidden="true" />
                             <span>PDF</span>

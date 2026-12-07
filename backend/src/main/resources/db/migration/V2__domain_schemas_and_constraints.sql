@@ -1221,7 +1221,7 @@ CREATE TABLE IF NOT EXISTS corporate.corporate_traveller (
   id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
   account_id UUID,
   customer_id UUID,
-  authorization TEXT,
+  "authorization" TEXT,
   valid_until DATE,
   status TEXT,
   version BIGINT NOT NULL DEFAULT 0,
@@ -2483,7 +2483,7 @@ CREATE TABLE IF NOT EXISTS payroll.payslip (
 -- Module M32
 CREATE TABLE IF NOT EXISTS accounting.gl_account (
   id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
-  code TEXT,
+  code TEXT UNIQUE,
   name TEXT,
   account_type TEXT,
   parent_id UUID,

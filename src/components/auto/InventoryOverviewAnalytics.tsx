@@ -46,7 +46,7 @@ const MovementTrendTooltip: React.FC<TrendTooltipProps> = ({
   }
   const d = payload[0].payload;
   return (
-    <div className="bg-white border border-[#D5DCE4] rounded-[6px] p-3 text-[12px] shadow-md space-y-1.5 min-w-[200px]">
+    <div className="bg-white border border-[#D5DCE4] rounded-[6px] p-3 text-[12px] space-y-1.5 min-w-[200px]">
       <div className="font-bold text-[#172B3E] border-b border-[#EAEEF3] pb-1 tabular-nums">
         {d.dateIso} ({d.movementCount} {fr ? 'mouvement(s)' : 'movement(s)'})
       </div>
@@ -176,7 +176,7 @@ export const InventoryOverviewAnalytics: React.FC<InventoryOverviewAnalyticsProp
                 onClick={() => setWindowDays(days)}
                 className={`px-2.5 py-1 text-[12px] font-semibold rounded tabular-nums transition-colors ${
                   windowDays === days
-                    ? 'bg-white text-[#172B3E] shadow-xs'
+                    ? 'bg-white text-[#172B3E]'
                     : 'text-[#4B5E71] hover:text-[#172B3E]'
                 }`}
               >
@@ -197,7 +197,7 @@ export const InventoryOverviewAnalytics: React.FC<InventoryOverviewAnalyticsProp
                 onClick={() => setChartMetric('UNITS')}
                 className={`px-2.5 py-1 text-[12px] font-semibold rounded transition-colors ${
                   effectiveMetric === 'UNITS'
-                    ? 'bg-white text-[#172B3E] shadow-xs'
+                    ? 'bg-white text-[#172B3E]'
                     : 'text-[#4B5E71] hover:text-[#172B3E]'
                 }`}
               >
@@ -208,7 +208,7 @@ export const InventoryOverviewAnalytics: React.FC<InventoryOverviewAnalyticsProp
                 onClick={() => setChartMetric('VALUE')}
                 className={`px-2.5 py-1 text-[12px] font-semibold rounded transition-colors ${
                   effectiveMetric === 'VALUE'
-                    ? 'bg-white text-[#172B3E] shadow-xs'
+                    ? 'bg-white text-[#172B3E]'
                     : 'text-[#4B5E71] hover:text-[#172B3E]'
                 }`}
               >
@@ -221,7 +221,7 @@ export const InventoryOverviewAnalytics: React.FC<InventoryOverviewAnalyticsProp
             <button
               type="button"
               onClick={() => onNavigate('/inventory')}
-              className="erp-btn-secondary !min-h-[34px] !py-1 !px-3 text-[12px] whitespace-nowrap"
+              className="erp-btn-secondary min-h-[40px] !py-1 !px-3 text-[12px] whitespace-nowrap"
             >
               {fr ? 'Grand Livre Stock' : 'Inventory Ledger'}
             </button>

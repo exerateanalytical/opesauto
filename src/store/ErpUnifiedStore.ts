@@ -581,10 +581,11 @@ export interface ErpUnifiedState {
 
 type Listener = () => void;
 
-const STORAGE_KEY = 'camtransport_erp_unified_v1';
+const STORAGE_KEY = 'opes_auto_erp_unified_v1';
 
 class ErpUnifiedStoreManager {
   private state: ErpUnifiedState;
+  private seedSnapshot: ErpUnifiedState;
   private listeners = new Set<Listener>();
 
   constructor() {
@@ -635,7 +636,7 @@ class ErpUnifiedStoreManager {
           paidXaf: 0,
           status: 'SENT',
           dunningLevel: 0,
-          description: 'Affrètement 4 autocars VIP Séminaire Kribi Décembre 2026',
+          description: 'Fourniture lot pièces filtration & freinage Flotte Douala Décembre 2026',
         },
         {
           id: 'AR-INV-03',
@@ -748,23 +749,23 @@ class ErpUnifiedStoreManager {
         },
         {
           id: 'ATT-002',
-          empCode: 'EMP-002',
-          empName: 'Mireille Fotso',
-          branchId: 'DLA-AKW',
+          empCode: 'EMP-0002',
+          empName: 'Alain-Serge Mballa',
+          branchId: 'BR-DLA',
           date: '2026-12-04',
-          shiftLabel: 'Guichet 06:00–15:00',
-          clockIn: '05:54',
-          clockOut: '15:02',
+          shiftLabel: 'Boutique Comptoir 08:00–17:00',
+          clockIn: '07:54',
+          clockOut: '17:02',
           overtimeHrs: 0,
           status: 'PRESENT',
         },
         {
           id: 'ATT-003',
-          empCode: 'EMP-003',
-          empName: 'Alain Kamga',
-          branchId: 'DLA-AKW',
+          empCode: 'EMP-0003',
+          empName: 'Josiane Mengue',
+          branchId: 'BR-YDE',
           date: '2026-12-04',
-          shiftLabel: 'Express 08:00–17:00',
+          shiftLabel: 'Direction Agence 08:00–17:00',
           clockIn: '08:19',
           clockOut: '—',
           overtimeHrs: 0,
@@ -772,13 +773,13 @@ class ErpUnifiedStoreManager {
         },
         {
           id: 'ATT-004',
-          empCode: 'EMP-004',
-          empName: 'Jean-Paul Mbarga',
-          branchId: 'YAO-MVA',
+          empCode: 'EMP-0009',
+          empName: 'Fabrice Nkoa',
+          branchId: 'BR-DLA',
           date: '2026-12-04',
-          shiftLabel: 'Atelier 07:00–16:00',
-          clockIn: '06:58',
-          clockOut: '17:30',
+          shiftLabel: 'Entrepôt Central WH1 07:30–16:30',
+          clockIn: '07:28',
+          clockOut: '18:00',
           overtimeHrs: 1.5,
           status: 'PRESENT',
         },
@@ -832,19 +833,19 @@ class ErpUnifiedStoreManager {
         {
           id: 'REC-01',
           name: 'Hervé Njoya',
-          position: 'Chauffeur Autocar VIP (Permis D)',
-          branchId: 'YAO-MVA',
+          position: 'Magasinier Poids Lourds & Cariste WH2',
+          branchId: 'BR-DLA',
           stage: 'INTERVIEW',
-          licenseOrCert: 'Permis D + 8 ans interurbain',
+          licenseOrCert: 'CACES Chariot + 6 ans pièces PL',
           scorePct: 88,
         },
         {
           id: 'REC-02',
           name: 'Clarisse Ngo Bikai',
-          position: 'Hôtesse de Bord & Salon VIP',
-          branchId: 'DLA-AKW',
+          position: 'Conseillère Technique Pièces OEM & Comptoir',
+          branchId: 'BR-YDE',
           stage: 'OFFER',
-          licenseOrCert: 'Bilingue FR/EN · Accueil VIP',
+          licenseOrCert: 'Bilingue FR/EN · Catalogue OEM',
           scorePct: 94,
         },
       ],
@@ -1020,7 +1021,7 @@ class ErpUnifiedStoreManager {
           ref: 'NDF-2026-414',
           employeeName: 'Mireille Fotso',
           branchId: 'DLA-AKW',
-          category: 'Fournitures Guichet & Rouleaux Thermiques',
+          category: 'Fournitures Comptoir & Rouleaux POS 80mm',
           ohadaAccount: '604700',
           date: '2026-12-02',
           amountXaf: 48000,
@@ -1057,13 +1058,18 @@ class ErpUnifiedStoreManager {
     };
 
     this.state = seedState;
+    this.seedSnapshot = seedState;
     this.syncBudgetAlerts();
   }
 
+  resetDemoState(): void {
+    this.state = this.seedSnapshot;
+    this.syncBudgetAlerts();
+    this.emit();
+  }
+
   resetPersistedData(): void {
-    if (typeof window !== 'undefined') {
-      window.location.reload();
-    }
+    this.resetDemoState();
   }
 
   private emit(): void {
@@ -1744,12 +1750,12 @@ class ErpUnifiedStoreManager {
   // Cross-module helper: M05 Fleet Registration → Updates store.vehicles AND registers Coach in M37 Fixed Assets
   registerVehicleWithAssetSync(vehicle: VehicleRecord, acquisitionCostXaf = 72000000) {
     const today = new Date().toISOString().slice(0, 10);
-    const assetId = `FA-COACH-${Date.now().toString().slice(-4)}`;
+    const assetId = `FA-EQUIP-${Date.now().toString().slice(-4)}`;
     const newAsset: FixedAssetRecord = {
       id: assetId,
-      assetCode: `BUS-${vehicle.plate}`,
+      assetCode: `EQP-${vehicle.plate}`,
       name: `${vehicle.model} (${vehicle.plate})`,
-      category: 'Matériel de Transport (Autocars)',
+      category: 'Équipements Atelier & Logistique',
       accountCode: '245000',
       accumDepAccountCode: '284500',
       expenseAccountCode: '681300',

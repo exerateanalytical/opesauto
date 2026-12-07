@@ -42,14 +42,16 @@ public class ActorContextResolver {
         String sql = requestedRole != null
             ? """
               SELECT role_code, scope_type, scope_id, permissions_version
-              FROM authorization.role_assignment
-              WHERE principal_id = :pid AND role_code = :role AND scope_id = :sid
+              FROM "authorization".role_assignment
+              WHERE principal_id = :pid AND role_code = :role
+                AND (:sid = '' OR scope_id = :sid OR scope_type = 'ENTITY_ALL')
                 AND status = 'ACTIVE' AND valid_from <= now() AND (valid_to IS NULL OR valid_to > now())
+              ORDER BY CASE WHEN scope_id = :sid THEN 0 ELSE 1 END, valid_from ASC
               LIMIT 1
               """
             : """
               SELECT role_code, scope_type, scope_id, permissions_version
-              FROM authorization.role_assignment
+              FROM "authorization".role_assignment
               WHERE principal_id = :pid
                 AND status = 'ACTIVE' AND valid_from <= now() AND (valid_to IS NULL OR valid_to > now())
               ORDER BY valid_from ASC LIMIT 1

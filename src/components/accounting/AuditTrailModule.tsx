@@ -745,12 +745,12 @@ export const AuditTrailModule: React.FC<AuditTrailModuleProps> = ({
       <div className="erp-panel p-4 flex flex-wrap items-center justify-between gap-3">
         <div>
           <div className="flex items-center gap-2">
-            <ShieldCheck className="w-5 h-5 text-[#176448]" aria-hidden="true" />
-            <h3 className="text-base font-bold text-[#172B3A]">
+            <ShieldCheck className="w-5 h-5 text-[#0F766E]" aria-hidden="true" />
+            <h3 className="text-base font-bold text-[#172B3E]">
               Piste d&apos;Audit Automatique &amp; Journal de Traçabilité SYSCOHADA
             </h3>
           </div>
-          <p className="text-xs text-[#465A69] mt-0.5">
+          <p className="text-xs text-[#4B5E71] mt-0.5">
             Capture automatique en temps réel de toutes les transactions financières, actions utilisateurs, modifications système (avant/après) et générations de documents.
           </p>
         </div>
@@ -759,9 +759,9 @@ export const AuditTrailModule: React.FC<AuditTrailModuleProps> = ({
           <button
             type="button"
             onClick={handleRunIntegrityCheck}
-            className="erp-btn-secondary min-h-[38px] px-3 text-xs inline-flex items-center gap-1.5"
+            className="erp-btn-secondary min-h-[40px] px-3 text-xs inline-flex items-center gap-1.5"
           >
-            <CheckCircle2 className="w-4 h-4 text-[#176448]" aria-hidden="true" />
+            <CheckCircle2 className="w-4 h-4 text-[#0F766E]" aria-hidden="true" />
             <span>Vérifier Intégrité SHA-256</span>
           </button>
           <button
@@ -780,7 +780,7 @@ export const AuditTrailModule: React.FC<AuditTrailModuleProps> = ({
                 decision: 'ALLOW',
               });
             }}
-            className="erp-btn-secondary min-h-[38px] px-3 text-xs inline-flex items-center gap-1.5"
+            className="erp-btn-secondary min-h-[40px] px-3 text-xs inline-flex items-center gap-1.5"
           >
             <FileDown className="w-4 h-4" aria-hidden="true" />
             <span>FEC (.txt)</span>
@@ -788,31 +788,31 @@ export const AuditTrailModule: React.FC<AuditTrailModuleProps> = ({
           <button
             type="button"
             onClick={() => void handleExportAuditWord()}
-            className="erp-btn-secondary min-h-[38px] px-3 text-xs inline-flex items-center gap-1.5"
+            className="erp-btn-secondary min-h-[40px] px-3 text-xs inline-flex items-center gap-1.5"
           >
-            <FileText className="w-4 h-4 text-[#17446B]" aria-hidden="true" />
+            <FileText className="w-4 h-4 text-[#172B3E]" aria-hidden="true" />
             <span>Word</span>
           </button>
           <button
             type="button"
             onClick={handleExportAuditExcel}
-            className="erp-btn-secondary min-h-[38px] px-3 text-xs inline-flex items-center gap-1.5"
+            className="erp-btn-secondary min-h-[40px] px-3 text-xs inline-flex items-center gap-1.5"
           >
-            <FileSpreadsheet className="w-4 h-4 text-[#176448]" aria-hidden="true" />
+            <FileSpreadsheet className="w-4 h-4 text-[#0F766E]" aria-hidden="true" />
             <span>Excel</span>
           </button>
           <button
             type="button"
             onClick={handleExportAuditCsv}
-            className="erp-btn-secondary min-h-[38px] px-3 text-xs inline-flex items-center gap-1.5"
+            className="erp-btn-secondary min-h-[40px] px-3 text-xs inline-flex items-center gap-1.5"
           >
-            <FileDown className="w-4 h-4 text-[#465A69]" aria-hidden="true" />
+            <FileDown className="w-4 h-4 text-[#4B5E71]" aria-hidden="true" />
             <span>CSV</span>
           </button>
           <button
             type="button"
             onClick={() => void handleGenerateAuditPdf(false)}
-            className="erp-btn-secondary min-h-[38px] px-3 text-xs inline-flex items-center gap-1.5"
+            className="erp-btn-secondary min-h-[40px] px-3 text-xs inline-flex items-center gap-1.5"
           >
             <FileText className="w-4 h-4" aria-hidden="true" />
             <span>Aperçu A4</span>
@@ -820,7 +820,7 @@ export const AuditTrailModule: React.FC<AuditTrailModuleProps> = ({
           <button
             type="button"
             onClick={() => void handleGenerateAuditPdf(true)}
-            className="erp-btn-primary min-h-[38px] px-3.5 text-xs inline-flex items-center gap-1.5"
+            className="erp-btn-primary min-h-[40px] px-3.5 text-xs inline-flex items-center gap-1.5"
           >
             <Printer className="w-4 h-4" aria-hidden="true" />
             <span>Générer PDF Officiel</span>
@@ -861,15 +861,15 @@ export const AuditTrailModule: React.FC<AuditTrailModuleProps> = ({
 
       {/* Sub-view Switcher & Multi-Facet Filter Bar */}
       <div className="erp-panel p-4 space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#EDF2F6] pb-3">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E6ECF2] pb-3">
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={() => setViewMode('CHRONOLOGICAL')}
-              className={`min-h-[38px] px-3.5 text-xs font-semibold rounded-[6px] border inline-flex items-center gap-1.5 ${
+              className={`min-h-[40px] px-3.5 text-xs font-semibold rounded-[6px] border inline-flex items-center gap-1.5 ${
                 viewMode === 'CHRONOLOGICAL'
-                  ? 'bg-[#17446B] text-white border-[#17446B]'
-                  : 'bg-white text-[#172B3A] border-[#D6DFE7] hover:bg-[#F6F8FA]'
+                  ? 'bg-[#172B3E] text-white border-[#172B3E]'
+                  : 'bg-white text-[#172B3E] border-[#D9E0E7] hover:bg-[#F6F8FA]'
               }`}
             >
               <Activity className="w-4 h-4" aria-hidden="true" />
@@ -878,10 +878,10 @@ export const AuditTrailModule: React.FC<AuditTrailModuleProps> = ({
             <button
               type="button"
               onClick={() => setViewMode('LINEAGE')}
-              className={`min-h-[38px] px-3.5 text-xs font-semibold rounded-[6px] border inline-flex items-center gap-1.5 ${
+              className={`min-h-[40px] px-3.5 text-xs font-semibold rounded-[6px] border inline-flex items-center gap-1.5 ${
                 viewMode === 'LINEAGE'
-                  ? 'bg-[#17446B] text-white border-[#17446B]'
-                  : 'bg-white text-[#172B3A] border-[#D6DFE7] hover:bg-[#F6F8FA]'
+                  ? 'bg-[#172B3E] text-white border-[#172B3E]'
+                  : 'bg-white text-[#172B3E] border-[#D9E0E7] hover:bg-[#F6F8FA]'
               }`}
             >
               <Lock className="w-4 h-4" aria-hidden="true" />
@@ -893,7 +893,7 @@ export const AuditTrailModule: React.FC<AuditTrailModuleProps> = ({
             <button
               type="button"
               onClick={() => setSortOrder((prev) => (prev === 'DESC' ? 'ASC' : 'DESC'))}
-              className="erp-btn-secondary min-h-[36px] px-3 text-xs inline-flex items-center gap-1.5"
+              className="erp-btn-secondary min-h-[40px] px-3 text-xs inline-flex items-center gap-1.5"
             >
               <ArrowDownUp className="w-3.5 h-3.5" aria-hidden="true" />
               <span>{sortOrder === 'DESC' ? 'Plus récent d\'abord' : 'Plus ancien d\'abord'}</span>
@@ -901,7 +901,7 @@ export const AuditTrailModule: React.FC<AuditTrailModuleProps> = ({
             <button
               type="button"
               onClick={resetFilters}
-              className="erp-btn-secondary min-h-[36px] px-3 text-xs inline-flex items-center gap-1"
+              className="erp-btn-secondary min-h-[40px] px-3 text-xs inline-flex items-center gap-1"
             >
               <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
               <span>Réinitialiser</span>
@@ -912,31 +912,31 @@ export const AuditTrailModule: React.FC<AuditTrailModuleProps> = ({
         {viewMode === 'CHRONOLOGICAL' && (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2.5 text-xs">
             <div className="lg:col-span-2 relative">
-              <label htmlFor="audit-search" className="block font-semibold text-[#465A69] mb-1">
+              <label htmlFor="audit-search" className="block font-semibold text-[#4B5E71] mb-1">
                 Recherche (Pièce, Compte, Acteur, Hash)
               </label>
               <div className="relative">
-                <Search className="w-4 h-4 text-[#465A69] absolute left-2.5 top-1/2 -translate-y-1/2" aria-hidden="true" />
+                <Search className="w-4 h-4 text-[#4B5E71] absolute left-2.5 top-1/2 -translate-y-1/2" aria-hidden="true" />
                 <input
                   id="audit-search"
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Ex: VT-2026, 521100, approve, hash..."
-                  className="erp-input w-full min-h-[38px] pl-8 text-xs"
+                  className="erp-input w-full min-h-[40px] pl-8 text-xs"
                 />
               </div>
             </div>
 
             <div>
-              <label htmlFor="audit-cat" className="block font-semibold text-[#465A69] mb-1">
+              <label htmlFor="audit-cat" className="block font-semibold text-[#4B5E71] mb-1">
                 Catégorie
               </label>
               <select
                 id="audit-cat"
                 value={categoryFilter}
                 onChange={(e) => setCategoryFilter(e.target.value as 'ALL' | AuditEventCategory)}
-                className="erp-input w-full min-h-[38px] text-xs"
+                className="erp-input w-full min-h-[40px] text-xs"
               >
                 <option value="ALL">Toutes catégories</option>
                 {(Object.keys(CATEGORY_LABELS) as AuditEventCategory[]).map((c) => (
@@ -948,14 +948,14 @@ export const AuditTrailModule: React.FC<AuditTrailModuleProps> = ({
             </div>
 
             <div>
-              <label htmlFor="audit-dec" className="block font-semibold text-[#465A69] mb-1">
+              <label htmlFor="audit-dec" className="block font-semibold text-[#4B5E71] mb-1">
                 Statut / Décision
               </label>
               <select
                 id="audit-dec"
                 value={decisionFilter}
                 onChange={(e) => setDecisionFilter(e.target.value as 'ALL' | AuditEventDecision)}
-                className="erp-input w-full min-h-[38px] text-xs"
+                className="erp-input w-full min-h-[40px] text-xs"
               >
                 <option value="ALL">Tous statuts</option>
                 <option value="ALLOW">Autorisé / Validé</option>
@@ -965,14 +965,14 @@ export const AuditTrailModule: React.FC<AuditTrailModuleProps> = ({
             </div>
 
             <div>
-              <label htmlFor="audit-actor" className="block font-semibold text-[#465A69] mb-1">
+              <label htmlFor="audit-actor" className="block font-semibold text-[#4B5E71] mb-1">
                 Acteur
               </label>
               <select
                 id="audit-actor"
                 value={actorFilter}
                 onChange={(e) => setActorFilter(e.target.value)}
-                className="erp-input w-full min-h-[38px] text-xs"
+                className="erp-input w-full min-h-[40px] text-xs"
               >
                 <option value="ALL">Tous les acteurs</option>
                 {distinctActors.map((act) => (
@@ -984,14 +984,14 @@ export const AuditTrailModule: React.FC<AuditTrailModuleProps> = ({
             </div>
 
             <div>
-              <label htmlFor="audit-mod" className="block font-semibold text-[#465A69] mb-1">
+              <label htmlFor="audit-mod" className="block font-semibold text-[#4B5E71] mb-1">
                 Module / Origine
               </label>
               <select
                 id="audit-mod"
                 value={moduleFilter}
                 onChange={(e) => setModuleFilter(e.target.value)}
-                className="erp-input w-full min-h-[38px] text-xs"
+                className="erp-input w-full min-h-[40px] text-xs"
               >
                 <option value="ALL">Tous modules</option>
                 {distinctModules.map((m) => (
@@ -1004,7 +1004,7 @@ export const AuditTrailModule: React.FC<AuditTrailModuleProps> = ({
 
             <div className="sm:col-span-2 lg:col-span-3 flex flex-wrap items-end gap-2">
               <div>
-                <label htmlFor="audit-from" className="block font-semibold text-[#465A69] mb-1">
+                <label htmlFor="audit-from" className="block font-semibold text-[#4B5E71] mb-1">
                   Du
                 </label>
                 <input
@@ -1012,11 +1012,11 @@ export const AuditTrailModule: React.FC<AuditTrailModuleProps> = ({
                   type="date"
                   value={dateFrom}
                   onChange={(e) => setDateFrom(e.target.value)}
-                  className="erp-input min-h-[38px] text-xs tabular-nums"
+                  className="erp-input min-h-[40px] text-xs tabular-nums"
                 />
               </div>
               <div>
-                <label htmlFor="audit-to" className="block font-semibold text-[#465A69] mb-1">
+                <label htmlFor="audit-to" className="block font-semibold text-[#4B5E71] mb-1">
                   Au
                 </label>
                 <input
@@ -1024,13 +1024,13 @@ export const AuditTrailModule: React.FC<AuditTrailModuleProps> = ({
                   type="date"
                   value={dateTo}
                   onChange={(e) => setDateTo(e.target.value)}
-                  className="erp-input min-h-[38px] text-xs tabular-nums"
+                  className="erp-input min-h-[40px] text-xs tabular-nums"
                 />
               </div>
-              <div className="flex items-center gap-1.5 text-[11px] text-[#465A69] pb-2">
+              <div className="flex items-center gap-1.5 text-[11px] text-[#4B5E71] pb-2">
                 <Filter className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>
-                  Affichage : <strong className="text-[#172B3A] tabular-nums">{filteredEvents.length}</strong> événement(s)
+                  Affichage : <strong className="text-[#172B3E] tabular-nums">{filteredEvents.length}</strong> événement(s)
                 </span>
               </div>
             </div>
@@ -1040,9 +1040,9 @@ export const AuditTrailModule: React.FC<AuditTrailModuleProps> = ({
 
       {/* VIEW 1: UNIFIED CHRONOLOGICAL AUDIT LOG TABLE WITH EXPANDABLE DIFF INSPECTOR */}
       {viewMode === 'CHRONOLOGICAL' && (
-        <div className="overflow-x-auto border border-[#D6DFE7] rounded-[8px] bg-white">
+        <div className="overflow-x-auto border border-[#D9E0E7] rounded-[8px] bg-white">
           <table className="w-full text-left text-xs sm:text-sm">
-            <thead className="bg-[#EDF2F6] text-[#465A69]">
+            <thead className="bg-[#E6ECF2] text-[#4B5E71]">
               <tr>
                 <th className="p-2.5 w-8" aria-label="Détails" />
                 <th className="p-2.5 font-semibold">Horodatage</th>
@@ -1054,10 +1054,10 @@ export const AuditTrailModule: React.FC<AuditTrailModuleProps> = ({
                 <th className="p-2.5 font-semibold">Hash</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#EDF2F6]">
+            <tbody className="divide-y divide-[#E6ECF2]">
               {filteredEvents.length === 0 ? (
                 <tr>
-                  <td colSpan={8} className="p-8 text-center text-sm text-[#465A69]">
+                  <td colSpan={8} className="p-8 text-center text-sm text-[#4B5E71]">
                     Aucun événement d&apos;audit ne correspond aux filtres sélectionnés.
                   </td>
                 </tr>
@@ -1073,31 +1073,31 @@ export const AuditTrailModule: React.FC<AuditTrailModuleProps> = ({
                         onClick={() => setExpandedId(isExpanded ? null : ev.id)}
                         className={`cursor-pointer hover:bg-[#F6F8FA] ${isExpanded ? 'bg-[#F8FAFC]' : ''}`}
                       >
-                        <td className="p-2.5 text-[#465A69]">
+                        <td className="p-2.5 text-[#4B5E71]">
                           {isExpanded ? (
                             <ChevronDown className="w-4 h-4" aria-hidden="true" />
                           ) : (
                             <ChevronRight className="w-4 h-4" aria-hidden="true" />
                           )}
                         </td>
-                        <td className="p-2.5 tabular-nums whitespace-nowrap text-xs text-[#172B3A]">
+                        <td className="p-2.5 tabular-nums whitespace-nowrap text-xs text-[#172B3E]">
                           {formatDoualaDateTime(ev.timestampIso, locale)}
                         </td>
                         <td className="p-2.5 whitespace-nowrap">
-                          <div className="font-semibold text-xs text-[#17446B]">{CATEGORY_LABELS[ev.category]}</div>
-                          <div className="text-[11px] font-mono text-[#465A69]">
+                          <div className="font-semibold text-xs text-[#172B3E]">{CATEGORY_LABELS[ev.category]}</div>
+                          <div className="text-[11px] font-mono text-[#4B5E71]">
                             {ev.module} · {ev.branchId}
                           </div>
                         </td>
                         <td className="p-2.5">
-                          <div className="font-semibold text-xs text-[#172B3A]">{ev.actor}</div>
-                          <div className="text-[11px] text-[#465A69]">{ev.role}</div>
+                          <div className="font-semibold text-xs text-[#172B3E]">{ev.actor}</div>
+                          <div className="text-[11px] text-[#4B5E71]">{ev.role}</div>
                         </td>
                         <td className="p-2.5 max-w-[340px]">
-                          <div className="font-mono text-[11px] font-bold text-[#17446B]">
-                            {ev.action} · <span className="text-[#172B3A]">{ev.entityRef}</span>
+                          <div className="font-mono text-[11px] font-bold text-[#172B3E]">
+                            {ev.action} · <span className="text-[#172B3E]">{ev.entityRef}</span>
                           </div>
-                          <div className="text-xs text-[#465A69] truncate">{ev.summary}</div>
+                          <div className="text-xs text-[#4B5E71] truncate">{ev.summary}</div>
                         </td>
                         <td className="p-2.5 text-right tabular-nums font-semibold whitespace-nowrap text-xs">
                           {typeof ev.amountXaf === 'number' ? formatXaf(ev.amountXaf, locale) : '—'}
@@ -1120,27 +1120,27 @@ export const AuditTrailModule: React.FC<AuditTrailModuleProps> = ({
                             }
                           />
                         </td>
-                        <td className="p-2.5 font-mono text-[11px] text-[#465A69] whitespace-nowrap">
+                        <td className="p-2.5 font-mono text-[11px] text-[#4B5E71] whitespace-nowrap">
                           {ev.digest.slice(0, 12)}
                         </td>
                       </tr>
 
                       {isExpanded && (
                         <tr className="bg-[#F6F8FA]">
-                          <td colSpan={8} className="p-4 border-t border-[#D6DFE7]">
+                          <td colSpan={8} className="p-4 border-t border-[#D9E0E7]">
                             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
                               <div className="space-y-1.5">
-                                <div className="font-bold uppercase tracking-wide text-[#465A69]">
+                                <div className="font-bold uppercase tracking-wide text-[#4B5E71]">
                                   Détail complet &amp; Traçabilité
                                 </div>
-                                <div className="text-[#172B3A]">{ev.summary}</div>
-                                <div className="text-[#465A69]">
-                                  ID Événement : <span className="font-mono text-[#172B3A]">{ev.id}</span>
+                                <div className="text-[#172B3E]">{ev.summary}</div>
+                                <div className="text-[#4B5E71]">
+                                  ID Événement : <span className="font-mono text-[#172B3E]">{ev.id}</span>
                                 </div>
                                 {ev.accountsImpacted && ev.accountsImpacted.length > 0 && (
-                                  <div className="text-[#465A69]">
+                                  <div className="text-[#4B5E71]">
                                     Comptes OHADA impactés :{' '}
-                                    <span className="font-mono font-bold text-[#17446B]">
+                                    <span className="font-mono font-bold text-[#172B3E]">
                                       {ev.accountsImpacted.join(', ')}
                                     </span>
                                   </div>
@@ -1148,26 +1148,26 @@ export const AuditTrailModule: React.FC<AuditTrailModuleProps> = ({
                               </div>
 
                               <div className="space-y-1.5">
-                                <div className="font-bold uppercase tracking-wide text-[#465A69]">
+                                <div className="font-bold uppercase tracking-wide text-[#4B5E71]">
                                   État Avant → Après (Diff Système)
                                 </div>
-                                <div className="p-2 bg-white border border-[#D6DFE7] rounded-[6px] space-y-1">
+                                <div className="p-2 bg-white border border-[#D9E0E7] rounded-[6px] space-y-1">
                                   <div>
-                                    <span className="text-[#465A69]">Avant : </span>
-                                    <span className="font-mono text-[#172B3A]">{ev.beforeState || 'N/A'}</span>
+                                    <span className="text-[#4B5E71]">Avant : </span>
+                                    <span className="font-mono text-[#172B3E]">{ev.beforeState || 'N/A'}</span>
                                   </div>
                                   <div>
-                                    <span className="text-[#465A69]">Après : </span>
-                                    <span className="font-mono font-bold text-[#176448]">{ev.afterState || ev.decision}</span>
+                                    <span className="text-[#4B5E71]">Après : </span>
+                                    <span className="font-mono font-bold text-[#0F766E]">{ev.afterState || ev.decision}</span>
                                   </div>
                                 </div>
                               </div>
 
                               <div className="space-y-2">
-                                <div className="font-bold uppercase tracking-wide text-[#465A69]">
+                                <div className="font-bold uppercase tracking-wide text-[#4B5E71]">
                                   Chaîne Cryptographique SHA-256
                                 </div>
-                                <div className="font-mono text-[11px] bg-white border border-[#D6DFE7] rounded-[6px] p-2 break-all text-[#172B3A]">
+                                <div className="font-mono text-[11px] bg-white border border-[#D9E0E7] rounded-[6px] p-2 break-all text-[#172B3E]">
                                   {ev.prevDigest ? `Prev: ${ev.prevDigest.slice(0, 14)} → ` : ''}
                                   <strong>{ev.digest}</strong>
                                 </div>
@@ -1179,7 +1179,7 @@ export const AuditTrailModule: React.FC<AuditTrailModuleProps> = ({
                                         e.stopPropagation();
                                         onOpenDocument(buildJournalVoucherPdfDocument(linkedJournal, accounts));
                                       }}
-                                      className="erp-btn-secondary min-h-[34px] px-2.5 text-xs inline-flex items-center gap-1"
+                                      className="erp-btn-secondary min-h-[40px] px-2.5 text-xs inline-flex items-center gap-1"
                                     >
                                       <FileText className="w-3.5 h-3.5" aria-hidden="true" />
                                       <span>Aperçu Pièce A4</span>
@@ -1197,7 +1197,7 @@ export const AuditTrailModule: React.FC<AuditTrailModuleProps> = ({
                                           onDocumentGenerated?.(rec);
                                         })();
                                       }}
-                                      className="erp-btn-primary min-h-[34px] px-2.5 text-xs inline-flex items-center gap-1"
+                                      className="erp-btn-primary min-h-[40px] px-2.5 text-xs inline-flex items-center gap-1"
                                     >
                                       <Printer className="w-3.5 h-3.5" aria-hidden="true" />
                                       <span>PDF Pièce</span>
@@ -1220,16 +1220,16 @@ export const AuditTrailModule: React.FC<AuditTrailModuleProps> = ({
 
       {/* VIEW 2: END-TO-END ACCOUNTING LINEAGE & CRYPTOGRAPHIC HASH CHAIN */}
       {viewMode === 'LINEAGE' && (
-        <div className="overflow-x-auto border border-[#D6DFE7] rounded-[8px] bg-white">
-          <div className="bg-[#EDF2F6] px-4 py-2.5 text-xs font-bold uppercase tracking-wide text-[#465A69] flex items-center justify-between">
+        <div className="overflow-x-auto border border-[#D9E0E7] rounded-[8px] bg-white">
+          <div className="bg-[#E6ECF2] px-4 py-2.5 text-xs font-bold uppercase tracking-wide text-[#4B5E71] flex items-center justify-between">
             <span>Lignée Comptable End-to-End (Document Métier → Pièce SYSCOHADA → Visa SoD → Chaîne Hash)</span>
-            <span className="inline-flex items-center gap-1 text-[#176448]">
+            <span className="inline-flex items-center gap-1 text-[#0F766E]">
               <ShieldAlert className="w-3.5 h-3.5" aria-hidden="true" />
               Immutabilité stricte : Contre-passation seule autorisée
             </span>
           </div>
           <table className="w-full text-left text-xs sm:text-sm">
-            <thead className="bg-[#F6F8FA] text-[#465A69]">
+            <thead className="bg-[#F6F8FA] text-[#4B5E71]">
               <tr>
                 <th className="p-3 font-semibold">Pièce N°</th>
                 <th className="p-3 font-semibold">Date &amp; Origine</th>
@@ -1241,24 +1241,24 @@ export const AuditTrailModule: React.FC<AuditTrailModuleProps> = ({
                 <th className="p-3 font-semibold">PDF Pièce</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#EDF2F6]">
+            <tbody className="divide-y divide-[#E6ECF2]">
               {journals.map((j) => {
                 const amt = j.lines.reduce((s, l) => s + l.debitXaf, 0);
                 return (
                   <tr key={j.id} className="hover:bg-[#F6F8FA]">
-                    <td className="p-3 tabular-nums font-bold text-[#17446B]">
+                    <td className="p-3 tabular-nums font-bold text-[#172B3E]">
                       {j.journalNo}
-                      <div className="text-[11px] font-normal text-[#465A69]">{j.journalCode} · {j.lines.length} lignes</div>
+                      <div className="text-[11px] font-normal text-[#4B5E71]">{j.journalCode} · {j.lines.length} lignes</div>
                     </td>
                     <td className="p-3 tabular-nums text-xs">
-                      <div className="font-semibold text-[#172B3A]">{j.postingDate}</div>
-                      <div className="text-[#465A69]">{j.sourceModule} · {j.sourceDocRef}</div>
+                      <div className="font-semibold text-[#172B3E]">{j.postingDate}</div>
+                      <div className="text-[#4B5E71]">{j.sourceModule} · {j.sourceDocRef}</div>
                     </td>
                     <td className="p-3 text-xs">{j.makerName}</td>
                     <td className="p-3 text-xs">{j.approverName || 'En attente de visa'}</td>
                     <td className="p-3 text-right tabular-nums font-bold text-xs">{formatXaf(amt, locale)}</td>
-                    <td className="p-3 font-mono text-[11px] text-[#465A69]">
-                      {j.prevHashDigest.slice(0, 8)} → <strong className="text-[#172B3A]">{j.hashDigest.slice(0, 12)}</strong>
+                    <td className="p-3 font-mono text-[11px] text-[#4B5E71]">
+                      {j.prevHashDigest.slice(0, 8)} → <strong className="text-[#172B3E]">{j.hashDigest.slice(0, 12)}</strong>
                     </td>
                     <td className="p-3">
                       <StatusLabel
@@ -1279,7 +1279,7 @@ export const AuditTrailModule: React.FC<AuditTrailModuleProps> = ({
                             onDocumentGenerated?.(rec);
                           })();
                         }}
-                        className="erp-btn-secondary min-h-[34px] px-2.5 text-xs inline-flex items-center gap-1"
+                        className="erp-btn-secondary min-h-[40px] px-2.5 text-xs inline-flex items-center gap-1"
                       >
                         <Printer className="w-3.5 h-3.5" aria-hidden="true" />
                         <span>PDF</span>

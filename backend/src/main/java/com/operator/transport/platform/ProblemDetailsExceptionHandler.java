@@ -3,6 +3,7 @@ package com.operator.transport.platform;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
+import org.springframework.stereotype.Component;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -17,6 +18,7 @@ import java.util.UUID;
  * RFC 9457 Problem Details handler (no stack traces leaked to client).
  * Maps PostgreSQL exclusion constraint SQLSTATE 23P01 to 409 SEAT_UNAVAILABLE.
  */
+@Component("transportProblemDetailsAdvice")
 @RestControllerAdvice
 public class ProblemDetailsExceptionHandler {
 

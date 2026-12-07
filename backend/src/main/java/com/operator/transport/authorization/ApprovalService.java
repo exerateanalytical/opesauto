@@ -41,7 +41,7 @@ public class ApprovalService {
         String digest = sha256(canonicalPayload);
 
         jdbc.sql("""
-            INSERT INTO authorization.approval (
+            INSERT INTO "authorization".approval (
               id, owner_service, subject_ref, action_code, payload_digest, source_version,
               amount_minor, currency, maker_id, status, reason, approval_policy_revision,
               expires_at, idempotency_key
@@ -69,7 +69,7 @@ public class ApprovalService {
 
     @Transactional
     public void decideApproval(UUID approvalId, ActorContext checker, boolean approved, String decisionReason) {
-        var row = jdbc.sql("SELECT maker_id, status, expires_at < now() AS expired FROM authorization.approval WHERE id = :id FOR UPDATE")
+        var row = jdbc.sql("SELECT maker_id, status, expires_at < now() AS expired FROM \"authorization\".approval WHERE id = :id FOR UPDATE")
             .param("id", approvalId)
             .query((rs, rn) -> new ApprovalHeader(
                 UUID.fromString(rs.getString("maker_id")),
@@ -87,7 +87,7 @@ public class ApprovalService {
         }
 
         String nextStatus = approved ? "APPROVED" : "REJECTED";
-        jdbc.sql("UPDATE authorization.approval SET checker_id = :checkerId, status = :status WHERE id = :id")
+        jdbc.sql("UPDATE \"authorization\".approval SET checker_id = :checkerId, status = :status WHERE id = :id")
             .param("checkerId", checker.principalId())
             .param("status", nextStatus)
             .param("id", approvalId)
@@ -104,7 +104,7 @@ public class ApprovalService {
     ) {
         String digest = sha256(canonicalPayload);
         int updated = jdbc.sql("""
-            UPDATE authorization.approval
+            UPDATE "authorization".approval
             SET status = 'CONSUMED', consumed_at = now()
             WHERE id = :id
               AND status = 'APPROVED'

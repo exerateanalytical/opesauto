@@ -1,0 +1,149 @@
+{
+  "realm": "opes-auto",
+  "enabled": true,
+  "sslRequired": "none",
+  "registrationAllowed": false,
+  "loginWithEmailAllowed": true,
+  "clients": [
+    {
+      "clientId": "opes-auto-web",
+      "name": "OPES AUTO Web & Mobile SPA",
+      "enabled": true,
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": true,
+      "attributes": {
+        "pkce.code.challenge.method": "S256"
+      },
+      "redirectUris": [
+        "http://opes.auto/*",
+        "http://opes.auto",
+        "http://localhost:3000/*",
+        "opesauto://*"
+      ],
+      "webOrigins": [
+        "http://opes.auto",
+        "http://localhost:3000",
+        "+"
+      ],
+      "protocolMappers": [
+        {
+          "name": "mfa-verified-dev-claim",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-hardcoded-claim-mapper",
+          "consentRequired": false,
+          "config": {
+            "claim.name": "mfa_verified",
+            "claim.value": "true",
+            "jsonType.label": "boolean",
+            "id.token.claim": "true",
+            "access.token.claim": "true",
+            "userinfo.token.claim": "true"
+          }
+        }
+      ]
+    }
+  ],
+  "users": [
+    {
+      "id": "20000000-0000-0000-0000-000000000101",
+      "username": "exec.demo",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Paul-Henri",
+      "lastName": "Ndjock",
+      "email": "exec@opesauto.local",
+      "credentials": [{ "type": "password", "value": "OpesAutoDev!2026", "temporary": false }]
+    },
+    {
+      "id": "20000000-0000-0000-0000-000000000102",
+      "username": "admin.demo",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Lionel",
+      "lastName": "Ebongue",
+      "email": "admin@opesauto.local",
+      "credentials": [{ "type": "password", "value": "OpesAutoDev!2026", "temporary": false }]
+    },
+    {
+      "id": "20000000-0000-0000-0000-000000000103",
+      "username": "stock.mgr",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Alain",
+      "lastName": "Fotso",
+      "email": "stock.mgr@opesauto.local",
+      "credentials": [{ "type": "password", "value": "OpesAutoDev!2026", "temporary": false }]
+    },
+    {
+      "id": "20000000-0000-0000-0000-000000000104",
+      "username": "wh.clerk",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Rodrigue",
+      "lastName": "Biloa",
+      "email": "wh.clerk@opesauto.local",
+      "credentials": [{ "type": "password", "value": "OpesAutoDev!2026", "temporary": false }]
+    },
+    {
+      "id": "20000000-0000-0000-0000-000000000105",
+      "username": "shop.emp",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Kévin",
+      "lastName": "Ndoumbe",
+      "email": "shop.emp@opesauto.local",
+      "credentials": [{ "type": "password", "value": "OpesAutoDev!2026", "temporary": false }]
+    },
+    {
+      "id": "20000000-0000-0000-0000-000000000106",
+      "username": "cashier.sh1",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Chantal",
+      "lastName": "Eyenga",
+      "email": "cashier.sh1@opesauto.local",
+      "credentials": [{ "type": "password", "value": "OpesAutoDev!2026", "temporary": false }]
+    },
+    {
+      "id": "20000000-0000-0000-0000-000000000107",
+      "username": "finance.dir",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Mireille",
+      "lastName": "Abena",
+      "email": "finance.dir@opesauto.local",
+      "credentials": [{ "type": "password", "value": "OpesAutoDev!2026", "temporary": false }]
+    },
+    {
+      "id": "20000000-0000-0000-0000-000000000108",
+      "username": "hr.mgr",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Clarisse",
+      "lastName": "Mballa",
+      "email": "hr.mgr@opesauto.local",
+      "credentials": [{ "type": "password", "value": "OpesAutoDev!2026", "temporary": false }]
+    },
+    {
+      "id": "20000000-0000-0000-0000-000000000109",
+      "username": "auditor.ro",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Jean-Marc",
+      "lastName": "Mbarga",
+      "email": "auditor.ro@opesauto.local",
+      "credentials": [{ "type": "password", "value": "OpesAutoDev!2026", "temporary": false }]
+    },
+    {
+      "id": "20000000-0000-0000-0000-000000000110",
+      "username": "ess.staff",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Christian",
+      "lastName": "Ateba",
+      "email": "ess.staff@opesauto.local",
+      "credentials": [{ "type": "password", "value": "OpesAutoDev!2026", "temporary": false }]
+    }
+  ]
+}

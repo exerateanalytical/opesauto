@@ -26,7 +26,7 @@
   --radius-input: 6px;
   --radius-card: 8px;
   --radius-modal: 8px;
-  --font-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-sans: 'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
@@ -42,8 +42,14 @@ body {
   color: var(--ink);
   font-family: var(--font-sans);
   font-size: 14px;
+  font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4 {
+  font-family: var(--font-sans);
+  letter-spacing: -0.02em;
 }
 
 @media (max-width: 767px) {
@@ -288,4 +294,88 @@ body {
     padding: 12mm;
     background: #ffffff;
   }
+
+  body.printing-document-modal * {
+    visibility: hidden;
+  }
+
+  body.printing-document-modal .official-doc-sheet,
+  body.printing-document-modal .official-doc-sheet * {
+    visibility: visible;
+  }
+
+  body.printing-document-modal .official-doc-sheet {
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: 100%;
+    border: none !important;
+    padding: 12mm !important;
+    background: #ffffff !important;
+  }
+
+  body.printing-inline-receipt * {
+    visibility: hidden;
+  }
+
+  body.printing-inline-receipt .inline-receipt-printable,
+  body.printing-inline-receipt .inline-receipt-printable * {
+    visibility: visible;
+  }
+}
+
+.official-doc-sheet {
+  position: relative;
+  background-color: #ffffff;
+  color: #172B3E;
+  border: 1px solid #D9E0E7;
+  border-radius: 8px;
+  padding: 24px;
+}
+
+.doc-header-grid {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr;
+  gap: 16px;
+  align-items: start;
+  border-bottom: 2px solid #172B3E;
+  padding-bottom: 14px;
+  margin-bottom: 16px;
+}
+
+.doc-party-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.doc-meta-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.doc-signatory-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  margin-top: 24px;
+  padding-top: 16px;
+  border-top: 1px solid #D9E0E7;
+}
+
+.doc-watermark {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 48px;
+  font-weight: 800;
+  letter-spacing: 0.2em;
+  color: rgba(23, 43, 62, 0.06);
+  pointer-events: none;
+  transform: rotate(-24deg);
 }

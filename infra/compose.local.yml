@@ -1,0 +1,79 @@
+name: opesauto-local
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: opes_auto
+      POSTGRES_USER: opes_auto
+      POSTGRES_PASSWORD: opes_auto_local_dev
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - opesauto_pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U opes_auto -d opes_auto"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 30s
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.8.2
+    command: ["start-dev", "--import-realm"]
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: opes_auto_kc_admin
+      KC_HTTP_ENABLED: "true"
+      KC_PROXY_HEADERS: xforwarded
+      KC_HOSTNAME: http://opes.auto
+      KC_HOSTNAME_STRICT: "false"
+    volumes:
+      - ./keycloak/opes-auto-realm.json:/opt/keycloak/data/import/opes-auto-realm.json:ro
+    healthcheck:
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8080 && printf 'GET /realms/opes-auto/.well-known/openid-configuration HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n' >&3 && grep -q 'issuer' <&3"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 90s
+
+  backend:
+    build:
+      context: ../backend
+    environment:
+      APP_ENV: dev
+      DEMO_MODE: "true"
+      DB_URL: jdbc:postgresql://postgres:5432/opes_auto
+      DB_USER: opes_auto
+      DB_PASSWORD: opes_auto_local_dev
+      OIDC_ISSUER: http://opes.auto/realms/opes-auto
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI: http://keycloak:8080/realms/opes-auto/protocol/openid-connect/certs
+      TZ: Africa/Douala
+      BASE_CURRENCY: XAF
+      DEFAULT_LOCALE: fr-CM
+    ports:
+      - "127.0.0.1:8080:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      keycloak:
+        condition: service_healthy
+
+  frontend:
+    build:
+      context: ..
+      dockerfile: Dockerfile.frontend
+      args:
+        NGINX_CONF: infra/nginx.local.conf
+        VITE_OIDC_ISSUER: http://opes.auto/realms/opes-auto
+        VITE_OIDC_CLIENT_ID: opes-auto-web
+    ports:
+      - "127.0.0.1:80:80"
+    depends_on:
+      backend:
+        condition: service_started
+      keycloak:
+        condition: service_healthy
+
+volumes:
+  opesauto_pg_data:

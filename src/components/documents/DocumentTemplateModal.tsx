@@ -7,6 +7,7 @@ import {
 import { buildVerifyUrl } from '../ui/QrCodeDisplay';
 import { LocaleCode, formatXaf } from '../../i18n/translations';
 import { canSeeRestrictedSalary } from '../../auth/rbacEngine';
+import { BackendConnectionStatus, logDocumentPrintApi } from '../../api/erpClient';
 import {
   StructuredDocumentTable,
   exportExcelWorkbook,
@@ -33,6 +34,14 @@ export type DocumentTemplateKind =
   | 'QUOTATION'
   | 'PROFORMA_INVOICE'
   | 'PURCHASE_ORDER'
+  | 'TRANSFER_SLIP'
+  | 'PICK_LIST'
+  | 'DELIVERY_NOTE'
+  | 'POS_RECEIPT'
+  | 'GRN_VOUCHER'
+  | 'CREDIT_NOTE'
+  | 'STOCKTAKE_SHEET'
+  | 'AP_PAYMENT_VOUCHER'
   | 'EMPLOYMENT_CONTRACT'
   | 'PAYSLIP'
   | 'PROJECT_CHARTER'
@@ -137,17 +146,25 @@ export function triggerInlineReceiptPrint(targetEl?: HTMLElement | null) {
 }
 
 export const DOCUMENT_KIND_LABELS: Record<DocumentTemplateKind, string> = {
-  QUOTATION: 'Commercial Quotation (Devis)',
-  PROFORMA_INVOICE: 'Proforma Invoice (Facture Proforma)',
-  PURCHASE_ORDER: 'Supplier Purchase Order (Bon de Commande)',
-  EMPLOYMENT_CONTRACT: 'Employment Contract (Contrat de Travail CDI)',
-  PAYSLIP: 'Monthly Certified Payslip (Bulletin de Paie)',
-  PROJECT_CHARTER: 'Capital Project Charter & Budget Sheet',
-  PARCEL_WAYBILL: 'Official Parcel Custody Waybill',
-  SAFETY_CERTIFICATE: 'Fleet Safety & Roadworthiness Release Certificate',
-  BOARDING_PASS: 'Interurban Passenger Boarding Pass & E-Ticket',
-  TRIP_MANIFEST: 'Official Departure Crew & Passenger Manifest',
-  FILLED_FORM: 'Certified Operational Form Submission',
+  QUOTATION: 'Devis Commercial / Quotation',
+  PROFORMA_INVOICE: 'Facture Proforma / Proforma Invoice',
+  PURCHASE_ORDER: 'Bon de Commande Fournisseur / Purchase Order',
+  TRANSFER_SLIP: 'Bon de Transfert Inter-Sites / Stock Transfer Slip',
+  PICK_LIST: 'Bordereau de Préparation / Warehouse Pick List',
+  DELIVERY_NOTE: 'Bon de Livraison Pièces / Delivery Note',
+  POS_RECEIPT: 'Ticket de Caisse & Facture Comptoir / POS Receipt',
+  GRN_VOUCHER: 'Bon de Réception Fournisseur (GRN)',
+  CREDIT_NOTE: 'Avoir Client & Retour Garantie / Credit Note',
+  STOCKTAKE_SHEET: 'Fiche de Comptage Aveugle / Blind Stocktake Sheet',
+  AP_PAYMENT_VOUCHER: 'Ordre de Paiement Fournisseur / AP Payment Voucher',
+  EMPLOYMENT_CONTRACT: 'Contrat de Travail / Employment Contract',
+  PAYSLIP: 'Bulletin de Paie Certifié / Certified Payslip',
+  PROJECT_CHARTER: 'Fiche Projet & Budget / Project Charter',
+  PARCEL_WAYBILL: 'Bordereau d\'Expédition / Dispatch Waybill',
+  SAFETY_CERTIFICATE: 'Certificat de Contrôle Qualité / Inspection Certificate',
+  BOARDING_PASS: 'Bon d\'Enlèvement Comptoir / Pickup Pass',
+  TRIP_MANIFEST: 'Bordereau de Mouvement / Dispatch Manifest',
+  FILLED_FORM: 'Formulaire Opérationnel Certifié',
   BILAN_SYSCOHADA: 'Bilan SYSCOHADA Révisé (Actif & Passif)',
   COMPTE_RESULTAT_SYSCOHADA: 'Compte de Résultat SYSCOHADA & SIG',
   BALANCE_GENERALE: 'Balance Générale des Comptes (6 Colonnes)',
@@ -171,9 +188,11 @@ export const DocumentTemplateModal: React.FC<{
   letterhead: AgencyLetterheadConfig;
   roleCode: string;
   locale: LocaleCode;
+  backendStatus?: BackendConnectionStatus;
+  isOffline?: boolean;
   onClose: () => void;
   onVerifyQr: (docRef: string, docType: string) => void;
-}> = ({ open, doc, letterhead, roleCode, locale, onClose, onVerifyQr }) => {
+}> = ({ open, doc, letterhead, roleCode, locale, backendStatus, isOffline = false, onClose, onVerifyQr }) => {
   const [pdfOrientation, setPdfOrientation] = useState<PdfOrientation>('portrait');
   const [pdfWatermark, setPdfWatermark] = useState<PdfWatermark>('NONE');
 
@@ -185,7 +204,14 @@ export const DocumentTemplateModal: React.FC<{
   const verifyUrl = buildVerifyUrl(doc.docRef, doc.kind);
   const kindLabel = DOCUMENT_KIND_LABELS[doc.kind];
 
+  const logDoc = (format: string) => {
+    if (backendStatus === 'JAVA_CONNECTED' && !isOffline) {
+      void logDocumentPrintApi(doc.kind, doc.docRef, format, false);
+    }
+  };
+
   const handlePrintBrandedPdf = async () => {
+    logDoc('PDF');
     await generateBrandedPdf(doc, letterhead, {
       orientation: pdfOrientation,
       watermark: pdfWatermark,
@@ -195,6 +221,7 @@ export const DocumentTemplateModal: React.FC<{
   };
 
   const handleDownloadStandaloneA4 = async () => {
+    logDoc('HTML_A4');
     await downloadStandalonePrintableDocument(doc, letterhead, {
       orientation: pdfOrientation,
       watermark: pdfWatermark,
@@ -204,6 +231,7 @@ export const DocumentTemplateModal: React.FC<{
   };
 
   const handleExportWord = async () => {
+    logDoc('DOC');
     await exportWordDocument(
       {
         kind: doc.kind,
@@ -296,18 +324,18 @@ export const DocumentTemplateModal: React.FC<{
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
-      className="fixed inset-0 bg-[#0F172A]/60 z-50 flex items-center justify-center p-2 sm:p-4 printable-document-overlay"
+      className="fixed inset-0 bg-[#172B3E]/60 z-50 flex items-center justify-center p-2 sm:p-4 printable-document-overlay"
     >
-      <div className="bg-[#E2E8F0] border border-[#CBD5E1] rounded-[10px] max-w-[980px] w-full max-h-[94vh] flex flex-col overflow-hidden">
-        <div className="bg-white border-b border-[#CBD5E1] px-4 sm:px-5 py-3 flex flex-wrap items-center justify-between gap-3 shrink-0 no-print">
+      <div className="bg-[#F4F6F8] border border-[#D9E0E7] rounded-[8px] max-w-[980px] w-full max-h-[94vh] flex flex-col overflow-hidden">
+        <div className="bg-white border-b border-[#D9E0E7] px-4 sm:px-5 py-3 flex flex-wrap items-center justify-between gap-3 shrink-0 no-print">
           <div className="flex items-center gap-2 min-w-0">
-            <FileText className="w-5 h-5 text-[#17446B] shrink-0" aria-hidden="true" />
+            <FileText className="w-5 h-5 text-[#172B3E] shrink-0" aria-hidden="true" />
             <div className="min-w-0">
-              <h2 id="doc-template-modal-title" className="text-sm sm:text-base font-bold text-[#0F172A] truncate">
+              <h2 id="doc-template-modal-title" className="text-sm sm:text-base font-bold text-[#172B3E] truncate">
                 {kindLabel}
               </h2>
-              <div className="text-xs text-[#475569] tabular-nums">
-                A4 Letterhead Preview · Ref {doc.docRef}
+              <div className="text-xs text-[#4B5E71] tabular-nums">
+                {locale === 'fr-CM' ? 'Aperçu A4 En-tête · Réf' : 'A4 Letterhead Preview · Ref'} {doc.docRef}
               </div>
             </div>
           </div>
@@ -317,21 +345,21 @@ export const DocumentTemplateModal: React.FC<{
               aria-label="PDF Orientation"
               value={pdfOrientation}
               onChange={(e) => setPdfOrientation(e.target.value as PdfOrientation)}
-              className="erp-input min-h-[38px] text-xs py-1 px-2"
+              className="erp-input min-h-[40px] text-xs py-1 px-2"
             >
               <option value="portrait">A4 Portrait</option>
-              <option value="landscape">A4 Paysage</option>
+              <option value="landscape">{locale === 'fr-CM' ? 'A4 Paysage' : 'A4 Landscape'}</option>
             </select>
             <select
               aria-label="PDF Watermark"
               value={pdfWatermark}
               onChange={(e) => setPdfWatermark(e.target.value as PdfWatermark)}
-              className="erp-input min-h-[38px] text-xs py-1 px-2"
+              className="erp-input min-h-[40px] text-xs py-1 px-2"
             >
-              <option value="NONE">Sans filigrane</option>
+              <option value="NONE">{locale === 'fr-CM' ? 'Sans filigrane' : 'No Watermark'}</option>
               <option value="ORIGINAL">ORIGINAL</option>
-              <option value="COPIE CERTIFIÉE">COPIE CERTIFIÉE</option>
-              <option value="PROJET / DRAFT">PROJET</option>
+              <option value="COPIE CERTIFIÉE">{locale === 'fr-CM' ? 'COPIE CERTIFIÉE' : 'CERTIFIED COPY'}</option>
+              <option value="PROJET / DRAFT">{locale === 'fr-CM' ? 'PROJET / BROUILLON' : 'DRAFT'}</option>
             </select>
             <button
               type="button"
@@ -339,7 +367,7 @@ export const DocumentTemplateModal: React.FC<{
               className="erp-btn-secondary min-h-[40px] px-3 text-xs inline-flex items-center gap-1.5"
               title="Download Microsoft Word (.doc) with Letterhead"
             >
-              <FileDown className="w-4 h-4 text-[#17446B]" aria-hidden="true" />
+              <FileDown className="w-4 h-4 text-[#172B3E]" aria-hidden="true" />
               <span>Word</span>
             </button>
             <button
@@ -348,7 +376,7 @@ export const DocumentTemplateModal: React.FC<{
               className="erp-btn-secondary min-h-[40px] px-3 text-xs inline-flex items-center gap-1.5"
               title="Download Microsoft Excel (.xls) Spreadsheet"
             >
-              <FileSpreadsheet className="w-4 h-4 text-[#176448]" aria-hidden="true" />
+              <FileSpreadsheet className="w-4 h-4 text-[#0F766E]" aria-hidden="true" />
               <span>Excel</span>
             </button>
             <button
@@ -357,7 +385,7 @@ export const DocumentTemplateModal: React.FC<{
               className="erp-btn-secondary min-h-[40px] px-3 text-xs inline-flex items-center gap-1.5"
               title="Download CSV"
             >
-              <FileDown className="w-4 h-4 text-[#465A69]" aria-hidden="true" />
+              <FileDown className="w-4 h-4 text-[#4B5E71]" aria-hidden="true" />
               <span>CSV</span>
             </button>
             <button
@@ -366,7 +394,7 @@ export const DocumentTemplateModal: React.FC<{
               className="erp-btn-secondary min-h-[40px] px-3 text-xs inline-flex items-center gap-1.5"
               title="Download Standalone Branded A4 HTML Archive"
             >
-              <FileDown className="w-4 h-4 text-[#17446B]" aria-hidden="true" />
+              <FileDown className="w-4 h-4 text-[#172B3E]" aria-hidden="true" />
               <span>Archive A4</span>
             </button>
             <button
@@ -377,8 +405,8 @@ export const DocumentTemplateModal: React.FC<{
               }}
               className="erp-btn-secondary min-h-[40px] px-3 text-xs inline-flex items-center gap-1.5"
             >
-              <ShieldCheck className="w-4 h-4 text-[#176448]" aria-hidden="true" />
-              <span>Verify QR</span>
+              <ShieldCheck className="w-4 h-4 text-[#0F766E]" aria-hidden="true" />
+              <span>{locale === 'fr-CM' ? 'Vérifier QR' : 'Verify QR'}</span>
             </button>
             <button
               type="button"
@@ -386,7 +414,7 @@ export const DocumentTemplateModal: React.FC<{
               className="erp-btn-primary min-h-[40px] px-4 text-xs inline-flex items-center gap-1.5"
             >
               <Printer className="w-4 h-4" aria-hidden="true" />
-              <span>Print / Branded PDF</span>
+              <span>{locale === 'fr-CM' ? 'Imprimer / PDF' : 'Print / Branded PDF'}</span>
             </button>
             <button
               type="button"
@@ -395,12 +423,12 @@ export const DocumentTemplateModal: React.FC<{
               className="erp-btn-secondary min-h-[40px] px-3 text-xs inline-flex items-center gap-1"
             >
               <X className="w-4 h-4" aria-hidden="true" />
-              <span>Close</span>
+              <span>{locale === 'fr-CM' ? 'Fermer' : 'Close'}</span>
             </button>
           </div>
         </div>
 
-        <div className="flex-1 overflow-y-auto p-3 sm:p-6 bg-[#E2E8F0]">
+        <div className="flex-1 overflow-y-auto p-3 sm:p-6 bg-[#F4F6F8]">
           <article
             id="cam-official-doc-sheet"
             className={`official-doc-sheet space-y-4 ${pdfOrientation === 'landscape' ? 'landscape-sheet' : ''}`}
@@ -419,45 +447,46 @@ export const DocumentTemplateModal: React.FC<{
 
             <div className="doc-party-grid doc-keep-together">
               <div className="doc-party-cell space-y-0.5">
-                <div className="text-[10px] font-bold uppercase tracking-wider text-[#475569]">
-                  Prepared For / Scope
+                <div className="text-[10px] font-bold uppercase tracking-wider text-[#4B5E71]">
+                  {locale === 'fr-CM' ? 'Destinataire / Périmètre' : 'Prepared For / Scope'}
                 </div>
-                <div className="text-[14px] font-bold text-[#0F172A]">{doc.recipientTitle}</div>
+                <div className="text-[14px] font-bold text-[#172B3E]">{doc.recipientTitle}</div>
                 {doc.recipientSubtitle && (
-                  <div className="text-[11px] text-[#475569]">{doc.recipientSubtitle}</div>
+                  <div className="text-[11px] text-[#4B5E71]">{doc.recipientSubtitle}</div>
                 )}
               </div>
               <div className="doc-party-cell text-right space-y-0.5">
-                <div className="text-[10px] font-bold uppercase tracking-wider text-[#475569]">
-                  Issuance &amp; Compliance
+                <div className="text-[10px] font-bold uppercase tracking-wider text-[#4B5E71]">
+                  {locale === 'fr-CM' ? 'Émission & Conformité' : 'Issuance & Compliance'}
                 </div>
-                <div className="text-[12px] text-[#0F172A]">
-                  Issued: <strong className="tabular-nums">{doc.issueDate}</strong>
+                <div className="text-[12px] text-[#172B3E]">
+                  {locale === 'fr-CM' ? 'Émis le' : 'Issued'}: <strong className="tabular-nums">{doc.issueDate}</strong>
                 </div>
                 {doc.validUntilOrPeriod && (
-                  <div className="text-[12px] text-[#0F172A]">
-                    Period / Validity: <strong className="tabular-nums">{doc.validUntilOrPeriod}</strong>
+                  <div className="text-[12px] text-[#172B3E]">
+                    {locale === 'fr-CM' ? 'Période / Validité' : 'Period / Validity'}:{' '}
+                    <strong className="tabular-nums">{doc.validUntilOrPeriod}</strong>
                   </div>
                 )}
-                <div className="text-[11px] font-semibold text-[#176448]">
-                  SYSCOHADA Révisé · QR Authenticated
+                <div className="text-[11px] font-semibold text-[#0F766E]">
+                  SYSCOHADA Révisé · {locale === 'fr-CM' ? 'Authentifié QR' : 'QR Authenticated'}
                 </div>
               </div>
             </div>
 
-            <div className="border-t border-b border-[#17446B]/40 py-2.5 doc-keep-together">
-              <div className="text-[10px] font-bold uppercase tracking-wider text-[#475569]">
-                Subject / Statement Title
+            <div className="border-t border-b border-[#172B3E]/30 py-2.5 doc-keep-together">
+              <div className="text-[10px] font-bold uppercase tracking-wider text-[#4B5E71]">
+                {locale === 'fr-CM' ? 'Objet / Intitulé' : 'Subject / Statement Title'}
               </div>
-              <div className="text-[14px] font-bold text-[#0F172A] mt-0.5">{doc.subjectLine}</div>
+              <div className="text-[14px] font-bold text-[#172B3E] mt-0.5">{doc.subjectLine}</div>
             </div>
 
             {doc.metaFields && doc.metaFields.length > 0 && (
               <div className="doc-meta-grid doc-keep-together">
                 {doc.metaFields.map((mf) => (
                   <div key={mf.label} className="doc-meta-cell">
-                    <span className="text-[#475569]">{mf.label}</span>
-                    <strong className="text-[#0F172A] text-right tabular-nums">{mf.value}</strong>
+                    <span className="text-[#4B5E71]">{mf.label}</span>
+                    <strong className="text-[#172B3E] text-right tabular-nums">{mf.value}</strong>
                   </div>
                 ))}
               </div>
@@ -468,18 +497,18 @@ export const DocumentTemplateModal: React.FC<{
                 {doc.structuredTables.map((tbl, tIdx) => (
                   <div key={tIdx} className="space-y-1.5">
                     {tbl.title && (
-                      <h3 className="text-[12px] font-bold uppercase tracking-wide text-[#17446B] border-b border-[#CBD5E1] pb-1">
+                      <h3 className="text-[12px] font-bold uppercase tracking-wide text-[#172B3E] border-b border-[#D9E0E7] pb-1">
                         {tbl.title}
                       </h3>
                     )}
                     <div className="overflow-x-auto">
                       <table className="w-full text-left text-[11px] border-collapse">
                         <thead>
-                          <tr className="bg-[#17446B] text-white">
+                          <tr className="bg-[#172B3E] text-white">
                             {tbl.headers.map((h, hIdx) => (
                               <th
                                 key={hIdx}
-                                className={`border border-[#17446B] px-2.5 py-2 font-bold ${
+                                className={`border border-[#172B3E] px-2.5 py-2 font-bold ${
                                   tbl.alignments?.[hIdx] === 'right'
                                     ? 'text-right'
                                     : tbl.alignments?.[hIdx] === 'center'
@@ -498,12 +527,12 @@ export const DocumentTemplateModal: React.FC<{
                               key={rIdx}
                               className={
                                 r.isGrandTotal
-                                  ? 'bg-[#EAF2FA] font-bold text-[#17446B]'
+                                  ? 'bg-[#E6F4F1] font-bold text-[#172B3E]'
                                   : r.isSubtotal
-                                    ? 'bg-[#EDF2F6] font-bold text-[#0F172A]'
+                                    ? 'bg-[#F4F6F8] font-bold text-[#172B3E]'
                                     : rIdx % 2 === 1
-                                      ? 'bg-[#F8FAFC] text-[#0F172A]'
-                                      : 'bg-white text-[#0F172A]'
+                                      ? 'bg-[#F8FAFC] text-[#172B3E]'
+                                      : 'bg-white text-[#172B3E]'
                               }
                             >
                               {r.cells.map((cell, cIdx) => {
@@ -515,8 +544,8 @@ export const DocumentTemplateModal: React.FC<{
                                 return (
                                   <td
                                     key={cIdx}
-                                    className={`border border-[#CBD5E1] px-2.5 py-1.5 ${
-                                      r.isGrandTotal ? 'border-t-2 border-t-[#17446B]' : ''
+                                    className={`border border-[#D9E0E7] px-2.5 py-1.5 ${
+                                      r.isGrandTotal ? 'border-t-2 border-t-[#172B3E]' : ''
                                     } ${
                                       align === 'right'
                                         ? 'text-right tabular-nums'
@@ -540,48 +569,56 @@ export const DocumentTemplateModal: React.FC<{
             )}
 
             {isConfidentialSalary && !salaryAllowed ? (
-              <div className="p-3.5 border border-[#CBD5E1] bg-[#F8FAFC] text-[12px] text-[#7A4600] font-semibold doc-keep-together">
-                Compensation figures are restricted to HR Manager, Payroll Officer, or the signed-in Employee viewing their own statement.
+              <div className="p-3.5 border border-[#D9E0E7] bg-[#F4F6F8] text-[12px] text-[#B45309] font-semibold doc-keep-together">
+                {locale === 'fr-CM'
+                  ? 'Les montants de rémunération sont restreints au Responsable RH, au Gestionnaire de Paie ou au salarié concerné.'
+                  : 'Compensation figures are restricted to HR Manager, Payroll Officer, or the signed-in Employee viewing their own statement.'}
               </div>
             ) : (
               doc.lineItems.length > 0 && (
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-[12px] border-collapse">
                     <thead>
-                      <tr className="bg-[#F1F5F9] text-[#0F172A]">
-                        <th className="border border-[#CBD5E1] px-3 py-2 font-bold">Line Item / Description</th>
-                        <th className="border border-[#CBD5E1] px-3 py-2 font-bold text-right">Qty</th>
-                        <th className="border border-[#CBD5E1] px-3 py-2 font-bold text-right">Unit (XAF)</th>
-                        <th className="border border-[#CBD5E1] px-3 py-2 font-bold text-right">Total (XAF)</th>
+                      <tr className="bg-[#F4F6F8] text-[#172B3E]">
+                        <th className="border border-[#D9E0E7] px-3 py-2 font-bold">
+                          {locale === 'fr-CM' ? 'Désignation / Ligne' : 'Line Item / Description'}
+                        </th>
+                        <th className="border border-[#D9E0E7] px-3 py-2 font-bold text-right">
+                          {locale === 'fr-CM' ? 'Qté' : 'Qty'}
+                        </th>
+                        <th className="border border-[#D9E0E7] px-3 py-2 font-bold text-right">
+                          {locale === 'fr-CM' ? 'P.U. (XAF)' : 'Unit (XAF)'}
+                        </th>
+                        <th className="border border-[#D9E0E7] px-3 py-2 font-bold text-right">Total (XAF)</th>
                       </tr>
                     </thead>
                     <tbody>
                       {doc.lineItems.map((li, idx) => (
-                        <tr key={idx} className={idx % 2 === 1 ? 'bg-[#F8FAFC]' : 'bg-white'}>
-                          <td className="border border-[#CBD5E1] px-3 py-2 font-medium text-[#0F172A]">
+                        <tr key={idx} className={idx % 2 === 1 ? 'bg-[#F4F6F8]' : 'bg-white'}>
+                          <td className="border border-[#D9E0E7] px-3 py-2 font-medium text-[#172B3E]">
                             {li.description}
                           </td>
-                          <td className="border border-[#CBD5E1] px-3 py-2 text-right tabular-nums text-[#0F172A]">
+                          <td className="border border-[#D9E0E7] px-3 py-2 text-right tabular-nums text-[#172B3E]">
                             {li.qty}
                           </td>
-                          <td className="border border-[#CBD5E1] px-3 py-2 text-right tabular-nums text-[#0F172A]">
+                          <td className="border border-[#D9E0E7] px-3 py-2 text-right tabular-nums text-[#172B3E]">
                             {formatXaf(li.unitPriceXaf, locale)}
                           </td>
-                          <td className="border border-[#CBD5E1] px-3 py-2 text-right tabular-nums font-bold text-[#0F172A]">
+                          <td className="border border-[#D9E0E7] px-3 py-2 text-right tabular-nums font-bold text-[#172B3E]">
                             {formatXaf(li.totalXaf, locale)}
                           </td>
                         </tr>
                       ))}
                     </tbody>
                     <tfoot>
-                      <tr className="bg-[#F8FAFC] font-bold text-[13px]">
+                      <tr className="bg-[#F4F6F8] font-bold text-[13px]">
                         <td
                           colSpan={3}
-                          className="border border-[#CBD5E1] border-t-2 border-t-[#17446B] px-3 py-2.5 text-right text-[#0F172A]"
+                          className="border border-[#D9E0E7] border-t-2 border-t-[#172B3E] px-3 py-2.5 text-right text-[#172B3E]"
                         >
-                          Total Document Amount (XAF)
+                          {locale === 'fr-CM' ? 'Total Document (XAF)' : 'Total Document Amount (XAF)'}
                         </td>
-                        <td className="border border-[#CBD5E1] border-t-2 border-t-[#17446B] px-3 py-2.5 text-right tabular-nums text-[#17446B]">
+                        <td className="border border-[#D9E0E7] border-t-2 border-t-[#172B3E] px-3 py-2.5 text-right tabular-nums text-[#0F766E]">
                           {formatXaf(subtotal, locale)}
                         </td>
                       </tr>
@@ -592,17 +629,19 @@ export const DocumentTemplateModal: React.FC<{
             )}
 
             {doc.notes && (
-              <div className="border-t border-[#CBD5E1] pt-2.5 text-[12px] text-[#475569] doc-keep-together">
-                <strong className="text-[#0F172A]">Notes &amp; Certification: </strong>
+              <div className="border-t border-[#D9E0E7] pt-2.5 text-[12px] text-[#4B5E71] doc-keep-together">
+                <strong className="text-[#172B3E]">
+                  {locale === 'fr-CM' ? 'Observations & Certification :' : 'Notes & Certification:'}{' '}
+                </strong>
                 {doc.notes}
               </div>
             )}
 
             <OfficialStampAndSignatureBlock config={letterhead} />
 
-            <div className="pt-2.5 border-t border-[#E2E8F0] flex flex-wrap items-center justify-between gap-2 text-[10px] text-[#475569] doc-keep-together">
-              <span>Digital Registry Verification URL:</span>
-              <span className="font-mono text-[#17446B] break-all">{verifyUrl}</span>
+            <div className="pt-2.5 border-t border-[#D9E0E7] flex flex-wrap items-center justify-between gap-2 text-[10px] text-[#4B5E71] doc-keep-together">
+              <span>{locale === 'fr-CM' ? 'URL de vérification numérique :' : 'Digital Registry Verification URL:'}</span>
+              <span className="font-mono text-[#0F766E] break-all">{verifyUrl}</span>
             </div>
           </article>
         </div>

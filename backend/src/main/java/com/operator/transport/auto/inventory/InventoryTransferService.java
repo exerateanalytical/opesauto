@@ -230,8 +230,12 @@ public class InventoryTransferService {
             throw new ResponseStatusException(HttpStatus.CONFLICT, v.code());
         }
 
-        // Record immutable paired stock transaction (no artificial inter-branch revenue!)
+        // Record immutable paired stock transaction + entries (no artificial inter-branch revenue!)
         UUID txId = recordStockTransaction(actor, "TRANSFER_DISPATCH", transferId, expectedVersion, "Dispatch to transit", idempotencyKey, fingerprint, corrId);
+        UUID resBucket = persistBucketQty(sourceLocId, partId, "RESERVED", Math.max(0L, lockLocationBalance(sourceLocId, partId).reserved()));
+        UUID trBucket = persistBucketQty(sourceLocId, partId, "IN_TRANSIT", lockLocationBalance(sourceLocId, partId).inTransit());
+        recordStockEntry(txId, partId, resBucket, -approvedQty, 0L);
+        recordStockEntry(txId, partId, trBucket, approvedQty, 0L);
 
         jdbc.sql("""
             UPDATE auto_inventory.stock_transfer
@@ -324,6 +328,14 @@ public class InventoryTransferService {
         String nextStatus = hasDiscrepancy ? "DISCREPANCY_OPEN" : "RECEIVED_OK";
 
         UUID txId = recordStockTransaction(actor, "TRANSFER_RECEIPT", transferId, expectedVersion, "Independent receipt confirmation", idempotencyKey, fingerprint, corrId);
+        if (goodQty > 0) {
+            UUID dstSell = persistBucketQty(destLocId, partId, "SELLABLE", lockLocationBalance(destLocId, partId).sellable());
+            recordStockEntry(txId, partId, dstSell, goodQty, 0L);
+        }
+        if (damagedQty > 0) {
+            UUID dstQuar = persistBucketQty(destLocId, partId, "QUARANTINE", lockLocationBalance(destLocId, partId).quarantine());
+            recordStockEntry(txId, partId, dstQuar, damagedQty, 0L);
+        }
 
         jdbc.sql("""
             UPDATE auto_inventory.stock_transfer
@@ -392,21 +404,39 @@ public class InventoryTransferService {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, decision.safeReason());
         }
 
+        String fingerprint = sha256("RESOLVE:" + discrepancyId + ":" + resolutionAction);
+        var replay = idempotency.checkExistingOrReserve(actor, idempotencyKey, fingerprint);
+        if (replay.isPresent()) {
+            return Map.of("discrepancyId", discrepancyId, "status", "IDEMPOTENT_REPLAY");
+        }
+
         var row = jdbc.sql("""
             SELECT d.transfer_id, d.part_id, d.reported_by, d.damaged_qty::bigint AS damaged_qty,
-                   d.missing_qty::bigint AS missing_qty, d.status, COALESCE(c.moving_avg_cost, 0)::bigint AS avg_cost
+                   d.missing_qty::bigint AS missing_qty, d.status,
+                   t.source_location_id, t.destination_location_id,
+                   COALESCE(c.moving_avg_cost, 0)::bigint AS avg_cost,
+                   b.code AS dest_branch_code
             FROM auto_inventory.stock_discrepancy d
+            JOIN auto_inventory.stock_transfer t ON t.id = d.transfer_id
+            JOIN auto_org.location l ON l.id = t.destination_location_id
+            JOIN branches.branch b ON b.id = l.branch_id
             LEFT JOIN auto_inventory.sku_cost c ON c.part_id = d.part_id
             WHERE d.id = :id
-            FOR UPDATE
+            FOR UPDATE OF d
             """)
             .param("id", discrepancyId)
             .query().singleRow();
 
         UUID reportedBy = (UUID) row.get("reported_by");
         UUID transferId = (UUID) row.get("transfer_id");
-        long lossQty = ((Number) row.get("damaged_qty")).longValue() + ((Number) row.get("missing_qty")).longValue();
+        UUID partId = (UUID) row.get("part_id");
+        UUID srcLocId = (UUID) row.get("source_location_id");
+        UUID dstLocId = (UUID) row.get("destination_location_id");
+        long damagedQty = ((Number) row.get("damaged_qty")).longValue();
+        long missingQty = ((Number) row.get("missing_qty")).longValue();
+        long lossQty = damagedQty + missingQty;
         long avgCost = Math.max(0L, ((Number) row.get("avg_cost")).longValue());
+        String effectiveBranch = String.valueOf(row.get("dest_branch_code"));
 
         try {
             StockRules.distinct(reportedBy, actor.principalId(), "SOD_DISCREPANCY_SELF_RESOLVE_BLOCKED");
@@ -415,18 +445,41 @@ public class InventoryTransferService {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, v.code());
         }
 
+        StockRules.Balance dstBal = lockLocationBalance(dstLocId, partId);
+        StockRules.Balance srcBal = lockLocationBalance(srcLocId, partId);
+        UUID txId = recordStockTransaction(actor, "DISCREPANCY_RESOLUTION", discrepancyId, 1L, "Discrepancy " + resolutionAction, idempotencyKey, fingerprint, corrId);
+
         UUID glJournalId = null;
-        if ("WRITE_OFF_LOSS".equals(resolutionAction) && lossQty > 0 && avgCost > 0) {
-            long lossXaf = Math.multiplyExact(lossQty, avgCost);
-            glJournalId = accounting.postBalancedJournal(
-                actor,
-                "LOSS-" + discrepancyId.toString().substring(0, 8).toUpperCase(),
-                "Approved transfer discrepancy write-off (" + lossQty + " units)",
-                List.of(
-                    new AccountingPostingService.JournalLine("658200", lossXaf, 0L, branchCode),
-                    new AccountingPostingService.JournalLine("311100", 0L, lossXaf, branchCode)
-                )
-            );
+        if ("WRITE_OFF_LOSS".equals(resolutionAction)) {
+            if (damagedQty > 0) {
+                long nextQuar = Math.max(0L, dstBal.quarantine() - damagedQty);
+                UUID qBucket = persistBucketQty(dstLocId, partId, "QUARANTINE", nextQuar);
+                recordStockEntry(txId, partId, qBucket, -damagedQty, avgCost);
+            }
+            if (lossQty > 0 && avgCost > 0) {
+                long lossXaf = Math.multiplyExact(lossQty, avgCost);
+                glJournalId = accounting.postDomainBalancedJournal(
+                    actor,
+                    "LOSS-" + discrepancyId.toString().substring(0, 8).toUpperCase(),
+                    "Approved transfer discrepancy write-off (" + lossQty + " units)",
+                    List.of(
+                        new AccountingPostingService.JournalLine("658200", lossXaf, 0L, effectiveBranch),
+                        new AccountingPostingService.JournalLine("311100", 0L, lossXaf, effectiveBranch)
+                    )
+                );
+            }
+        } else if ("RETURN_TO_SOURCE".equals(resolutionAction) && damagedQty > 0) {
+            long nextQuar = Math.max(0L, dstBal.quarantine() - damagedQty);
+            UUID dstQ = persistBucketQty(dstLocId, partId, "QUARANTINE", nextQuar);
+            UUID srcQ = persistBucketQty(srcLocId, partId, "QUARANTINE", srcBal.quarantine() + damagedQty);
+            recordStockEntry(txId, partId, dstQ, -damagedQty, avgCost);
+            recordStockEntry(txId, partId, srcQ, damagedQty, avgCost);
+        } else if ("RECOVERED_LATE".equals(resolutionAction) && lossQty > 0) {
+            long nextQuar = Math.max(0L, dstBal.quarantine() - damagedQty);
+            UUID dstQ = persistBucketQty(dstLocId, partId, "QUARANTINE", nextQuar);
+            UUID dstSell = persistBucketQty(dstLocId, partId, "SELLABLE", dstBal.sellable() + lossQty);
+            if (damagedQty > 0) recordStockEntry(txId, partId, dstQ, -damagedQty, avgCost);
+            recordStockEntry(txId, partId, dstSell, lossQty, avgCost);
         }
 
         jdbc.sql("""
@@ -443,8 +496,228 @@ public class InventoryTransferService {
             .param("tid", transferId)
             .update();
 
+        idempotency.recordResponse(actor, idempotencyKey, fingerprint, 200, "\"" + discrepancyId + "\"");
         audit.recordDecision(actor, "auto.discrepancy.resolve", discrepancyId.toString(), "ALLOW", resolutionAction, corrId, String.valueOf(glJournalId));
         return Map.of("discrepancyId", discrepancyId, "status", "RESOLVED", "resolutionAction", resolutionAction, "glJournalId", String.valueOf(glJournalId));
+    }
+
+    private boolean requireInventoryReadScope(ActorContext actor) {
+        UUID corrId = UUID.randomUUID();
+        var networkDecision = policy.decide(actor, "auto.inventory.read-network", actor.scopeId(), null, false, corrId);
+        if (networkDecision.allowed()) {
+            return true;
+        }
+        var localDecision = policy.decide(actor, "auto.inventory.read-local", actor.scopeId(), null, false, corrId);
+        if (!localDecision.allowed()) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, localDecision.safeReason());
+        }
+        return false;
+    }
+
+    public List<Map<String, Object>> listBalances(ActorContext actor, String locationCode, String search) {
+        boolean hasNetworkAccess = requireInventoryReadScope(actor);
+        String loc = hasNetworkAccess
+                ? (locationCode == null ? "" : locationCode.trim())
+                : (actor.scopeId() == null ? "" : actor.scopeId().trim());
+        String q = search == null ? "" : search.trim().toLowerCase();
+        return jdbc.sql("""
+            SELECT p.id AS part_id, p.sku, p.name_fr, p.brand, p.category,
+                   l.id AS location_id, l.code AS location_code, l.location_type,
+                   COALESCE(c.moving_avg_cost, 0)::bigint AS moving_avg_cost_xaf,
+                   COALESCE(SUM(CASE WHEN b.bucket_type = 'SELLABLE' THEN sb.quantity ELSE 0 END), 0)::bigint AS sellable,
+                   COALESCE(SUM(CASE WHEN b.bucket_type = 'RESERVED' THEN sb.quantity ELSE 0 END), 0)::bigint AS reserved,
+                   COALESCE(SUM(CASE WHEN b.bucket_type = 'IN_TRANSIT' THEN sb.quantity ELSE 0 END), 0)::bigint AS in_transit,
+                   COALESCE(SUM(CASE WHEN b.bucket_type = 'QUARANTINE' THEN sb.quantity ELSE 0 END), 0)::bigint AS quarantine,
+                   COALESCE(SUM(CASE WHEN b.bucket_type = 'DAMAGED' THEN sb.quantity ELSE 0 END), 0)::bigint AS damaged,
+                   COALESCE(SUM(CASE WHEN b.bucket_type = 'OFFLINE_ALLOCATED' THEN sb.quantity ELSE 0 END), 0)::bigint AS offline_allocated
+            FROM auto_inventory.stock_bucket b
+            JOIN auto_catalog.part p ON p.id = b.part_id
+            JOIN auto_org.location l ON l.id = b.location_id
+            LEFT JOIN auto_inventory.stock_balance sb ON sb.bucket_id = b.id
+            LEFT JOIN auto_inventory.sku_cost c ON c.part_id = p.id
+            WHERE (:loc = '' OR l.code = :loc)
+              AND (:q = '' OR LOWER(p.sku) LIKE '%' || :q || '%' OR LOWER(p.name_fr) LIKE '%' || :q || '%' OR LOWER(p.brand) LIKE '%' || :q || '%')
+            GROUP BY p.id, p.sku, p.name_fr, p.brand, p.category, l.id, l.code, l.location_type, c.moving_avg_cost
+            ORDER BY l.code, p.sku
+            LIMIT 250
+            """)
+            .param("loc", loc)
+            .param("q", q)
+            .query().listOfRows();
+    }
+
+    public List<Map<String, Object>> listTransfers(ActorContext actor) {
+        boolean hasNetworkAccess = requireInventoryReadScope(actor);
+        String scopedLoc = actor.scopeId() == null ? "" : actor.scopeId().trim();
+        return jdbc.sql("""
+            SELECT t.id, t.reference, sl.code AS source_location_code, dl.code AS destination_location_code,
+                   p.sku, p.name_fr, l.requested_qty::bigint AS requested_qty, l.approved_qty::bigint AS approved_qty,
+                   l.dispatched_qty::bigint AS dispatched_qty, l.received_good_qty::bigint AS received_good_qty,
+                   l.received_damaged_qty::bigint AS received_damaged_qty, l.received_missing_qty::bigint AS received_missing_qty,
+                   t.status, t.reason, t.version, t.created_at
+            FROM auto_inventory.stock_transfer t
+            JOIN auto_org.location sl ON sl.id = t.source_location_id
+            JOIN auto_org.location dl ON dl.id = t.destination_location_id
+            JOIN auto_inventory.stock_transfer_line l ON l.transfer_id = t.id
+            JOIN auto_catalog.part p ON p.id = l.part_id
+            WHERE (:hasNetworkAccess = TRUE OR sl.code = :scopedLoc OR dl.code = :scopedLoc)
+            ORDER BY t.created_at DESC
+            LIMIT 100
+            """)
+            .param("hasNetworkAccess", hasNetworkAccess)
+            .param("scopedLoc", scopedLoc)
+            .query().listOfRows();
+    }
+
+    public List<Map<String, Object>> listDiscrepancies(ActorContext actor) {
+        boolean hasNetworkAccess = requireInventoryReadScope(actor);
+        String scopedLoc = actor.scopeId() == null ? "" : actor.scopeId().trim();
+        return jdbc.sql("""
+            SELECT d.id, d.transfer_id, t.reference AS transfer_reference, p.sku, p.name_fr,
+                   d.dispatched_qty::bigint AS dispatched_qty, d.good_qty::bigint AS good_qty,
+                   d.damaged_qty::bigint AS damaged_qty, d.missing_qty::bigint AS missing_qty,
+                   d.evidence_note, d.resolution_action, d.status, d.created_at
+            FROM auto_inventory.stock_discrepancy d
+            JOIN auto_inventory.stock_transfer t ON t.id = d.transfer_id
+            JOIN auto_org.location sl ON sl.id = t.source_location_id
+            JOIN auto_org.location dl ON dl.id = t.destination_location_id
+            JOIN auto_catalog.part p ON p.id = d.part_id
+            WHERE (:hasNetworkAccess = TRUE OR sl.code = :scopedLoc OR dl.code = :scopedLoc)
+            ORDER BY d.created_at DESC
+            LIMIT 100
+            """)
+            .param("hasNetworkAccess", hasNetworkAccess)
+            .param("scopedLoc", scopedLoc)
+            .query().listOfRows();
+    }
+
+    public List<Map<String, Object>> listMovements(ActorContext actor) {
+        boolean hasNetworkAccess = requireInventoryReadScope(actor);
+        String scopedLoc = actor.scopeId() == null ? "" : actor.scopeId().trim();
+        return jdbc.sql("""
+            SELECT st.id, st.document_type, st.document_id, st.reason, st.actor_id, st.occurred_at,
+                   p.sku, l.code AS location_code, b.bucket_type,
+                   se.signed_qty_base::bigint AS signed_qty, se.unit_cost_snapshot::bigint AS unit_cost_xaf
+            FROM auto_inventory.stock_transaction st
+            JOIN auto_inventory.stock_entry se ON se.transaction_id = st.id
+            JOIN auto_catalog.part p ON p.id = se.part_id
+            JOIN auto_inventory.stock_bucket b ON b.id = se.bucket_id
+            JOIN auto_org.location l ON l.id = b.location_id
+            WHERE (:hasNetworkAccess = TRUE OR l.code = :scopedLoc)
+            ORDER BY st.occurred_at DESC
+            LIMIT 150
+            """)
+            .param("hasNetworkAccess", hasNetworkAccess)
+            .param("scopedLoc", scopedLoc)
+            .query().listOfRows();
+    }
+
+    public List<Map<String, Object>> listStocktakes(ActorContext actor) {
+        boolean hasNetworkAccess = requireInventoryReadScope(actor);
+        String scopedLoc = actor.scopeId() == null ? "" : actor.scopeId().trim();
+        return jdbc.sql("""
+            SELECT sc.id, sc.reference, l.code AS location_code, sc.status, sc.blind_mode, sc.version, sc.created_at,
+                   p.sku, scl.physical_counted_qty::bigint AS physical_counted_qty,
+                   CASE WHEN sc.blind_mode = TRUE AND sc.status IN ('COUNTING', 'SUBMITTED') THEN NULL ELSE scl.system_snapshot_qty::bigint END AS system_snapshot_qty,
+                   CASE WHEN sc.blind_mode = TRUE AND sc.status IN ('COUNTING', 'SUBMITTED') THEN NULL ELSE scl.delta_qty::bigint END AS delta_qty
+            FROM auto_inventory.stock_count sc
+            JOIN auto_org.location l ON l.id = sc.location_id
+            JOIN auto_inventory.stock_count_line scl ON scl.count_id = sc.id
+            JOIN auto_catalog.part p ON p.id = scl.part_id
+            WHERE (:hasNetworkAccess = TRUE OR l.code = :scopedLoc)
+            ORDER BY sc.created_at DESC
+            LIMIT 100
+            """)
+            .param("hasNetworkAccess", hasNetworkAccess)
+            .param("scopedLoc", scopedLoc)
+            .query().listOfRows();
+    }
+
+    @Transactional
+    public Map<String, Object> submitBlindStocktake(ActorContext actor, UUID locationId, UUID partId, long physicalQty) {
+        UUID corrId = UUID.randomUUID();
+        var decision = policy.decide(actor, "auto.stocktake.count", actor.scopeId(), null, false, corrId);
+        if (!decision.allowed()) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, decision.safeReason());
+        }
+        if (physicalQty < 0) {
+            throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY, "Physical count cannot be negative.");
+        }
+        StockRules.Balance bal = lockLocationBalance(locationId, partId);
+        UUID countId = UUID.randomUUID();
+        String ref = "CNT-" + countId.toString().substring(0, 8).toUpperCase();
+        jdbc.sql("""
+            INSERT INTO auto_inventory.stock_count (id, reference, location_id, counted_by, status, blind_mode, version)
+            VALUES (:id, :ref, :loc, :actor, 'SUBMITTED', TRUE, 1)
+            """)
+            .param("id", countId).param("ref", ref).param("loc", locationId).param("actor", actor.principalId())
+            .update();
+        jdbc.sql("""
+            INSERT INTO auto_inventory.stock_count_line (id, count_id, part_id, system_snapshot_qty, physical_counted_qty)
+            VALUES (:lid, :cid, :pid, :sysQty, :physQty)
+            """)
+            .param("lid", UUID.randomUUID()).param("cid", countId).param("pid", partId)
+            .param("sysQty", bal.sellable()).param("physQty", physicalQty)
+            .update();
+        audit.recordDecision(actor, "auto.stocktake.count", countId.toString(), "ALLOW", "BLIND_COUNT_SUBMITTED", corrId, ref);
+        return Map.of("countId", countId, "reference", ref, "status", "SUBMITTED", "blindMode", true);
+    }
+
+    @Transactional
+    public Map<String, Object> approveStocktake(ActorContext actor, UUID countId) {
+        UUID corrId = UUID.randomUUID();
+        var decision = policy.decide(actor, "auto.stocktake.approve", actor.scopeId(), null, false, corrId);
+        if (!decision.allowed()) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, decision.safeReason());
+        }
+        var row = jdbc.sql("""
+            SELECT sc.counted_by, sc.location_id, sc.status, scl.part_id,
+                   scl.physical_counted_qty::bigint AS physical_qty, scl.system_snapshot_qty::bigint AS system_qty,
+                   b.code AS branch_code, COALESCE(c.moving_avg_cost, 0)::bigint AS avg_cost
+            FROM auto_inventory.stock_count sc
+            JOIN auto_inventory.stock_count_line scl ON scl.count_id = sc.id
+            JOIN auto_org.location l ON l.id = sc.location_id
+            JOIN branches.branch b ON b.id = l.branch_id
+            LEFT JOIN auto_inventory.sku_cost c ON c.part_id = scl.part_id
+            WHERE sc.id = :id
+            FOR UPDATE OF sc
+            """).param("id", countId).query().singleRow();
+
+        UUID countedBy = (UUID) row.get("counted_by");
+        try {
+            StockRules.distinct(countedBy, actor.principalId(), "SOD_COUNTER_CANNOT_SELF_APPROVE_STOCKTAKE");
+            StockRules.state(String.valueOf(row.get("status")), "SUBMITTED");
+        } catch (StockRules.Violation v) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, v.code());
+        }
+        UUID locId = (UUID) row.get("location_id");
+        UUID partId = (UUID) row.get("part_id");
+        long physicalQty = ((Number) row.get("physical_qty")).longValue();
+        StockRules.Balance current = lockLocationBalance(locId, partId);
+        long delta = physicalQty - current.sellable();
+        if (physicalQty < current.reserved() + current.offlineAllocated()) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Physical count below reserved/offline-allocated stock.");
+        }
+        if (delta != 0) {
+            UUID bucketId = persistBucketQty(locId, partId, "SELLABLE", physicalQty);
+            UUID txId = recordStockTransaction(actor, "STOCKTAKE_ADJUSTMENT", countId, 1L, "Approved blind stocktake adjustment", "STK-" + countId, sha256("STK:" + countId), corrId);
+            long avgCost = Math.max(0L, ((Number) row.get("avg_cost")).longValue());
+            recordStockEntry(txId, partId, bucketId, delta, avgCost);
+            if (delta < 0 && avgCost > 0) {
+                long lossXaf = Math.multiplyExact(Math.abs(delta), avgCost);
+                String branchCode = String.valueOf(row.get("branch_code"));
+                accounting.postDomainBalancedJournal(actor, "STK-" + countId.toString().substring(0, 8).toUpperCase(),
+                    "Stocktake variance write-off",
+                    List.of(
+                        new AccountingPostingService.JournalLine("658200", lossXaf, 0L, branchCode),
+                        new AccountingPostingService.JournalLine("311100", 0L, lossXaf, branchCode)
+                    ));
+            }
+        }
+        jdbc.sql("UPDATE auto_inventory.stock_count SET status = 'APPROVED_POSTED', approved_by = :approver, version = version + 1 WHERE id = :id")
+            .param("approver", actor.principalId()).param("id", countId).update();
+        audit.recordDecision(actor, "auto.stocktake.approve", countId.toString(), "ALLOW", "STOCKTAKE_APPROVED_DELTA_" + delta, corrId, "{}");
+        return Map.of("countId", countId, "status", "APPROVED_POSTED", "delta", delta);
     }
 
     private StockRules.Balance lockLocationBalance(UUID locationId, UUID partId) {
@@ -475,7 +748,7 @@ public class InventoryTransferService {
         return new StockRules.Balance(sellable, reserved, inTransit, quarantine, damaged, offline);
     }
 
-    private void persistBucketQty(UUID locationId, UUID partId, String bucketType, long newQty) {
+    private UUID persistBucketQty(UUID locationId, UUID partId, String bucketType, long newQty) {
         UUID bucketId = jdbc.sql("""
             SELECT id FROM auto_inventory.stock_bucket
             WHERE location_id = :loc AND part_id = :part AND bucket_type = :bt AND bin_id IS NULL
@@ -507,6 +780,27 @@ public class InventoryTransferService {
             """)
             .param("bid", bucketId)
             .param("qty", newQty)
+            .update();
+        return bucketId;
+    }
+
+    private void recordStockEntry(UUID txId, UUID partId, UUID bucketId, long signedQty, long unitCost) {
+        if (signedQty == 0) return;
+        UUID entryId = UUID.randomUUID();
+        jdbc.sql("""
+            INSERT INTO auto_inventory.stock_entry (id, transaction_id, part_id, bucket_id, signed_qty_base, unit_cost_snapshot)
+            VALUES (:id, :txId, :partId, :bucketId, :qty, :cost)
+            """)
+            .param("id", entryId)
+            .param("txId", txId)
+            .param("partId", partId)
+            .param("bucketId", bucketId)
+            .param("qty", signedQty)
+            .param("cost", unitCost)
+            .update();
+        jdbc.sql("UPDATE auto_inventory.stock_balance SET last_entry_id = :eid WHERE bucket_id = :bid")
+            .param("eid", entryId)
+            .param("bid", bucketId)
             .update();
     }
 

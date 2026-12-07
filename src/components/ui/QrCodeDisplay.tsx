@@ -6,7 +6,7 @@ export function buildVerifyUrl(docRef: string, docType: string): string {
   if (typeof window !== 'undefined' && window.location?.origin) {
     return `${window.location.origin}/?verify=${encodeURIComponent(docRef)}&type=${encodeURIComponent(docType)}`;
   }
-  return `https://camtransport.cm/?verify=${encodeURIComponent(docRef)}&type=${encodeURIComponent(docType)}`;
+  return `https://opes.auto/?verify=${encodeURIComponent(docRef)}&type=${encodeURIComponent(docType)}`;
 }
 
 export const QrCodeDisplay: React.FC<{
@@ -25,7 +25,7 @@ export const QrCodeDisplay: React.FC<{
       width: size * 2,
       margin: 1,
       color: {
-        dark: '#172B3A',
+        dark: '#172B3E',
         light: '#FFFFFF',
       },
       errorCorrectionLevel: 'M',
@@ -44,7 +44,7 @@ export const QrCodeDisplay: React.FC<{
   return (
     <div className="inline-flex flex-col items-center gap-1.5 shrink-0">
       <div
-        className="border border-[#D6DFE7] bg-white p-1.5 rounded-[6px] flex items-center justify-center"
+        className="border border-[#D9E0E7] bg-white p-1.5 rounded-[6px] flex items-center justify-center"
         style={{ width: size + 12, height: size + 12 }}
       >
         {dataUrl ? (
@@ -56,15 +56,15 @@ export const QrCodeDisplay: React.FC<{
             className="block"
           />
         ) : (
-          <QrCode className="w-8 h-8 text-[#17446B]" aria-hidden="true" />
+          <QrCode className="w-8 h-8 text-[#0F766E]" aria-hidden="true" />
         )}
       </div>
-      <span className="text-[11px] font-mono text-[#465A69] tabular-nums">{docRef}</span>
+      <span className="text-[11px] font-mono text-[#4B5E71] tabular-nums">{docRef}</span>
       {showVerifyLink && onOpenVerify && (
         <button
           type="button"
           onClick={() => onOpenVerify(docRef, docType)}
-          className="no-print text-xs font-semibold text-[#17446B] hover:underline inline-flex items-center gap-1"
+          className="no-print text-xs font-semibold text-[#0F766E] hover:underline inline-flex items-center gap-1"
         >
           <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
           <span>Verify</span>

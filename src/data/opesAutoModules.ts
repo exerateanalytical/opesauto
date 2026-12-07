@@ -936,7 +936,7 @@ export const OPES_AUTO_MODULES: AutoModuleDefinition[] = [
     labelEn: 'Documents & Exports',
     descriptionFr: 'Bons de transfert, factures, reçus, FEC et états SYSCOHADA avec en-tête officiel.',
     descriptionEn: 'Transfer notes, invoices, receipts, FEC, and SYSCOHADA packs with official letterhead.',
-    allowedRoles: ['OWNER', 'STOCK_MANAGER', 'SHOP_MANAGER', 'FINANCE', 'ACCOUNTANT', 'HR_MANAGER', 'AUDITOR'],
+    allowedRoles: ['OWNER', 'STOCK_MANAGER', 'SHOP_MANAGER', 'FINANCE', 'ACCOUNTANT', 'HR_MANAGER', 'AUDITOR', 'EMPLOYEE_SELF_SERVICE'],
   },
   {
     internalId: 'M24',

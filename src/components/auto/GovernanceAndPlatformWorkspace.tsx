@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   Building2,
   ShieldAlert,
@@ -7,12 +7,13 @@ import {
   Lock,
   CheckCircle2,
   Smartphone,
+  Plus,
 } from 'lucide-react';
 import { OpesAutoEngine, useOpesAutoState } from '../../store/OpesAutoEngine';
 import { AutoRoleCode, OPES_AUTO_ROLES } from '../../data/opesAutoModules';
 import { AuditChainEntry } from '../../data/domainSeedData';
 import { LocaleCode, formatDoualaDateTime } from '../../i18n/translations';
-import { FeedbackBanner, StatusLabel } from '../ui/SharedPrimitives';
+import { EmptyState, FeedbackBanner, QuickPopupModal, StatusLabel } from '../ui/SharedPrimitives';
 
 interface GovernanceAndPlatformWorkspaceProps {
   activeSection: 'ORG' | 'ACCESS' | 'AUDIT' | 'OFFLINE' | 'ADMIN';
@@ -33,14 +34,65 @@ export const GovernanceAndPlatformWorkspace: React.FC<GovernanceAndPlatformWorks
   const fr = locale === 'fr-CM';
   const [feedback, setFeedback] = useState<{ tone: 'success' | 'danger' | 'info'; text: string } | null>(null);
 
+  // M01 New Location / Warehouse / Shop form state
+  const [showLocForm, setShowLocForm] = useState(false);
+  const [locCode, setLocCode] = useState('WH6');
+  const [locType, setLocType] = useState<'WAREHOUSE' | 'SHOP'>('WAREHOUSE');
+  const [locName, setLocName] = useState('');
+  const [locBranch, setLocBranch] = useState(state.branches[0]?.id || 'BR-DLA');
+  const [locBins, setLocBins] = useState('A1-01, A1-02');
+  const [locRegisters, setLocRegisters] = useState('');
+
+  // Filters for Role Matrix & Audit Log
+  const [roleFilter, setRoleFilter] = useState('');
+  const [auditDecisionFilter, setAuditDecisionFilter] = useState<'ALL' | 'ALLOW' | 'DENY'>('ALL');
+
+  const filteredRoles = useMemo(() => {
+    const q = roleFilter.trim().toLowerCase();
+    if (!q) return OPES_AUTO_ROLES;
+    return OPES_AUTO_ROLES.filter(
+      (r) =>
+        r.role.toLowerCase().includes(q) ||
+        r.titleFr.toLowerCase().includes(q) ||
+        r.titleEn.toLowerCase().includes(q) ||
+        r.actorName.toLowerCase().includes(q)
+    );
+  }, [roleFilter]);
+
+  const filteredAudit = useMemo(() => {
+    if (auditDecisionFilter === 'ALL') return auditChain;
+    return auditChain.filter((a) => a.decision === auditDecisionFilter);
+  }, [auditChain, auditDecisionFilter]);
+
+  const handleAddLocation = (): boolean => {
+    const res = OpesAutoEngine.addLocation({
+      role,
+      isOffline,
+      code: locCode,
+      type: locType,
+      name: locName,
+      branchId: locBranch,
+      bins: locBins.split(',').map((s) => s.trim()).filter(Boolean),
+      registers: locRegisters.split(',').map((s) => s.trim()).filter(Boolean),
+    });
+    setFeedback({ tone: res.ok ? 'success' : 'danger', text: res.message });
+    if (res.ok) {
+      setShowLocForm(false);
+      setLocCode(`LOC-${state.locations.length + 1}`);
+      setLocName('');
+      return true;
+    }
+    return false;
+  };
+
   // Offline grant issuance state
+  const [showGrantModal, setShowGrantModal] = useState(false);
   const [grantDevice, setGrantDevice] = useState('ANDROID-EXPO-SH1-07');
   const [grantLoc, setGrantLoc] = useState('SH1');
   const [grantSku, setGrantSku] = useState('OA-0001');
   const [grantQty, setGrantQty] = useState('2');
 
-  const handleIssueGrant = (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleIssueGrant = (): boolean => {
     const res = OpesAutoEngine.issueOfflineGrant({
       role,
       isOffline,
@@ -50,6 +102,7 @@ export const GovernanceAndPlatformWorkspace: React.FC<GovernanceAndPlatformWorks
       allocatedQty: Number(grantQty),
     });
     setFeedback({ tone: res.ok ? 'success' : 'danger', text: res.message });
+    return res.ok;
   };
 
   return (
@@ -112,9 +165,64 @@ export const GovernanceAndPlatformWorkspace: React.FC<GovernanceAndPlatformWorks
           </section>
 
           <section className="erp-panel p-4 space-y-3">
-            <h2 className="text-[16px] font-semibold text-[#172B3E]">
-              {fr ? '5 Entrepôts & 3 Boutiques Comptoir (Emplacements & Caisses)' : '5 Warehouses & 3 Retail Shops (Bins & Cash Registers)'}
-            </h2>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <h2 className="text-[16px] font-semibold text-[#172B3E]">
+                {fr ? '5 Entrepôts & 3 Boutiques Comptoir (Emplacements & Caisses)' : 'Warehouses & Retail Shops (Bins & Cash Registers)'}
+              </h2>
+              <button
+                type="button"
+                disabled={isOffline}
+                onClick={() => setShowLocForm((v) => !v)}
+                className="erp-btn-secondary min-h-[40px] px-3 text-xs inline-flex items-center gap-1.5"
+              >
+                <Plus className="w-4 h-4" aria-hidden="true" />
+                <span>{fr ? 'Ajouter entrepôt / boutique' : 'Add Warehouse / Shop'}</span>
+              </button>
+            </div>
+            <QuickPopupModal
+              open={showLocForm}
+              size="lg"
+              locale={locale}
+              title={fr ? 'Nouveau Site (Entrepôt / Boutique) & Caisses POS' : 'Create Warehouse / Retail Shop'}
+              subtitle={fr ? 'Rattachez le site à une agence existante et définissez ses casiers de stockage.' : 'Assign the new site to an active branch and define bins/registers.'}
+              submitLabel={fr ? 'Enregistrer site' : 'Create Site'}
+              onClose={() => setShowLocForm(false)}
+              onSubmit={handleAddLocation}
+            >
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-[13px]">
+                <label className="space-y-1">
+                  <span className="font-semibold text-[#172B3E]">{fr ? 'Code site' : 'Site Code'}</span>
+                  <input value={locCode} onChange={(e) => setLocCode(e.target.value)} className="erp-input w-full" required />
+                </label>
+                <label className="space-y-1">
+                  <span className="font-semibold text-[#172B3E]">Type</span>
+                  <select value={locType} onChange={(e) => setLocType(e.target.value as 'WAREHOUSE' | 'SHOP')} className="erp-input w-full">
+                    <option value="WAREHOUSE">{fr ? 'Entrepôt (WAREHOUSE)' : 'Warehouse'}</option>
+                    <option value="SHOP">{fr ? 'Boutique (SHOP)' : 'Retail Shop'}</option>
+                  </select>
+                </label>
+                <label className="space-y-1 sm:col-span-2">
+                  <span className="font-semibold text-[#172B3E]">{fr ? 'Agence de rattachement' : 'Branch'}</span>
+                  <select value={locBranch} onChange={(e) => setLocBranch(e.target.value)} className="erp-input w-full">
+                    {state.branches.map((b) => (
+                      <option key={b.id} value={b.id}>{b.code} — {b.name}</option>
+                    ))}
+                  </select>
+                </label>
+                <label className="space-y-1 sm:col-span-2">
+                  <span className="font-semibold text-[#172B3E]">{fr ? 'Nom du site' : 'Site Name'}</span>
+                  <input value={locName} onChange={(e) => setLocName(e.target.value)} placeholder={fr ? 'Ex: Entrepôt Akwa Extension' : 'e.g. Akwa Annex Warehouse'} className="erp-input w-full" required />
+                </label>
+                <label className="space-y-1">
+                  <span className="font-semibold text-[#172B3E]">{fr ? 'Casiers (séparés par virgule)' : 'Bins (comma-separated)'}</span>
+                  <input value={locBins} onChange={(e) => setLocBins(e.target.value)} className="erp-input w-full" />
+                </label>
+                <label className="space-y-1">
+                  <span className="font-semibold text-[#172B3E]">{fr ? 'Caisses POS (si boutique)' : 'POS Registers (if shop)'}</span>
+                  <input value={locRegisters} onChange={(e) => setLocRegisters(e.target.value)} placeholder="REG-SH4-01" className="erp-input w-full" />
+                </label>
+              </div>
+            </QuickPopupModal>
             <div className="overflow-x-auto">
               <table className="erp-table">
                 <thead>
@@ -178,10 +286,19 @@ export const GovernanceAndPlatformWorkspace: React.FC<GovernanceAndPlatformWorks
       {/* M02: 20-ROLE RBAC & SOD MATRIX */}
       {activeSection === 'ACCESS' && (
         <section className="erp-panel p-4 space-y-3">
-          <h2 className="text-[16px] font-semibold text-[#172B3E] flex items-center gap-2">
-            <Lock className="w-4 h-4 text-[#0F766E]" aria-hidden="true" />
-            <span>{fr ? 'Matrice d’autorisation OPES AUTO (20 Rôles · Refus par défaut)' : 'OPES AUTO Authorization Matrix (20 Roles · Deny by Default)'}</span>
-          </h2>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2 className="text-[16px] font-semibold text-[#172B3E] flex items-center gap-2">
+              <Lock className="w-4 h-4 text-[#0F766E]" aria-hidden="true" />
+              <span>{fr ? 'Matrice d’autorisation OPES AUTO (20 Rôles · Refus par défaut)' : 'OPES AUTO Authorization Matrix (20 Roles · Deny by Default)'}</span>
+            </h2>
+            <input
+              type="search"
+              value={roleFilter}
+              onChange={(e) => setRoleFilter(e.target.value)}
+              placeholder={fr ? 'Filtrer rôle ou acteur...' : 'Filter role or actor...'}
+              className="erp-input w-64 text-xs"
+            />
+          </div>
           <div className="overflow-x-auto">
             <table className="erp-table">
               <thead>
@@ -197,7 +314,7 @@ export const GovernanceAndPlatformWorkspace: React.FC<GovernanceAndPlatformWorks
                 </tr>
               </thead>
               <tbody>
-                {OPES_AUTO_ROLES.map((r) => (
+                {filteredRoles.map((r) => (
                   <tr key={r.role}>
                     <td>
                       <div className="font-semibold text-[#172B3E]">{fr ? r.titleFr : r.titleEn}</div>
@@ -221,24 +338,46 @@ export const GovernanceAndPlatformWorkspace: React.FC<GovernanceAndPlatformWorks
       {/* M21: IMMUTABLE AUDIT & FRAUD EXCEPTIONS */}
       {activeSection === 'AUDIT' && (
         <section className="erp-panel p-4 space-y-3">
-          <h2 className="text-[16px] font-semibold text-[#172B3E] flex items-center gap-2">
-            <ShieldAlert className="w-4 h-4 text-[#0F766E]" aria-hidden="true" />
-            <span>{fr ? 'Journal d’audit immuable (Append-Only)' : 'Immutable Audit Trail (Append-Only)'}</span>
-          </h2>
-          <div className="overflow-x-auto">
-            <table className="erp-table">
-              <thead>
-                <tr>
-                  <th>#</th>
-                  <th>{fr ? 'Date (Douala)' : 'Timestamp (Douala)'}</th>
-                  <th>{fr ? 'Acteur' : 'Actor'}</th>
-                  <th>{fr ? 'Action' : 'Action'}</th>
-                  <th>{fr ? 'Décision' : 'Decision'}</th>
-                  <th>{fr ? 'Détail' : 'Detail'}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {auditChain.slice(0, 25).map((a) => (
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2 className="text-[16px] font-semibold text-[#172B3E] flex items-center gap-2">
+              <ShieldAlert className="w-4 h-4 text-[#0F766E]" aria-hidden="true" />
+              <span>{fr ? 'Journal d’audit immuable (Append-Only)' : 'Immutable Audit Trail (Append-Only)'}</span>
+            </h2>
+            <div className="flex gap-1.5">
+              {(['ALL', 'ALLOW', 'DENY'] as const).map((dec) => (
+                <button
+                  key={dec}
+                  type="button"
+                  onClick={() => setAuditDecisionFilter(dec)}
+                  className={auditDecisionFilter === dec ? 'erp-btn-primary text-xs' : 'erp-btn-secondary text-xs'}
+                >
+                  {dec}
+                </button>
+              ))}
+            </div>
+          </div>
+          {filteredAudit.length === 0 ? (
+            <EmptyState
+              title={fr ? 'Aucun événement d’audit pour ce filtre' : 'No audit events match this filter'}
+              description={fr ? 'Toutes les opérations ALLOW et DENY sont tracées ici de manière immuable.' : 'All ALLOW and DENY decisions are recorded here.'}
+              actionLabel={fr ? 'Tout afficher' : 'Show All'}
+              onAction={() => setAuditDecisionFilter('ALL')}
+            />
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="erp-table">
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>{fr ? 'Date (Douala)' : 'Timestamp (Douala)'}</th>
+                    <th>{fr ? 'Acteur' : 'Actor'}</th>
+                    <th>{fr ? 'Action' : 'Action'}</th>
+                    <th>{fr ? 'Décision' : 'Decision'}</th>
+                    <th>{fr ? 'Détail' : 'Detail'}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {filteredAudit.slice(0, 40).map((a) => (
                   <tr key={`${a.seq}-${a.digest}`}>
                     <td className="tabular-nums font-semibold">{a.seq}</td>
                     <td className="tabular-nums text-[12px]">{formatDoualaDateTime(a.timestampIso, locale)}</td>
@@ -253,55 +392,74 @@ export const GovernanceAndPlatformWorkspace: React.FC<GovernanceAndPlatformWorks
               </tbody>
             </table>
           </div>
+          )}
         </section>
       )}
 
       {/* M22: SIGNED EXCLUSIVE OFFLINE GRANTS */}
       {activeSection === 'OFFLINE' && (
         <div className="space-y-6">
-          <form onSubmit={handleIssueGrant} className="erp-panel p-4 space-y-4">
-            <h2 className="text-[16px] font-semibold text-[#172B3E] flex items-center gap-2">
-              <Smartphone className="w-4 h-4 text-[#0F766E]" aria-hidden="true" />
-              <span>{fr ? 'Émettre une allocation hors-ligne exclusive signée (Max 8h)' : 'Issue Signed Exclusive Offline Stock Grant (Max 8h)'}</span>
-            </h2>
-            <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
-              <label className="space-y-1 text-[13px]">
-                <span className="font-medium">{fr ? 'Appareil Expo enrôlé' : 'Enrolled Expo Device'}</span>
+          <div className="erp-panel p-4 flex flex-wrap items-center justify-between gap-3">
+            <div className="space-y-1">
+              <div className="text-[15px] font-semibold text-[#172B3E] flex items-center gap-2">
+                <Smartphone className="w-4 h-4 text-[#0F766E]" aria-hidden="true" />
+                <span>{fr ? 'Enveloppes Hors-Ligne Signées (Appareils Terrain Expo)' : 'Signed Exclusive Offline Stock Grants (Max 8h)'}</span>
+              </div>
+              <div className="text-[12px] text-[#4B5E71] flex items-center gap-1.5">
+                <WifiOff className="w-3.5 h-3.5" aria-hidden="true" />
+                {fr
+                  ? 'Aucune approbation, aucun ajustement, aucun dépassement de crédit ni paie autorisés hors-ligne.'
+                  : 'No approvals, stock adjustments, credit overrides, or payroll postings permitted offline.'}
+              </div>
+            </div>
+            <button
+              type="button"
+              disabled={isOffline}
+              onClick={() => setShowGrantModal(true)}
+              className="erp-btn-primary inline-flex items-center gap-2"
+            >
+              <Plus className="w-4 h-4" aria-hidden="true" />
+              <span>{fr ? 'Émettre allocation hors-ligne' : 'Issue Offline Grant'}</span>
+            </button>
+          </div>
+
+          <QuickPopupModal
+            open={showGrantModal}
+            size="md"
+            locale={locale}
+            title={fr ? 'Émettre Allocation Hors-Ligne Exclusive (Max 8h)' : 'Issue Signed Exclusive Offline Stock Grant'}
+            subtitle={fr ? 'Réserve la quantité depuis SELLABLE vers OFFLINE_ALLOCATED pour cet appareil.' : 'Locks quantity from SELLABLE into OFFLINE_ALLOCATED for this enrolled device.'}
+            submitLabel={fr ? 'Signer & Allouer' : 'Sign & Allocate'}
+            onClose={() => setShowGrantModal(false)}
+            onSubmit={handleIssueGrant}
+          >
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-[13px]">
+              <label className="space-y-1 sm:col-span-2">
+                <span className="font-medium text-[#172B3E]">{fr ? 'Appareil Expo enrôlé' : 'Enrolled Expo Device'}</span>
                 <input value={grantDevice} onChange={(e) => setGrantDevice(e.target.value)} className="erp-input w-full tabular-nums" required />
               </label>
-              <label className="space-y-1 text-[13px]">
-                <span className="font-medium">{fr ? 'Site' : 'Location'}</span>
+              <label className="space-y-1">
+                <span className="font-medium text-[#172B3E]">{fr ? 'Site' : 'Location'}</span>
                 <select value={grantLoc} onChange={(e) => setGrantLoc(e.target.value)} className="erp-input w-full">
                   {state.locations.map((l) => (
                     <option key={l.id} value={l.code}>{l.code}</option>
                   ))}
                 </select>
               </label>
-              <label className="space-y-1 text-[13px]">
-                <span className="font-medium">SKU</span>
+              <label className="space-y-1">
+                <span className="font-medium text-[#172B3E]">{fr ? 'Quantité exclusive' : 'Exclusive Qty'}</span>
+                <input type="number" min={1} value={grantQty} onChange={(e) => setGrantQty(e.target.value)} className="erp-input w-full tabular-nums" required />
+              </label>
+              <label className="space-y-1 sm:col-span-2">
+                <span className="font-medium text-[#172B3E]">SKU</span>
                 <select value={grantSku} onChange={(e) => setGrantSku(e.target.value)} className="erp-input w-full">
-                  {state.parts.slice(0, 20).map((p) => (
-                    <option key={p.sku} value={p.sku}>{p.sku} — {p.brand}</option>
+                  {state.parts.slice(0, 40).map((p) => (
+                    <option key={p.sku} value={p.sku}>{p.sku} — {p.brand} ({fr ? p.nameFr : p.nameEn})</option>
                   ))}
                 </select>
               </label>
-              <label className="space-y-1 text-[13px]">
-                <span className="font-medium">{fr ? 'Quantité exclusive' : 'Exclusive Qty'}</span>
-                <input type="number" min={1} value={grantQty} onChange={(e) => setGrantQty(e.target.value)} className="erp-input w-full tabular-nums" required />
-              </label>
             </div>
-            <div className="flex items-center justify-between gap-4">
-              <span className="text-[12px] text-[#4B5E71] flex items-center gap-1.5">
-                <WifiOff className="w-3.5 h-3.5" aria-hidden="true" />
-                {fr
-                  ? 'Aucune approbation, aucun ajustement, aucun dépassement de crédit ni paie autorisés hors-ligne.'
-                  : 'No approvals, stock adjustments, credit overrides, or payroll postings permitted offline.'}
-              </span>
-              <button type="submit" className="erp-btn-primary">
-                {fr ? 'Signer & Allouer' : 'Sign & Allocate'}
-              </button>
-            </div>
-          </form>
+          </QuickPopupModal>
 
           <section className="erp-panel p-4 space-y-3">
             <h2 className="text-[16px] font-semibold text-[#172B3E]">{fr ? 'Allocations hors-ligne actives' : 'Active Signed Offline Grants'}</h2>

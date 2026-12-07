@@ -59,12 +59,13 @@ public class DomainEntityRegistry {
 
         try (InputStream permStream = new ClassPathResource("contracts/permission-catalog.json").getInputStream()) {
             JsonNode root = mapper.readTree(permStream);
-            JsonNode pageReads = root.get("page_reads");
+            JsonNode pageReads = root.has("page_read_grants") ? root.get("page_read_grants") : root.get("page_reads");
             if (pageReads != null && pageReads.isArray()) {
                 for (JsonNode pr : pageReads) {
-                    String pageId = pr.get("page_id").asText();
-                    String perm = pr.get("permission").asText();
-                    String mod = pageId.split("-")[0];
+                    String pageId = pr.path("page_id").asText("");
+                    String perm = pr.path("permission").asText("");
+                    if (perm.isBlank()) continue;
+                    String mod = pageId.contains("-") ? pageId.split("-")[0] : "";
                     readPermissionByPage.put(pageId, perm);
                     permissionsByCode.put(perm, new PermissionMeta(perm, mod, pageId, "GET", "T1_SCOPED_READ_OR_SAFE_QUERY"));
                 }
@@ -72,11 +73,12 @@ public class DomainEntityRegistry {
             JsonNode actions = root.get("action_grants");
             if (actions != null && actions.isArray()) {
                 for (JsonNode act : actions) {
-                    String perm = act.get("permission").asText();
-                    String mod = act.get("module_id").asText();
-                    String pageId = act.get("page_id").asText();
-                    String method = act.get("method").asText();
-                    String risk = act.get("risk_tier").asText();
+                    String perm = act.path("permission").asText("");
+                    if (perm.isBlank()) continue;
+                    String pageId = act.hasNonNull("page_id") ? act.get("page_id").asText() : act.path("page").asText("");
+                    String mod = act.hasNonNull("module_id") ? act.get("module_id").asText() : (pageId.contains("-") ? pageId.split("-")[0] : "");
+                    String method = act.path("method").asText("POST");
+                    String risk = act.hasNonNull("risk_tier") ? act.get("risk_tier").asText() : act.path("risk").asText("T1_SCOPED_COMMAND");
                     permissionsByCode.put(perm, new PermissionMeta(perm, mod, pageId, method, risk));
                 }
             }
@@ -106,6 +108,10 @@ public class DomainEntityRegistry {
 
     public int totalEntityCount() {
         return entitiesByQualifiedName.size();
+    }
+
+    public int entityCount() {
+        return totalEntityCount();
     }
 
     public static boolean isSafeIdentifier(String ident) {

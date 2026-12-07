@@ -56,10 +56,10 @@ export const AutoSaveStatusIndicator: React.FC<{
       : status === 'offline_cached' || status === 'pending'
       ? 'text-[#7A4600]'
       : status === 'saving'
-      ? 'text-[#17446B]'
+      ? 'text-[#172B3E]'
       : status === 'saved'
       ? 'text-[#176448]'
-      : 'text-[#465A69]';
+      : 'text-[#4B5E71]';
 
   return (
     <span
@@ -172,11 +172,11 @@ export const MetricCard: React.FC<{
 
   return (
     <div className="erp-panel p-5 flex flex-col justify-between gap-2.5 min-w-0">
-      <div className="text-sm font-semibold text-[#465A69]">{label}</div>
-      <div className="text-2xl leading-tight font-bold text-[#172B3A] tabular-nums truncate">
+      <div className="text-[13px] font-semibold text-[#4B5E71]">{label}</div>
+      <div className="text-[24px] leading-tight font-bold text-[#172B3E] tabular-nums truncate">
         {value}
       </div>
-      <div className={`pt-2 border-t border-[#EDF2F6] text-xs font-medium truncate ${detailColor}`}>
+      <div className={`pt-2 border-t border-[#D9E0E7] text-xs font-medium truncate ${detailColor}`}>
         {detail}
       </div>
     </div>
@@ -213,8 +213,8 @@ export const EmptyState: React.FC<{
   onAction?: () => void;
 }> = ({ title, description, actionLabel, onAction }) => (
   <div className="erp-panel p-8 text-center space-y-3">
-    <div className="text-lg font-semibold text-[#172B3A]">{title}</div>
-    <p className="text-sm text-[#465A69] max-w-md mx-auto">{description}</p>
+    <div className="text-lg font-semibold text-[#172B3E]">{title}</div>
+    <p className="text-sm text-[#4B5E71] max-w-md mx-auto">{description}</p>
     {actionLabel && onAction && (
       <button type="button" onClick={onAction} className="erp-btn-primary inline-flex items-center gap-2">
         <span>{actionLabel}</span>
@@ -276,36 +276,36 @@ export const ConfirmActionDialog: React.FC<{
       onClick={(e) => {
         if (e.target === e.currentTarget) onCancel();
       }}
-      className="fixed inset-0 bg-[#172B3A]/40 z-50 flex items-center justify-center p-4"
+      className="fixed inset-0 bg-[#172B3E]/40 z-50 flex items-center justify-center p-4"
     >
-      <div className="bg-white border border-[#D6DFE7] rounded-[12px] max-w-lg w-full p-6 space-y-4">
+      <div className="bg-white border border-[#D9E0E7] rounded-[8px] max-w-lg w-full p-6 space-y-4">
         <div className="flex items-start justify-between gap-3">
-          <h2 id="confirm-dialog-title" className="text-xl font-bold text-[#172B3A]">
+          <h2 id="confirm-dialog-title" className="text-xl font-bold text-[#172B3E]">
             {title}
           </h2>
-          <LockKeyhole className="w-5 h-5 text-[#17446B] shrink-0" aria-hidden="true" />
+          <LockKeyhole className="w-5 h-5 text-[#172B3E] shrink-0" aria-hidden="true" />
         </div>
 
         <div className="erp-panel-muted p-4 space-y-2 text-sm">
           <div className="flex justify-between gap-2">
-            <span className="text-[#465A69]">Reference</span>
-            <span className="tabular-nums font-semibold text-[#172B3A]">{objectRef}</span>
+            <span className="text-[#4B5E71]">Reference</span>
+            <span className="tabular-nums font-semibold text-[#172B3E]">{objectRef}</span>
           </div>
           <div className="flex justify-between gap-2">
-            <span className="text-[#465A69]">Branch</span>
-            <span className="tabular-nums font-semibold text-[#172B3A]">{branchId}</span>
+            <span className="text-[#4B5E71]">Branch</span>
+            <span className="tabular-nums font-semibold text-[#172B3E]">{branchId}</span>
           </div>
           {typeof amountXaf === 'number' && (
             <div className="flex justify-between gap-2">
-              <span className="text-[#465A69]">Amount</span>
-              <span className="tabular-nums font-bold text-[#172B3A]">{formatXaf(amountXaf, locale)}</span>
+              <span className="text-[#4B5E71]">Amount</span>
+              <span className="tabular-nums font-bold text-[#172B3E]">{formatXaf(amountXaf, locale)}</span>
             </div>
           )}
         </div>
 
         {requiresReason && (
           <div>
-            <label htmlFor="action-reason" className="block text-sm font-semibold text-[#172B3A] mb-1.5">
+            <label htmlFor="action-reason" className="block text-sm font-semibold text-[#172B3E] mb-1.5">
               Reason *
             </label>
             <textarea
@@ -439,14 +439,14 @@ export const SeatMapAndList: React.FC<{
     const disabled = st === 'SOLD' || st === 'HELD' || st === 'BLOCKED';
     const bodyCls =
       st === 'SELECTED'
-        ? 'bg-[#17446B] text-white border-[#123653]'
+        ? 'bg-[#172B3E] text-white border-[#0F1E2C]'
         : st === 'SOLD'
         ? 'bg-[#E2E8F0] text-[#475569] border-[#CBD5E1] cursor-not-allowed'
         : st === 'HELD'
         ? 'bg-[#FFF4DB] text-[#7A4600] border-[#D97706] cursor-not-allowed'
         : st === 'BLOCKED'
         ? 'bg-[#FCECEC] text-[#A12222] border-[#DC2626] cursor-not-allowed'
-        : 'bg-white text-[#172B3A] border-[#CBD5E1] hover:bg-[#EAF2FA] hover:border-[#17446B]';
+        : 'bg-white text-[#172B3E] border-[#D9E0E7] hover:bg-[#F4F6F8] hover:border-[#172B3E]';
     const headrestCls =
       st === 'SELECTED'
         ? 'bg-[#0F2D48]'
@@ -477,7 +477,7 @@ export const SeatMapAndList: React.FC<{
         onClick={() => onSelectSeat(seat.code)}
         aria-label={`Seat ${seat.code} number ${seat.seatNum}, Row ${String(seat.row).padStart(2, '0')} ${seat.positionLabel}, ${st}`}
         title={`Seat ${seat.code} (#${seat.seatNum}) · ${seat.positionLabel} · ${st}`}
-        className={`w-full min-h-[46px] sm:min-h-[50px] border rounded-[6px] flex flex-col justify-between overflow-hidden transition-colors focus-visible:outline-2 focus-visible:outline-[#245E9B] ${bodyCls}`}
+        className={`w-full min-h-[46px] sm:min-h-[50px] border rounded-[8px] flex flex-col justify-between overflow-hidden transition-colors focus-visible:outline-2 focus-visible:outline-[#0F766E] ${bodyCls}`}
       >
         <span className={`block w-full h-[5px] ${headrestCls}`} aria-hidden="true" />
         <span className="flex flex-col items-center justify-center py-[3px] px-[2px] leading-tight">
@@ -498,8 +498,8 @@ export const SeatMapAndList: React.FC<{
             <span className="w-3.5 h-3.5 rounded-[3px] bg-white border border-[#CBD5E1] inline-block" aria-hidden="true" />
             <span>Open ({availableCount})</span>
           </span>
-          <span className="inline-flex items-center gap-1.5 font-semibold text-[#17446B]">
-            <span className="w-3.5 h-3.5 rounded-[3px] bg-[#17446B] border border-[#123653] inline-block" aria-hidden="true" />
+          <span className="inline-flex items-center gap-1.5 font-semibold text-[#172B3E]">
+            <span className="w-3.5 h-3.5 rounded-[3px] bg-[#172B3E] border border-[#0F1E2C] inline-block" aria-hidden="true" />
             <span>Selected</span>
           </span>
           <span className="inline-flex items-center gap-1.5 text-[#7A4600]">
@@ -539,9 +539,9 @@ export const SeatMapAndList: React.FC<{
         </div>
       </div>
 
-      <div className="bg-[#EAF2FA] border border-[#B8CFE3] rounded-[6px] px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-[13px] sm:text-[14px]">
-        <div className="font-semibold text-[#172B3A]">
-          Selected: <span className="tabular-nums font-bold text-[#17446B]">{selectedSeat}</span>
+      <div className="bg-[#F4F6F8] border border-[#D9E0E7] rounded-[8px] px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-[13px] sm:text-[14px]">
+        <div className="font-semibold text-[#172B3E]">
+          Selected: <span className="tabular-nums font-bold text-[#172B3E]">{selectedSeat}</span>
           {selectedMeta && (
             <span className="text-[#465A69] font-normal">
               {' '}· #{selectedMeta.seatNum} · Row {String(selectedMeta.row).padStart(2, '0')} · {selectedMeta.positionLabel}
@@ -563,15 +563,15 @@ export const SeatMapAndList: React.FC<{
 
             {/* Driver Cockpit (Left) + Front Boarding Door (Right) */}
             <div className="grid grid-cols-[minmax(0,2fr)_20px_minmax(0,3fr)] sm:grid-cols-[minmax(0,2fr)_32px_minmax(0,3fr)] gap-[4px] sm:gap-[8px] items-stretch pb-2 border-b border-[#D6DFE7]">
-              <div className="bg-[#E2E8F0] border border-[#CBD5E1] rounded-[6px] px-2 py-2 flex items-center justify-center gap-1.5 text-[11px] sm:text-[12px] font-bold text-[#172B3A]">
-                <Disc className="w-4 h-4 text-[#17446B] shrink-0" aria-hidden="true" />
+              <div className="bg-[#E2E8F0] border border-[#CBD5E1] rounded-[8px] px-2 py-2 flex items-center justify-center gap-1.5 text-[11px] sm:text-[12px] font-bold text-[#172B3E]">
+                <Disc className="w-4 h-4 text-[#172B3E] shrink-0" aria-hidden="true" />
                 <span>Driver Cab</span>
               </div>
               <div className="flex items-center justify-center text-[10px] font-semibold text-[#64748B]" aria-hidden="true">
                 |
               </div>
-              <div className="bg-[#EDF2F6] border border-dashed border-[#94A3B8] rounded-[6px] px-2 py-2 flex items-center justify-center gap-1.5 text-[11px] sm:text-[12px] font-semibold text-[#172B3A]">
-                <DoorOpen className="w-4 h-4 text-[#17446B] shrink-0" aria-hidden="true" />
+              <div className="bg-[#F4F6F8] border border-dashed border-[#94A3B8] rounded-[8px] px-2 py-2 flex items-center justify-center gap-1.5 text-[11px] sm:text-[12px] font-semibold text-[#172B3E]">
+                <DoorOpen className="w-4 h-4 text-[#172B3E] shrink-0" aria-hidden="true" />
                 <span>Front Entry Door &amp; Host</span>
               </div>
             </div>
@@ -697,13 +697,13 @@ export const ReceiptPreview: React.FC<{
   onOpenFullPass,
 }) => (
   <div className="erp-panel p-5 space-y-4 print-receipt">
-    <div className="flex items-start justify-between gap-3 border-b border-[#D6DFE7] pb-3">
+    <div className="flex items-start justify-between gap-3 border-b border-[#D9E0E7] pb-3">
       <div className="flex items-center gap-3">
         {letterhead?.logoUrl ? (
           <img
             src={letterhead.logoUrl}
             alt={letterhead.agencyName}
-            className="w-12 h-12 object-contain border border-[#D6DFE7] rounded-[6px] p-1 bg-white shrink-0"
+            className="w-12 h-12 object-contain border border-[#D9E0E7] rounded-[6px] p-1 bg-white shrink-0"
           />
         ) : (
           <DefaultAgencyEmblem className="w-12 h-12 shrink-0" />
@@ -712,9 +712,9 @@ export const ReceiptPreview: React.FC<{
           <div className="text-sm font-bold text-[#172B3E]">
             {letterhead?.agencyName || 'OPES AUTO PIÈCES & POIDS LOURDS S.A.'}
           </div>
-          <div className="text-xs text-[#465A69]">{branchName}</div>
+          <div className="text-xs text-[#4B5E71]">{branchName}</div>
           {letterhead?.phone && (
-            <div className="text-[11px] text-[#465A69] tabular-nums">{letterhead.phone}</div>
+            <div className="text-[11px] text-[#4B5E71] tabular-nums">{letterhead.phone}</div>
           )}
         </div>
       </div>
@@ -724,30 +724,30 @@ export const ReceiptPreview: React.FC<{
     <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
       <div className="space-y-1.5 text-sm flex-1 w-full">
         <div className="flex justify-between">
-          <span className="text-[#465A69]">Ticket PNR</span>
+          <span className="text-[#4B5E71]">{locale === 'fr-CM' ? 'Réf. Ticket / Reçu' : 'Receipt Ref'}</span>
           <span className="tabular-nums font-bold">{pnr}</span>
         </div>
         <div className="flex justify-between">
-          <span className="text-[#465A69]">Passenger</span>
+          <span className="text-[#4B5E71]">{locale === 'fr-CM' ? 'Client' : 'Customer'}</span>
           <span className="font-semibold">{passengerName}</span>
         </div>
         <div className="flex justify-between">
-          <span className="text-[#465A69]">Route</span>
+          <span className="text-[#4B5E71]">{locale === 'fr-CM' ? 'Site / Comptoir' : 'Branch / Site'}</span>
           <span>{routeLabel}</span>
         </div>
         <div className="flex justify-between">
-          <span className="text-[#465A69]">Seat</span>
+          <span className="text-[#4B5E71]">{locale === 'fr-CM' ? 'Lot / Rayon' : 'Bay / Bin'}</span>
           <span className="tabular-nums font-bold">{seat}</span>
         </div>
-        <div className="flex justify-between pt-2 border-t border-[#EDF2F6]">
-          <span className="font-semibold">Total Paid</span>
+        <div className="flex justify-between pt-2 border-t border-[#D9E0E7]">
+          <span className="font-semibold">{locale === 'fr-CM' ? 'Total Réglé' : 'Total Paid'}</span>
           <span className="tabular-nums font-bold">{formatXaf(amountXaf, locale)}</span>
         </div>
       </div>
 
       <QrCodeDisplay
         docRef={pnr}
-        docType="PASSENGER_TICKET"
+        docType="POS_RECEIPT"
         size={88}
         showVerifyLink={Boolean(onVerifyQr)}
         onOpenVerify={onVerifyQr}
@@ -755,7 +755,7 @@ export const ReceiptPreview: React.FC<{
     </div>
 
     {letterhead?.stampText && (
-      <div className="pt-2 border-t border-[#EDF2F6] flex items-center justify-between text-[11px] text-[#465A69]">
+      <div className="pt-2 border-t border-[#D9E0E7] flex items-center justify-between text-[11px] text-[#4B5E71]">
         <span>{letterhead.stampText}</span>
         <span>{letterhead.signatureName}</span>
       </div>
@@ -768,7 +768,11 @@ export const ReceiptPreview: React.FC<{
         className="erp-btn-secondary flex-1 flex items-center justify-center gap-2"
       >
         <Printer className="w-4 h-4" aria-hidden="true" />
-        <span>{isDuplicate ? 'Reprint Receipt' : 'Print 80mm Receipt'}</span>
+        <span>
+          {isDuplicate
+            ? locale === 'fr-CM' ? 'Réimprimer Reçu' : 'Reprint Receipt'
+            : locale === 'fr-CM' ? 'Imprimer Reçu 80mm' : 'Print 80mm Receipt'}
+        </span>
       </button>
       {onOpenFullPass && (
         <button
@@ -777,7 +781,7 @@ export const ReceiptPreview: React.FC<{
           className="erp-btn-primary flex-1 flex items-center justify-center gap-2"
         >
           <FileText className="w-4 h-4" aria-hidden="true" />
-          <span>Full Boarding Pass</span>
+          <span>{locale === 'fr-CM' ? 'Facture A4 Complète' : 'Full A4 Tax Receipt'}</span>
         </button>
       )}
     </div>
@@ -810,7 +814,7 @@ export const AnalyticsDonutChart: React.FC<{
 
   return (
     <div className="erp-panel p-5 space-y-4">
-      <div className="text-base font-bold text-[#172B3A]">{title}</div>
+      <div className="text-base font-bold text-[#172B3E]">{title}</div>
       <div className="flex flex-col sm:flex-row items-center gap-6">
         <div className="relative w-36 h-36 shrink-0 flex items-center justify-center">
           <svg className="w-36 h-36 transform -rotate-90" viewBox="0 0 100 100">
@@ -835,8 +839,8 @@ export const AnalyticsDonutChart: React.FC<{
             })}
           </svg>
           <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-            <span className="text-xs text-[#465A69]">Total</span>
-            <span className="text-sm font-bold text-[#172B3A] tabular-nums">{totalLabel}</span>
+            <span className="text-xs text-[#4B5E71]">Total</span>
+            <span className="text-sm font-bold text-[#172B3E] tabular-nums">{totalLabel}</span>
           </div>
         </div>
 
@@ -847,11 +851,11 @@ export const AnalyticsDonutChart: React.FC<{
               <div key={idx} className="flex items-center justify-between text-sm">
                 <div className="flex items-center gap-2">
                   <span className="w-3 h-3 rounded-full shrink-0" style={{ backgroundColor: slice.color }} />
-                  <span className="font-medium text-[#172B3A]">{slice.label}</span>
+                  <span className="font-medium text-[#172B3E]">{slice.label}</span>
                 </div>
                 <div className="flex items-center gap-3 tabular-nums">
-                  <span className="font-bold text-[#172B3A]">{slice.value.toLocaleString()}</span>
-                  <span className="text-xs text-[#465A69] w-10 text-right">{pct}%</span>
+                  <span className="font-bold text-[#172B3E]">{slice.value.toLocaleString()}</span>
+                  <span className="text-xs text-[#4B5E71] w-10 text-right">{pct}%</span>
                 </div>
               </div>
             );
@@ -895,31 +899,31 @@ export const OfficialLetterheadBanner: React.FC<{
   docTitle: string;
   onVerifyQr?: (docRef: string, docType: string) => void;
 }> = ({ config, docRef, docType, docTitle, onVerifyQr }) => (
-  <div className="doc-header-grid bg-white text-[#0F172A]">
+  <div className="doc-header-grid bg-white text-[#172B3E]">
     <div className="flex items-start gap-3.5 min-w-0">
       {config.logoUrl ? (
         <img
           src={config.logoUrl}
           alt={`${config.agencyName} logo`}
-          className="w-[62px] h-[62px] object-contain border border-[#CBD5E1] rounded-[4px] p-1 bg-white shrink-0"
+          className="w-[62px] h-[62px] object-contain border border-[#D9E0E7] rounded-[4px] p-1 bg-white shrink-0"
         />
       ) : (
         <DefaultAgencyEmblem className="w-[62px] h-[62px] shrink-0" />
       )}
-      <div className="min-w-0 space-y-0.5 text-[11px] leading-[1.4] text-[#0F172A]">
-        <div className="text-[17px] font-bold text-[#17446B] tracking-tight leading-tight">
+      <div className="min-w-0 space-y-0.5 text-[11px] leading-[1.4] text-[#172B3E]">
+        <div className="text-[17px] font-bold text-[#172B3E] tracking-tight leading-tight">
           {config.agencyName}
         </div>
         {config.slogan && (
-          <div className="text-[11px] font-medium text-[#475569]">{config.slogan}</div>
+          <div className="text-[11px] font-medium text-[#4B5E71]">{config.slogan}</div>
         )}
-        <div className="text-[11px] text-[#475569]">
+        <div className="text-[11px] text-[#4B5E71]">
           {config.poBox} · {config.city}
         </div>
-        <div className="text-[11px] text-[#475569] tabular-nums">
+        <div className="text-[11px] text-[#4B5E71] tabular-nums">
           Tel: {config.phone} · Email: {config.email}
         </div>
-        <div className="text-[11px] font-semibold text-[#0F172A] tabular-nums">
+        <div className="text-[11px] font-semibold text-[#172B3E] tabular-nums">
           NIU: {config.niuTaxId} · RCCM: {config.rccmNumber}
         </div>
       </div>
@@ -927,15 +931,15 @@ export const OfficialLetterheadBanner: React.FC<{
 
     <div className="flex items-start gap-3.5 justify-end shrink-0">
       <div className="text-right space-y-1 max-w-[190px]">
-        <div className="text-[11px] font-bold uppercase tracking-wider text-[#17446B] leading-snug">
+        <div className="text-[11px] font-bold uppercase tracking-wider text-[#0F766E] leading-snug">
           {docTitle}
         </div>
-        <div className="text-[12px] font-mono font-bold text-[#0F172A] tabular-nums">
+        <div className="text-[12px] font-mono font-bold text-[#172B3E] tabular-nums">
           Ref: {docRef}
         </div>
-        <div className="text-[10px] text-[#475569]">Authentic QR Record</div>
+        <div className="text-[10px] text-[#4B5E71]">Authentic QR Record</div>
       </div>
-      <div className="shrink-0 bg-white border border-[#CBD5E1] rounded-[4px] p-1">
+      <div className="shrink-0 bg-white border border-[#D9E0E7] rounded-[4px] p-1">
         <QrCodeDisplay
           docRef={docRef}
           docType={docType}
@@ -951,46 +955,46 @@ export const OfficialLetterheadBanner: React.FC<{
 export const OfficialStampAndSignatureBlock: React.FC<{
   config: AgencyLetterheadConfig;
 }> = ({ config }) => (
-  <div className="doc-signatory-grid doc-keep-together bg-white text-[#0F172A]">
+  <div className="doc-signatory-grid doc-keep-together bg-white text-[#172B3E]">
     <div className="space-y-1.5">
-      <div className="text-[10px] font-bold text-[#475569] uppercase tracking-wider">
-        Official Agency Stamp
+      <div className="text-[10px] font-bold text-[#4B5E71] uppercase tracking-wider">
+        Official Company Stamp
       </div>
       {config.stampUrl ? (
         <img
           src={config.stampUrl}
-          alt="Official agency stamp"
-          className="h-[78px] w-[136px] object-contain border border-[#CBD5E1] rounded-[4px] p-1 bg-white"
+          alt="Official company stamp"
+          className="h-[78px] w-[136px] object-contain border border-[#D9E0E7] rounded-[4px] p-1 bg-white"
         />
       ) : (
-        <div className="inline-flex items-center justify-center w-[190px] h-[76px] border border-dashed border-[#17446B] rounded-[4px] px-3 text-center bg-white">
+        <div className="inline-flex items-center justify-center w-[190px] h-[76px] border border-dashed border-[#172B3E] rounded-[4px] px-3 text-center bg-white">
           <div>
-            <div className="text-[10px] font-bold text-[#17446B] uppercase leading-snug">
+            <div className="text-[10px] font-bold text-[#172B3E] uppercase leading-snug">
               {config.stampText}
             </div>
-            <div className="text-[10px] text-[#475569] mt-0.5 tabular-nums">{config.city}</div>
+            <div className="text-[10px] text-[#4B5E71] mt-0.5 tabular-nums">{config.city}</div>
           </div>
         </div>
       )}
     </div>
 
     <div className="space-y-1.5 text-right flex flex-col items-end">
-      <div className="text-[10px] font-bold text-[#475569] uppercase tracking-wider">
+      <div className="text-[10px] font-bold text-[#4B5E71] uppercase tracking-wider">
         Authorized Signature
       </div>
       {config.signatureUrl ? (
         <img
           src={config.signatureUrl}
           alt="Authorized signature"
-          className="h-[54px] w-[180px] object-contain border-b border-[#0F172A] pb-1 bg-white"
+          className="h-[54px] w-[180px] object-contain border-b border-[#172B3E] pb-1 bg-white"
         />
       ) : (
-        <div className="h-[50px] w-[210px] border-b border-[#0F172A] flex items-end pb-1 justify-end">
-          <span className="font-serif italic text-[16px] text-[#17446B]">{config.signatureName}</span>
+        <div className="h-[50px] w-[210px] border-b border-[#172B3E] flex items-end pb-1 justify-end">
+          <span className="font-serif italic text-[16px] text-[#172B3E]">{config.signatureName}</span>
         </div>
       )}
-      <div className="text-[12px] font-bold text-[#0F172A]">{config.signatureName}</div>
-      <div className="text-[11px] text-[#475569]">{config.signatureTitle}</div>
+      <div className="text-[12px] font-bold text-[#172B3E]">{config.signatureName}</div>
+      <div className="text-[11px] text-[#4B5E71]">{config.signatureTitle}</div>
     </div>
   </div>
 );
@@ -1056,14 +1060,16 @@ export const AgencyLetterheadConfigModal: React.FC<{
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
-      className="fixed inset-0 bg-[#172B3A]/40 z-50 flex items-center justify-center p-4"
+      className="fixed inset-0 bg-[#172B3E]/40 z-50 flex items-center justify-center p-4"
     >
-      <div className="bg-white border border-[#D6DFE7] rounded-[12px] max-w-4xl w-full p-6 space-y-5 max-h-[92vh] overflow-y-auto">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#EDF2F6] pb-3">
+      <div className="bg-white border border-[#D9E0E7] rounded-[8px] max-w-4xl w-full p-6 space-y-5 max-h-[92vh] overflow-y-auto">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#D9E0E7] pb-3">
           <div className="flex items-center gap-2.5">
-            <Building2 className="w-6 h-6 text-[#17446B]" aria-hidden="true" />
-            <h2 id="letterhead-modal-title" className="text-xl font-bold text-[#172B3A]">
-              Agency Letterhead, Logo, Stamp &amp; Signature Setup
+            <Building2 className="w-6 h-6 text-[#172B3E]" aria-hidden="true" />
+            <h2 id="letterhead-modal-title" className="text-xl font-bold text-[#172B3E]">
+              {locale === 'fr-CM'
+                ? 'En-tête, Logo, Cachet & Signature Officielle OPES AUTO'
+                : 'OPES AUTO Letterhead, Logo, Stamp & Signature Setup'}
             </h2>
           </div>
           <div className="flex items-center gap-3">
@@ -1280,16 +1286,20 @@ export const AgencyLetterheadConfigModal: React.FC<{
         </div>
 
         <div className="space-y-2">
-          <div className="text-sm font-bold text-[#172B3A]">Live Official Document Preview</div>
-          <div className="border-2 border-[#D6DFE7] bg-white p-5 rounded-[8px] space-y-4">
+          <div className="text-sm font-bold text-[#172B3E]">
+            {locale === 'fr-CM' ? 'Aperçu Document Officiel en Direct' : 'Live Official Document Preview'}
+          </div>
+          <div className="border-2 border-[#D9E0E7] bg-white p-5 rounded-[8px] space-y-4">
             <OfficialLetterheadBanner
               config={form}
               docRef="DOC-PREVIEW-2026"
               docType="OFFICIAL_LETTERHEAD"
-              docTitle="Official Agency Letterhead"
+              docTitle={locale === 'fr-CM' ? 'En-tête Officiel Entreprise' : 'Official Company Letterhead'}
             />
-            <div className="py-3 text-xs text-[#465A69]">
-              This header, QR authentication code, stamp, and signature appear on all printed tickets, waybills, quotations, proforma invoices, purchase orders, contracts, and payslips.
+            <div className="py-3 text-xs text-[#4B5E71]">
+              {locale === 'fr-CM'
+                ? 'Cet en-tête, code QR authentique, cachet et signature apparaissent sur les devis, reçus POS, bons de livraison, bons de commande, réceptions, transferts et fiches de paie.'
+                : 'This header, QR authentication code, stamp, and signature appear on all printed POS receipts, delivery notes, transfer slips, quotations, purchase orders, contracts, and payslips.'}
             </div>
             <OfficialStampAndSignatureBlock config={form} />
           </div>
@@ -1320,10 +1330,133 @@ export const AgencyLetterheadConfigModal: React.FC<{
   );
 };
 
+export interface JourneyStepItem {
+  id: string;
+  label: string;
+  status: 'done' | 'active' | 'pending' | 'blocked';
+  count?: number | string;
+}
+
+export const JourneyStepper: React.FC<{
+  title?: string;
+  steps: JourneyStepItem[];
+  onSelectStep?: (stepId: string) => void;
+}> = ({ title, steps, onSelectStep }) => (
+  <div className="erp-panel p-3.5 sm:p-4 space-y-2.5 no-print">
+    {title && (
+      <div className="text-[11px] font-bold uppercase tracking-wider text-[#4B5E71]">
+        {title}
+      </div>
+    )}
+    <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2">
+      {steps.map((st, idx) => {
+        const cls =
+          st.status === 'active'
+            ? 'bg-[#F0FDFA] border-[#0F766E] text-[#172B3E]'
+            : st.status === 'done'
+              ? 'bg-white border-[#86EFAC] text-[#166534]'
+              : st.status === 'blocked'
+                ? 'bg-[#FEF2F2] border-[#FCA5A5] text-[#B91C1C]'
+                : 'bg-[#F8FAFC] border-[#D9E0E7] text-[#4B5E71]';
+        const badgeCls =
+          st.status === 'active'
+            ? 'bg-[#0F766E] text-white'
+            : st.status === 'done'
+              ? 'bg-[#166534] text-white'
+              : st.status === 'blocked'
+                ? 'bg-[#B91C1C] text-white'
+                : 'bg-[#CBD5E1] text-[#172B3E]';
+        return (
+          <button
+            key={st.id}
+            type="button"
+            disabled={!onSelectStep}
+            onClick={() => onSelectStep?.(st.id)}
+            className={`text-left px-3 py-2.5 rounded-[8px] border transition-colors flex items-center justify-between gap-2 min-h-[46px] ${cls} ${
+              onSelectStep ? 'cursor-pointer hover:border-[#0F766E]' : 'cursor-default'
+            }`}
+          >
+            <div className="flex items-center gap-2 min-w-0">
+              <span
+                className={`w-6 h-6 rounded-full text-[11px] font-bold flex items-center justify-center shrink-0 tabular-nums ${badgeCls}`}
+              >
+                {idx + 1}
+              </span>
+              <span className="text-xs font-bold truncate">{st.label}</span>
+            </div>
+            {st.count !== undefined && (
+              <span className="text-xs font-bold tabular-nums shrink-0 px-1.5 py-0.5 rounded bg-white border border-[#D9E0E7] text-[#172B3E]">
+                {st.count}
+              </span>
+            )}
+          </button>
+        );
+      })}
+    </div>
+  </div>
+);
+
+export const SlideOverDrawer: React.FC<{
+  open: boolean;
+  title: string;
+  subtitle?: string;
+  onClose: () => void;
+  children: React.ReactNode;
+  footer?: React.ReactNode;
+}> = ({ open, title, subtitle, onClose, children, footer }) => {
+  React.useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [open, onClose]);
+
+  if (!open) return null;
+
+  return (
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label={title}
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+      className="fixed inset-0 bg-[#172B3E]/45 z-50 flex justify-end no-print"
+    >
+      <div className="bg-white border-l border-[#D9E0E7] w-full max-w-2xl h-full flex flex-col">
+        <div className="px-5 py-4 border-b border-[#D9E0E7] flex items-start justify-between gap-3 shrink-0 bg-[#F8FAFC]">
+          <div className="min-w-0 space-y-0.5">
+            <h2 className="text-lg font-bold text-[#172B3E] truncate">{title}</h2>
+            {subtitle && <p className="text-xs text-[#4B5E71]">{subtitle}</p>}
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close drawer"
+            className="erp-btn-secondary min-h-[36px] min-w-[36px] px-2.5 inline-flex items-center justify-center shrink-0"
+          >
+            <X className="w-4 h-4" aria-hidden="true" />
+          </button>
+        </div>
+        <div className="flex-1 overflow-y-auto p-5 space-y-4">{children}</div>
+        {footer && (
+          <div className="px-5 py-3.5 border-t border-[#D9E0E7] bg-[#F8FAFC] flex flex-wrap items-center justify-end gap-2 shrink-0">
+            {footer}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
+
 export const QuickPopupModal: React.FC<{
   open: boolean;
   title: string;
+  subtitle?: string;
   locale: LocaleCode;
+  size?: 'md' | 'lg' | 'xl';
   children: React.ReactNode;
   onClose: () => void;
   onSubmit: () => boolean | Promise<boolean> | void;
@@ -1334,7 +1467,9 @@ export const QuickPopupModal: React.FC<{
 }> = ({
   open,
   title,
+  subtitle,
   locale,
+  size = 'lg',
   children,
   onClose,
   onSubmit,
@@ -1343,7 +1478,19 @@ export const QuickPopupModal: React.FC<{
   autoSaveStatus = 'idle',
   isSubmitting = false,
 }) => {
+  React.useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [open, onClose]);
+
   if (!open) return null;
+
+  const maxWidthCls =
+    size === 'xl' ? 'max-w-4xl' : size === 'md' ? 'max-w-lg' : 'max-w-2xl';
 
   return (
     <div
@@ -1353,19 +1500,32 @@ export const QuickPopupModal: React.FC<{
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
-      className="fixed inset-0 bg-[#172B3A]/40 z-50 flex items-center justify-center p-2.5 sm:p-4"
+      className="fixed inset-0 bg-[#172B3E]/45 z-50 flex items-center justify-center p-2.5 sm:p-4 no-print"
     >
-      <div className="bg-white border border-[#D6DFE7] rounded-[12px] max-w-2xl w-full p-4 sm:p-6 space-y-4 max-h-[92vh] overflow-y-auto">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#EDF2F6] pb-3">
-          <h2 id="quick-popup-title" className="text-xl font-bold text-[#172B3A]">
-            {title}
-          </h2>
-          {(autoSaveLabel || autoSaveStatus !== 'idle') && (
-            <AutoSaveStatusIndicator status={autoSaveStatus} label={autoSaveLabel} />
-          )}
+      <div className={`bg-white border border-[#D9E0E7] rounded-[10px] ${maxWidthCls} w-full max-h-[92vh] flex flex-col overflow-hidden`}>
+        <div className="px-5 py-4 border-b border-[#D9E0E7] bg-[#F8FAFC] flex items-start justify-between gap-3 shrink-0">
+          <div className="min-w-0 space-y-0.5">
+            <h2 id="quick-popup-title" className="text-lg sm:text-xl font-bold text-[#172B3E]">
+              {title}
+            </h2>
+            {subtitle && <p className="text-xs text-[#4B5E71]">{subtitle}</p>}
+          </div>
+          <div className="flex items-center gap-2 shrink-0">
+            {(autoSaveLabel || autoSaveStatus !== 'idle') && (
+              <AutoSaveStatusIndicator status={autoSaveStatus} label={autoSaveLabel} />
+            )}
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label={t(locale, 'cancel')}
+              className="erp-btn-secondary min-h-[36px] min-w-[36px] px-2.5 inline-flex items-center justify-center"
+            >
+              <X className="w-4 h-4" aria-hidden="true" />
+            </button>
+          </div>
         </div>
-        <div className="space-y-4">{children}</div>
-        <div className="flex justify-end gap-3 pt-3 border-t border-[#EDF2F6]">
+        <div className="flex-1 overflow-y-auto p-5 space-y-4">{children}</div>
+        <div className="px-5 py-3.5 border-t border-[#D9E0E7] bg-[#F8FAFC] flex flex-wrap justify-end gap-3 shrink-0">
           <button type="button" onClick={onClose} className="erp-btn-secondary inline-flex items-center gap-2">
             <X className="w-4 h-4" aria-hidden="true" />
             <span>{t(locale, 'cancel')}</span>

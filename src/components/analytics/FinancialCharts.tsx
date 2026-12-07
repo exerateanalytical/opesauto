@@ -34,8 +34,8 @@ export const InteractiveDonutCircleChart: React.FC<{
   return (
     <div className="erp-panel p-5 space-y-4">
       <div className="space-y-0.5">
-        <h3 className="text-base font-bold text-[#172B3A]">{title}</h3>
-        {subtitle && <p className="text-xs text-[#465A69]">{subtitle}</p>}
+        <h3 className="text-base font-bold text-[#172B3E]">{title}</h3>
+        {subtitle && <p className="text-xs text-[#4B5E71]">{subtitle}</p>}
       </div>
 
       <div className="flex flex-col sm:flex-row items-center gap-6">
@@ -51,7 +51,7 @@ export const InteractiveDonutCircleChart: React.FC<{
               cy="56"
               r={radius}
               fill="transparent"
-              stroke="#EDF2F6"
+              stroke="#E6ECF2"
               strokeWidth="14"
             />
             {validSlices.map((slice) => {
@@ -81,10 +81,10 @@ export const InteractiveDonutCircleChart: React.FC<{
             })}
           </svg>
           <div className="absolute inset-0 flex flex-col items-center justify-center text-center px-5 pointer-events-none">
-            <span className="text-[11px] font-medium text-[#465A69] truncate max-w-[110px]">
+            <span className="text-[11px] font-medium text-[#4B5E71] truncate max-w-[110px]">
               {activeSlice ? activeSlice.label : 'Total'}
             </span>
-            <span className="text-sm font-bold text-[#172B3A] tabular-nums leading-tight mt-0.5">
+            <span className="text-sm font-bold text-[#172B3E] tabular-nums leading-tight mt-0.5">
               {activeSlice
                 ? `${Math.round((activeSlice.value / total) * 1000) / 10}%`
                 : unit === 'XAF'
@@ -92,7 +92,7 @@ export const InteractiveDonutCircleChart: React.FC<{
                   : total.toLocaleString('fr-FR')}
             </span>
             {unit === 'XAF' && (
-              <span className="text-[10px] text-[#465A69] tabular-nums">
+              <span className="text-[10px] text-[#4B5E71] tabular-nums">
                 {activeSlice ? `${(activeSlice.value / 1_000_000).toFixed(2)}M XAF` : 'XAF'}
               </span>
             )}
@@ -112,7 +112,7 @@ export const InteractiveDonutCircleChart: React.FC<{
                 onFocus={() => setHoveredId(slice.id)}
                 onBlur={() => setHoveredId(null)}
                 className={`w-full flex items-center justify-between gap-2 text-left text-xs sm:text-sm py-1.5 px-2 rounded-[4px] transition-colors ${
-                  isActive ? 'bg-[#EDF2F6]' : 'hover:bg-[#F6F8FA]'
+                  isActive ? 'bg-[#E6ECF2]' : 'hover:bg-[#F6F8FA]'
                 }`}
               >
                 <div className="flex items-center gap-2 min-w-0">
@@ -122,15 +122,15 @@ export const InteractiveDonutCircleChart: React.FC<{
                     aria-hidden="true"
                   />
                   <div className="min-w-0">
-                    <div className="font-semibold text-[#172B3A] truncate">{slice.label}</div>
+                    <div className="font-semibold text-[#172B3E] truncate">{slice.label}</div>
                     {slice.sublabel && (
-                      <div className="text-[11px] text-[#465A69] truncate">{slice.sublabel}</div>
+                      <div className="text-[11px] text-[#4B5E71] truncate">{slice.sublabel}</div>
                     )}
                   </div>
                 </div>
                 <div className="text-right tabular-nums shrink-0">
-                  <div className="font-bold text-[#172B3A]">{formatVal(slice.value)}</div>
-                  <div className="text-[11px] text-[#465A69]">{pct}%</div>
+                  <div className="font-bold text-[#172B3E]">{formatVal(slice.value)}</div>
+                  <div className="text-[11px] text-[#4B5E71]">{pct}%</div>
                 </div>
               </button>
             );
@@ -158,7 +158,7 @@ export const RadialKpiCircleGrid: React.FC<{
   const c = 2 * Math.PI * r;
   return (
     <div className="erp-panel p-5 space-y-4">
-      <div className="text-base font-bold text-[#172B3A]">{title}</div>
+      <div className="text-base font-bold text-[#172B3E]">{title}</div>
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
         {items.map((item) => {
           const clamped = Math.max(0, Math.min(100, item.percentFill));
@@ -167,7 +167,7 @@ export const RadialKpiCircleGrid: React.FC<{
             <div key={item.id} className="flex flex-col items-center text-center gap-2 py-2">
               <div className="relative w-20 h-20 flex items-center justify-center">
                 <svg className="w-20 h-20 -rotate-90" viewBox="0 0 76 76" aria-hidden="true">
-                  <circle cx="38" cy="38" r={r} fill="transparent" stroke="#EDF2F6" strokeWidth="7" />
+                  <circle cx="38" cy="38" r={r} fill="transparent" stroke="#E6ECF2" strokeWidth="7" />
                   <circle
                     cx="38"
                     cy="38"
@@ -180,13 +180,13 @@ export const RadialKpiCircleGrid: React.FC<{
                     strokeLinecap="butt"
                   />
                 </svg>
-                <span className="absolute text-sm font-bold text-[#172B3A] tabular-nums">
+                <span className="absolute text-sm font-bold text-[#172B3E] tabular-nums">
                   {item.displayValue}
                 </span>
               </div>
               <div className="space-y-0.5">
-                <div className="text-xs font-bold text-[#172B3A]">{item.label}</div>
-                <div className="text-[11px] text-[#465A69]">{item.targetNote}</div>
+                <div className="text-xs font-bold text-[#172B3E]">{item.label}</div>
+                <div className="text-[11px] text-[#4B5E71]">{item.targetNote}</div>
               </div>
             </div>
           );
@@ -239,12 +239,12 @@ export const RevenueExpenseTrendChart: React.FC<{
     <div className="erp-panel p-5 space-y-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h3 className="text-base font-bold text-[#172B3A]">{title}</h3>
-          {subtitle && <p className="text-xs text-[#465A69] mt-0.5">{subtitle}</p>}
+          <h3 className="text-base font-bold text-[#172B3E]">{title}</h3>
+          {subtitle && <p className="text-xs text-[#4B5E71] mt-0.5">{subtitle}</p>}
         </div>
-        <div className="flex flex-wrap items-center gap-4 text-xs font-semibold text-[#465A69]">
+        <div className="flex flex-wrap items-center gap-4 text-xs font-semibold text-[#4B5E71]">
           <span className="inline-flex items-center gap-1.5">
-            <span className="w-3 h-3 rounded-xs bg-[#17446B]" />
+            <span className="w-3 h-3 rounded-xs bg-[#172B3E]" />
             <span>{primaryLabel}</span>
           </span>
           <span className="inline-flex items-center gap-1.5">
@@ -252,27 +252,27 @@ export const RevenueExpenseTrendChart: React.FC<{
             <span>{secondaryLabel}</span>
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <span className="w-3 h-0.5 bg-[#176448]" />
+            <span className="w-3 h-0.5 bg-[#0F766E]" />
             <span>{lineLabel}</span>
           </span>
         </div>
       </div>
 
       {active && (
-        <div className="bg-[#F6F8FA] border border-[#D6DFE7] rounded-[6px] px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm">
-          <span className="font-bold text-[#172B3A]">{active.label}</span>
+        <div className="bg-[#F6F8FA] border border-[#D9E0E7] rounded-[6px] px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm">
+          <span className="font-bold text-[#172B3E]">{active.label}</span>
           <div className="flex flex-wrap items-center gap-4 tabular-nums">
             <span>
-              <span className="text-[#465A69]">{primaryLabel}: </span>
-              <strong className="text-[#17446B]">{formatXaf(active.primaryValue, locale)}</strong>
+              <span className="text-[#4B5E71]">{primaryLabel}: </span>
+              <strong className="text-[#172B3E]">{formatXaf(active.primaryValue, locale)}</strong>
             </span>
             <span>
-              <span className="text-[#465A69]">{secondaryLabel}: </span>
-              <strong className="text-[#172B3A]">{formatXaf(active.secondaryValue, locale)}</strong>
+              <span className="text-[#4B5E71]">{secondaryLabel}: </span>
+              <strong className="text-[#172B3E]">{formatXaf(active.secondaryValue, locale)}</strong>
             </span>
             <span>
-              <span className="text-[#465A69]">{lineLabel}: </span>
-              <strong className={active.lineValue >= 0 ? 'text-[#176448]' : 'text-[#A12222]'}>
+              <span className="text-[#4B5E71]">{lineLabel}: </span>
+              <strong className={active.lineValue >= 0 ? 'text-[#0F766E]' : 'text-[#A12222]'}>
                 {formatXaf(active.lineValue, locale)}
               </strong>
             </span>
@@ -298,7 +298,7 @@ export const RevenueExpenseTrendChart: React.FC<{
                   y={y + 3}
                   textAnchor="end"
                   fontSize="10"
-                  fill="#465A69"
+                  fill="#4B5E71"
                   fontFamily="JetBrains Mono, monospace"
                 >
                   {labelVal}M
@@ -335,7 +335,7 @@ export const RevenueExpenseTrendChart: React.FC<{
                   y={y1}
                   width={barW}
                   height={Math.max(1, padT + plotH - y1)}
-                  fill="#17446B"
+                  fill="#172B3E"
                   rx="2"
                 />
                 <rect
@@ -352,7 +352,7 @@ export const RevenueExpenseTrendChart: React.FC<{
                   textAnchor="middle"
                   fontSize="10"
                   fontWeight={isSel ? '700' : '500'}
-                  fill={isSel ? '#17446B' : '#465A69'}
+                  fill={isSel ? '#172B3E' : '#4B5E71'}
                 >
                   {d.label}
                 </text>
@@ -362,7 +362,7 @@ export const RevenueExpenseTrendChart: React.FC<{
 
           <polyline
             fill="none"
-            stroke="#176448"
+            stroke="#0F766E"
             strokeWidth="2.5"
             points={linePoints}
           />
@@ -373,7 +373,7 @@ export const RevenueExpenseTrendChart: React.FC<{
               cy={yFor(d.lineValue)}
               r={i === selectedIdx ? 4.5 : 3}
               fill="#FFFFFF"
-              stroke="#176448"
+              stroke="#0F766E"
               strokeWidth="2"
             />
           ))}
@@ -402,8 +402,8 @@ export const HorizontalBreakdownBars: React.FC<{
   return (
     <div className="erp-panel p-5 space-y-4">
       <div>
-        <h3 className="text-base font-bold text-[#172B3A]">{title}</h3>
-        {subtitle && <p className="text-xs text-[#465A69] mt-0.5">{subtitle}</p>}
+        <h3 className="text-base font-bold text-[#172B3E]">{title}</h3>
+        {subtitle && <p className="text-xs text-[#4B5E71] mt-0.5">{subtitle}</p>}
       </div>
       <div className="space-y-3">
         {items.map((item) => {
@@ -413,17 +413,17 @@ export const HorizontalBreakdownBars: React.FC<{
             <div key={item.label} className="space-y-1">
               <div className="flex items-center justify-between gap-2 text-xs sm:text-sm">
                 <div className="min-w-0">
-                  <span className="font-semibold text-[#172B3A]">{item.label}</span>
+                  <span className="font-semibold text-[#172B3E]">{item.label}</span>
                   {item.sublabel && (
-                    <span className="text-xs text-[#465A69] ml-2">{item.sublabel}</span>
+                    <span className="text-xs text-[#4B5E71] ml-2">{item.sublabel}</span>
                   )}
                 </div>
                 <div className="tabular-nums shrink-0">
-                  <strong className="text-[#172B3A]">{formatXaf(item.valueXaf, locale)}</strong>
-                  <span className="text-xs text-[#465A69] ml-2">({sharePct}%)</span>
+                  <strong className="text-[#172B3E]">{formatXaf(item.valueXaf, locale)}</strong>
+                  <span className="text-xs text-[#4B5E71] ml-2">({sharePct}%)</span>
                 </div>
               </div>
-              <div className="w-full h-2.5 bg-[#EDF2F6] rounded-sm overflow-hidden">
+              <div className="w-full h-2.5 bg-[#E6ECF2] rounded-sm overflow-hidden">
                 <div
                   className="h-full rounded-sm"
                   style={{ width: `${widthPct}%`, backgroundColor: item.color }}

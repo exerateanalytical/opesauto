@@ -109,8 +109,8 @@ export const PeriodClosingWorkflow: React.FC<PeriodClosingWorkflowProps> = ({
   const [inspectorTab, setInspectorTab] = useState<'SUMMARY' | 'TRIAL_BALANCE' | 'JOURNALS' | 'VALIDATION'>('SUMMARY');
   const [verifications, setVerifications] = useState<Record<string, SnapshotVerificationResult>>({});
 
-  const canClosePeriod = ['HQ_EXEC', 'FINANCE_MANAGER', 'SYSTEM_ADMIN', 'ACCOUNTANT'].includes(roleCode);
-  const canHardLock = ['HQ_EXEC', 'FINANCE_MANAGER', 'SYSTEM_ADMIN'].includes(roleCode);
+  const canClosePeriod = ['OWNER', 'ADMINISTRATOR', 'FINANCE', 'ACCOUNTANT', 'TREASURY_OFFICER', 'BRANCH_MANAGER', 'HQ_EXEC', 'FINANCE_MANAGER', 'SYSTEM_ADMIN'].includes(roleCode);
+  const canHardLock = ['OWNER', 'ADMINISTRATOR', 'FINANCE', 'TREASURY_OFFICER', 'HQ_EXEC', 'FINANCE_MANAGER', 'SYSTEM_ADMIN'].includes(roleCode);
 
   const selectedPeriod = useMemo(
     () => periods.find((p) => p.periodCode === selectedPeriodCode) || periods[0],
@@ -327,20 +327,20 @@ export const PeriodClosingWorkflow: React.FC<PeriodClosingWorkflowProps> = ({
 
       {/* Step 1: Fiscal Period Selector & Lifecycle Timeline */}
       <div className="erp-panel p-5 space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#EDF2F6] pb-3">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E6ECF2] pb-3">
           <div>
-            <h4 className="text-sm font-bold text-[#172B3A] flex items-center gap-2">
-              <Lock className="w-4 h-4 text-[#17446B]" aria-hidden="true" />
+            <h4 className="text-sm font-bold text-[#172B3E] flex items-center gap-2">
+              <Lock className="w-4 h-4 text-[#172B3E]" aria-hidden="true" />
               <span>1. Sélection de Période Fiscale &amp; Cycle de Clôture SYSCOHADA</span>
             </h4>
-            <p className="text-xs text-[#465A69]">
+            <p className="text-xs text-[#4B5E71]">
               Chaque clôture impose une validation automatisée en 7 points et génère un snapshot financier immuable chaîné par empreinte SHA-256.
             </p>
           </div>
           <button
             type="button"
             onClick={handleRunValidationRefresh}
-            className="erp-btn-secondary min-h-[38px] px-3 text-xs inline-flex items-center gap-1.5"
+            className="erp-btn-secondary min-h-[40px] px-3 text-xs inline-flex items-center gap-1.5"
           >
             <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
             <span>Exécuter Validation</span>
@@ -361,12 +361,12 @@ export const PeriodClosingWorkflow: React.FC<PeriodClosingWorkflowProps> = ({
                 }}
                 className={`text-left p-4 rounded-[8px] border transition-colors space-y-2 ${
                   isSelected
-                    ? 'border-[#17446B] bg-[#EDF2F6]'
-                    : 'border-[#D6DFE7] bg-white hover:bg-[#F6F8FA]'
+                    ? 'border-[#172B3E] bg-[#E6ECF2]'
+                    : 'border-[#D9E0E7] bg-white hover:bg-[#F6F8FA]'
                 }`}
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-sm font-bold text-[#172B3A] tabular-nums">{p.periodCode}</span>
+                  <span className="text-sm font-bold text-[#172B3E] tabular-nums">{p.periodCode}</span>
                   <StatusLabel
                     tone={
                       p.status === 'HARD_CLOSED'
@@ -378,16 +378,16 @@ export const PeriodClosingWorkflow: React.FC<PeriodClosingWorkflowProps> = ({
                     label={p.status.replace(/_/g, ' ')}
                   />
                 </div>
-                <div className="text-xs font-medium text-[#172B3A]">{p.label}</div>
-                <div className="text-[11px] text-[#465A69] tabular-nums">
+                <div className="text-xs font-medium text-[#172B3E]">{p.label}</div>
+                <div className="text-[11px] text-[#4B5E71] tabular-nums">
                   {p.startDate} → {p.endDate}
                 </div>
-                <div className="flex items-center justify-between pt-1 border-t border-[#D6DFE7]/70 text-[11px]">
-                  <span className="text-[#465A69]">
+                <div className="flex items-center justify-between pt-1 border-t border-[#D9E0E7]/70 text-[11px]">
+                  <span className="text-[#4B5E71]">
                     {periodSnaps.length > 0 ? `${periodSnaps.length} snapshot(s) scellé(s)` : 'Non archivée'}
                   </span>
                   {p.status === 'HARD_CLOSED' && (
-                    <span className="text-[#176448] font-semibold inline-flex items-center gap-1">
+                    <span className="text-[#0F766E] font-semibold inline-flex items-center gap-1">
                       <Lock className="w-3 h-3" aria-hidden="true" />
                       Verrouillée
                     </span>
@@ -401,17 +401,17 @@ export const PeriodClosingWorkflow: React.FC<PeriodClosingWorkflowProps> = ({
 
       {/* Step 2: Enforced Data Validation Gate */}
       <div className="erp-panel p-5 space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#EDF2F6] pb-3">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E6ECF2] pb-3">
           <div>
-            <h4 className="text-sm font-bold text-[#172B3A] flex items-center gap-2">
-              <ShieldCheck className="w-4 h-4 text-[#17446B]" aria-hidden="true" />
+            <h4 className="text-sm font-bold text-[#172B3E] flex items-center gap-2">
+              <ShieldCheck className="w-4 h-4 text-[#172B3E]" aria-hidden="true" />
               <span>
                 2. Contrôle d&apos;Intégrité &amp; Validation Obligatoire — {selectedPeriod.periodCode} ({selectedPeriod.label})
               </span>
             </h4>
-            <p className="text-xs text-[#465A69]">
+            <p className="text-xs text-[#4B5E71]">
               Cible suivante :{' '}
-              <strong className="text-[#172B3A]">
+              <strong className="text-[#172B3E]">
                 {selectedPeriod.status === 'HARD_CLOSED'
                   ? 'PÉRIODE DÉFINITIVEMENT CLÔTURÉE'
                   : targetStage === 'SOFT_CLOSED'
@@ -430,9 +430,9 @@ export const PeriodClosingWorkflow: React.FC<PeriodClosingWorkflowProps> = ({
           />
         </div>
 
-        <div className="overflow-x-auto border border-[#D6DFE7] rounded-[8px] bg-white">
+        <div className="overflow-x-auto border border-[#D9E0E7] rounded-[8px] bg-white">
           <table className="w-full text-left text-xs">
-            <thead className="bg-[#EDF2F6] text-[#465A69]">
+            <thead className="bg-[#E6ECF2] text-[#4B5E71]">
               <tr>
                 <th className="p-3 font-semibold">Code</th>
                 <th className="p-3 font-semibold">Règle de Validation SYSCOHADA</th>
@@ -441,13 +441,13 @@ export const PeriodClosingWorkflow: React.FC<PeriodClosingWorkflowProps> = ({
                 <th className="p-3 font-semibold">Diagnostic &amp; Remédiation</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#EDF2F6]">
+            <tbody className="divide-y divide-[#E6ECF2]">
               {validationReport.rules.map((rule) => (
                 <tr key={rule.id} className={rule.passed ? 'hover:bg-[#F6F8FA]' : rule.severity === 'BLOCKING' ? 'bg-[#FDF4F4]' : 'bg-[#FFFDF5]'}>
-                  <td className="p-3 font-mono font-bold text-[#17446B] whitespace-nowrap">{rule.code}</td>
+                  <td className="p-3 font-mono font-bold text-[#172B3E] whitespace-nowrap">{rule.code}</td>
                   <td className="p-3">
-                    <div className="font-semibold text-[#172B3A]">{rule.title}</div>
-                    <div className="text-[11px] text-[#465A69]">{rule.category}</div>
+                    <div className="font-semibold text-[#172B3E]">{rule.title}</div>
+                    <div className="text-[11px] text-[#4B5E71]">{rule.category}</div>
                   </td>
                   <td className="p-3 text-center whitespace-nowrap">
                     <span
@@ -462,7 +462,7 @@ export const PeriodClosingWorkflow: React.FC<PeriodClosingWorkflowProps> = ({
                   </td>
                   <td className="p-3 text-center whitespace-nowrap">
                     {rule.passed ? (
-                      <span className="inline-flex items-center gap-1 text-[#176448] font-bold">
+                      <span className="inline-flex items-center gap-1 text-[#0F766E] font-bold">
                         <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
                         PASS
                       </span>
@@ -479,9 +479,9 @@ export const PeriodClosingWorkflow: React.FC<PeriodClosingWorkflowProps> = ({
                     )}
                   </td>
                   <td className="p-3 space-y-1.5">
-                    <div className="font-medium text-[#172B3A]">{rule.summary}</div>
+                    <div className="font-medium text-[#172B3E]">{rule.summary}</div>
                     {!rule.passed && rule.details.length > 0 && (
-                      <ul className="list-disc pl-4 text-[11px] text-[#465A69] space-y-0.5">
+                      <ul className="list-disc pl-4 text-[11px] text-[#4B5E71] space-y-0.5">
                         {rule.details.slice(0, 3).map((d, idx) => (
                           <li key={idx}>{d}</li>
                         ))}
@@ -503,7 +503,7 @@ export const PeriodClosingWorkflow: React.FC<PeriodClosingWorkflowProps> = ({
                                   text: `Écriture ${jrn?.journalNo || jid} approuvée et postée (POSTED). Validation pré-clôture recalculée.`,
                                 });
                               }}
-                              className="erp-btn-primary min-h-[30px] px-2.5 text-[11px] inline-flex items-center gap-1"
+                              className="erp-btn-primary min-h-[40px] px-2.5 text-[11px] inline-flex items-center gap-1"
                             >
                               <CheckCircle2 className="w-3 h-3" aria-hidden="true" />
                               <span>Approuver {jrn?.journalNo || jid}</span>
@@ -518,7 +518,7 @@ export const PeriodClosingWorkflow: React.FC<PeriodClosingWorkflowProps> = ({
                         <button
                           type="button"
                           onClick={() => onSelectPeriodCode(rule.blockingPriorPeriodCode!)}
-                          className="erp-btn-secondary min-h-[30px] px-2.5 text-[11px] inline-flex items-center gap-1"
+                          className="erp-btn-secondary min-h-[40px] px-2.5 text-[11px] inline-flex items-center gap-1"
                         >
                           <span>Clôturer d&apos;abord {rule.blockingPriorPeriodCode}</span>
                           <ArrowRight className="w-3 h-3" aria-hidden="true" />
@@ -534,10 +534,10 @@ export const PeriodClosingWorkflow: React.FC<PeriodClosingWorkflowProps> = ({
 
         {/* Execution & Attestation Controls */}
         {selectedPeriod.status !== 'HARD_CLOSED' ? (
-          <div className="bg-[#F6F8FA] border border-[#D6DFE7] rounded-[8px] p-4 space-y-3">
+          <div className="bg-[#F6F8FA] border border-[#D9E0E7] rounded-[8px] p-4 space-y-3">
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
               <div>
-                <label htmlFor="period-close-memo" className="block text-xs font-semibold text-[#172B3A] mb-1">
+                <label htmlFor="period-close-memo" className="block text-xs font-semibold text-[#172B3E] mb-1">
                   Note de Clôture &amp; Visa Commissariat aux Comptes (archivée dans le snapshot)
                 </label>
                 <input
@@ -546,10 +546,10 @@ export const PeriodClosingWorkflow: React.FC<PeriodClosingWorkflowProps> = ({
                   value={closingMemo}
                   onChange={(e) => setClosingMemo(e.target.value)}
                   placeholder={`Ex. Clôture ${selectedPeriod.label} vérifiée — rapprochements bancaires & TVA validés`}
-                  className="erp-input w-full min-h-[38px] text-xs"
+                  className="erp-input w-full min-h-[40px] text-xs"
                 />
               </div>
-              <div className="space-y-2 text-xs text-[#172B3A] flex flex-col justify-center">
+              <div className="space-y-2 text-xs text-[#172B3E] flex flex-col justify-center">
                 <label className="inline-flex items-start gap-2 cursor-pointer">
                   <input
                     type="checkbox"
@@ -575,15 +575,15 @@ export const PeriodClosingWorkflow: React.FC<PeriodClosingWorkflowProps> = ({
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[#D6DFE7]">
-              <div className="text-xs text-[#465A69]">
+            <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[#D9E0E7]">
+              <div className="text-xs text-[#4B5E71]">
                 {validationReport.blockingFailures > 0 ? (
                   <span className="text-[#A12222] font-semibold inline-flex items-center gap-1">
                     <ShieldAlert className="w-4 h-4" aria-hidden="true" />
                     Action bloquée : résolvez les {validationReport.blockingFailures} règle(s) bloquante(s) ci-dessus.
                   </span>
                 ) : (
-                  <span className="text-[#176448] font-semibold inline-flex items-center gap-1">
+                  <span className="text-[#0F766E] font-semibold inline-flex items-center gap-1">
                     <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
                     Toutes les règles bloquantes sont validées — prêt pour génération du snapshot immuable.
                   </span>
@@ -598,7 +598,7 @@ export const PeriodClosingWorkflow: React.FC<PeriodClosingWorkflowProps> = ({
                     onClick={() => void handleExecutePeriodClose('SOFT_CLOSED')}
                     className="erp-btn-secondary min-h-[40px] px-4 text-xs inline-flex items-center gap-1.5"
                   >
-                    <Archive className="w-4 h-4 text-[#17446B]" aria-hidden="true" />
+                    <Archive className="w-4 h-4 text-[#172B3E]" aria-hidden="true" />
                     <span>Pré-Clôturer (Soft Close + Snapshot)</span>
                   </button>
                 )}
@@ -626,13 +626,13 @@ export const PeriodClosingWorkflow: React.FC<PeriodClosingWorkflowProps> = ({
             </div>
           </div>
         ) : (
-          <div className="bg-[#EDF5F1] border border-[#176448]/30 rounded-[8px] p-4 flex flex-wrap items-center justify-between gap-3">
-            <div className="text-xs text-[#172B3A] space-y-0.5">
-              <div className="font-bold text-[#176448] flex items-center gap-1.5">
+          <div className="bg-[#EDF5F1] border border-[#0F766E]/30 rounded-[8px] p-4 flex flex-wrap items-center justify-between gap-3">
+            <div className="text-xs text-[#172B3E] space-y-0.5">
+              <div className="font-bold text-[#0F766E] flex items-center gap-1.5">
                 <Lock className="w-4 h-4" aria-hidden="true" />
                 <span>Période {selectedPeriod.periodCode} verrouillée en écriture (HARD_CLOSED)</span>
               </div>
-              <div className="text-[#465A69]">
+              <div className="text-[#4B5E71]">
                 Aucune nouvelle écriture ni modification ne peut être imputée sur cette durée. Les snapshots archivés ci-dessous restent strictement immuables.
               </div>
             </div>
@@ -642,7 +642,7 @@ export const PeriodClosingWorkflow: React.FC<PeriodClosingWorkflowProps> = ({
                   <button
                     type="button"
                     onClick={() => setReopenOpen(true)}
-                    className="erp-btn-secondary min-h-[36px] px-3 text-xs inline-flex items-center gap-1.5"
+                    className="erp-btn-secondary min-h-[40px] px-3 text-xs inline-flex items-center gap-1.5"
                   >
                     <Unlock className="w-3.5 h-3.5" aria-hidden="true" />
                     <span>Demander Réouverture Auditée</span>
@@ -654,7 +654,7 @@ export const PeriodClosingWorkflow: React.FC<PeriodClosingWorkflowProps> = ({
                       value={reopenReason}
                       onChange={(e) => setReopenReason(e.target.value)}
                       placeholder="Motif réglementaire (min. 6 car.)..."
-                      className="erp-input min-h-[36px] text-xs w-56"
+                      className="erp-input min-h-[40px] text-xs w-56"
                     />
                     <button
                       type="button"
@@ -668,14 +668,14 @@ export const PeriodClosingWorkflow: React.FC<PeriodClosingWorkflowProps> = ({
                           text: `Période ${selectedPeriod.periodCode} réouverte sous motif d'audit. Les snapshots historiques antérieurs demeurent intacts et immuables dans le coffre.`,
                         });
                       }}
-                      className="erp-btn-danger min-h-[36px] px-3 text-xs"
+                      className="erp-btn-danger min-h-[40px] px-3 text-xs"
                     >
                       Confirmer
                     </button>
                     <button
                       type="button"
                       onClick={() => setReopenOpen(false)}
-                      className="erp-btn-secondary min-h-[36px] px-3 text-xs"
+                      className="erp-btn-secondary min-h-[40px] px-3 text-xs"
                     >
                       Annuler
                     </button>
@@ -689,24 +689,24 @@ export const PeriodClosingWorkflow: React.FC<PeriodClosingWorkflowProps> = ({
 
       {/* Step 3: Immutable Period Snapshot Vault */}
       <div className="erp-panel p-5 space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#EDF2F6] pb-3">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E6ECF2] pb-3">
           <div>
-            <h4 className="text-sm font-bold text-[#172B3A] flex items-center gap-2">
-              <Archive className="w-4 h-4 text-[#17446B]" aria-hidden="true" />
+            <h4 className="text-sm font-bold text-[#172B3E] flex items-center gap-2">
+              <Archive className="w-4 h-4 text-[#172B3E]" aria-hidden="true" />
               <span>3. Coffre des Snapshots Immuables de Période (Archives SHA-256)</span>
             </h4>
-            <p className="text-xs text-[#465A69]">
+            <p className="text-xs text-[#4B5E71]">
               Chaque snapshot est profondément figé en mémoire (Object.freeze) et chaîné cryptographiquement. Toute écriture future au Grand Livre n&apos;altère jamais une archive scellée.
             </p>
           </div>
-          <span className="text-xs font-semibold text-[#17446B] tabular-nums">
+          <span className="text-xs font-semibold text-[#172B3E] tabular-nums">
             {snapshots.length} archive(s) scellée(s)
           </span>
         </div>
 
-        <div className="overflow-x-auto border border-[#D6DFE7] rounded-[8px] bg-white">
+        <div className="overflow-x-auto border border-[#D9E0E7] rounded-[8px] bg-white">
           <table className="w-full text-left text-xs">
-            <thead className="bg-[#EDF2F6] text-[#465A69]">
+            <thead className="bg-[#E6ECF2] text-[#4B5E71]">
               <tr>
                 <th className="p-3 font-semibold">Snapshot ID</th>
                 <th className="p-3 font-semibold">Période &amp; Durée</th>
@@ -718,10 +718,10 @@ export const PeriodClosingWorkflow: React.FC<PeriodClosingWorkflowProps> = ({
                 <th className="p-3 font-semibold text-center">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#EDF2F6]">
+            <tbody className="divide-y divide-[#E6ECF2]">
               {snapshots.length === 0 ? (
                 <tr>
-                  <td colSpan={8} className="p-6 text-center text-[#465A69]">
+                  <td colSpan={8} className="p-6 text-center text-[#4B5E71]">
                     Aucun snapshot scellé. Validez puis clôturez une période ci-dessus pour générer le premier snapshot immuable.
                   </td>
                 </tr>
@@ -730,13 +730,13 @@ export const PeriodClosingWorkflow: React.FC<PeriodClosingWorkflowProps> = ({
                   const isInspected = inspectedSnapshot?.snapshotId === snap.snapshotId;
                   const verify = verifications[snap.snapshotId];
                   return (
-                    <tr key={snap.snapshotId} className={isInspected ? 'bg-[#EDF2F6]/60' : 'hover:bg-[#F6F8FA]'}>
-                      <td className="p-3 font-mono font-bold text-[#17446B] whitespace-nowrap">
+                    <tr key={snap.snapshotId} className={isInspected ? 'bg-[#E6ECF2]/60' : 'hover:bg-[#F6F8FA]'}>
+                      <td className="p-3 font-mono font-bold text-[#172B3E] whitespace-nowrap">
                         {snap.snapshotId}
                       </td>
                       <td className="p-3 whitespace-nowrap">
-                        <div className="font-semibold text-[#172B3A]">{snap.periodCode}</div>
-                        <div className="text-[11px] text-[#465A69] tabular-nums">
+                        <div className="font-semibold text-[#172B3E]">{snap.periodCode}</div>
+                        <div className="text-[11px] text-[#4B5E71] tabular-nums">
                           {snap.startDate} → {snap.endDate}
                         </div>
                       </td>
@@ -747,23 +747,23 @@ export const PeriodClosingWorkflow: React.FC<PeriodClosingWorkflowProps> = ({
                         />
                       </td>
                       <td className="p-3 whitespace-nowrap">
-                        <div className="font-medium text-[#172B3A]">{snap.sealedBy}</div>
-                        <div className="text-[11px] text-[#465A69] tabular-nums">
+                        <div className="font-medium text-[#172B3E]">{snap.sealedBy}</div>
+                        <div className="text-[11px] text-[#4B5E71] tabular-nums">
                           {formatDoualaDateTime(snap.sealedAtIso, locale)}
                         </div>
                       </td>
-                      <td className="p-3 text-right tabular-nums font-semibold text-[#172B3A] whitespace-nowrap">
+                      <td className="p-3 text-right tabular-nums font-semibold text-[#172B3E] whitespace-nowrap">
                         {formatXaf(snap.totals.totalActifNetXaf, locale)}
                       </td>
-                      <td className="p-3 text-right tabular-nums font-bold text-[#176448] whitespace-nowrap">
+                      <td className="p-3 text-right tabular-nums font-bold text-[#0F766E] whitespace-nowrap">
                         {formatXaf(snap.totals.resultatNetXaf, locale)}
                       </td>
                       <td className="p-3 whitespace-nowrap">
-                        <div className="font-mono text-[11px] text-[#172B3A]">
+                        <div className="font-mono text-[11px] text-[#172B3E]">
                           {snap.sha256Seal.slice(0, 14)}…{snap.sha256Seal.slice(-6)}
                         </div>
                         {verify && (
-                          <div className={`text-[10px] font-bold ${verify.valid ? 'text-[#176448]' : 'text-[#A12222]'}`}>
+                          <div className={`text-[10px] font-bold ${verify.valid ? 'text-[#0F766E]' : 'text-[#A12222]'}`}>
                             {verify.valid ? 'SHA-256 VÉRIFIÉ · FIGÉ' : 'INTÉGRITÉ COMPROMISE'}
                           </div>
                         )}
@@ -773,7 +773,7 @@ export const PeriodClosingWorkflow: React.FC<PeriodClosingWorkflowProps> = ({
                           <button
                             type="button"
                             onClick={() => setInspectedSnapshotId(snap.snapshotId)}
-                            className="erp-btn-secondary min-h-[30px] px-2 text-[11px] inline-flex items-center gap-1"
+                            className="erp-btn-secondary min-h-[40px] px-2 text-[11px] inline-flex items-center gap-1"
                             title="Inspecter les enregistrements figés"
                           >
                             <Eye className="w-3 h-3" aria-hidden="true" />
@@ -782,36 +782,36 @@ export const PeriodClosingWorkflow: React.FC<PeriodClosingWorkflowProps> = ({
                           <button
                             type="button"
                             onClick={() => void handleVerifySnapshot(snap)}
-                            className="erp-btn-secondary min-h-[30px] px-2 text-[11px] inline-flex items-center gap-1"
+                            className="erp-btn-secondary min-h-[40px] px-2 text-[11px] inline-flex items-center gap-1"
                             title="Vérifier le hash SHA-256"
                           >
-                            <Fingerprint className="w-3 h-3 text-[#176448]" aria-hidden="true" />
+                            <Fingerprint className="w-3 h-3 text-[#0F766E]" aria-hidden="true" />
                             <span>Vérifier</span>
                           </button>
                           <button
                             type="button"
                             onClick={() => void handleExportSnapshotPdf(snap)}
-                            className="erp-btn-secondary min-h-[30px] px-2 text-[11px] inline-flex items-center gap-1"
+                            className="erp-btn-secondary min-h-[40px] px-2 text-[11px] inline-flex items-center gap-1"
                             title="Certificat PDF officiel"
                           >
-                            <Printer className="w-3 h-3 text-[#17446B]" aria-hidden="true" />
+                            <Printer className="w-3 h-3 text-[#172B3E]" aria-hidden="true" />
                             <span>PDF</span>
                           </button>
                           <button
                             type="button"
                             onClick={() => handleExportSnapshotXlsx(snap)}
-                            className="erp-btn-secondary min-h-[30px] px-2 text-[11px] inline-flex items-center gap-1"
+                            className="erp-btn-secondary min-h-[40px] px-2 text-[11px] inline-flex items-center gap-1"
                             title="Exporter Excel (.xlsx)"
                           >
-                            <FileSpreadsheet className="w-3 h-3 text-[#176448]" aria-hidden="true" />
+                            <FileSpreadsheet className="w-3 h-3 text-[#0F766E]" aria-hidden="true" />
                           </button>
                           <button
                             type="button"
                             onClick={() => downloadImmutableSnapshotJson(snap)}
-                            className="erp-btn-secondary min-h-[30px] px-2 text-[11px] inline-flex items-center gap-1"
+                            className="erp-btn-secondary min-h-[40px] px-2 text-[11px] inline-flex items-center gap-1"
                             title="Télécharger l'archive JSON immuable"
                           >
-                            <FileJson className="w-3 h-3 text-[#17446B]" aria-hidden="true" />
+                            <FileJson className="w-3 h-3 text-[#172B3E]" aria-hidden="true" />
                           </button>
                         </div>
                       </td>
@@ -825,14 +825,14 @@ export const PeriodClosingWorkflow: React.FC<PeriodClosingWorkflowProps> = ({
 
         {/* Read-Only Immutable Snapshot Inspector */}
         {inspectedSnapshot && (
-          <div className="border border-[#17446B]/30 rounded-[8px] bg-[#F6F8FA] p-4 space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#D6DFE7] pb-3">
+          <div className="border border-[#172B3E]/30 rounded-[8px] bg-[#F6F8FA] p-4 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#D9E0E7] pb-3">
               <div>
-                <div className="text-xs font-bold text-[#17446B] uppercase tracking-wide flex items-center gap-1.5">
+                <div className="text-xs font-bold text-[#172B3E] uppercase tracking-wide flex items-center gap-1.5">
                   <Lock className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>Inspecteur Lecture Seule — Snapshot Immuable {inspectedSnapshot.snapshotId}</span>
                 </div>
-                <div className="text-xs text-[#465A69] mt-0.5">
+                <div className="text-xs text-[#4B5E71] mt-0.5">
                   Durée {inspectedSnapshot.startDate} → {inspectedSnapshot.endDate} · {inspectedSnapshot.recordCounts.accountsCount} comptes · {inspectedSnapshot.recordCounts.periodJournalsCount} pièces de période ({inspectedSnapshot.recordCounts.periodLinesCount} lignes)
                 </div>
               </div>
@@ -840,7 +840,7 @@ export const PeriodClosingWorkflow: React.FC<PeriodClosingWorkflowProps> = ({
                 <button
                   type="button"
                   onClick={() => onOpenDocument(buildPeriodSnapshotDocumentPayload(inspectedSnapshot))}
-                  className="erp-btn-secondary min-h-[32px] px-2.5 text-[11px] inline-flex items-center gap-1"
+                  className="erp-btn-secondary min-h-[40px] px-2.5 text-[11px] inline-flex items-center gap-1"
                 >
                   <FileDown className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>Aperçu Certificat A4</span>
@@ -848,7 +848,7 @@ export const PeriodClosingWorkflow: React.FC<PeriodClosingWorkflowProps> = ({
                 <button
                   type="button"
                   onClick={() => downloadImmutableSnapshotJson(inspectedSnapshot)}
-                  className="erp-btn-secondary min-h-[32px] px-2.5 text-[11px] inline-flex items-center gap-1"
+                  className="erp-btn-secondary min-h-[40px] px-2.5 text-[11px] inline-flex items-center gap-1"
                 >
                   <FileJson className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>Archive JSON</span>
@@ -870,10 +870,10 @@ export const PeriodClosingWorkflow: React.FC<PeriodClosingWorkflowProps> = ({
                   key={tabId}
                   type="button"
                   onClick={() => setInspectorTab(tabId)}
-                  className={`min-h-[34px] px-3 text-xs font-semibold rounded-[6px] border ${
+                  className={`min-h-[40px] px-3 text-xs font-semibold rounded-[6px] border ${
                     inspectorTab === tabId
-                      ? 'bg-[#17446B] text-white border-[#17446B]'
-                      : 'bg-white text-[#172B3A] border-[#D6DFE7] hover:bg-[#EDF2F6]'
+                      ? 'bg-[#172B3E] text-white border-[#172B3E]'
+                      : 'bg-white text-[#172B3E] border-[#D9E0E7] hover:bg-[#E6ECF2]'
                   }`}
                 >
                   {label}
@@ -883,55 +883,55 @@ export const PeriodClosingWorkflow: React.FC<PeriodClosingWorkflowProps> = ({
 
             {inspectorTab === 'SUMMARY' && (
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 text-xs">
-                <div className="bg-white border border-[#D6DFE7] rounded-[6px] p-3.5 space-y-2">
-                  <div className="font-bold text-[#172B3A] border-b border-[#EDF2F6] pb-1.5">
+                <div className="bg-white border border-[#D9E0E7] rounded-[6px] p-3.5 space-y-2">
+                  <div className="font-bold text-[#172B3E] border-b border-[#E6ECF2] pb-1.5">
                     Empreinte Cryptographique &amp; Chaînage
                   </div>
                   <div className="grid grid-cols-2 gap-2">
-                    <span className="text-[#465A69]">Algorithme :</span>
-                    <span className="font-mono font-bold text-[#172B3A]">{inspectedSnapshot.hashAlgorithm}</span>
-                    <span className="text-[#465A69]">Hash Scellé :</span>
-                    <span className="font-mono text-[11px] text-[#17446B] break-all">{inspectedSnapshot.sha256Seal}</span>
-                    <span className="text-[#465A69]">Hash Précédent :</span>
-                    <span className="font-mono text-[11px] text-[#465A69] break-all">
+                    <span className="text-[#4B5E71]">Algorithme :</span>
+                    <span className="font-mono font-bold text-[#172B3E]">{inspectedSnapshot.hashAlgorithm}</span>
+                    <span className="text-[#4B5E71]">Hash Scellé :</span>
+                    <span className="font-mono text-[11px] text-[#172B3E] break-all">{inspectedSnapshot.sha256Seal}</span>
+                    <span className="text-[#4B5E71]">Hash Précédent :</span>
+                    <span className="font-mono text-[11px] text-[#4B5E71] break-all">
                       {inspectedSnapshot.previousSnapshotSeal}
                     </span>
-                    <span className="text-[#465A69]">Gel Mémoire JS :</span>
-                    <span className="font-semibold text-[#176448]">
+                    <span className="text-[#4B5E71]">Gel Mémoire JS :</span>
+                    <span className="font-semibold text-[#0F766E]">
                       {Object.isFrozen(inspectedSnapshot) ? 'Object.isFrozen = true (Immuable)' : 'Non gelé'}
                     </span>
-                    <span className="text-[#465A69]">Note de Clôture :</span>
-                    <span className="text-[#172B3A]">{inspectedSnapshot.closingMemo}</span>
+                    <span className="text-[#4B5E71]">Note de Clôture :</span>
+                    <span className="text-[#172B3E]">{inspectedSnapshot.closingMemo}</span>
                   </div>
                 </div>
 
-                <div className="bg-white border border-[#D6DFE7] rounded-[6px] p-3.5 space-y-2">
-                  <div className="font-bold text-[#172B3A] border-b border-[#EDF2F6] pb-1.5">
+                <div className="bg-white border border-[#D9E0E7] rounded-[6px] p-3.5 space-y-2">
+                  <div className="font-bold text-[#172B3E] border-b border-[#E6ECF2] pb-1.5">
                     Agrégats Financiers Figés vs Grand Livre Live
                   </div>
                   <div className="grid grid-cols-2 gap-2 tabular-nums">
-                    <span className="text-[#465A69]">Total Actif Net / Passif :</span>
-                    <span className="font-bold text-[#172B3A] text-right">
+                    <span className="text-[#4B5E71]">Total Actif Net / Passif :</span>
+                    <span className="font-bold text-[#172B3E] text-right">
                       {formatXaf(inspectedSnapshot.totals.totalActifNetXaf, locale)}
                     </span>
-                    <span className="text-[#465A69]">Chiffre d&apos;Affaires Cumulé :</span>
-                    <span className="font-semibold text-[#172B3A] text-right">
+                    <span className="text-[#4B5E71]">Chiffre d&apos;Affaires Cumulé :</span>
+                    <span className="font-semibold text-[#172B3E] text-right">
                       {formatXaf(inspectedSnapshot.totals.chiffreAffairesXaf, locale)}
                     </span>
-                    <span className="text-[#465A69]">EBE (EBITDA OHADA) :</span>
-                    <span className="font-semibold text-[#172B3A] text-right">
+                    <span className="text-[#4B5E71]">EBE (EBITDA OHADA) :</span>
+                    <span className="font-semibold text-[#172B3E] text-right">
                       {formatXaf(inspectedSnapshot.totals.ebeXaf, locale)}
                     </span>
-                    <span className="text-[#465A69]">Résultat Net Figé :</span>
-                    <span className="font-bold text-[#176448] text-right">
+                    <span className="text-[#4B5E71]">Résultat Net Figé :</span>
+                    <span className="font-bold text-[#0F766E] text-right">
                       {formatXaf(inspectedSnapshot.totals.resultatNetXaf, locale)}
                     </span>
-                    <span className="text-[#465A69]">Trésorerie Nette Figée :</span>
-                    <span className="font-semibold text-[#17446B] text-right">
+                    <span className="text-[#4B5E71]">Trésorerie Nette Figée :</span>
+                    <span className="font-semibold text-[#172B3E] text-right">
                       {formatXaf(inspectedSnapshot.totals.tresorerieNetteXaf, locale)}
                     </span>
-                    <span className="text-[#465A69]">Écart Mouvements vs Live :</span>
-                    <span className="font-mono font-semibold text-[#465A69] text-right">
+                    <span className="text-[#4B5E71]">Écart Mouvements vs Live :</span>
+                    <span className="font-mono font-semibold text-[#4B5E71] text-right">
                       {currentDriftDebit >= 0 ? '+' : ''}
                       {formatXaf(currentDriftDebit, locale)} (RN {currentDriftNetIncome >= 0 ? '+' : ''}
                       {formatXaf(currentDriftNetIncome, locale)})
@@ -942,9 +942,9 @@ export const PeriodClosingWorkflow: React.FC<PeriodClosingWorkflowProps> = ({
             )}
 
             {inspectorTab === 'TRIAL_BALANCE' && (
-              <div className="overflow-x-auto border border-[#D6DFE7] rounded-[6px] bg-white max-h-[340px]">
+              <div className="overflow-x-auto border border-[#D9E0E7] rounded-[6px] bg-white max-h-[340px]">
                 <table className="w-full text-left text-xs">
-                  <thead className="bg-[#EDF2F6] text-[#465A69] sticky top-0">
+                  <thead className="bg-[#E6ECF2] text-[#4B5E71] sticky top-0">
                     <tr>
                       <th className="p-2.5 font-semibold">Compte</th>
                       <th className="p-2.5 font-semibold">Intitulé</th>
@@ -956,11 +956,11 @@ export const PeriodClosingWorkflow: React.FC<PeriodClosingWorkflowProps> = ({
                       <th className="p-2.5 font-semibold text-right">Solde Crédit</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#EDF2F6] tabular-nums">
+                  <tbody className="divide-y divide-[#E6ECF2] tabular-nums">
                     {inspectedSnapshot.frozenStatements.trialBalance.map((row) => (
                       <tr key={row.code} className="hover:bg-[#F6F8FA]">
-                        <td className="p-2.5 font-mono font-bold text-[#17446B]">{row.code}</td>
-                        <td className="p-2.5 text-[#172B3A]">{row.name}</td>
+                        <td className="p-2.5 font-mono font-bold text-[#172B3E]">{row.code}</td>
+                        <td className="p-2.5 text-[#172B3E]">{row.name}</td>
                         <td className="p-2.5 text-right">{row.openingDebit > 0 ? row.openingDebit.toLocaleString('fr-FR') : '—'}</td>
                         <td className="p-2.5 text-right">{row.openingCredit > 0 ? row.openingCredit.toLocaleString('fr-FR') : '—'}</td>
                         <td className="p-2.5 text-right">{row.periodDebit > 0 ? row.periodDebit.toLocaleString('fr-FR') : '—'}</td>
@@ -975,9 +975,9 @@ export const PeriodClosingWorkflow: React.FC<PeriodClosingWorkflowProps> = ({
             )}
 
             {inspectorTab === 'JOURNALS' && (
-              <div className="overflow-x-auto border border-[#D6DFE7] rounded-[6px] bg-white max-h-[340px]">
+              <div className="overflow-x-auto border border-[#D9E0E7] rounded-[6px] bg-white max-h-[340px]">
                 <table className="w-full text-left text-xs">
-                  <thead className="bg-[#EDF2F6] text-[#465A69] sticky top-0">
+                  <thead className="bg-[#E6ECF2] text-[#4B5E71] sticky top-0">
                     <tr>
                       <th className="p-2.5 font-semibold">Date</th>
                       <th className="p-2.5 font-semibold">Pièce N°</th>
@@ -987,10 +987,10 @@ export const PeriodClosingWorkflow: React.FC<PeriodClosingWorkflowProps> = ({
                       <th className="p-2.5 font-semibold text-right">Crédit (XAF)</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#EDF2F6] tabular-nums">
+                  <tbody className="divide-y divide-[#E6ECF2] tabular-nums">
                     {inspectedSnapshot.frozenPeriodJournals.length === 0 ? (
                       <tr>
-                        <td colSpan={6} className="p-6 text-center text-[#465A69]">
+                        <td colSpan={6} className="p-6 text-center text-[#4B5E71]">
                           Aucun mouvement de journal spécifique sur {inspectedSnapshot.periodCode} — soldes d&apos;ouverture et reports figés intégralement.
                         </td>
                       </tr>
@@ -999,9 +999,9 @@ export const PeriodClosingWorkflow: React.FC<PeriodClosingWorkflowProps> = ({
                         j.lines.map((l) => (
                           <tr key={`${j.id}-${l.id}`} className="hover:bg-[#F6F8FA]">
                             <td className="p-2.5 whitespace-nowrap">{j.postingDate}</td>
-                            <td className="p-2.5 font-mono font-bold text-[#17446B] whitespace-nowrap">{j.journalNo}</td>
+                            <td className="p-2.5 font-mono font-bold text-[#172B3E] whitespace-nowrap">{j.journalNo}</td>
                             <td className="p-2.5 font-mono font-semibold">{l.accountCode}</td>
-                            <td className="p-2.5 text-[#172B3A]">{l.label}</td>
+                            <td className="p-2.5 text-[#172B3E]">{l.label}</td>
                             <td className="p-2.5 text-right">{l.debitXaf > 0 ? l.debitXaf.toLocaleString('fr-FR') : '—'}</td>
                             <td className="p-2.5 text-right">{l.creditXaf > 0 ? l.creditXaf.toLocaleString('fr-FR') : '—'}</td>
                           </tr>
@@ -1018,14 +1018,14 @@ export const PeriodClosingWorkflow: React.FC<PeriodClosingWorkflowProps> = ({
                 {inspectedSnapshot.validationSummary.rules.map((r) => (
                   <div
                     key={r.code}
-                    className="bg-white border border-[#D6DFE7] rounded-[6px] p-3 flex items-start justify-between gap-2"
+                    className="bg-white border border-[#D9E0E7] rounded-[6px] p-3 flex items-start justify-between gap-2"
                   >
                     <div>
-                      <div className="font-bold text-[#172B3A]">
-                        <span className="font-mono text-[#17446B] mr-1.5">{r.code}</span>
+                      <div className="font-bold text-[#172B3E]">
+                        <span className="font-mono text-[#172B3E] mr-1.5">{r.code}</span>
                         {r.title}
                       </div>
-                      <div className="text-[#465A69] mt-0.5">{r.summary}</div>
+                      <div className="text-[#4B5E71] mt-0.5">{r.summary}</div>
                     </div>
                     <StatusLabel tone={r.passed ? 'success' : 'warning'} label={r.passed ? 'VALIDÉ' : 'ALERTE'} />
                   </div>

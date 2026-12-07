@@ -16,7 +16,7 @@ import {
 } from '../../store/OpesAutoEngine';
 import { AutoRoleCode, getAutoRoleProfile } from '../../data/opesAutoModules';
 import { LocaleCode, formatDoualaDateTime, formatXaf } from '../../i18n/translations';
-import { FeedbackBanner, StatusLabel } from '../ui/SharedPrimitives';
+import { FeedbackBanner, QuickPopupModal, StatusLabel } from '../ui/SharedPrimitives';
 import { exportStatementCsv } from '../../utils/documentExporters';
 import { InventoryQrScannerModal } from './InventoryQrScannerModal';
 
@@ -46,6 +46,7 @@ export const InventoryAuditWorkspace: React.FC<InventoryAuditWorkspaceProps> = (
 
   const [feedback, setFeedback] = useState<{ tone: 'success' | 'danger' | 'warning' | 'info'; text: string } | null>(null);
   const [selectedSessionId, setSelectedSessionId] = useState<string>(() => state.auditSessions[0]?.id || '');
+  const [showStartModal, setShowStartModal] = useState<boolean>(false);
 
   const activeBranch = useMemo(
     () => state.branches.find((b) => b.id === state.activeBranchId) || state.branches[0],
@@ -105,8 +106,7 @@ export const InventoryAuditWorkspace: React.FC<InventoryAuditWorkspaceProps> = (
     [state.parts, fr]
   );
 
-  const handleStartSession = (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleStartSession = (): boolean => {
     const res = OpesAutoEngine.startInventoryAuditSession({
       role,
       isOffline,
@@ -122,6 +122,7 @@ export const InventoryAuditWorkspace: React.FC<InventoryAuditWorkspaceProps> = (
       setSelectedSessionId(res.data.id);
       setAuditTitle('');
     }
+    return res.ok;
   };
 
   const handleAddSku = (skuCandidate: string) => {
@@ -279,27 +280,44 @@ export const InventoryAuditWorkspace: React.FC<InventoryAuditWorkspaceProps> = (
         <FeedbackBanner tone={feedback.tone} text={feedback.text} onDismiss={() => setFeedback(null)} />
       )}
 
-      {/* 1. Start New Periodic Spot-Check / Inventory Audit Session */}
-      <form onSubmit={handleStartSession} className="erp-panel p-4 space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#EAEEF3] pb-3">
-          <div>
-            <h2 className="text-[16px] font-semibold text-[#172B3E] flex items-center gap-2">
-              <ClipboardCheck className="w-4 h-4 text-[#0F766E]" aria-hidden="true" />
-              <span>
-                {fr
-                  ? 'Lancer un audit d’inventaire (Contrôle ponctuel / Spot Check)'
-                  : 'Start Periodic Inventory Audit (Spot Check)'}
-              </span>
-            </h2>
-            <p className="text-[12px] text-[#4B5E71] mt-0.5">
+      {/* 1. Start New Periodic Spot-Check / Inventory Audit Session CTA + Popup Modal */}
+      <div className="erp-panel p-4 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 className="text-[16px] font-semibold text-[#172B3E] flex items-center gap-2">
+            <ClipboardCheck className="w-4 h-4 text-[#0F766E]" aria-hidden="true" />
+            <span>
               {fr
-                ? 'Comparez les quantités système face aux comptages physiques sur un échantillon ciblé et consignez chaque écart avant validation indépendante.'
-                : 'Compare system stock records against physical shelf counts on a targeted sample and log discrepancies for independent approval.'}
-            </p>
-          </div>
+                ? 'Sessions d’Audit d’Inventaire (Contrôle ponctuel / Aveugle)'
+                : 'Periodic Inventory Audit Sessions (Spot Check / Blind Count)'}
+            </span>
+          </h2>
+          <p className="text-[12px] text-[#4B5E71] mt-0.5">
+            {fr
+              ? 'Comparez les quantités système face aux comptages physiques sur un échantillon ciblé et consignez chaque écart avant validation indépendante.'
+              : 'Compare system stock records against physical shelf counts on a targeted sample and log discrepancies for independent approval.'}
+          </p>
         </div>
+        <button
+          type="button"
+          disabled={isOffline}
+          onClick={() => setShowStartModal(true)}
+          className="erp-btn-primary inline-flex items-center gap-1.5 whitespace-nowrap"
+        >
+          <Plus className="w-4 h-4 shrink-0" aria-hidden="true" />
+          <span>{fr ? 'Démarrer contrôle ponctuel / aveugle' : 'New Audit / Spot Check Session'}</span>
+        </button>
+      </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 text-[13px]">
+      <QuickPopupModal
+        open={showStartModal}
+        size="lg"
+        locale={locale}
+        title={fr ? 'Lancer une Session d’Audit d’Inventaire' : 'Start Periodic Inventory Audit Session'}
+        submitLabel={fr ? 'Démarrer la session' : 'Start Spot Check Session'}
+        onClose={() => setShowStartModal(false)}
+        onSubmit={handleStartSession}
+      >
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-[13px]">
           <label className="space-y-1">
             <span className="font-medium text-[#172B3E]">
               {fr ? `Entrepôt / Boutique (${activeBranch.code})` : `Warehouse / Shop (${activeBranch.code})`}
@@ -370,7 +388,7 @@ export const InventoryAuditWorkspace: React.FC<InventoryAuditWorkspaceProps> = (
             </label>
           )}
 
-          <label className="space-y-1">
+          <label className="space-y-1 sm:col-span-2">
             <span className="font-medium text-[#172B3E]">{fr ? 'Libellé de la session' : 'Audit Title'}</span>
             <input
               type="text"
@@ -381,14 +399,7 @@ export const InventoryAuditWorkspace: React.FC<InventoryAuditWorkspaceProps> = (
             />
           </label>
         </div>
-
-        <div className="flex justify-end">
-          <button type="submit" className="erp-btn-primary inline-flex items-center gap-1.5 whitespace-nowrap">
-            <Plus className="w-4 h-4 shrink-0" aria-hidden="true" />
-            <span>{fr ? 'Démarrer le contrôle ponctuel' : 'Start Spot Check Session'}</span>
-          </button>
-        </div>
-      </form>
+      </QuickPopupModal>
 
       {/* 2. Active Audit Session Workbench */}
       {activeSession && (
@@ -431,7 +442,7 @@ export const InventoryAuditWorkspace: React.FC<InventoryAuditWorkspaceProps> = (
               <button
                 type="button"
                 onClick={() => handleExportAuditCsv(activeSession)}
-                className="erp-btn-secondary !min-h-[36px] !py-1.5 !px-3 text-[12px] inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
+                className="erp-btn-secondary min-h-[40px] !py-1.5 !px-3 text-[12px] inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
               >
                 <Download className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                 <span>{fr ? 'Exporter CSV' : 'Export CSV'}</span>
@@ -441,7 +452,7 @@ export const InventoryAuditWorkspace: React.FC<InventoryAuditWorkspaceProps> = (
                 <button
                   type="button"
                   onClick={handleSubmitSession}
-                  className="erp-btn-primary !min-h-[36px] !py-1.5 !px-3 text-[12px] inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
+                  className="erp-btn-primary min-h-[40px] !py-1.5 !px-3 text-[12px] inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
                 >
                   <CheckCircle2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                   <span>{fr ? 'Soumettre l’audit & écarts' : 'Submit Audit & Discrepancies'}</span>
@@ -452,7 +463,7 @@ export const InventoryAuditWorkspace: React.FC<InventoryAuditWorkspaceProps> = (
                 <button
                   type="button"
                   onClick={() => handleApproveSession(activeSession.id)}
-                  className="erp-btn-primary !min-h-[36px] !py-1.5 !px-3 text-[12px] inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
+                  className="erp-btn-primary min-h-[40px] !py-1.5 !px-3 text-[12px] inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
                 >
                   <ShieldCheck className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                   <span>{fr ? 'Approuver & Poster Ajustements' : 'Approve & Post Adjustments'}</span>
@@ -531,19 +542,19 @@ export const InventoryAuditWorkspace: React.FC<InventoryAuditWorkspaceProps> = (
                   }}
                   placeholder={fr ? 'Ajouter un SKU, OEM ou code-barres à cet audit…' : 'Add SKU, OEM, or barcode to this spot check…'}
                   aria-label={fr ? 'Ajouter une référence à l’audit' : 'Add SKU to audit'}
-                  className="erp-input !min-h-[36px] text-[13px] flex-1 min-w-[200px]"
+                  className="erp-input min-h-[40px] text-[13px] flex-1 min-w-[200px]"
                 />
                 <button
                   type="button"
                   onClick={() => handleAddSku(addSkuInput)}
-                  className="erp-btn-secondary !min-h-[36px] !py-1 !px-3 text-[12px] whitespace-nowrap shrink-0"
+                  className="erp-btn-secondary min-h-[40px] !py-1 !px-3 text-[12px] whitespace-nowrap shrink-0"
                 >
                   {fr ? 'Ajouter SKU' : 'Add SKU'}
                 </button>
                 <button
                   type="button"
                   onClick={() => setQrOpen(true)}
-                  className="erp-btn-secondary !min-h-[36px] !py-1 !px-3 text-[12px] inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
+                  className="erp-btn-secondary min-h-[40px] !py-1 !px-3 text-[12px] inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
                 >
                   <QrCode className="w-3.5 h-3.5 text-[#0F766E]" aria-hidden="true" />
                   <span>{fr ? 'Scanner QR' : 'Scan QR'}</span>
@@ -606,14 +617,14 @@ export const InventoryAuditWorkspace: React.FC<InventoryAuditWorkspaceProps> = (
                               value={line.countedQty === null ? '' : String(line.countedQty)}
                               onChange={(e) => handleCountChange(line.sku, e.target.value)}
                               aria-label={`${fr ? 'Comptage physique' : 'Physical count'} ${line.sku}`}
-                              className="erp-input !min-h-[34px] w-20 text-right tabular-nums !py-1"
+                              className="erp-input min-h-[40px] w-20 text-right tabular-nums !py-1"
                             />
                             {canRevealSystemQty && line.countedQty === null && (
                               <button
                                 type="button"
                                 onClick={() => handleCountChange(line.sku, String(line.systemQty))}
                                 title={fr ? 'Confirmer identique au système' : 'Confirm exact match with system'}
-                                className="erp-btn-secondary !min-h-[34px] !py-1 !px-2 text-[11px] whitespace-nowrap"
+                                className="erp-btn-secondary min-h-[40px] !py-1 !px-2 text-[11px] whitespace-nowrap"
                               >
                                 = {line.systemQty}
                               </button>
@@ -656,7 +667,7 @@ export const InventoryAuditWorkspace: React.FC<InventoryAuditWorkspaceProps> = (
                               handleReasonChange(line.sku, e.target.value as AuditDiscrepancyReason)
                             }
                             aria-label={`${fr ? 'Motif écart' : 'Discrepancy reason'} ${line.sku}`}
-                            className="erp-input !min-h-[34px] text-[12px] !py-1 w-full min-w-[140px]"
+                            className="erp-input min-h-[40px] text-[12px] !py-1 w-full min-w-[140px]"
                           >
                             {DISCREPANCY_REASONS.map((r) => (
                               <option key={r.value} value={r.value}>
@@ -680,7 +691,7 @@ export const InventoryAuditWorkspace: React.FC<InventoryAuditWorkspaceProps> = (
                             onChange={(e) => handleNoteChange(line.sku, e.target.value)}
                             placeholder={fr ? 'Ex. carton ouvert…' : 'e.g. opened box…'}
                             aria-label={`${fr ? 'Observation' : 'Note'} ${line.sku}`}
-                            className="erp-input !min-h-[34px] text-[12px] !py-1 w-full min-w-[150px]"
+                            className="erp-input min-h-[40px] text-[12px] !py-1 w-full min-w-[150px]"
                           />
                         ) : (
                           <span className="text-[12px] text-[#4B5E71]">{line.note || '—'}</span>
@@ -782,7 +793,7 @@ export const InventoryAuditWorkspace: React.FC<InventoryAuditWorkspaceProps> = (
                         <button
                           type="button"
                           onClick={() => setSelectedSessionId(sess.id)}
-                          className="erp-btn-secondary !min-h-[32px] !py-1 !px-2.5 text-[12px] whitespace-nowrap"
+                          className="erp-btn-secondary min-h-[40px] !py-1 !px-2.5 text-[12px] whitespace-nowrap"
                         >
                           {isSelected ? (fr ? 'Ouverte' : 'Open') : fr ? 'Inspecter' : 'Inspect'}
                         </button>
@@ -790,7 +801,7 @@ export const InventoryAuditWorkspace: React.FC<InventoryAuditWorkspaceProps> = (
                           <button
                             type="button"
                             onClick={() => handleApproveSession(sess.id)}
-                            className="erp-btn-primary !min-h-[32px] !py-1 !px-2.5 text-[12px] whitespace-nowrap"
+                            className="erp-btn-primary min-h-[40px] !py-1 !px-2.5 text-[12px] whitespace-nowrap"
                           >
                             {fr ? 'Approuver' : 'Approve'}
                           </button>

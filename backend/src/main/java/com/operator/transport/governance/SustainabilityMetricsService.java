@@ -40,4 +40,14 @@ public class SustainabilityMetricsService {
             "emissionFactorStatus", factorVerified ? "OPERATOR_VERIFIED" : "BENCHMARK_UNVERIFIED"
         );
     }
+
+    public double computeGramsCo2PerPassengerKm(double fuelLiters, int passengersCarried, double distanceKm) {
+        if (distanceKm <= 0) {
+            return 0.0;
+        }
+        BigDecimal totalCo2Kg = BigDecimal.valueOf(fuelLiters).multiply(DEFAULT_KG_CO2E_PER_LITER);
+        double passengerKm = distanceKm * Math.max(passengersCarried, 1);
+        double gCo2ePerPkm = (totalCo2Kg.doubleValue() * 1000.0) / passengerKm;
+        return BigDecimal.valueOf(gCo2ePerPkm).setScale(2, RoundingMode.HALF_UP).doubleValue();
+    }
 }

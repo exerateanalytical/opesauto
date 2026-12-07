@@ -164,14 +164,14 @@ export function exportExcelWorkbook(
  xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">
  <Styles>
   <Style ss:ID="Default" ss:Name="Normal"><Alignment ss:Vertical="Center"/><Font ss:FontName="Calibri" ss:Size="10" ss:Color="#0F172A"/></Style>
-  <Style ss:ID="sCompany"><Font ss:FontName="Calibri" ss:Size="13" ss:Bold="1" ss:Color="#17446B"/><Interior ss:Color="#EAF2FA" ss:Pattern="Solid"/></Style>
+  <Style ss:ID="sCompany"><Font ss:FontName="Calibri" ss:Size="13" ss:Bold="1" ss:Color="#172B3E"/><Interior ss:Color="#F4F6F8" ss:Pattern="Solid"/></Style>
   <Style ss:ID="sTitle"><Font ss:FontName="Calibri" ss:Size="11" ss:Bold="1" ss:Color="#0F172A"/></Style>
   <Style ss:ID="sSubtitle"><Font ss:FontName="Calibri" ss:Size="9" ss:Italic="1" ss:Color="#475569"/></Style>
-  <Style ss:ID="sHeader"><Alignment ss:Horizontal="Center" ss:Vertical="Center"/><Font ss:FontName="Calibri" ss:Size="10" ss:Bold="1" ss:Color="#FFFFFF"/><Interior ss:Color="#17446B" ss:Pattern="Solid"/><Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#0F2D48"/></Borders></Style>
-  <Style ss:ID="sCell"><Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#E2E8F0"/></Borders></Style>
-  <Style ss:ID="sNumber"><Alignment ss:Horizontal="Right" ss:Vertical="Center"/><NumberFormat ss:Format="#,##0"/><Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#E2E8F0"/></Borders></Style>
-  <Style ss:ID="sTotalText"><Font ss:FontName="Calibri" ss:Size="10" ss:Bold="1" ss:Color="#17446B"/><Interior ss:Color="#EDF2F6" ss:Pattern="Solid"/><Borders><Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#17446B"/><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="2" ss:Color="#17446B"/></Borders></Style>
-  <Style ss:ID="sTotalNum"><Alignment ss:Horizontal="Right" ss:Vertical="Center"/><Font ss:FontName="Calibri" ss:Size="10" ss:Bold="1" ss:Color="#17446B"/><NumberFormat ss:Format="#,##0"/><Interior ss:Color="#EDF2F6" ss:Pattern="Solid"/><Borders><Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#17446B"/><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="2" ss:Color="#17446B"/></Borders></Style>
+  <Style ss:ID="sHeader"><Alignment ss:Horizontal="Center" ss:Vertical="Center"/><Font ss:FontName="Calibri" ss:Size="10" ss:Bold="1" ss:Color="#FFFFFF"/><Interior ss:Color="#172B3E" ss:Pattern="Solid"/><Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#0F1E2C"/></Borders></Style>
+  <Style ss:ID="sCell"><Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#D9E0E7"/></Borders></Style>
+  <Style ss:ID="sNumber"><Alignment ss:Horizontal="Right" ss:Vertical="Center"/><NumberFormat ss:Format="#,##0"/><Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#D9E0E7"/></Borders></Style>
+  <Style ss:ID="sTotalText"><Font ss:FontName="Calibri" ss:Size="10" ss:Bold="1" ss:Color="#172B3E"/><Interior ss:Color="#F4F6F8" ss:Pattern="Solid"/><Borders><Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#172B3E"/><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="2" ss:Color="#172B3E"/></Borders></Style>
+  <Style ss:ID="sTotalNum"><Alignment ss:Horizontal="Right" ss:Vertical="Center"/><Font ss:FontName="Calibri" ss:Size="10" ss:Bold="1" ss:Color="#172B3E"/><NumberFormat ss:Format="#,##0"/><Interior ss:Color="#F4F6F8" ss:Pattern="Solid"/><Borders><Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#172B3E"/><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="2" ss:Color="#172B3E"/></Borders></Style>
  </Styles>
  ${worksheetsXml}
 </Workbook>`;
@@ -201,8 +201,8 @@ export async function exportWordDocument(
   }
 
   const logoCell = letterhead.logoUrl
-    ? `<img src="${letterhead.logoUrl}" width="58" height="58" alt="Logo" style="border:1px solid #CBD5E1;padding:3px;" />`
-    : `<div style="width:58px;height:58px;background:#17446B;color:#FFFFFF;font-weight:bold;font-size:18pt;text-align:center;line-height:58px;">CT</div>`;
+    ? `<img src="${letterhead.logoUrl}" width="58" height="58" alt="Logo" style="border:1px solid #D9E0E7;padding:3px;" />`
+    : `<div style="width:58px;height:58px;background:#172B3E;color:#FFFFFF;font-weight:bold;font-size:18pt;text-align:center;line-height:58px;">OA</div>`;
 
   const metaTable =
     doc.metaFields && doc.metaFields.length > 0
@@ -219,14 +219,14 @@ export async function exportWordDocument(
   const structuredTablesHtml = (doc.structuredTables || [])
     .map((tbl) => {
       const alignAt = (idx: number) => tbl.alignments?.[idx] || 'left';
-      return `${tbl.title ? `<h3 style="color:#17446B;font-size:11pt;margin:14pt 0 6pt 0;border-bottom:1px solid #CBD5E1;padding-bottom:3pt;">${escapeHtml(tbl.title)}</h3>` : ''}
+      return `${tbl.title ? `<h3 style="color:#172B3E;font-size:11pt;margin:14pt 0 6pt 0;border-bottom:1px solid #D9E0E7;padding-bottom:3pt;">${escapeHtml(tbl.title)}</h3>` : ''}
       <table style="width:100%;border-collapse:collapse;margin:6pt 0 12pt 0;font-size:9pt;">
         <thead>
           <tr>
             ${tbl.headers
               .map(
                 (h, i) =>
-                  `<th style="border:1px solid #17446B;background:#17446B;color:#FFFFFF;padding:5pt 6pt;text-align:${alignAt(i)};font-weight:bold;">${escapeHtml(h)}</th>`
+                  `<th style="border:1px solid #172B3E;background:#172B3E;color:#FFFFFF;padding:5pt 6pt;text-align:${alignAt(i)};font-weight:bold;">${escapeHtml(h)}</th>`
               )
               .join('')}
           </tr>
@@ -235,15 +235,15 @@ export async function exportWordDocument(
           ${tbl.rows
             .map((r, rIdx) => {
               const bg = r.isGrandTotal
-                ? '#EAF2FA'
+                ? '#F4F6F8'
                 : r.isSubtotal
-                  ? '#EDF2F6'
+                  ? '#F4F6F8'
                   : rIdx % 2 === 1
                     ? '#F8FAFC'
                     : '#FFFFFF';
               const weight = r.isGrandTotal || r.isSubtotal ? 'bold' : 'normal';
-              const color = r.isGrandTotal ? '#17446B' : '#0F172A';
-              const topBorder = r.isGrandTotal ? '2px solid #17446B' : '1px solid #CBD5E1';
+              const color = r.isGrandTotal ? '#172B3E' : '#0F172A';
+              const topBorder = r.isGrandTotal ? '2px solid #172B3E' : '1px solid #D9E0E7';
               return `<tr style="background:${bg};font-weight:${weight};color:${color};">
                 ${r.cells
                   .map((c, cIdx) => {
@@ -265,24 +265,24 @@ export async function exportWordDocument(
       ? `<table style="width:100%;border-collapse:collapse;margin:10pt 0;font-size:9.5pt;">
           <thead>
             <tr>
-              <th style="border:1px solid #17446B;background:#17446B;color:#FFFFFF;padding:6pt;text-align:left;">Description</th>
-              <th style="border:1px solid #17446B;background:#17446B;color:#FFFFFF;padding:6pt;text-align:right;">Qté</th>
-              <th style="border:1px solid #17446B;background:#17446B;color:#FFFFFF;padding:6pt;text-align:right;">Prix Unitaire (XAF)</th>
-              <th style="border:1px solid #17446B;background:#17446B;color:#FFFFFF;padding:6pt;text-align:right;">Montant Total (XAF)</th>
+              <th style="border:1px solid #172B3E;background:#172B3E;color:#FFFFFF;padding:6pt;text-align:left;">Description</th>
+              <th style="border:1px solid #172B3E;background:#172B3E;color:#FFFFFF;padding:6pt;text-align:right;">Qté</th>
+              <th style="border:1px solid #172B3E;background:#172B3E;color:#FFFFFF;padding:6pt;text-align:right;">Prix Unitaire (XAF)</th>
+              <th style="border:1px solid #172B3E;background:#172B3E;color:#FFFFFF;padding:6pt;text-align:right;">Montant Total (XAF)</th>
             </tr>
           </thead>
           <tbody>
             ${doc.lineItems
               .map(
                 (li) =>
-                  `<tr><td style="border:1px solid #CBD5E1;padding:5pt 6pt;">${escapeHtml(li.description)}</td><td style="border:1px solid #CBD5E1;padding:5pt 6pt;text-align:right;">${li.qty}</td><td style="border:1px solid #CBD5E1;padding:5pt 6pt;text-align:right;">${li.unitPriceXaf.toLocaleString('fr-FR')}</td><td style="border:1px solid #CBD5E1;padding:5pt 6pt;text-align:right;font-weight:bold;">${li.totalXaf.toLocaleString('fr-FR')}</td></tr>`
+                  `<tr><td style="border:1px solid #D9E0E7;padding:5pt 6pt;">${escapeHtml(li.description)}</td><td style="border:1px solid #D9E0E7;padding:5pt 6pt;text-align:right;">${li.qty}</td><td style="border:1px solid #D9E0E7;padding:5pt 6pt;text-align:right;">${li.unitPriceXaf.toLocaleString('fr-FR')}</td><td style="border:1px solid #D9E0E7;padding:5pt 6pt;text-align:right;font-weight:bold;">${li.totalXaf.toLocaleString('fr-FR')}</td></tr>`
               )
               .join('')}
           </tbody>
           <tfoot>
-            <tr style="background:#EDF2F6;font-weight:bold;">
-              <td colspan="3" style="border:1px solid #17446B;padding:6pt;text-align:right;">TOTAL GÉNÉRAL (XAF)</td>
-              <td style="border:1px solid #17446B;padding:6pt;text-align:right;color:#17446B;">${subtotal.toLocaleString('fr-FR')} XAF</td>
+            <tr style="background:#F4F6F8;font-weight:bold;">
+              <td colspan="3" style="border:1px solid #172B3E;padding:6pt;text-align:right;">TOTAL GÉNÉRAL (XAF)</td>
+              <td style="border:1px solid #172B3E;padding:6pt;text-align:right;color:#172B3E;">${subtotal.toLocaleString('fr-FR')} XAF</td>
             </tr>
           </tfoot>
         </table>`
@@ -302,18 +302,18 @@ xmlns="http://www.w3.org/TR/REC-html40">
 </head>
 <body>
 <div class="WordSection1">
-  <table style="width:100%;border-collapse:collapse;border-bottom:2pt solid #17446B;margin-bottom:12pt;">
+  <table style="width:100%;border-collapse:collapse;border-bottom:2pt solid #172B3E;margin-bottom:12pt;">
     <tr>
       <td style="width:66pt;vertical-align:top;padding-bottom:8pt;">${logoCell}</td>
       <td style="vertical-align:top;padding:0 10pt 8pt 6pt;">
-        <div style="font-size:14pt;font-weight:bold;color:#17446B;">${escapeHtml(letterhead.agencyName)}</div>
+        <div style="font-size:14pt;font-weight:bold;color:#172B3E;">${escapeHtml(letterhead.agencyName)}</div>
         <div style="font-size:9pt;color:#475569;">${escapeHtml(letterhead.slogan)}</div>
         <div style="font-size:8.5pt;color:#475569;">${escapeHtml(letterhead.poBox)} · ${escapeHtml(letterhead.city)}</div>
         <div style="font-size:8.5pt;color:#475569;">Tél: ${escapeHtml(letterhead.phone)} · Email: ${escapeHtml(letterhead.email)}</div>
         <div style="font-size:8.5pt;font-weight:bold;color:#0F172A;">NIU: ${escapeHtml(letterhead.niuTaxId)} · RCCM: ${escapeHtml(letterhead.rccmNumber)}</div>
       </td>
       <td style="width:170pt;vertical-align:top;text-align:right;padding-bottom:8pt;">
-        <div style="font-size:9.5pt;font-weight:bold;color:#17446B;text-transform:uppercase;">${escapeHtml(doc.kindLabel)}</div>
+        <div style="font-size:9.5pt;font-weight:bold;color:#172B3E;text-transform:uppercase;">${escapeHtml(doc.kindLabel)}</div>
         <div style="font-size:9.5pt;font-weight:bold;margin-top:3pt;">Réf: ${escapeHtml(doc.docRef)}</div>
         <div style="font-size:8pt;color:#475569;margin-top:2pt;">Émis le ${escapeHtml(doc.issueDate)}</div>
         ${qrDataUrl ? `<img src="${qrDataUrl}" width="64" height="64" alt="QR" style="margin-top:4pt;border:1px solid #CBD5E1;padding:2pt;" />` : ''}
@@ -337,7 +337,7 @@ xmlns="http://www.w3.org/TR/REC-html40">
     </tr>
   </table>
 
-  <div style="border-top:1px solid #17446B;border-bottom:1px solid #CBD5E1;padding:6pt 0;margin-bottom:10pt;">
+  <div style="border-top:1px solid #172B3E;border-bottom:1px solid #D9E0E7;padding:6pt 0;margin-bottom:10pt;">
     <div style="font-size:8pt;font-weight:bold;color:#475569;text-transform:uppercase;">Objet du Document</div>
     <div style="font-size:11.5pt;font-weight:bold;color:#0F172A;margin-top:2pt;">${escapeHtml(doc.subjectLine)}</div>
   </div>
@@ -352,13 +352,13 @@ xmlns="http://www.w3.org/TR/REC-html40">
     <tr>
       <td style="width:50%;padding-top:10pt;vertical-align:top;">
         <div style="font-size:8pt;font-weight:bold;color:#475569;text-transform:uppercase;margin-bottom:4pt;">Cachet Officiel</div>
-        <div style="border:1px dashed #17446B;padding:8pt;width:165pt;text-align:center;color:#17446B;font-size:8.5pt;font-weight:bold;">
+        <div style="border:1px dashed #172B3E;padding:8pt;width:165pt;text-align:center;color:#172B3E;font-size:8.5pt;font-weight:bold;">
           ${escapeHtml(letterhead.stampText)}<br/><span style="font-weight:normal;color:#475569;">${escapeHtml(letterhead.city)}</span>
         </div>
       </td>
       <td style="width:50%;padding-top:10pt;text-align:right;vertical-align:top;">
         <div style="font-size:8pt;font-weight:bold;color:#475569;text-transform:uppercase;margin-bottom:4pt;">Signature Autorisée</div>
-        <div style="font-family:Georgia,serif;font-style:italic;font-size:13pt;color:#17446B;border-bottom:1px solid #0F172A;padding-bottom:3pt;margin-left:auto;width:170pt;">${escapeHtml(letterhead.signatureName)}</div>
+        <div style="font-family:Georgia,serif;font-style:italic;font-size:13pt;color:#172B3E;border-bottom:1px solid #0F172A;padding-bottom:3pt;margin-left:auto;width:170pt;">${escapeHtml(letterhead.signatureName)}</div>
         <div style="font-size:9pt;font-weight:bold;margin-top:3pt;">${escapeHtml(letterhead.signatureName)}</div>
         <div style="font-size:8.5pt;color:#475569;">${escapeHtml(letterhead.signatureTitle)}</div>
       </td>

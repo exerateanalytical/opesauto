@@ -54,7 +54,7 @@ VALUES
   ('20000000-0000-0000-0000-000000000006', 'https://auth.demo.local/realms/transport', 'sub-finance-mgr', 'finance.mgr', 'Claudine Atangana (DEMO)', 'finance@transport-erp.demo', 'STAFF', 'ACTIVE')
 ON CONFLICT (id) DO NOTHING;
 
-INSERT INTO authorization.role_assignment (id, principal_id, role_code, scope_type, scope_id, valid_from, status, requested_by, approved_by, activated_by, justification)
+INSERT INTO "authorization".role_assignment (id, principal_id, role_code, scope_type, scope_id, valid_from, status, requested_by, approved_by, activated_by, justification)
 VALUES
   ('21000000-0000-0000-0000-000000000001', '20000000-0000-0000-0000-000000000001', 'HQ_EXEC', 'HQ_AGGREGATE', 'COMPANY', now(), 'ACTIVE', '20000000-0000-0000-0000-000000000002', '20000000-0000-0000-0000-000000000006', '20000000-0000-0000-0000-000000000002', 'Initial executive oversight seed (DEMO)'),
   ('21000000-0000-0000-0000-000000000003', '20000000-0000-0000-0000-000000000003', 'CASHIER', 'ASSIGNED_BRANCH', '10000000-0000-0000-0000-000000000001', now(), 'ACTIVE', '20000000-0000-0000-0000-000000000002', '20000000-0000-0000-0000-000000000006', '20000000-0000-0000-0000-000000000002', 'Yaoundé Mvan Counter Cashier (DEMO)'),

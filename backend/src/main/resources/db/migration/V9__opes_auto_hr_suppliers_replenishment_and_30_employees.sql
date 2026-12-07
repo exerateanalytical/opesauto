@@ -206,20 +206,20 @@ CREATE TABLE IF NOT EXISTS auto_treasury.bank_reconciliation (
 -- ============================================================================
 -- Additional Granular OPES AUTO Permissions (M09–M19, M25–M31)
 -- ============================================================================
-INSERT INTO authorization.permission (code, module_id, description, risk_tier, maker_checker_required, status)
+INSERT INTO "authorization".permission (code, module_id, page_id, label, http_method, endpoint, risk_tier, maker_checker_required, status)
 VALUES
-    ('auto.procurement.receive', 'M10', 'Receive supplier delivery (GRN) into warehouse stock', 'T2_SENSITIVE', FALSE, 'ACTIVE'),
-    ('auto.ap.match-pay', 'M18', '3-way match supplier invoice and post AP disbursement', 'T3_INDEPENDENT_APPROVAL', TRUE, 'ACTIVE'),
-    ('auto.return.create', 'M14', 'Register customer return or warranty claim', 'T1_SCOPED_COMMAND', FALSE, 'ACTIVE'),
-    ('auto.return.approve', 'M14', 'Independently approve customer return credit note', 'T3_INDEPENDENT_APPROVAL', TRUE, 'ACTIVE'),
-    ('auto.replenishment.execute', 'M19', 'Trigger replenishment transfer or draft PO from forecast', 'T1_SCOPED_COMMAND', FALSE, 'ACTIVE'),
-    ('auto.hr.read', 'M25', 'View OPES AUTO employee directory and contracts', 'T1_SCOPED_COMMAND', FALSE, 'ACTIVE'),
-    ('auto.hr.manage', 'M25', 'Create or modify employee HR records and leave approvals', 'T2_SENSITIVE', TRUE, 'ACTIVE'),
-    ('auto.hr.salary.read', 'M27', 'View restricted base salaries and payroll registers', 'T2_SENSITIVE', FALSE, 'ACTIVE'),
-    ('auto.ess.self', 'M26', 'Access personal employee self-service profile and leave', 'T1_SCOPED_COMMAND', FALSE, 'ACTIVE'),
-    ('auto.assets.manage', 'M29', 'Manage fixed assets register and depreciation runs', 'T2_SENSITIVE', FALSE, 'ACTIVE'),
-    ('auto.budget.manage', 'M30', 'Manage branch budgets and cost centre allocations', 'T2_SENSITIVE', FALSE, 'ACTIVE'),
-    ('auto.treasury.manage', 'M31', 'Manage bank accounts and post bank reconciliations', 'T3_INDEPENDENT_APPROVAL', TRUE, 'ACTIVE')
+    ('auto.procurement.receive', 'M10', 'M10-AUTO', 'Receive supplier delivery (GRN) into warehouse stock', 'POST', '/api/v1/auto/procurement/grn', 'T2_SENSITIVE', FALSE, 'ACTIVE'),
+    ('auto.ap.match-pay', 'M18', 'M18-AUTO', '3-way match supplier invoice and post AP disbursement', 'POST', '/api/v1/auto/procurement/ap-match', 'T3_INDEPENDENT_APPROVAL', TRUE, 'ACTIVE'),
+    ('auto.return.create', 'M14', 'M14-AUTO', 'Register customer return or warranty claim', 'POST', '/api/v1/auto/commerce/returns', 'T1_SCOPED_COMMAND', FALSE, 'ACTIVE'),
+    ('auto.return.approve', 'M14', 'M14-AUTO', 'Independently approve customer return credit note', 'POST', '/api/v1/auto/commerce/returns/approve', 'T3_INDEPENDENT_APPROVAL', TRUE, 'ACTIVE'),
+    ('auto.replenishment.execute', 'M19', 'M19-AUTO', 'Trigger replenishment transfer or draft PO from forecast', 'POST', '/api/v1/auto/procurement/replenish', 'T1_SCOPED_COMMAND', FALSE, 'ACTIVE'),
+    ('auto.hr.read', 'M25', 'M25-AUTO', 'View OPES AUTO employee directory and contracts', 'GET', '/api/v1/auto/hr/employees', 'T1_SCOPED_COMMAND', FALSE, 'ACTIVE'),
+    ('auto.hr.manage', 'M25', 'M25-AUTO', 'Create or modify employee HR records and leave approvals', 'POST', '/api/v1/auto/hr/employees', 'T2_SENSITIVE', TRUE, 'ACTIVE'),
+    ('auto.hr.salary.read', 'M27', 'M27-AUTO', 'View restricted base salaries and payroll registers', 'GET', '/api/v1/auto/hr/payroll', 'T2_SENSITIVE', FALSE, 'ACTIVE'),
+    ('auto.ess.self', 'M26', 'M26-AUTO', 'Access personal employee self-service profile and leave', 'GET', '/api/v1/auto/hr/ess', 'T1_SCOPED_COMMAND', FALSE, 'ACTIVE'),
+    ('auto.assets.manage', 'M29', 'M29-AUTO', 'Manage fixed assets register and depreciation runs', 'POST', '/api/v1/auto/finance/assets', 'T2_SENSITIVE', FALSE, 'ACTIVE'),
+    ('auto.budget.manage', 'M30', 'M30-AUTO', 'Manage branch budgets and cost centre allocations', 'POST', '/api/v1/auto/finance/budgets', 'T2_SENSITIVE', FALSE, 'ACTIVE'),
+    ('auto.treasury.manage', 'M31', 'M31-AUTO', 'Manage bank accounts and post bank reconciliations', 'POST', '/api/v1/auto/finance/treasury', 'T3_INDEPENDENT_APPROVAL', TRUE, 'ACTIVE')
 ON CONFLICT (code) DO NOTHING;
 
 -- ============================================================================

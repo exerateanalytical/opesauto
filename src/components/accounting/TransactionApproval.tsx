@@ -562,26 +562,26 @@ export const TransactionApproval: React.FC<TransactionApprovalProps> = ({
       <div className="erp-panel p-4 flex flex-wrap items-center justify-between gap-3">
         <div className="space-y-0.5">
           <div className="flex items-center gap-2">
-            <KeyRound className="w-5 h-5 text-[#17446B]" aria-hidden="true" />
-            <h3 className="text-base font-bold text-[#172B3A]">
+            <KeyRound className="w-5 h-5 text-[#172B3E]" aria-hidden="true" />
+            <h3 className="text-base font-bold text-[#172B3E]">
               Transaction Approval — Validation Double Signature Numérique (2FA &amp; SoD)
             </h3>
           </div>
-          <p className="text-xs text-[#465A69]">
+          <p className="text-xs text-[#4B5E71]">
             Les écritures haute valeur (&ge; seuil) et ajustements de période (OD) requièrent deux signatures numériques MFA indépendantes avant engagement dans le Grand Livre immuable.
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <div className="flex items-center gap-1.5 bg-[#F6F8FA] border border-[#D6DFE7] rounded-[6px] px-2.5 py-1.5 text-xs">
-            <label htmlFor="approval-threshold" className="font-semibold text-[#465A69]">
+          <div className="flex items-center gap-1.5 bg-[#F6F8FA] border border-[#D9E0E7] rounded-[6px] px-2.5 py-1.5 text-xs">
+            <label htmlFor="approval-threshold" className="font-semibold text-[#4B5E71]">
               Seuil Haute Valeur :
             </label>
             <select
               id="approval-threshold"
               value={highValueThresholdXaf}
               onChange={(e) => onChangeThresholdXaf(Number(e.target.value))}
-              className="bg-transparent font-bold text-[#17446B] focus:outline-none tabular-nums"
+              className="bg-transparent font-bold text-[#172B3E] focus:outline-none tabular-nums"
             >
               <option value={2000000}>2 000 000 XAF</option>
               <option value={5000000}>5 000 000 XAF</option>
@@ -593,7 +593,7 @@ export const TransactionApproval: React.FC<TransactionApprovalProps> = ({
             <button
               type="button"
               onClick={() => setSubmitOpen((v) => !v)}
-              className="erp-btn-primary min-h-[38px] px-3.5 text-xs inline-flex items-center gap-1.5"
+              className="erp-btn-primary min-h-[40px] px-3.5 text-xs inline-flex items-center gap-1.5"
             >
               <Plus className="w-4 h-4" aria-hidden="true" />
               <span>{submitOpen ? 'Fermer' : 'Soumettre Écriture Haute Valeur / OD'}</span>
@@ -633,12 +633,12 @@ export const TransactionApproval: React.FC<TransactionApprovalProps> = ({
       {/* Quick Submit High-Value / Period Adjustment Form */}
       {submitOpen && (
         <form onSubmit={handleSubmitQuickTestEntry} className="erp-panel p-4 space-y-3 text-xs">
-          <div className="font-bold text-[#172B3A] border-b border-[#EDF2F6] pb-2">
+          <div className="font-bold text-[#172B3E] border-b border-[#E6ECF2] pb-2">
             Soumettre une Écriture Haute Valeur ou un Ajustement de Période (OD) en File 2FA
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 items-end">
             <div>
-              <label htmlFor="sub-kind" className="block font-semibold text-[#465A69] mb-1">
+              <label htmlFor="sub-kind" className="block font-semibold text-[#4B5E71] mb-1">
                 Nature Opération
               </label>
               <select
@@ -659,21 +659,21 @@ export const TransactionApproval: React.FC<TransactionApprovalProps> = ({
                     setSubDesc('Acompte acquisition équipement flotte haute valeur (Validation 2FA requise)');
                   }
                 }}
-                className="erp-input w-full min-h-[38px] text-xs"
+                className="erp-input w-full min-h-[40px] text-xs"
               >
                 <option value="HIGH_VALUE">Transaction Haute Valeur (&ge; Seuil)</option>
                 <option value="PERIOD_ADJUSTMENT">Ajustement de Période (Journal OD)</option>
               </select>
             </div>
             <div>
-              <label htmlFor="sub-debit" className="block font-semibold text-[#465A69] mb-1">
+              <label htmlFor="sub-debit" className="block font-semibold text-[#4B5E71] mb-1">
                 Compte Débit
               </label>
               <select
                 id="sub-debit"
                 value={subDebitAcct}
                 onChange={(e) => setSubDebitAcct(e.target.value)}
-                className="erp-input w-full min-h-[38px] text-xs"
+                className="erp-input w-full min-h-[40px] text-xs"
               >
                 {activeAccounts.map((a) => (
                   <option key={a.code} value={a.code}>
@@ -683,14 +683,14 @@ export const TransactionApproval: React.FC<TransactionApprovalProps> = ({
               </select>
             </div>
             <div>
-              <label htmlFor="sub-credit" className="block font-semibold text-[#465A69] mb-1">
+              <label htmlFor="sub-credit" className="block font-semibold text-[#4B5E71] mb-1">
                 Compte Crédit
               </label>
               <select
                 id="sub-credit"
                 value={subCreditAcct}
                 onChange={(e) => setSubCreditAcct(e.target.value)}
-                className="erp-input w-full min-h-[38px] text-xs"
+                className="erp-input w-full min-h-[40px] text-xs"
               >
                 {activeAccounts.map((a) => (
                   <option key={a.code} value={a.code}>
@@ -700,7 +700,7 @@ export const TransactionApproval: React.FC<TransactionApprovalProps> = ({
               </select>
             </div>
             <div>
-              <label htmlFor="sub-amt" className="block font-semibold text-[#465A69] mb-1">
+              <label htmlFor="sub-amt" className="block font-semibold text-[#4B5E71] mb-1">
                 Montant (XAF)
               </label>
               <input
@@ -709,7 +709,7 @@ export const TransactionApproval: React.FC<TransactionApprovalProps> = ({
                 min={1000}
                 value={subAmount}
                 onChange={(e) => setSubAmount(e.target.value)}
-                className="erp-input w-full min-h-[38px] text-xs tabular-nums"
+                className="erp-input w-full min-h-[40px] text-xs tabular-nums"
               />
             </div>
             <div className="lg:col-span-2 flex gap-2">
@@ -718,9 +718,9 @@ export const TransactionApproval: React.FC<TransactionApprovalProps> = ({
                 value={subDesc}
                 onChange={(e) => setSubDesc(e.target.value)}
                 aria-label="Description"
-                className="erp-input flex-1 min-h-[38px] text-xs"
+                className="erp-input flex-1 min-h-[40px] text-xs"
               />
-              <button type="submit" className="erp-btn-primary min-h-[38px] px-4 text-xs whitespace-nowrap">
+              <button type="submit" className="erp-btn-primary min-h-[40px] px-4 text-xs whitespace-nowrap">
                 Soumettre 2FA
               </button>
             </div>
@@ -730,21 +730,21 @@ export const TransactionApproval: React.FC<TransactionApprovalProps> = ({
 
       {/* Pending Dual-Factor Approval Queue */}
       <div className="erp-panel p-5 space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#EDF2F6] pb-3">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E6ECF2] pb-3">
           <div>
-            <h4 className="text-sm font-bold text-[#172B3A] flex items-center gap-1.5">
+            <h4 className="text-sm font-bold text-[#172B3E] flex items-center gap-1.5">
               <ShieldAlert className="w-4 h-4 text-[#C26D1F]" aria-hidden="true" />
               <span>File d&apos;Approbation En Attente de Signature Numérique ({pendingQueue.length})</span>
             </h4>
-            <p className="text-xs text-[#465A69]">
+            <p className="text-xs text-[#4B5E71]">
               Aucune de ces écritures n&apos;affecte encore le Bilan ni le Compte de Résultat tant que la chaîne de signature n&apos;est pas complétée.
             </p>
           </div>
         </div>
 
-        <div className="overflow-x-auto border border-[#D6DFE7] rounded-[8px] bg-white">
+        <div className="overflow-x-auto border border-[#D9E0E7] rounded-[8px] bg-white">
           <table className="w-full text-left text-xs">
-            <thead className="bg-[#EDF2F6] text-[#465A69]">
+            <thead className="bg-[#E6ECF2] text-[#4B5E71]">
               <tr>
                 <th className="p-3 font-semibold">Pièce &amp; Initiateur</th>
                 <th className="p-3 font-semibold">Écritures (Débit / Crédit)</th>
@@ -754,20 +754,20 @@ export const TransactionApproval: React.FC<TransactionApprovalProps> = ({
                 <th className="p-3 font-semibold text-center">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#EDF2F6]">
+            <tbody className="divide-y divide-[#E6ECF2]">
               {pendingQueue.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="p-6 text-center text-[#465A69]">
+                  <td colSpan={6} className="p-6 text-center text-[#4B5E71]">
                     Aucune écriture en attente d&apos;approbation. Toutes les écritures haute valeur et ajustements ont été validés.
                   </td>
                 </tr>
               ) : (
                 pendingQueue.map(({ journal, record }) => (
-                  <tr key={journal.id} className={activeSignJournalId === journal.id ? 'bg-[#EDF2F6]/60' : 'hover:bg-[#F6F8FA]'}>
+                  <tr key={journal.id} className={activeSignJournalId === journal.id ? 'bg-[#E6ECF2]/60' : 'hover:bg-[#F6F8FA]'}>
                     <td className="p-3 max-w-[230px]">
-                      <div className="font-mono font-bold text-[#17446B]">{journal.journalNo}</div>
-                      <div className="font-semibold text-[#172B3A] mt-0.5">{journal.description}</div>
-                      <div className="text-[11px] text-[#465A69]">
+                      <div className="font-mono font-bold text-[#172B3E]">{journal.journalNo}</div>
+                      <div className="font-semibold text-[#172B3E] mt-0.5">{journal.description}</div>
+                      <div className="text-[11px] text-[#4B5E71]">
                         {journal.postingDate} · Par {journal.makerName}
                       </div>
                     </td>
@@ -776,10 +776,10 @@ export const TransactionApproval: React.FC<TransactionApprovalProps> = ({
                         {journal.lines.map((l) => (
                           <div key={l.id} className="flex justify-between gap-3">
                             <span className="font-mono">
-                              <strong className={l.debitXaf > 0 ? 'text-[#17446B]' : 'text-[#176448]'}>
+                              <strong className={l.debitXaf > 0 ? 'text-[#172B3E]' : 'text-[#0F766E]'}>
                                 {l.debitXaf > 0 ? 'D' : 'C'} {l.accountCode}
                               </strong>{' '}
-                              <span className="text-[#465A69]">{l.label.slice(0, 32)}</span>
+                              <span className="text-[#4B5E71]">{l.label.slice(0, 32)}</span>
                             </span>
                             <span className="font-semibold">
                               {(l.debitXaf > 0 ? l.debitXaf : l.creditXaf).toLocaleString('fr-FR')}
@@ -788,7 +788,7 @@ export const TransactionApproval: React.FC<TransactionApprovalProps> = ({
                         ))}
                       </div>
                     </td>
-                    <td className="p-3 text-right tabular-nums font-bold text-[#172B3A] whitespace-nowrap">
+                    <td className="p-3 text-right tabular-nums font-bold text-[#172B3E] whitespace-nowrap">
                       {formatXaf(record.amountXaf, locale)}
                     </td>
                     <td className="p-3 text-center whitespace-nowrap">
@@ -808,7 +808,7 @@ export const TransactionApproval: React.FC<TransactionApprovalProps> = ({
                         <span
                           className={`px-2 py-0.5 rounded-[4px] border ${
                             record.factor1
-                              ? 'bg-[#EDF5F1] text-[#176448] border-[#176448]/30'
+                              ? 'bg-[#EDF5F1] text-[#0F766E] border-[#0F766E]/30'
                               : 'bg-[#FFF9EB] text-[#7A4600] border-[#C26D1F]/30'
                           }`}
                         >
@@ -818,10 +818,10 @@ export const TransactionApproval: React.FC<TransactionApprovalProps> = ({
                           <span
                             className={`px-2 py-0.5 rounded-[4px] border ${
                               record.factor2
-                                ? 'bg-[#EDF5F1] text-[#176448] border-[#176448]/30'
+                                ? 'bg-[#EDF5F1] text-[#0F766E] border-[#0F766E]/30'
                                 : record.stage === 'AWAITING_FACTOR_2'
-                                  ? 'bg-[#EDF2F6] text-[#17446B] border-[#17446B]/40'
-                                  : 'bg-[#F6F8FA] text-[#465A69] border-[#D6DFE7]'
+                                  ? 'bg-[#E6ECF2] text-[#172B3E] border-[#172B3E]/40'
+                                  : 'bg-[#F6F8FA] text-[#4B5E71] border-[#D9E0E7]'
                             }`}
                           >
                             F2: {record.factor2 ? 'SIGNÉ' : 'ATTENTE'}
@@ -829,7 +829,7 @@ export const TransactionApproval: React.FC<TransactionApprovalProps> = ({
                         )}
                       </div>
                       {record.factor1 && (
-                        <div className="text-[10px] text-[#465A69] mt-0.5">
+                        <div className="text-[10px] text-[#4B5E71] mt-0.5">
                           F1 par {record.factor1.signatoryName}
                         </div>
                       )}
@@ -841,7 +841,7 @@ export const TransactionApproval: React.FC<TransactionApprovalProps> = ({
                             <button
                               type="button"
                               onClick={() => openSignPanel(journal.id, record.stage)}
-                              className="erp-btn-primary min-h-[30px] px-2.5 text-[11px] inline-flex items-center gap-1"
+                              className="erp-btn-primary min-h-[40px] px-2.5 text-[11px] inline-flex items-center gap-1"
                             >
                               <Fingerprint className="w-3.5 h-3.5" aria-hidden="true" />
                               <span>
@@ -855,7 +855,7 @@ export const TransactionApproval: React.FC<TransactionApprovalProps> = ({
                                 setActiveSignJournalId(null);
                                 setRejectReason('');
                               }}
-                              className="erp-btn-secondary min-h-[30px] px-2 text-[11px] text-[#A12222]"
+                              className="erp-btn-secondary min-h-[40px] px-2 text-[11px] text-[#A12222]"
                               title="Rejeter et retourner à l'initiateur"
                             >
                               <XCircle className="w-3.5 h-3.5" aria-hidden="true" />
@@ -875,17 +875,17 @@ export const TransactionApproval: React.FC<TransactionApprovalProps> = ({
         {activeQueueItem && (
           <form
             onSubmit={(e) => void handleSignTransaction(e)}
-            className="border border-[#17446B]/40 rounded-[8px] bg-[#F6F8FA] p-4 space-y-4"
+            className="border border-[#172B3E]/40 rounded-[8px] bg-[#F6F8FA] p-4 space-y-4"
           >
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#D6DFE7] pb-2.5">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#D9E0E7] pb-2.5">
               <div>
-                <div className="text-xs font-bold text-[#17446B] uppercase tracking-wide flex items-center gap-1.5">
+                <div className="text-xs font-bold text-[#172B3E] uppercase tracking-wide flex items-center gap-1.5">
                   <Lock className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>
                     Signature Numérique MFA — {activeQueueItem.record.stage === 'AWAITING_FACTOR_2' ? 'FACTEUR 2 (APPROBATION FINALE & ENGAGEMENT GL)' : 'FACTEUR 1 (CONTRÔLE COMPTABLE INITIAL)'}
                   </span>
                 </div>
-                <div className="text-xs text-[#465A69] mt-0.5">
+                <div className="text-xs text-[#4B5E71] mt-0.5">
                   Pièce <strong>{activeQueueItem.journal.journalNo}</strong> · Montant{' '}
                   <strong>{formatXaf(activeQueueItem.record.amountXaf, locale)}</strong>
                   {activeQueueItem.record.factor1 && (
@@ -896,7 +896,7 @@ export const TransactionApproval: React.FC<TransactionApprovalProps> = ({
               <button
                 type="button"
                 onClick={() => setActiveSignJournalId(null)}
-                className="erp-btn-secondary min-h-[30px] px-2.5 text-xs"
+                className="erp-btn-secondary min-h-[40px] px-2.5 text-xs"
               >
                 Fermer
               </button>
@@ -904,7 +904,7 @@ export const TransactionApproval: React.FC<TransactionApprovalProps> = ({
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
               <div>
-                <label htmlFor="sign-mgr-select" className="block font-semibold text-[#465A69] mb-1">
+                <label htmlFor="sign-mgr-select" className="block font-semibold text-[#4B5E71] mb-1">
                   <UserCheck className="w-3.5 h-3.5 inline mr-1" aria-hidden="true" />
                   Responsable Signataire Autorisé
                 </label>
@@ -915,7 +915,7 @@ export const TransactionApproval: React.FC<TransactionApprovalProps> = ({
                     setSelectedSignatoryId(e.target.value);
                     setMfaCodeInput('');
                   }}
-                  className="erp-input w-full min-h-[38px] text-xs"
+                  className="erp-input w-full min-h-[40px] text-xs"
                 >
                   {AUTHORIZED_SIGNATORIES.map((sig) => (
                     <option key={sig.id} value={sig.id}>
@@ -924,12 +924,12 @@ export const TransactionApproval: React.FC<TransactionApprovalProps> = ({
                   ))}
                 </select>
                 {selectedSignatory && (
-                  <div className="mt-1.5 bg-white border border-[#D6DFE7] rounded-[5px] p-2 flex items-center justify-between text-[11px]">
-                    <span className="text-[#465A69]">Jeton Authenticator (TOTP) :</span>
+                  <div className="mt-1.5 bg-white border border-[#D9E0E7] rounded-[5px] p-2 flex items-center justify-between text-[11px]">
+                    <span className="text-[#4B5E71]">Jeton Authenticator (TOTP) :</span>
                     <button
                       type="button"
                       onClick={() => setMfaCodeInput(selectedSignatory.totpToken)}
-                      className="font-mono font-bold text-[#17446B] underline"
+                      className="font-mono font-bold text-[#172B3E] underline"
                       title="Cliquer pour pré-remplir le jeton MFA"
                     >
                       {selectedSignatory.totpToken} (Copier)
@@ -939,7 +939,7 @@ export const TransactionApproval: React.FC<TransactionApprovalProps> = ({
               </div>
 
               <div>
-                <label htmlFor="sign-totp-input" className="block font-semibold text-[#465A69] mb-1">
+                <label htmlFor="sign-totp-input" className="block font-semibold text-[#4B5E71] mb-1">
                   <KeyRound className="w-3.5 h-3.5 inline mr-1" aria-hidden="true" />
                   Code MFA / TOTP à 6 Chiffres
                 </label>
@@ -950,12 +950,12 @@ export const TransactionApproval: React.FC<TransactionApprovalProps> = ({
                   value={mfaCodeInput}
                   onChange={(e) => setMfaCodeInput(e.target.value)}
                   placeholder="Ex. 482915"
-                  className="erp-input w-full min-h-[38px] text-xs font-mono tracking-widest tabular-nums"
+                  className="erp-input w-full min-h-[40px] text-xs font-mono tracking-widest tabular-nums"
                 />
               </div>
 
               <div>
-                <label htmlFor="sign-note-input" className="block font-semibold text-[#465A69] mb-1">
+                <label htmlFor="sign-note-input" className="block font-semibold text-[#4B5E71] mb-1">
                   Visa / Commentaire d&apos;Audit
                 </label>
                 <input
@@ -964,19 +964,19 @@ export const TransactionApproval: React.FC<TransactionApprovalProps> = ({
                   value={signNote}
                   onChange={(e) => setSignNote(e.target.value)}
                   placeholder="Pièces justificatives vérifiées..."
-                  className="erp-input w-full min-h-[38px] text-xs"
+                  className="erp-input w-full min-h-[40px] text-xs"
                 />
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#D6DFE7]">
-              <span className="text-[11px] text-[#465A69]">
+            <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#D9E0E7]">
+              <span className="text-[11px] text-[#4B5E71]">
                 Une empreinte SHA-256 non répudiable sera scellée avec l&apos;identité du signataire et l&apos;horodatage UTC.
               </span>
               <button
                 type="submit"
                 disabled={signingBusy || mfaCodeInput.trim().length !== 6}
-                className="erp-btn-primary min-h-[38px] px-4 text-xs inline-flex items-center gap-1.5"
+                className="erp-btn-primary min-h-[40px] px-4 text-xs inline-flex items-center gap-1.5"
               >
                 <ShieldCheck className="w-4 h-4" aria-hidden="true" />
                 <span>
@@ -1004,20 +1004,20 @@ export const TransactionApproval: React.FC<TransactionApprovalProps> = ({
                 value={rejectReason}
                 onChange={(e) => setRejectReason(e.target.value)}
                 placeholder="Motif de rejet obligatoire (min. 6 caractères)..."
-                className="erp-input flex-1 min-w-[220px] min-h-[36px] text-xs"
+                className="erp-input flex-1 min-w-[220px] min-h-[40px] text-xs"
               />
               <button
                 type="button"
                 disabled={rejectReason.trim().length < 6}
                 onClick={() => handleConfirmReject(item.journal, item.record)}
-                className="erp-btn-danger min-h-[36px] px-3 text-xs"
+                className="erp-btn-danger min-h-[40px] px-3 text-xs"
               >
                 Confirmer Rejet
               </button>
               <button
                 type="button"
                 onClick={() => setRejectJournalId(null)}
-                className="erp-btn-secondary min-h-[36px] px-3 text-xs"
+                className="erp-btn-secondary min-h-[40px] px-3 text-xs"
               >
                 Annuler
               </button>
@@ -1028,22 +1028,22 @@ export const TransactionApproval: React.FC<TransactionApprovalProps> = ({
 
       {/* Certified Dual-Factor Approval History */}
       <div className="erp-panel p-5 space-y-3">
-        <div className="flex items-center justify-between border-b border-[#EDF2F6] pb-2">
-          <h4 className="text-sm font-bold text-[#172B3A] flex items-center gap-1.5">
-            <CheckCircle2 className="w-4 h-4 text-[#176448]" aria-hidden="true" />
+        <div className="flex items-center justify-between border-b border-[#E6ECF2] pb-2">
+          <h4 className="text-sm font-bold text-[#172B3E] flex items-center gap-1.5">
+            <CheckCircle2 className="w-4 h-4 text-[#0F766E]" aria-hidden="true" />
             <span>Registre des Certificats de Double Signature (Engagés au Grand Livre)</span>
           </h4>
-          <span className="text-xs text-[#465A69] tabular-nums">{completedApprovals.length} décision(s)</span>
+          <span className="text-xs text-[#4B5E71] tabular-nums">{completedApprovals.length} décision(s)</span>
         </div>
 
         {completedApprovals.length === 0 ? (
-          <div className="text-xs text-[#465A69] py-4 text-center">
+          <div className="text-xs text-[#4B5E71] py-4 text-center">
             Aucune validation 2FA finalisée sur cette session. Signez une pièce ci-dessus pour générer son certificat cryptographique SHA-256.
           </div>
         ) : (
-          <div className="overflow-x-auto border border-[#D6DFE7] rounded-[6px] bg-white">
+          <div className="overflow-x-auto border border-[#D9E0E7] rounded-[6px] bg-white">
             <table className="w-full text-left text-xs">
-              <thead className="bg-[#EDF2F6] text-[#465A69]">
+              <thead className="bg-[#E6ECF2] text-[#4B5E71]">
                 <tr>
                   <th className="p-2.5 font-semibold">Pièce</th>
                   <th className="p-2.5 font-semibold text-right">Montant</th>
@@ -1054,18 +1054,18 @@ export const TransactionApproval: React.FC<TransactionApprovalProps> = ({
                   <th className="p-2.5 font-semibold text-center">Certificat</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#EDF2F6] tabular-nums">
+              <tbody className="divide-y divide-[#E6ECF2] tabular-nums">
                 {completedApprovals.map((rec) => {
                   const jrn = journals.find((j) => j.id === rec.journalId);
                   return (
                     <tr key={rec.journalId} className="hover:bg-[#F6F8FA]">
-                      <td className="p-2.5 font-mono font-bold text-[#17446B]">{rec.journalNo}</td>
+                      <td className="p-2.5 font-mono font-bold text-[#172B3E]">{rec.journalNo}</td>
                       <td className="p-2.5 text-right font-semibold">{formatXaf(rec.amountXaf, locale)}</td>
                       <td className="p-2.5">
                         {rec.factor1 ? (
                           <div>
-                            <div className="font-semibold text-[#172B3A]">{rec.factor1.signatoryName}</div>
-                            <div className="text-[10px] text-[#465A69]">
+                            <div className="font-semibold text-[#172B3E]">{rec.factor1.signatoryName}</div>
+                            <div className="text-[10px] text-[#4B5E71]">
                               {formatDoualaDateTime(rec.factor1.signedAtIso, locale)}
                             </div>
                           </div>
@@ -1076,8 +1076,8 @@ export const TransactionApproval: React.FC<TransactionApprovalProps> = ({
                       <td className="p-2.5">
                         {rec.factor2 ? (
                           <div>
-                            <div className="font-semibold text-[#172B3A]">{rec.factor2.signatoryName}</div>
-                            <div className="text-[10px] text-[#465A69]">
+                            <div className="font-semibold text-[#172B3E]">{rec.factor2.signatoryName}</div>
+                            <div className="text-[10px] text-[#4B5E71]">
                               {formatDoualaDateTime(rec.factor2.signedAtIso, locale)}
                             </div>
                           </div>
@@ -1087,7 +1087,7 @@ export const TransactionApproval: React.FC<TransactionApprovalProps> = ({
                           '1FA Suffisant'
                         )}
                       </td>
-                      <td className="p-2.5 font-mono text-[11px] text-[#176448]">
+                      <td className="p-2.5 font-mono text-[11px] text-[#0F766E]">
                         {rec.finalCertificateHash ? `${rec.finalCertificateHash.slice(0, 16)}…` : '—'}
                       </td>
                       <td className="p-2.5 text-center">
@@ -1114,10 +1114,10 @@ export const TransactionApproval: React.FC<TransactionApprovalProps> = ({
                                     onDocumentGenerated?.(gen);
                                   })();
                                 }}
-                                className="erp-btn-secondary min-h-[28px] px-2 text-[11px] inline-flex items-center gap-1"
+                                className="erp-btn-secondary min-h-[40px] px-2 text-[11px] inline-flex items-center gap-1"
                                 title="Télécharger Certificat 2FA PDF"
                               >
-                                <Printer className="w-3 h-3 text-[#17446B]" aria-hidden="true" />
+                                <Printer className="w-3 h-3 text-[#172B3E]" aria-hidden="true" />
                                 <span>Cert.</span>
                               </button>
                               <button
@@ -1127,16 +1127,16 @@ export const TransactionApproval: React.FC<TransactionApprovalProps> = ({
                                   const gen = exportDocumentPayloadToXlsx(doc, letterhead, `cert-2fa-${rec.journalNo}`);
                                   onDocumentGenerated?.(gen);
                                 }}
-                                className="erp-btn-secondary min-h-[28px] px-2 text-[11px]"
+                                className="erp-btn-secondary min-h-[40px] px-2 text-[11px]"
                                 title="Exporter Excel"
                               >
-                                <FileSpreadsheet className="w-3 h-3 text-[#176448]" aria-hidden="true" />
+                                <FileSpreadsheet className="w-3 h-3 text-[#0F766E]" aria-hidden="true" />
                               </button>
                               {jrn && (
                                 <button
                                   type="button"
                                   onClick={() => onOpenDocument(buildJournalVoucherPdfDocument(jrn, accounts))}
-                                  className="erp-btn-secondary min-h-[28px] px-2 text-[11px]"
+                                  className="erp-btn-secondary min-h-[40px] px-2 text-[11px]"
                                   title="Voir Pièce GL"
                                 >
                                   GL

@@ -25,11 +25,11 @@ export interface QueuedOfflineAutoOp {
   recordedAtIso: string;
   grantId?: string;
   idempotencyKey: string;
-  syncState: 'PENDING_SYNC' | 'CONFLICT_QUARANTINED' | 'SYNCED';
+  syncState: 'PENDING_SYNC' | 'CONFLICT_QUARANTINED' | 'CONFLICT_ESCALATED' | 'SYNCED';
   conflictReason?: string;
 }
 
-const DEFAULT_BASE_URL = process.env.EXPO_PUBLIC_API_BASE_URL || 'http://10.0.2.2:8080/api/v1';
+const DEFAULT_BASE_URL = process.env.EXPO_PUBLIC_API_BASE_URL || 'http://opes.auto/api/v1';
 const OIDC_ISSUER = (process.env.EXPO_PUBLIC_OIDC_ISSUER || '').trim();
 const OIDC_CLIENT_ID = (process.env.EXPO_PUBLIC_OIDC_CLIENT_ID || '').trim();
 const QUEUE_STORAGE_KEY = 'opes_auto_encrypted_offline_queue_v1';
@@ -138,17 +138,17 @@ export async function searchCatalogMobile(query: string, baseUrl = DEFAULT_BASE_
 }
 
 export async function requestTransferMobile(
-  sourceLocationCode: string,
-  destinationLocationCode: string,
-  sku: string,
+  sourceLocationId: string,
+  destinationLocationId: string,
+  partId: string,
   requestedQty: number,
   reason: string,
   baseUrl = DEFAULT_BASE_URL
 ) {
   return authedPost(
-    '/auto/transfers',
-    { sourceLocationCode, destinationLocationCode, sku, requestedQty, reason },
-    `MOB-REQ-${sku}-${Date.now()}`,
+    '/auto/inventory/transfers',
+    { sourceLocationId, destinationLocationId, partId, requestedQty, reason },
+    `MOB-REQ-${partId}-${Date.now()}`,
     baseUrl
   );
 }
@@ -160,7 +160,7 @@ export async function approveTransferMobile(
   baseUrl = DEFAULT_BASE_URL
 ) {
   return authedPost(
-    `/auto/transfers/${encodeURIComponent(transferId)}/approve`,
+    `/auto/inventory/transfers/${encodeURIComponent(transferId)}/approve`,
     { approvedQty },
     `MOB-APR-${transferId}-${Date.now()}`,
     baseUrl,
@@ -175,7 +175,7 @@ export async function dispatchTransferMobile(
   baseUrl = DEFAULT_BASE_URL
 ) {
   return authedPost(
-    `/auto/transfers/${encodeURIComponent(transferId)}/dispatch`,
+    `/auto/inventory/transfers/${encodeURIComponent(transferId)}/dispatch`,
     { expectedVersion, dispatchedQty },
     `MOB-DSP-${transferId}-${Date.now()}`,
     baseUrl,
@@ -189,16 +189,20 @@ export async function confirmReceiptMobile(
   goodQty: number,
   damagedQty: number,
   missingQty: number,
-  note: string,
+  evidenceNote: string,
   baseUrl = DEFAULT_BASE_URL
 ) {
   return authedPost(
-    `/auto/transfers/${encodeURIComponent(transferId)}/receive`,
-    { expectedVersion, goodQty, damagedQty, missingQty, note },
+    `/auto/inventory/transfers/${encodeURIComponent(transferId)}/receipt`,
+    { goodQty, damagedQty, missingQty, evidenceNote },
     `MOB-RCV-${transferId}-${Date.now()}`,
     baseUrl,
     expectedVersion
   );
+}
+
+export async function fetchActiveGrantsMobile(baseUrl = DEFAULT_BASE_URL) {
+  return authedGet('/auto/offline/grants', baseUrl);
 }
 
 export async function approveSaleReleaseMobile(
@@ -275,15 +279,15 @@ export async function enqueueOfflineOp(
 
 export async function resolveQuarantinedConflict(
   opId: string,
-  action: 'RETRY' | 'DISCARD'
+  action: 'RETRY' | 'MARK_REVIEWED'
 ): Promise<QueuedOfflineAutoOp[]> {
   const existing = await loadOfflineQueue();
-  const next =
-    action === 'DISCARD'
-      ? existing.filter((op) => op.id !== opId)
-      : existing.map((op) =>
-          op.id === opId ? { ...op, syncState: 'PENDING_SYNC' as const, conflictReason: undefined } : op
-        );
+  const next = existing.map((op) => {
+    if (op.id !== opId) return op;
+    return action === 'MARK_REVIEWED'
+      ? { ...op, syncState: 'CONFLICT_ESCALATED' as const, conflictReason: `${op.conflictReason || 'Conflict'} · Escalated to Manager` }
+      : { ...op, syncState: 'PENDING_SYNC' as const, conflictReason: undefined };
+  });
   await SecureStore.setItemAsync(QUEUE_STORAGE_KEY, JSON.stringify(next));
   return next;
 }

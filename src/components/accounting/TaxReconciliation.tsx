@@ -157,8 +157,8 @@ export const TaxReconciliation: React.FC<TaxReconciliationProps> = ({
 
   const [banner, setBanner] = useState<{ tone: 'success' | 'info' | 'warning' | 'danger'; text: string } | null>(null);
 
-  const canModifyTax = ['HQ_EXEC', 'FINANCE_MANAGER', 'SYSTEM_ADMIN', 'ACCOUNTANT'].includes(roleCode);
-  const canApproveFiling = ['HQ_EXEC', 'FINANCE_MANAGER', 'SYSTEM_ADMIN'].includes(roleCode);
+  const canModifyTax = ['OWNER', 'ADMINISTRATOR', 'FINANCE', 'ACCOUNTANT', 'TREASURY_OFFICER', 'BRANCH_MANAGER', 'HQ_EXEC', 'FINANCE_MANAGER', 'SYSTEM_ADMIN'].includes(roleCode);
+  const canApproveFiling = ['OWNER', 'ADMINISTRATOR', 'FINANCE', 'TREASURY_OFFICER', 'HQ_EXEC', 'FINANCE_MANAGER', 'SYSTEM_ADMIN'].includes(roleCode);
 
   const availableBranches = useMemo(() => {
     const set = new Set<string>();
@@ -811,15 +811,15 @@ export const TaxReconciliation: React.FC<TaxReconciliationProps> = ({
 
       {/* Header & Controls Bar */}
       <div className="erp-panel p-5 space-y-4">
-        <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#EDF2F6] pb-3.5">
+        <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#E6ECF2] pb-3.5">
           <div>
             <div className="flex items-center gap-2">
-              <Landmark className="w-5 h-5 text-[#17446B]" aria-hidden="true" />
-              <h3 className="text-base font-bold text-[#172B3A]">
+              <Landmark className="w-5 h-5 text-[#172B3E]" aria-hidden="true" />
+              <h3 className="text-base font-bold text-[#172B3E]">
                 Réconciliation Fiscale &amp; Conformité Réglementaire (TVA, IS, Impôts Locaux &amp; CNPS)
               </h3>
             </div>
-            <p className="text-xs text-[#465A69] mt-1">
+            <p className="text-xs text-[#4B5E71] mt-1">
               Calcule et rapproche automatiquement la TVA (19,25%), l&apos;Impôt sur les Sociétés (IS / Minimum 2,2%), les Centimes Additionnels (CAC), la Patente, TDL/CFC/FNE, IRPP et CNPS à partir des écritures du Grand Livre SYSCOHADA.
             </p>
           </div>
@@ -828,31 +828,31 @@ export const TaxReconciliation: React.FC<TaxReconciliationProps> = ({
             <button
               type="button"
               onClick={handleExportXlsx}
-              className="erp-btn-secondary min-h-[38px] px-3 text-xs inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
+              className="erp-btn-secondary min-h-[40px] px-3 text-xs inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
             >
-              <FileSpreadsheet className="w-4 h-4 text-[#176448]" aria-hidden="true" />
+              <FileSpreadsheet className="w-4 h-4 text-[#0F766E]" aria-hidden="true" />
               <span>Excel (.xlsx)</span>
             </button>
             <button
               type="button"
               onClick={handleExportCsv}
-              className="erp-btn-secondary min-h-[38px] px-3 text-xs inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
+              className="erp-btn-secondary min-h-[40px] px-3 text-xs inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
             >
-              <FileDown className="w-4 h-4 text-[#17446B]" aria-hidden="true" />
+              <FileDown className="w-4 h-4 text-[#172B3E]" aria-hidden="true" />
               <span>CSV</span>
             </button>
             <button
               type="button"
               onClick={() => onOpenDocument(buildReportPayload())}
-              className="erp-btn-secondary min-h-[38px] px-3 text-xs inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
+              className="erp-btn-secondary min-h-[40px] px-3 text-xs inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
             >
-              <Eye className="w-4 h-4 text-[#17446B]" aria-hidden="true" />
+              <Eye className="w-4 h-4 text-[#172B3E]" aria-hidden="true" />
               <span>Aperçu A4</span>
             </button>
             <button
               type="button"
               onClick={() => void handleExportPdf()}
-              className="erp-btn-primary min-h-[38px] px-3.5 text-xs inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
+              className="erp-btn-primary min-h-[40px] px-3.5 text-xs inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
             >
               <Printer className="w-4 h-4" aria-hidden="true" />
               <span>PDF Officiel DGI</span>
@@ -863,14 +863,14 @@ export const TaxReconciliation: React.FC<TaxReconciliationProps> = ({
         {/* Filter Bar */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
           <div>
-            <label htmlFor="tax-period-filter" className="block font-semibold text-[#465A69] mb-1">
+            <label htmlFor="tax-period-filter" className="block font-semibold text-[#4B5E71] mb-1">
               Période Fiscale
             </label>
             <select
               id="tax-period-filter"
               value={selectedPeriodCode}
               onChange={(e) => setSelectedPeriodCode(e.target.value)}
-              className="erp-input w-full min-h-[38px] text-xs"
+              className="erp-input w-full min-h-[40px] text-xs"
             >
               <option value="ALL">Exercice 2026 (Toutes périodes)</option>
               {periods.map((p) => (
@@ -882,14 +882,14 @@ export const TaxReconciliation: React.FC<TaxReconciliationProps> = ({
           </div>
 
           <div>
-            <label htmlFor="tax-branch-filter" className="block font-semibold text-[#465A69] mb-1">
+            <label htmlFor="tax-branch-filter" className="block font-semibold text-[#4B5E71] mb-1">
               Périmètre Agence
             </label>
             <select
               id="tax-branch-filter"
               value={selectedBranch}
               onChange={(e) => setSelectedBranch(e.target.value)}
-              className="erp-input w-full min-h-[38px] text-xs"
+              className="erp-input w-full min-h-[40px] text-xs"
             >
               {availableBranches.map((br) => (
                 <option key={br} value={br}>
@@ -900,14 +900,14 @@ export const TaxReconciliation: React.FC<TaxReconciliationProps> = ({
           </div>
 
           <div>
-            <label htmlFor="tax-cit-regime" className="block font-semibold text-[#465A69] mb-1">
+            <label htmlFor="tax-cit-regime" className="block font-semibold text-[#4B5E71] mb-1">
               Régime Impôt sur les Sociétés (IS)
             </label>
             <select
               id="tax-cit-regime"
               value={citRateMode}
               onChange={(e) => setCitRateMode(e.target.value as 'STANDARD_33' | 'PME_27_5')}
-              className="erp-input w-full min-h-[38px] text-xs"
+              className="erp-input w-full min-h-[40px] text-xs"
             >
               <option value="STANDARD_33">Régime Réel DGE/CIME — 33% (30% + 10% CAC)</option>
               <option value="PME_27_5">Régime PME Cameroun — 27,5% (25% + 10% CAC)</option>
@@ -915,7 +915,7 @@ export const TaxReconciliation: React.FC<TaxReconciliationProps> = ({
           </div>
 
           <div className="flex items-end pb-1">
-            <label className="flex items-center gap-2 cursor-pointer text-[#172B3A] min-h-[38px]">
+            <label className="flex items-center gap-2 cursor-pointer text-[#172B3E] min-h-[40px]">
               <input
                 type="checkbox"
                 checked={includePendingEntries}
@@ -961,7 +961,7 @@ export const TaxReconciliation: React.FC<TaxReconciliationProps> = ({
 
       {/* Sub-Navigation Bar + Adjustment Action */}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap gap-1.5 bg-[#EDF2F6] p-1 rounded-[6px] border border-[#D6DFE7]">
+        <div className="flex flex-wrap gap-1.5 bg-[#E6ECF2] p-1 rounded-[6px] border border-[#D9E0E7]">
           {(
             [
               ['MATRIX', 'Matrice de Réconciliation', Scale],
@@ -975,10 +975,10 @@ export const TaxReconciliation: React.FC<TaxReconciliationProps> = ({
               key={id}
               type="button"
               onClick={() => setSectionTab(id)}
-              className={`min-h-[36px] px-3 text-xs font-semibold rounded-[5px] inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors ${
+              className={`min-h-[40px] px-3 text-xs font-semibold rounded-[5px] inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors ${
                 sectionTab === id
-                  ? 'bg-[#17446B] text-white'
-                  : 'text-[#172B3A] hover:bg-white'
+                  ? 'bg-[#172B3E] text-white'
+                  : 'text-[#172B3E] hover:bg-white'
               }`}
             >
               <Icon className="w-3.5 h-3.5" aria-hidden="true" />
@@ -993,7 +993,7 @@ export const TaxReconciliation: React.FC<TaxReconciliationProps> = ({
             type="button"
             disabled={!canModifyTax}
             onClick={handlePostTaxAdjustmentJournal}
-            className="erp-btn-primary min-h-[38px] px-3.5 text-xs inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
+            className="erp-btn-primary min-h-[40px] px-3.5 text-xs inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
           >
             <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
             <span>Poster Écriture de Régularisation Fiscale (OD)</span>
@@ -1004,23 +1004,23 @@ export const TaxReconciliation: React.FC<TaxReconciliationProps> = ({
       {/* TAB 1: UNIFIED TAX RECONCILIATION MATRIX */}
       {sectionTab === 'MATRIX' && (
         <div className="erp-panel overflow-hidden">
-          <div className="p-4 border-b border-[#EDF2F6] flex flex-wrap items-center justify-between gap-2">
+          <div className="p-4 border-b border-[#E6ECF2] flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h4 className="text-sm font-bold text-[#172B3A]">
+              <h4 className="text-sm font-bold text-[#172B3E]">
                 Matrice de Réconciliation Grand Livre vs Obligations Fiscales ({periodLabel})
               </h4>
-              <p className="text-xs text-[#465A69]">
+              <p className="text-xs text-[#4B5E71]">
                 Compare chaque impôt calculé sur les bases comptables (Classes 6/7) aux soldes comptabilisés en Classe 43/44/64/89.
               </p>
             </div>
-            <div className="text-xs text-[#465A69] tabular-nums">
+            <div className="text-xs text-[#4B5E71] tabular-nums">
               {branchLabel} · {filteredLines.length} lignes analysées
             </div>
           </div>
 
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="bg-[#EDF2F6] text-[#465A69]">
+              <thead className="bg-[#E6ECF2] text-[#4B5E71]">
                 <tr>
                   <th className="p-3 font-semibold">Impôt / Contribution &amp; Autorité</th>
                   <th className="p-3 font-semibold">Compte(s)</th>
@@ -1033,19 +1033,19 @@ export const TaxReconciliation: React.FC<TaxReconciliationProps> = ({
                   <th className="p-3 font-semibold">Action Conformité</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#EDF2F6] bg-white">
+              <tbody className="divide-y divide-[#E6ECF2] bg-white">
                 {taxEngine.rows.map((row) => {
                   const hasVariance = Math.abs(row.varianceXaf) > 0;
                   return (
                     <tr key={row.id} className="hover:bg-[#F6F8FA]">
                       <td className="p-3 max-w-[270px]">
-                        <div className="font-semibold text-[#172B3A]">{row.taxName}</div>
-                        <div className="text-[11px] text-[#465A69] mt-0.5">
+                        <div className="font-semibold text-[#172B3E]">{row.taxName}</div>
+                        <div className="text-[11px] text-[#4B5E71] mt-0.5">
                           {row.code} · {row.authority} · Échéance {row.dueDate}
                         </div>
-                        <div className="text-[11px] text-[#465A69] mt-0.5">{row.note}</div>
+                        <div className="text-[11px] text-[#4B5E71] mt-0.5">{row.note}</div>
                       </td>
-                      <td className="p-3 font-mono font-semibold text-[#17446B] whitespace-nowrap">
+                      <td className="p-3 font-mono font-semibold text-[#172B3E] whitespace-nowrap">
                         {row.accountCode}
                       </td>
                       <td className="p-3 text-right tabular-nums whitespace-nowrap">
@@ -1054,7 +1054,7 @@ export const TaxReconciliation: React.FC<TaxReconciliationProps> = ({
                       <td className="p-3 text-center tabular-nums font-semibold whitespace-nowrap">
                         {row.rateLabel}
                       </td>
-                      <td className="p-3 text-right tabular-nums font-bold text-[#172B3A] whitespace-nowrap">
+                      <td className="p-3 text-right tabular-nums font-bold text-[#172B3E] whitespace-nowrap">
                         {formatXaf(row.computedLiabilityXaf, locale)}
                       </td>
                       <td className="p-3 text-right tabular-nums whitespace-nowrap">
@@ -1063,7 +1063,7 @@ export const TaxReconciliation: React.FC<TaxReconciliationProps> = ({
                       <td
                         className={`p-3 text-right tabular-nums font-bold whitespace-nowrap ${
                           !hasVariance
-                            ? 'text-[#176448]'
+                            ? 'text-[#0F766E]'
                             : row.varianceXaf > 0
                               ? 'text-[#A12222]'
                               : 'text-[#C26D1F]'
@@ -1084,14 +1084,14 @@ export const TaxReconciliation: React.FC<TaxReconciliationProps> = ({
                           label={row.filingStatus}
                         />
                         {row.receiptRef && (
-                          <div className="text-[10px] font-mono text-[#176448] mt-1">
+                          <div className="text-[10px] font-mono text-[#0F766E] mt-1">
                             Quittance: {row.receiptRef}
                           </div>
                         )}
                       </td>
                       <td className="p-3 whitespace-nowrap">
                         {row.filingStage === 'FILED_DGI' ? (
-                          <span className="inline-flex items-center gap-1 text-[#176448] font-semibold text-xs">
+                          <span className="inline-flex items-center gap-1 text-[#0F766E] font-semibold text-xs">
                             <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
                             <span>Déclaré</span>
                           </span>
@@ -1100,7 +1100,7 @@ export const TaxReconciliation: React.FC<TaxReconciliationProps> = ({
                             type="button"
                             disabled={!canApproveFiling}
                             onClick={() => handleAdvanceFilingStage(row)}
-                            className="erp-btn-secondary min-h-[32px] px-2.5 text-xs whitespace-nowrap"
+                            className="erp-btn-secondary min-h-[40px] px-2.5 text-xs whitespace-nowrap"
                           >
                             {row.filingStage === 'PREPARED' ? 'Valider DAF' : 'Télédéclarer DGI'}
                           </button>
@@ -1110,7 +1110,7 @@ export const TaxReconciliation: React.FC<TaxReconciliationProps> = ({
                   );
                 })}
               </tbody>
-              <tfoot className="bg-[#EAF2FA] font-bold text-xs text-[#17446B]">
+              <tfoot className="bg-[#EAF2FA] font-bold text-xs text-[#172B3E]">
                 <tr>
                   <td colSpan={4} className="p-3 text-right">
                     TOTAL CONSOLIDÉ À LIQUIDER (HORS DOUBLE-COMPTAGE CAC)
@@ -1123,7 +1123,7 @@ export const TaxReconciliation: React.FC<TaxReconciliationProps> = ({
                   </td>
                   <td
                     className={`p-3 text-right tabular-nums whitespace-nowrap ${
-                      taxEngine.totalVarianceXaf === 0 ? 'text-[#176448]' : 'text-[#A12222]'
+                      taxEngine.totalVarianceXaf === 0 ? 'text-[#0F766E]' : 'text-[#A12222]'
                     }`}
                   >
                     {taxEngine.totalVarianceXaf > 0 ? '+' : ''}
@@ -1143,41 +1143,41 @@ export const TaxReconciliation: React.FC<TaxReconciliationProps> = ({
       {sectionTab === 'VAT_DETAIL' && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
           <div className="erp-panel p-5 space-y-3">
-            <div className="border-b border-[#EDF2F6] pb-2.5">
-              <h4 className="text-sm font-bold text-[#172B3A]">
+            <div className="border-b border-[#E6ECF2] pb-2.5">
+              <h4 className="text-sm font-bold text-[#172B3E]">
                 1. TVA Collectée sur Chiffre d&apos;Affaires (Compte 443200)
               </h4>
-              <p className="text-xs text-[#465A69]">
+              <p className="text-xs text-[#4B5E71]">
                 Taux légal Cameroun 19,25% = 17,5% Principal État + 1,75% CAC Communal.
               </p>
             </div>
             <table className="w-full text-xs">
-              <tbody className="divide-y divide-[#EDF2F6]">
+              <tbody className="divide-y divide-[#E6ECF2]">
                 <tr>
-                  <td className="py-2 text-[#465A69]">Billetterie Passagers Interurbain HT (706100)</td>
+                  <td className="py-2 text-[#4B5E71]">Billetterie Passagers Interurbain HT (706100)</td>
                   <td className="py-2 text-right tabular-nums font-semibold">{formatXaf(taxEngine.passengerTurnoverHt, locale)}</td>
                 </tr>
                 <tr>
-                  <td className="py-2 text-[#465A69]">Messagerie Colis &amp; Charters Corporate HT (707100/707800)</td>
+                  <td className="py-2 text-[#4B5E71]">Messagerie Colis &amp; Charters Corporate HT (707100/707800)</td>
                   <td className="py-2 text-right tabular-nums font-semibold">{formatXaf(taxEngine.parcelCharterTurnoverHt, locale)}</td>
                 </tr>
                 <tr className="bg-[#F6F8FA] font-bold">
-                  <td className="py-2 px-2 text-[#172B3A]">Assiette Chiffre d&apos;Affaires Taxable HT</td>
-                  <td className="py-2 px-2 text-right tabular-nums text-[#17446B]">{formatXaf(taxEngine.totalTaxableTurnoverHt, locale)}</td>
+                  <td className="py-2 px-2 text-[#172B3E]">Assiette Chiffre d&apos;Affaires Taxable HT</td>
+                  <td className="py-2 px-2 text-right tabular-nums text-[#172B3E]">{formatXaf(taxEngine.totalTaxableTurnoverHt, locale)}</td>
                 </tr>
                 <tr>
-                  <td className="py-2 text-[#465A69]">TVA Collectée Théorique (Assiette × 19,25%)</td>
+                  <td className="py-2 text-[#4B5E71]">TVA Collectée Théorique (Assiette × 19,25%)</td>
                   <td className="py-2 text-right tabular-nums font-semibold">{formatXaf(taxEngine.theoreticalOutputVatTotal, locale)}</td>
                 </tr>
                 <tr>
-                  <td className="py-2 text-[#465A69]">TVA Collectée Comptabilisée au Grand Livre (443200)</td>
+                  <td className="py-2 text-[#4B5E71]">TVA Collectée Comptabilisée au Grand Livre (443200)</td>
                   <td className="py-2 text-right tabular-nums font-semibold">{formatXaf(taxEngine.bookedOutputVat, locale)}</td>
                 </tr>
                 <tr className="bg-[#EAF2FA] font-bold">
-                  <td className="py-2 px-2 text-[#17446B]">Écart de Contrôle TVA Collectée</td>
+                  <td className="py-2 px-2 text-[#172B3E]">Écart de Contrôle TVA Collectée</td>
                   <td
                     className={`py-2 px-2 text-right tabular-nums ${
-                      taxEngine.outputVatVariance === 0 ? 'text-[#176448]' : 'text-[#A12222]'
+                      taxEngine.outputVatVariance === 0 ? 'text-[#0F766E]' : 'text-[#A12222]'
                     }`}
                   >
                     {formatXaf(taxEngine.outputVatVariance, locale)}
@@ -1188,51 +1188,51 @@ export const TaxReconciliation: React.FC<TaxReconciliationProps> = ({
           </div>
 
           <div className="erp-panel p-5 space-y-3">
-            <div className="border-b border-[#EDF2F6] pb-2.5">
-              <h4 className="text-sm font-bold text-[#172B3A]">
+            <div className="border-b border-[#E6ECF2] pb-2.5">
+              <h4 className="text-sm font-bold text-[#172B3E]">
                 2. TVA Déductible (445200) &amp; Liquidation Nette DGI (444100)
               </h4>
-              <p className="text-xs text-[#465A69]">
+              <p className="text-xs text-[#4B5E71]">
                 Achats carburant &amp; pièces détachées (fournisseurs NIU) + report de crédit d&apos;ouverture.
               </p>
             </div>
             <table className="w-full text-xs">
-              <tbody className="divide-y divide-[#EDF2F6]">
+              <tbody className="divide-y divide-[#E6ECF2]">
                 <tr>
-                  <td className="py-2 text-[#465A69]">Achats Gasoil &amp; Lubrifiants HT (604200)</td>
+                  <td className="py-2 text-[#4B5E71]">Achats Gasoil &amp; Lubrifiants HT (604200)</td>
                   <td className="py-2 text-right tabular-nums font-semibold">{formatXaf(taxEngine.vatableFuelPurchases, locale)}</td>
                 </tr>
                 <tr>
-                  <td className="py-2 text-[#465A69]">Maintenance Atelier &amp; Pneumatiques HT (624100)</td>
+                  <td className="py-2 text-[#4B5E71]">Maintenance Atelier &amp; Pneumatiques HT (624100)</td>
                   <td className="py-2 text-right tabular-nums font-semibold">{formatXaf(taxEngine.vatableMaintenancePurchases, locale)}</td>
                 </tr>
                 <tr>
-                  <td className="py-2 text-[#465A69]">TVA Déductible Période Comptabilisée (445200)</td>
+                  <td className="py-2 text-[#4B5E71]">TVA Déductible Période Comptabilisée (445200)</td>
                   <td className="py-2 text-right tabular-nums font-semibold">{formatXaf(taxEngine.periodInputVatBooked, locale)}</td>
                 </tr>
                 <tr>
-                  <td className="py-2 text-[#465A69]">Crédit de TVA Reporté (Solde d&apos;Ouverture 445200)</td>
+                  <td className="py-2 text-[#4B5E71]">Crédit de TVA Reporté (Solde d&apos;Ouverture 445200)</td>
                   <td className="py-2 text-right tabular-nums font-semibold">{formatXaf(taxEngine.openingInputVatCredit, locale)}</td>
                 </tr>
                 <tr className="bg-[#F6F8FA] font-bold">
-                  <td className="py-2 px-2 text-[#172B3A]">Total TVA Déductible Imputable</td>
-                  <td className="py-2 px-2 text-right tabular-nums text-[#176448]">{formatXaf(taxEngine.totalRecoverableInputVat, locale)}</td>
+                  <td className="py-2 px-2 text-[#172B3E]">Total TVA Déductible Imputable</td>
+                  <td className="py-2 px-2 text-right tabular-nums text-[#0F766E]">{formatXaf(taxEngine.totalRecoverableInputVat, locale)}</td>
                 </tr>
                 <tr>
-                  <td className="py-2 text-[#465A69]">TVA Nette — Principal Trésor Public (17,5%)</td>
+                  <td className="py-2 text-[#4B5E71]">TVA Nette — Principal Trésor Public (17,5%)</td>
                   <td className="py-2 text-right tabular-nums font-semibold">{formatXaf(taxEngine.netVatPrincipal, locale)}</td>
                 </tr>
                 <tr>
-                  <td className="py-2 text-[#465A69]">TVA Nette — Centimes Additionnels Communaux (10% CAC)</td>
+                  <td className="py-2 text-[#4B5E71]">TVA Nette — Centimes Additionnels Communaux (10% CAC)</td>
                   <td className="py-2 text-right tabular-nums font-semibold">{formatXaf(taxEngine.netVatCac, locale)}</td>
                 </tr>
                 <tr className="bg-[#EAF2FA] font-bold">
-                  <td className="py-2 px-2 text-[#17446B]">
+                  <td className="py-2 px-2 text-[#172B3E]">
                     {taxEngine.vatCreditCarryForward > 0
                       ? 'Crédit de TVA à Reporter (Mois Suivant)'
                       : 'TVA NETTE À PAYER AU TRÉSOR PUBLIC (444100)'}
                   </td>
-                  <td className="py-2 px-2 text-right tabular-nums text-[#17446B]">
+                  <td className="py-2 px-2 text-right tabular-nums text-[#172B3E]">
                     {formatXaf(
                       taxEngine.vatCreditCarryForward > 0
                         ? taxEngine.vatCreditCarryForward
@@ -1251,63 +1251,63 @@ export const TaxReconciliation: React.FC<TaxReconciliationProps> = ({
       {sectionTab === 'CIT_DETAIL' && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
           <div className="erp-panel p-5 space-y-3">
-            <div className="border-b border-[#EDF2F6] pb-2.5">
-              <h4 className="text-sm font-bold text-[#172B3A]">
+            <div className="border-b border-[#E6ECF2] pb-2.5">
+              <h4 className="text-sm font-bold text-[#172B3E]">
                 Passage du Résultat Comptable au Résultat Fiscal (IS Cameroun)
               </h4>
-              <p className="text-xs text-[#465A69]">
+              <p className="text-xs text-[#4B5E71]">
                 Comparaison automatique entre l&apos;IS sur bénéfice ({citRateMode === 'STANDARD_33' ? '33%' : '27,5%'}) et le Minimum de Perception (2,2% CA).
               </p>
             </div>
             <table className="w-full text-xs">
-              <tbody className="divide-y divide-[#EDF2F6]">
+              <tbody className="divide-y divide-[#E6ECF2]">
                 <tr>
-                  <td className="py-2 text-[#465A69]">Total Produits d&apos;Exploitation (Classe 7)</td>
+                  <td className="py-2 text-[#4B5E71]">Total Produits d&apos;Exploitation (Classe 7)</td>
                   <td className="py-2 text-right tabular-nums font-semibold">{formatXaf(taxEngine.totalClass7Revenue, locale)}</td>
                 </tr>
                 <tr>
-                  <td className="py-2 text-[#465A69]">Total Charges d&apos;Exploitation &amp; Financières (Classe 6)</td>
+                  <td className="py-2 text-[#4B5E71]">Total Charges d&apos;Exploitation &amp; Financières (Classe 6)</td>
                   <td className="py-2 text-right tabular-nums font-semibold">− {formatXaf(taxEngine.totalClass6Expenses, locale)}</td>
                 </tr>
                 <tr className="bg-[#F6F8FA] font-bold">
-                  <td className="py-2 px-2 text-[#172B3A]">Résultat Comptable Avant Impôt (RCAI)</td>
-                  <td className="py-2 px-2 text-right tabular-nums text-[#17446B]">{formatXaf(taxEngine.accountingProfitBeforeTax, locale)}</td>
+                  <td className="py-2 px-2 text-[#172B3E]">Résultat Comptable Avant Impôt (RCAI)</td>
+                  <td className="py-2 px-2 text-right tabular-nums text-[#172B3E]">{formatXaf(taxEngine.accountingProfitBeforeTax, locale)}</td>
                 </tr>
                 <tr>
                   <td className="py-2 text-[#A12222]">+ Réintégrations Extracomptables (Charges non déductibles)</td>
                   <td className="py-2 text-right tabular-nums font-semibold text-[#A12222]">+ {formatXaf(taxEngine.totalAddBacks, locale)}</td>
                 </tr>
                 <tr>
-                  <td className="py-2 text-[#176448]">− Déductions Extracomptables Autorisées</td>
-                  <td className="py-2 text-right tabular-nums font-semibold text-[#176448]">− {formatXaf(taxEngine.totalDeductions, locale)}</td>
+                  <td className="py-2 text-[#0F766E]">− Déductions Extracomptables Autorisées</td>
+                  <td className="py-2 text-right tabular-nums font-semibold text-[#0F766E]">− {formatXaf(taxEngine.totalDeductions, locale)}</td>
                 </tr>
                 <tr className="bg-[#F6F8FA] font-bold">
-                  <td className="py-2 px-2 text-[#172B3A]">Résultat Fiscal Imposable</td>
-                  <td className="py-2 px-2 text-right tabular-nums text-[#172B3A]">{formatXaf(taxEngine.taxableProfit, locale)}</td>
+                  <td className="py-2 px-2 text-[#172B3E]">Résultat Fiscal Imposable</td>
+                  <td className="py-2 px-2 text-right tabular-nums text-[#172B3E]">{formatXaf(taxEngine.taxableProfit, locale)}</td>
                 </tr>
                 <tr>
-                  <td className="py-2 text-[#465A69]">
+                  <td className="py-2 text-[#4B5E71]">
                     IS Théorique ({citRateMode === 'STANDARD_33' ? '33% = 30% + 10% CAC' : '27,5% = 25% + 10% CAC'})
                   </td>
                   <td className="py-2 text-right tabular-nums font-semibold">{formatXaf(taxEngine.statutoryIsComputed, locale)}</td>
                 </tr>
                 <tr>
-                  <td className="py-2 text-[#465A69]">Minimum de Perception / Acompte Mensuel IS (2,2% CA)</td>
+                  <td className="py-2 text-[#4B5E71]">Minimum de Perception / Acompte Mensuel IS (2,2% CA)</td>
                   <td className="py-2 text-right tabular-nums font-semibold">{formatXaf(taxEngine.minimumTaxAcompte, locale)}</td>
                 </tr>
                 <tr className="bg-[#EAF2FA] font-bold">
-                  <td className="py-2 px-2 text-[#17446B]">IS Exigible Retenu ({taxEngine.citBasisApplied})</td>
-                  <td className="py-2 px-2 text-right tabular-nums text-[#17446B]">{formatXaf(taxEngine.effectiveCorporateTaxDue, locale)}</td>
+                  <td className="py-2 px-2 text-[#172B3E]">IS Exigible Retenu ({taxEngine.citBasisApplied})</td>
+                  <td className="py-2 px-2 text-right tabular-nums text-[#172B3E]">{formatXaf(taxEngine.effectiveCorporateTaxDue, locale)}</td>
                 </tr>
                 <tr>
-                  <td className="py-2 text-[#465A69]">Provision IS Comptabilisée sur la période (891000)</td>
+                  <td className="py-2 text-[#4B5E71]">Provision IS Comptabilisée sur la période (891000)</td>
                   <td className="py-2 text-right tabular-nums font-semibold">{formatXaf(taxEngine.bookedIsExpense891, locale)}</td>
                 </tr>
                 <tr className="font-bold">
-                  <td className="py-2 text-[#172B3A]">Complément IS à Provisionner (Écart)</td>
+                  <td className="py-2 text-[#172B3E]">Complément IS à Provisionner (Écart)</td>
                   <td
                     className={`py-2 text-right tabular-nums ${
-                      taxEngine.corporateTaxVariance > 0 ? 'text-[#A12222]' : 'text-[#176448]'
+                      taxEngine.corporateTaxVariance > 0 ? 'text-[#A12222]' : 'text-[#0F766E]'
                     }`}
                   >
                     {taxEngine.corporateTaxVariance > 0 ? '+' : ''}
@@ -1319,11 +1319,11 @@ export const TaxReconciliation: React.FC<TaxReconciliationProps> = ({
           </div>
 
           <div className="erp-panel p-5 space-y-4">
-            <div className="border-b border-[#EDF2F6] pb-2.5">
-              <h4 className="text-sm font-bold text-[#172B3A]">
+            <div className="border-b border-[#E6ECF2] pb-2.5">
+              <h4 className="text-sm font-bold text-[#172B3E]">
                 Tableau des Réintégrations &amp; Déductions Extracomptables (Tableau 22 DSF)
               </h4>
-              <p className="text-xs text-[#465A69]">
+              <p className="text-xs text-[#4B5E71]">
                 Ajoutez ou retirez des retraitements fiscaux pour recalculer l&apos;IS exigible en temps réel.
               </p>
             </div>
@@ -1332,18 +1332,18 @@ export const TaxReconciliation: React.FC<TaxReconciliationProps> = ({
               {adjustments.map((adj) => (
                 <div
                   key={adj.id}
-                  className="border border-[#D6DFE7] rounded-[6px] p-3 flex items-center justify-between gap-2 bg-[#F6F8FA] text-xs"
+                  className="border border-[#D9E0E7] rounded-[6px] p-3 flex items-center justify-between gap-2 bg-[#F6F8FA] text-xs"
                 >
                   <div>
-                    <div className="font-semibold text-[#172B3A]">{adj.label}</div>
-                    <div className="text-[11px] text-[#465A69]">
+                    <div className="font-semibold text-[#172B3E]">{adj.label}</div>
+                    <div className="text-[11px] text-[#4B5E71]">
                       {adj.type === 'ADD_BACK' ? 'Réintégration (+)' : 'Déduction (−)'} · {adj.legalBasis}
                     </div>
                   </div>
                   <div className="flex items-center gap-2 shrink-0">
                     <span
                       className={`tabular-nums font-bold ${
-                        adj.type === 'ADD_BACK' ? 'text-[#A12222]' : 'text-[#176448]'
+                        adj.type === 'ADD_BACK' ? 'text-[#A12222]' : 'text-[#0F766E]'
                       }`}
                     >
                       {adj.type === 'ADD_BACK' ? '+' : '−'} {formatXaf(adj.amountXaf, locale)}
@@ -1352,7 +1352,7 @@ export const TaxReconciliation: React.FC<TaxReconciliationProps> = ({
                       <button
                         type="button"
                         onClick={() => setAdjustments((prev) => prev.filter((item) => item.id !== adj.id))}
-                        className="p-1.5 text-[#465A69] hover:text-[#A12222]"
+                        className="p-1.5 text-[#4B5E71] hover:text-[#A12222]"
                         aria-label={`Supprimer ${adj.label}`}
                       >
                         <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
@@ -1364,20 +1364,20 @@ export const TaxReconciliation: React.FC<TaxReconciliationProps> = ({
             </div>
 
             {canModifyTax && (
-              <form onSubmit={handleAddFiscalAdjustment} className="border-t border-[#EDF2F6] pt-3 space-y-2.5 text-xs">
-                <div className="font-semibold text-[#172B3A]">Ajouter un retraitement fiscal (Tableau 22)</div>
+              <form onSubmit={handleAddFiscalAdjustment} className="border-t border-[#E6ECF2] pt-3 space-y-2.5 text-xs">
+                <div className="font-semibold text-[#172B3E]">Ajouter un retraitement fiscal (Tableau 22)</div>
                 <input
                   type="text"
                   value={newAdjLabel}
                   onChange={(e) => setNewAdjLabel(e.target.value)}
                   placeholder="Libellé (ex. Provisions non déductibles, Libéralités...)"
-                  className="erp-input w-full min-h-[36px] text-xs"
+                  className="erp-input w-full min-h-[40px] text-xs"
                 />
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                   <select
                     value={newAdjType}
                     onChange={(e) => setNewAdjType(e.target.value as 'ADD_BACK' | 'DEDUCTION')}
-                    className="erp-input min-h-[36px] text-xs"
+                    className="erp-input min-h-[40px] text-xs"
                   >
                     <option value="ADD_BACK">Réintégration (+)</option>
                     <option value="DEDUCTION">Déduction (−)</option>
@@ -1388,19 +1388,19 @@ export const TaxReconciliation: React.FC<TaxReconciliationProps> = ({
                     value={newAdjAmount}
                     onChange={(e) => setNewAdjAmount(e.target.value)}
                     placeholder="Montant XAF"
-                    className="erp-input min-h-[36px] text-xs tabular-nums"
+                    className="erp-input min-h-[40px] text-xs tabular-nums"
                   />
                   <input
                     type="text"
                     value={newAdjBasis}
                     onChange={(e) => setNewAdjBasis(e.target.value)}
                     placeholder="Réf. CGI"
-                    className="erp-input min-h-[36px] text-xs"
+                    className="erp-input min-h-[40px] text-xs"
                   />
                 </div>
                 <button
                   type="submit"
-                  className="erp-btn-secondary min-h-[36px] px-3 text-xs inline-flex items-center gap-1.5"
+                  className="erp-btn-secondary min-h-[40px] px-3 text-xs inline-flex items-center gap-1.5"
                 >
                   <Plus className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>Ajouter au Passage Fiscal</span>
@@ -1415,42 +1415,42 @@ export const TaxReconciliation: React.FC<TaxReconciliationProps> = ({
       {sectionTab === 'LOCAL_LEVIES' && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
           <div className="erp-panel p-5 space-y-3">
-            <div className="border-b border-[#EDF2F6] pb-2.5">
-              <h4 className="text-sm font-bold text-[#172B3A]">
+            <div className="border-b border-[#E6ECF2] pb-2.5">
+              <h4 className="text-sm font-bold text-[#172B3E]">
                 Impôts Locaux, CAC Communaux &amp; Licences Transport (FEICOM / Communes)
               </h4>
-              <p className="text-xs text-[#465A69]">
+              <p className="text-xs text-[#4B5E71]">
                 Synthèse des contributions territoriales et sectorielles pour le transport interurbain.
               </p>
             </div>
             <table className="w-full text-xs">
-              <tbody className="divide-y divide-[#EDF2F6]">
+              <tbody className="divide-y divide-[#E6ECF2]">
                 <tr>
-                  <td className="py-2 text-[#465A69]">CAC sur TVA Nette (10% du Principal TVA)</td>
+                  <td className="py-2 text-[#4B5E71]">CAC sur TVA Nette (10% du Principal TVA)</td>
                   <td className="py-2 text-right tabular-nums font-semibold">{formatXaf(taxEngine.netVatCac, locale)}</td>
                 </tr>
                 <tr>
-                  <td className="py-2 text-[#465A69]">CAC sur Impôt sur les Sociétés (10% du Principal IS)</td>
+                  <td className="py-2 text-[#4B5E71]">CAC sur Impôt sur les Sociétés (10% du Principal IS)</td>
                   <td className="py-2 text-right tabular-nums font-semibold">{formatXaf(taxEngine.isCacPortion, locale)}</td>
                 </tr>
                 <tr className="bg-[#F6F8FA] font-bold">
-                  <td className="py-2 px-2 text-[#172B3A]">Sous-Total CAC Reversement FEICOM / Communes</td>
-                  <td className="py-2 px-2 text-right tabular-nums text-[#17446B]">{formatXaf(taxEngine.totalCacDue, locale)}</td>
+                  <td className="py-2 px-2 text-[#172B3E]">Sous-Total CAC Reversement FEICOM / Communes</td>
+                  <td className="py-2 px-2 text-right tabular-nums text-[#172B3E]">{formatXaf(taxEngine.totalCacDue, locale)}</td>
                 </tr>
                 <tr>
-                  <td className="py-2 text-[#465A69]">Patentes, Licences MINTRANS &amp; Péages comptabilisés (641200)</td>
+                  <td className="py-2 text-[#4B5E71]">Patentes, Licences MINTRANS &amp; Péages comptabilisés (641200)</td>
                   <td className="py-2 text-right tabular-nums font-semibold">{formatXaf(taxEngine.bookedPatenteLicenses641, locale)}</td>
                 </tr>
                 <tr>
-                  <td className="py-2 text-[#465A69]">Crédit Foncier du Cameroun — CFC Patronal (1% Salaires 661100)</td>
+                  <td className="py-2 text-[#4B5E71]">Crédit Foncier du Cameroun — CFC Patronal (1% Salaires 661100)</td>
                   <td className="py-2 text-right tabular-nums font-semibold">{formatXaf(taxEngine.cfcEmployer, locale)}</td>
                 </tr>
                 <tr>
-                  <td className="py-2 text-[#465A69]">Fonds National de l&apos;Emploi — FNE (1% Salaires 661100)</td>
+                  <td className="py-2 text-[#4B5E71]">Fonds National de l&apos;Emploi — FNE (1% Salaires 661100)</td>
                   <td className="py-2 text-right tabular-nums font-semibold">{formatXaf(taxEngine.fneEmployer, locale)}</td>
                 </tr>
                 <tr>
-                  <td className="py-2 text-[#465A69]">Taxe de Développement Local (TDL — Communes)</td>
+                  <td className="py-2 text-[#4B5E71]">Taxe de Développement Local (TDL — Communes)</td>
                   <td className="py-2 text-right tabular-nums font-semibold">{formatXaf(taxEngine.tdlMunicipal, locale)}</td>
                 </tr>
               </tbody>
@@ -1458,39 +1458,39 @@ export const TaxReconciliation: React.FC<TaxReconciliationProps> = ({
           </div>
 
           <div className="erp-panel p-5 space-y-3">
-            <div className="border-b border-[#EDF2F6] pb-2.5">
-              <h4 className="text-sm font-bold text-[#172B3A]">
+            <div className="border-b border-[#E6ECF2] pb-2.5">
+              <h4 className="text-sm font-bold text-[#172B3E]">
                 Rapprochement Paie : IRPP (447200) &amp; CNPS (431000 / 664100)
               </h4>
-              <p className="text-xs text-[#465A69]">
+              <p className="text-xs text-[#4B5E71]">
                 Vérification automatique contre la masse salariale brute enregistrée en 661100.
               </p>
             </div>
             <table className="w-full text-xs">
-              <tbody className="divide-y divide-[#EDF2F6]">
+              <tbody className="divide-y divide-[#E6ECF2]">
                 <tr className="bg-[#F6F8FA] font-bold">
-                  <td className="py-2 px-2 text-[#172B3A]">Masse Salariale Brute (Compte 661100)</td>
-                  <td className="py-2 px-2 text-right tabular-nums text-[#17446B]">{formatXaf(taxEngine.grossPayroll661, locale)}</td>
+                  <td className="py-2 px-2 text-[#172B3E]">Masse Salariale Brute (Compte 661100)</td>
+                  <td className="py-2 px-2 text-right tabular-nums text-[#172B3E]">{formatXaf(taxEngine.grossPayroll661, locale)}</td>
                 </tr>
                 <tr>
-                  <td className="py-2 text-[#465A69]">IRPP &amp; CAC Retenus (Compte 447200)</td>
+                  <td className="py-2 text-[#4B5E71]">IRPP &amp; CAC Retenus (Compte 447200)</td>
                   <td className="py-2 text-right tabular-nums font-semibold">{formatXaf(taxEngine.bookedIrpp447, locale)}</td>
                 </tr>
                 <tr>
-                  <td className="py-2 text-[#465A69]">Cotisations CNPS Période (15,4% attendu vs 431000)</td>
+                  <td className="py-2 text-[#4B5E71]">Cotisations CNPS Période (15,4% attendu vs 431000)</td>
                   <td className="py-2 text-right tabular-nums font-semibold">
                     {formatXaf(taxEngine.bookedCnpsPeriod, locale)} / {formatXaf(taxEngine.expectedCnpsPeriod, locale)}
                   </td>
                 </tr>
                 <tr>
-                  <td className="py-2 text-[#465A69]">Solde Total CNPS au Bilan (431000 incl. ouverture)</td>
-                  <td className="py-2 text-right tabular-nums font-bold text-[#172B3A]">
+                  <td className="py-2 text-[#4B5E71]">Solde Total CNPS au Bilan (431000 incl. ouverture)</td>
+                  <td className="py-2 text-right tabular-nums font-bold text-[#172B3E]">
                     {formatXaf(taxEngine.bookedCnpsTotal431, locale)}
                   </td>
                 </tr>
                 <tr className="bg-[#EAF2FA] font-bold">
-                  <td className="py-2 px-2 text-[#17446B]">Total Déclaration Mensuelle DIPE + Télé-CNPS</td>
-                  <td className="py-2 px-2 text-right tabular-nums text-[#17446B]">
+                  <td className="py-2 px-2 text-[#172B3E]">Total Déclaration Mensuelle DIPE + Télé-CNPS</td>
+                  <td className="py-2 px-2 text-right tabular-nums text-[#172B3E]">
                     {formatXaf(taxEngine.bookedIrpp447 + taxEngine.bookedCnpsPeriod, locale)}
                   </td>
                 </tr>
@@ -1503,12 +1503,12 @@ export const TaxReconciliation: React.FC<TaxReconciliationProps> = ({
       {/* TAB 5: SOURCE LEDGER ENTRIES PROOF */}
       {sectionTab === 'LEDGER_PROOF' && (
         <div className="erp-panel overflow-hidden">
-          <div className="p-4 border-b border-[#EDF2F6] flex flex-wrap items-center justify-between gap-2">
+          <div className="p-4 border-b border-[#E6ECF2] flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h4 className="text-sm font-bold text-[#172B3A]">
+              <h4 className="text-sm font-bold text-[#172B3E]">
                 Piste d&apos;Audit Fiscale — Écritures Sources du Grand Livre ({taxProofLines.length} lignes)
               </h4>
-              <p className="text-xs text-[#465A69]">
+              <p className="text-xs text-[#4B5E71]">
                 Lignes comptables des comptes fiscaux, sociaux et d&apos;assiette (431, 44x, 64x, 66x, 70x, 89x) justifiant la déclaration.
               </p>
             </div>
@@ -1526,15 +1526,15 @@ export const TaxReconciliation: React.FC<TaxReconciliationProps> = ({
                   text: `Extrait Grand Livre d'audit fiscal exporté en Excel (.xlsx) : ${rec.docRef}.`,
                 });
               }}
-              className="erp-btn-secondary min-h-[34px] px-3 text-xs inline-flex items-center gap-1.5"
+              className="erp-btn-secondary min-h-[40px] px-3 text-xs inline-flex items-center gap-1.5"
             >
-              <FileSpreadsheet className="w-3.5 h-3.5 text-[#176448]" aria-hidden="true" />
+              <FileSpreadsheet className="w-3.5 h-3.5 text-[#0F766E]" aria-hidden="true" />
               <span>Exporter Pièces Sources (.xlsx)</span>
             </button>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="bg-[#EDF2F6] text-[#465A69]">
+              <thead className="bg-[#E6ECF2] text-[#4B5E71]">
                 <tr>
                   <th className="p-2.5 font-semibold">Date</th>
                   <th className="p-2.5 font-semibold">Pièce N°</th>
@@ -1545,18 +1545,18 @@ export const TaxReconciliation: React.FC<TaxReconciliationProps> = ({
                   <th className="p-2.5 font-semibold">Empreinte Hash</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#EDF2F6] bg-white">
+              <tbody className="divide-y divide-[#E6ECF2] bg-white">
                 {taxProofLines.map((ln) => (
                   <tr key={ln.lineId} className="hover:bg-[#F6F8FA]">
                     <td className="p-2.5 tabular-nums whitespace-nowrap">{ln.postingDate}</td>
-                    <td className="p-2.5 font-mono font-bold text-[#17446B] whitespace-nowrap">{ln.journalNo}</td>
+                    <td className="p-2.5 font-mono font-bold text-[#172B3E] whitespace-nowrap">{ln.journalNo}</td>
                     <td className="p-2.5">
-                      <span className="font-mono font-bold text-[#172B3A]">{ln.accountCode}</span>
-                      <div className="text-[11px] text-[#465A69] truncate max-w-[190px]">{ln.accountName}</div>
+                      <span className="font-mono font-bold text-[#172B3E]">{ln.accountCode}</span>
+                      <div className="text-[11px] text-[#4B5E71] truncate max-w-[190px]">{ln.accountName}</div>
                     </td>
                     <td className="p-2.5">
-                      <div className="text-[#172B3A]">{ln.label}</div>
-                      <div className="text-[11px] text-[#465A69]">
+                      <div className="text-[#172B3E]">{ln.label}</div>
+                      <div className="text-[11px] text-[#4B5E71]">
                         {ln.branchId} · {ln.costCenter} · {ln.status}
                       </div>
                     </td>
@@ -1566,7 +1566,7 @@ export const TaxReconciliation: React.FC<TaxReconciliationProps> = ({
                     <td className="p-2.5 text-right tabular-nums font-semibold">
                       {ln.creditXaf > 0 ? ln.creditXaf.toLocaleString('fr-FR') : '—'}
                     </td>
-                    <td className="p-2.5 font-mono text-[11px] text-[#465A69]">{ln.hashDigest.slice(0, 12)}</td>
+                    <td className="p-2.5 font-mono text-[11px] text-[#4B5E71]">{ln.hashDigest.slice(0, 12)}</td>
                   </tr>
                 ))}
               </tbody>

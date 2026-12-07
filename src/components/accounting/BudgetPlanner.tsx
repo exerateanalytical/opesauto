@@ -111,7 +111,7 @@ export const BudgetPlanner: React.FC<BudgetPlannerProps> = ({
   const [transferAmount, setTransferAmount] = useState<string>('2500000');
 
   const isReadOnlyRole = roleCode === 'AUDITOR';
-  const canEditBudget = ['HQ_EXEC', 'FINANCE_MANAGER', 'SYSTEM_ADMIN', 'ACCOUNTANT'].includes(roleCode);
+  const canEditBudget = ['OWNER', 'ADMINISTRATOR', 'FINANCE', 'ACCOUNTANT', 'TREASURY_OFFICER', 'BRANCH_MANAGER', 'HQ_EXEC', 'FINANCE_MANAGER', 'SYSTEM_ADMIN'].includes(roleCode);
 
   const expenseAndCapexAccounts = useMemo(
     () => accounts.filter((a) => a.status === 'ACTIVE' && (a.ohadaClass === '6' || a.ohadaClass === '2')),
@@ -459,7 +459,7 @@ export const BudgetPlanner: React.FC<BudgetPlannerProps> = ({
                       }`}
                       aria-hidden="true"
                     />
-                    <span className="font-bold text-[#172B3A]">
+                    <span className="font-bold text-[#172B3E]">
                       {al.department} ({al.costCenter})
                     </span>
                     <StatusLabel
@@ -467,7 +467,7 @@ export const BudgetPlanner: React.FC<BudgetPlannerProps> = ({
                       label={`${al.utilizationPct}% UTILISÉ`}
                     />
                   </div>
-                  <div className="text-[11px] text-[#465A69] tabular-nums">
+                  <div className="text-[11px] text-[#4B5E71] tabular-nums">
                     Réel {formatXaf(al.spentXaf, locale)} / Budget {formatXaf(al.allocatedXaf, locale)} · Disponible {formatXaf(al.remainingXaf, locale)}
                   </div>
                 </div>
@@ -475,12 +475,12 @@ export const BudgetPlanner: React.FC<BudgetPlannerProps> = ({
                   <button
                     type="button"
                     onClick={() => BudgetNotificationService.acknowledgeAlert(al.id, roleCode)}
-                    className="shrink-0 px-2 py-1 text-[11px] font-semibold border border-[#D6DFE7] bg-[#F6F8FA] hover:bg-[#EDF2F6] text-[#172B3A] rounded-[4px]"
+                    className="shrink-0 px-2 py-1 text-[11px] font-semibold border border-[#D9E0E7] bg-[#F6F8FA] hover:bg-[#E6ECF2] text-[#172B3E] rounded-[4px]"
                   >
                     Acquitter
                   </button>
                 ) : (
-                  <span className="shrink-0 text-[10px] font-semibold text-[#176448]">Acquittée</span>
+                  <span className="shrink-0 text-[10px] font-semibold text-[#0F766E]">Acquittée</span>
                 )}
               </div>
             ))}
@@ -492,12 +492,12 @@ export const BudgetPlanner: React.FC<BudgetPlannerProps> = ({
       <div className="erp-panel p-4 flex flex-wrap items-center justify-between gap-3">
         <div className="space-y-0.5">
           <div className="flex items-center gap-2">
-            <PieChart className="w-5 h-5 text-[#17446B]" aria-hidden="true" />
-            <h3 className="text-base font-bold text-[#172B3A]">
+            <PieChart className="w-5 h-5 text-[#172B3E]" aria-hidden="true" />
+            <h3 className="text-base font-bold text-[#172B3E]">
               Annual Budget Planner — Planification Budgétaire &amp; Analyse des Écarts Temps Réel
             </h3>
           </div>
-          <p className="text-xs text-[#465A69]">
+          <p className="text-xs text-[#4B5E71]">
             Allouez les enveloppes annuelles et trimestrielles par département et centre de coût avec suivi instantané des dépenses réelles issues du Grand Livre SYSCOHADA.
           </p>
         </div>
@@ -507,7 +507,7 @@ export const BudgetPlanner: React.FC<BudgetPlannerProps> = ({
             aria-label="Exercice fiscal"
             value={fiscalYear}
             onChange={(e) => setFiscalYear(Number(e.target.value))}
-            className="erp-input min-h-[38px] text-xs font-bold tabular-nums"
+            className="erp-input min-h-[40px] text-xs font-bold tabular-nums"
           >
             <option value={2026}>Exercice FY 2026 (Actif)</option>
             <option value={2027}>Exercice FY 2027 (Prévisionnel)</option>
@@ -521,9 +521,9 @@ export const BudgetPlanner: React.FC<BudgetPlannerProps> = ({
                   setTransferOpen((v) => !v);
                   setAddFormOpen(false);
                 }}
-                className="erp-btn-secondary min-h-[38px] px-3 text-xs inline-flex items-center gap-1.5"
+                className="erp-btn-secondary min-h-[40px] px-3 text-xs inline-flex items-center gap-1.5"
               >
-                <ArrowLeftRight className="w-4 h-4 text-[#17446B]" aria-hidden="true" />
+                <ArrowLeftRight className="w-4 h-4 text-[#172B3E]" aria-hidden="true" />
                 <span>Virement de Crédit</span>
               </button>
               <button
@@ -532,7 +532,7 @@ export const BudgetPlanner: React.FC<BudgetPlannerProps> = ({
                   setAddFormOpen((v) => !v);
                   setTransferOpen(false);
                 }}
-                className="erp-btn-primary min-h-[38px] px-3.5 text-xs inline-flex items-center gap-1.5"
+                className="erp-btn-primary min-h-[40px] px-3.5 text-xs inline-flex items-center gap-1.5"
               >
                 <Plus className="w-4 h-4" aria-hidden="true" />
                 <span>Nouvelle Ligne Budgétaire</span>
@@ -574,14 +574,14 @@ export const BudgetPlanner: React.FC<BudgetPlannerProps> = ({
       {transferOpen && (
         <form onSubmit={handleBudgetTransfer} className="erp-panel p-4 grid grid-cols-1 sm:grid-cols-4 gap-3 text-xs items-end">
           <div>
-            <label htmlFor="trf-from" className="block font-semibold text-[#465A69] mb-1">
+            <label htmlFor="trf-from" className="block font-semibold text-[#4B5E71] mb-1">
               Centre Source (Débit Crédit)
             </label>
             <select
               id="trf-from"
               value={fromAllocId}
               onChange={(e) => setFromAllocId(e.target.value)}
-              className="erp-input w-full min-h-[38px] text-xs"
+              className="erp-input w-full min-h-[40px] text-xs"
             >
               {allocations.map((a) => (
                 <option key={a.id} value={a.id}>
@@ -591,14 +591,14 @@ export const BudgetPlanner: React.FC<BudgetPlannerProps> = ({
             </select>
           </div>
           <div>
-            <label htmlFor="trf-to" className="block font-semibold text-[#465A69] mb-1">
+            <label htmlFor="trf-to" className="block font-semibold text-[#4B5E71] mb-1">
               Centre Destinataire
             </label>
             <select
               id="trf-to"
               value={toAllocId}
               onChange={(e) => setToAllocId(e.target.value)}
-              className="erp-input w-full min-h-[38px] text-xs"
+              className="erp-input w-full min-h-[40px] text-xs"
             >
               {allocations.map((a) => (
                 <option key={a.id} value={a.id}>
@@ -608,7 +608,7 @@ export const BudgetPlanner: React.FC<BudgetPlannerProps> = ({
             </select>
           </div>
           <div>
-            <label htmlFor="trf-amt" className="block font-semibold text-[#465A69] mb-1">
+            <label htmlFor="trf-amt" className="block font-semibold text-[#4B5E71] mb-1">
               Montant à Réallouer (XAF)
             </label>
             <input
@@ -617,14 +617,14 @@ export const BudgetPlanner: React.FC<BudgetPlannerProps> = ({
               min={1}
               value={transferAmount}
               onChange={(e) => setTransferAmount(e.target.value)}
-              className="erp-input w-full min-h-[38px] text-xs tabular-nums"
+              className="erp-input w-full min-h-[40px] text-xs tabular-nums"
             />
           </div>
           <div className="flex gap-2">
-            <button type="submit" className="erp-btn-primary min-h-[38px] px-4 text-xs flex-1">
+            <button type="submit" className="erp-btn-primary min-h-[40px] px-4 text-xs flex-1">
               Exécuter Virement
             </button>
-            <button type="button" onClick={() => setTransferOpen(false)} className="erp-btn-secondary min-h-[38px] px-3 text-xs">
+            <button type="button" onClick={() => setTransferOpen(false)} className="erp-btn-secondary min-h-[40px] px-3 text-xs">
               Annuler
             </button>
           </div>
@@ -635,7 +635,7 @@ export const BudgetPlanner: React.FC<BudgetPlannerProps> = ({
       {addFormOpen && (
         <form onSubmit={handleAddAllocation} className="erp-panel p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 text-xs items-end">
           <div className="lg:col-span-2">
-            <label htmlFor="nb-dept" className="block font-semibold text-[#465A69] mb-1">
+            <label htmlFor="nb-dept" className="block font-semibold text-[#4B5E71] mb-1">
               Département
             </label>
             <input
@@ -643,11 +643,11 @@ export const BudgetPlanner: React.FC<BudgetPlannerProps> = ({
               type="text"
               value={newDept}
               onChange={(e) => setNewDept(e.target.value)}
-              className="erp-input w-full min-h-[38px] text-xs"
+              className="erp-input w-full min-h-[40px] text-xs"
             />
           </div>
           <div>
-            <label htmlFor="nb-cc" className="block font-semibold text-[#465A69] mb-1">
+            <label htmlFor="nb-cc" className="block font-semibold text-[#4B5E71] mb-1">
               Code Centre Coût
             </label>
             <input
@@ -655,18 +655,18 @@ export const BudgetPlanner: React.FC<BudgetPlannerProps> = ({
               type="text"
               value={newCostCenter}
               onChange={(e) => setNewCostCenter(e.target.value)}
-              className="erp-input w-full min-h-[38px] text-xs font-mono"
+              className="erp-input w-full min-h-[40px] text-xs font-mono"
             />
           </div>
           <div>
-            <label htmlFor="nb-acct" className="block font-semibold text-[#465A69] mb-1">
+            <label htmlFor="nb-acct" className="block font-semibold text-[#4B5E71] mb-1">
               Compte SYSCOHADA Lié
             </label>
             <select
               id="nb-acct"
               value={newAccountCode}
               onChange={(e) => setNewAccountCode(e.target.value)}
-              className="erp-input w-full min-h-[38px] text-xs"
+              className="erp-input w-full min-h-[40px] text-xs"
             >
               {expenseAndCapexAccounts.map((a) => (
                 <option key={a.code} value={a.code}>
@@ -676,7 +676,7 @@ export const BudgetPlanner: React.FC<BudgetPlannerProps> = ({
             </select>
           </div>
           <div>
-            <label htmlFor="nb-amt" className="block font-semibold text-[#465A69] mb-1">
+            <label htmlFor="nb-amt" className="block font-semibold text-[#4B5E71] mb-1">
               Enveloppe Annuelle (XAF)
             </label>
             <input
@@ -685,14 +685,14 @@ export const BudgetPlanner: React.FC<BudgetPlannerProps> = ({
               min={1}
               value={newAnnualAmount}
               onChange={(e) => setNewAnnualAmount(e.target.value)}
-              className="erp-input w-full min-h-[38px] text-xs tabular-nums"
+              className="erp-input w-full min-h-[40px] text-xs tabular-nums"
             />
           </div>
           <div className="flex gap-2">
-            <button type="submit" className="erp-btn-primary min-h-[38px] px-4 text-xs flex-1">
+            <button type="submit" className="erp-btn-primary min-h-[40px] px-4 text-xs flex-1">
               Ajouter
             </button>
-            <button type="button" onClick={() => setAddFormOpen(false)} className="erp-btn-secondary min-h-[38px] px-2.5 text-xs">
+            <button type="button" onClick={() => setAddFormOpen(false)} className="erp-btn-secondary min-h-[40px] px-2.5 text-xs">
               Annuler
             </button>
           </div>
@@ -701,13 +701,13 @@ export const BudgetPlanner: React.FC<BudgetPlannerProps> = ({
 
       {/* Recharts Budget vs Actual Variance Visualization */}
       <div className="erp-panel p-5 space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#EDF2F6] pb-2.5">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E6ECF2] pb-2.5">
           <div>
-            <h4 className="text-sm font-bold text-[#172B3A] flex items-center gap-1.5">
-              <TrendingUp className="w-4 h-4 text-[#17446B]" aria-hidden="true" />
+            <h4 className="text-sm font-bold text-[#172B3E] flex items-center gap-1.5">
+              <TrendingUp className="w-4 h-4 text-[#172B3E]" aria-hidden="true" />
               <span>Comparatif Budget Alloué vs Dépenses Réelles GL par Centre de Coût (Millions XAF)</span>
             </h4>
-            <p className="text-xs text-[#465A69]">
+            <p className="text-xs text-[#4B5E71]">
               Actualisé en temps réel à chaque écriture validée dans le Grand Livre ou approuvée par double signature.
             </p>
           </div>
@@ -716,7 +716,7 @@ export const BudgetPlanner: React.FC<BudgetPlannerProps> = ({
               aria-label="Filtrer par département"
               value={departmentFilter}
               onChange={(e) => setDepartmentFilter(e.target.value)}
-              className="erp-input min-h-[34px] text-xs"
+              className="erp-input min-h-[40px] text-xs"
             >
               <option value="ALL">Tous les départements</option>
               {uniqueDepartments.map((d) => (
@@ -733,9 +733,9 @@ export const BudgetPlanner: React.FC<BudgetPlannerProps> = ({
                 onDocumentGenerated?.(rec);
                 setBanner({ tone: 'success', text: `Analyse budgétaire exportée en Excel (.xlsx).` });
               }}
-              className="erp-btn-secondary min-h-[34px] px-3 text-xs inline-flex items-center gap-1"
+              className="erp-btn-secondary min-h-[40px] px-3 text-xs inline-flex items-center gap-1"
             >
-              <FileSpreadsheet className="w-3.5 h-3.5 text-[#176448]" aria-hidden="true" />
+              <FileSpreadsheet className="w-3.5 h-3.5 text-[#0F766E]" aria-hidden="true" />
               <span>Excel</span>
             </button>
             <button
@@ -746,7 +746,7 @@ export const BudgetPlanner: React.FC<BudgetPlannerProps> = ({
                 onDocumentGenerated?.(rec);
                 setBanner({ tone: 'info', text: `Analyse budgétaire exportée en CSV.` });
               }}
-              className="erp-btn-secondary min-h-[34px] px-3 text-xs inline-flex items-center gap-1"
+              className="erp-btn-secondary min-h-[40px] px-3 text-xs inline-flex items-center gap-1"
             >
               <FileDown className="w-3.5 h-3.5" aria-hidden="true" />
               <span>CSV</span>
@@ -766,9 +766,9 @@ export const BudgetPlanner: React.FC<BudgetPlannerProps> = ({
                   setBanner({ tone: 'success', text: `Rapport d'écarts budgétaires PDF (${rec.docRef}) généré.` });
                 })();
               }}
-              className="erp-btn-secondary min-h-[34px] px-3 text-xs inline-flex items-center gap-1"
+              className="erp-btn-secondary min-h-[40px] px-3 text-xs inline-flex items-center gap-1"
             >
-              <Printer className="w-3.5 h-3.5 text-[#17446B]" aria-hidden="true" />
+              <Printer className="w-3.5 h-3.5 text-[#172B3E]" aria-hidden="true" />
               <span>PDF Budget</span>
             </button>
           </div>
@@ -778,15 +778,15 @@ export const BudgetPlanner: React.FC<BudgetPlannerProps> = ({
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={chartData} margin={{ top: 10, right: 20, left: 0, bottom: 5 }}>
               <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
-              <XAxis dataKey="name" tick={{ fontSize: 11, fill: '#465A69' }} />
-              <YAxis tick={{ fontSize: 11, fill: '#465A69' }} unit="M" />
+              <XAxis dataKey="name" tick={{ fontSize: 11, fill: '#4B5E71' }} />
+              <YAxis tick={{ fontSize: 11, fill: '#4B5E71' }} unit="M" />
               <Tooltip
                 formatter={(val: unknown) => `${Number(val).toFixed(2)} M XAF`}
-                contentStyle={{ fontSize: 12, borderRadius: 6, borderColor: '#D6DFE7' }}
+                contentStyle={{ fontSize: 12, borderRadius: 6, borderColor: '#D9E0E7' }}
               />
               <Legend wrapperStyle={{ fontSize: 12 }} />
-              <Bar dataKey="Budget" name="Budget Annuel (M XAF)" fill="#17446B" radius={[3, 3, 0, 0]} />
-              <Bar dataKey="Réel" name="Réel Grand Livre (M XAF)" fill="#176448" radius={[3, 3, 0, 0]} />
+              <Bar dataKey="Budget" name="Budget Annuel (M XAF)" fill="#172B3E" radius={[3, 3, 0, 0]} />
+              <Bar dataKey="Réel" name="Réel Grand Livre (M XAF)" fill="#0F766E" radius={[3, 3, 0, 0]} />
               <Bar dataKey="Engagé" name="En Attente Visa (M XAF)" fill="#C26D1F" radius={[3, 3, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
@@ -794,9 +794,9 @@ export const BudgetPlanner: React.FC<BudgetPlannerProps> = ({
       </div>
 
       {/* Detailed Department & Cost Center Variance Table */}
-      <div className="overflow-x-auto border border-[#D6DFE7] rounded-[8px] bg-white">
+      <div className="overflow-x-auto border border-[#D9E0E7] rounded-[8px] bg-white">
         <table className="w-full text-left text-xs">
-          <thead className="bg-[#EDF2F6] text-[#465A69]">
+          <thead className="bg-[#E6ECF2] text-[#4B5E71]">
             <tr>
               <th className="p-3 font-semibold">Département &amp; Centre de Coût</th>
               <th className="p-3 font-semibold">Comptes OHADA</th>
@@ -809,17 +809,17 @@ export const BudgetPlanner: React.FC<BudgetPlannerProps> = ({
               <th className="p-3 font-semibold text-center">Éditer</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-[#EDF2F6] tabular-nums">
+          <tbody className="divide-y divide-[#E6ECF2] tabular-nums">
             {filteredAllocations.map((alloc) => {
               const isEditing = editingId === alloc.id;
               return (
                 <tr key={alloc.id} className="hover:bg-[#F6F8FA]">
                   <td className="p-3 max-w-[240px]">
-                    <div className="font-bold text-[#172B3A]">{alloc.department}</div>
-                    <div className="font-mono text-[11px] font-semibold text-[#17446B]">{alloc.costCenter}</div>
-                    <div className="text-[11px] text-[#465A69] truncate">{alloc.description}</div>
+                    <div className="font-bold text-[#172B3E]">{alloc.department}</div>
+                    <div className="font-mono text-[11px] font-semibold text-[#172B3E]">{alloc.costCenter}</div>
+                    <div className="text-[11px] text-[#4B5E71] truncate">{alloc.description}</div>
                   </td>
-                  <td className="p-3 font-mono text-[11px] text-[#465A69] whitespace-nowrap">
+                  <td className="p-3 font-mono text-[11px] text-[#4B5E71] whitespace-nowrap">
                     {alloc.accountCodes.join(', ')}
                   </td>
                   <td className="p-3 text-right whitespace-nowrap">
@@ -855,17 +855,17 @@ export const BudgetPlanner: React.FC<BudgetPlannerProps> = ({
                         />
                       </div>
                     ) : (
-                      <div className="text-[11px] text-[#465A69]">
+                      <div className="text-[11px] text-[#4B5E71]">
                         <div>Q1: {(alloc.q1Xaf / 1e6).toFixed(1)}M · Q2: {(alloc.q2Xaf / 1e6).toFixed(1)}M</div>
                         <div>Q3: {(alloc.q3Xaf / 1e6).toFixed(1)}M · Q4: {(alloc.q4Xaf / 1e6).toFixed(1)}M</div>
                       </div>
                     )}
                   </td>
-                  <td className="p-3 text-right font-bold text-[#172B3A] whitespace-nowrap">
+                  <td className="p-3 text-right font-bold text-[#172B3E] whitespace-nowrap">
                     {alloc.annualBudgetXaf.toLocaleString('fr-FR')}
                   </td>
                   <td className="p-3 text-right whitespace-nowrap">
-                    <div className="font-semibold text-[#172B3A]">{alloc.totalActualXaf.toLocaleString('fr-FR')}</div>
+                    <div className="font-semibold text-[#172B3E]">{alloc.totalActualXaf.toLocaleString('fr-FR')}</div>
                     {alloc.glPendingSpendXaf > 0 && (
                       <div className="text-[10px] text-[#C26D1F]">
                         +{alloc.glPendingSpendXaf.toLocaleString('fr-FR')} engagé
@@ -874,22 +874,22 @@ export const BudgetPlanner: React.FC<BudgetPlannerProps> = ({
                   </td>
                   <td
                     className={`p-3 text-right font-bold whitespace-nowrap ${
-                      alloc.varianceXaf >= 0 ? 'text-[#176448]' : 'text-[#A12222]'
+                      alloc.varianceXaf >= 0 ? 'text-[#0F766E]' : 'text-[#A12222]'
                     }`}
                   >
                     {alloc.varianceXaf >= 0 ? '+' : ''}
                     {alloc.varianceXaf.toLocaleString('fr-FR')}
                   </td>
                   <td className="p-3 text-center whitespace-nowrap">
-                    <div className="font-bold text-[#172B3A]">{alloc.executionPct}%</div>
-                    <div className="w-20 h-1.5 bg-[#EDF2F6] rounded-sm overflow-hidden mx-auto mt-1 border border-[#D6DFE7]">
+                    <div className="font-bold text-[#172B3E]">{alloc.executionPct}%</div>
+                    <div className="w-20 h-1.5 bg-[#E6ECF2] rounded-sm overflow-hidden mx-auto mt-1 border border-[#D9E0E7]">
                       <div
                         className={`h-full ${
                           alloc.status === 'OVER_BUDGET'
                             ? 'bg-[#A12222]'
                             : alloc.status === 'WATCH'
                               ? 'bg-[#C26D1F]'
-                              : 'bg-[#176448]'
+                              : 'bg-[#0F766E]'
                         }`}
                         style={{ width: `${Math.min(100, alloc.executionPct)}%` }}
                       />
@@ -919,7 +919,7 @@ export const BudgetPlanner: React.FC<BudgetPlannerProps> = ({
                         <button
                           type="button"
                           onClick={() => saveEdit(alloc.id)}
-                          className="erp-btn-primary min-h-[28px] px-2.5 text-[11px] inline-flex items-center gap-1"
+                          className="erp-btn-primary min-h-[40px] px-2.5 text-[11px] inline-flex items-center gap-1"
                         >
                           <Save className="w-3 h-3" aria-hidden="true" />
                           <span>OK</span>
@@ -928,7 +928,7 @@ export const BudgetPlanner: React.FC<BudgetPlannerProps> = ({
                         <button
                           type="button"
                           onClick={() => startEdit(alloc)}
-                          className="erp-btn-secondary min-h-[28px] px-2 text-[11px] inline-flex items-center gap-1"
+                          className="erp-btn-secondary min-h-[40px] px-2 text-[11px] inline-flex items-center gap-1"
                           title="Modifier les enveloppes trimestrielles"
                         >
                           <Edit3 className="w-3 h-3" aria-hidden="true" />
@@ -941,20 +941,20 @@ export const BudgetPlanner: React.FC<BudgetPlannerProps> = ({
               );
             })}
           </tbody>
-          <tfoot className="bg-[#EDF2F6] font-bold text-xs text-[#172B3A] tabular-nums">
+          <tfoot className="bg-[#E6ECF2] font-bold text-xs text-[#172B3E] tabular-nums">
             <tr>
               <td colSpan={3} className="p-3 text-right">
                 TOTAL BUDGET ANNUEL FY {fiscalYear} ({filteredAllocations.length} CENTRES)
               </td>
-              <td className="p-3 text-right text-[#17446B]">{totals.budget.toLocaleString('fr-FR')} XAF</td>
+              <td className="p-3 text-right text-[#172B3E]">{totals.budget.toLocaleString('fr-FR')} XAF</td>
               <td className="p-3 text-right">{totals.actual.toLocaleString('fr-FR')} XAF</td>
-              <td className={`p-3 text-right ${totals.variance >= 0 ? 'text-[#176448]' : 'text-[#A12222]'}`}>
+              <td className={`p-3 text-right ${totals.variance >= 0 ? 'text-[#0F766E]' : 'text-[#A12222]'}`}>
                 {totals.variance >= 0 ? '+' : ''}
                 {totals.variance.toLocaleString('fr-FR')} XAF
               </td>
               <td className="p-3 text-center">{totals.execPct}%</td>
               <td colSpan={2} className="p-3 text-center">
-                {totals.overCount === 0 && <CheckCircle2 className="w-4 h-4 text-[#176448] mx-auto" aria-label="On budget" />}
+                {totals.overCount === 0 && <CheckCircle2 className="w-4 h-4 text-[#0F766E] mx-auto" aria-label="On budget" />}
               </td>
             </tr>
           </tfoot>

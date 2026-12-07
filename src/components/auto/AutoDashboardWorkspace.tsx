@@ -29,6 +29,7 @@ import {
 } from '../../store/OpesAutoEngine';
 import { useErpStore } from '../../store/ErpUnifiedStore';
 import { AutoRoleCode, getAutoRoleProfile } from '../../data/opesAutoModules';
+import { AuditChainEntry } from '../../data/domainSeedData';
 import { canRoleAccessRoute } from '../../auth/rbacEngine';
 import { LocaleCode, formatDoualaDateTime, formatXaf } from '../../i18n/translations';
 import { StatusLabel } from '../ui/SharedPrimitives';
@@ -40,6 +41,7 @@ interface AutoDashboardWorkspaceProps {
   branchId: string;
   locale: LocaleCode;
   isOffline: boolean;
+  auditChain?: AuditChainEntry[];
   onNavigate: (route: string) => void;
 }
 
@@ -270,6 +272,7 @@ export const AutoDashboardWorkspace: React.FC<AutoDashboardWorkspaceProps> = ({
   branchId,
   locale,
   isOffline,
+  auditChain = [],
   onNavigate,
 }) => {
   const autoState = useOpesAutoState();
@@ -843,8 +846,8 @@ export const AutoDashboardWorkspace: React.FC<AutoDashboardWorkspaceProps> = ({
         </div>
       </section>
 
-      {/* Recharts 30-Day Stock Movement Trends & Branch Overview Metrics */}
-      {track !== 'ESS' && track !== 'HR' && (
+      {/* Recharts 30-Day Stock Movement Trends & Branch Overview Metrics (Stock / Operations Tracks Only) */}
+      {['EXECUTIVE', 'STOCK_CONTROL', 'WAREHOUSE', 'SHOP', 'CATALOG', 'PROCUREMENT'].includes(track) && (
         <InventoryOverviewAnalytics
           role={role}
           locale={locale}
@@ -948,7 +951,7 @@ export const AutoDashboardWorkspace: React.FC<AutoDashboardWorkspaceProps> = ({
       ) : (
         <>
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            {/* Left Queue: Active Transfer Pipeline OR Finance Journals */}
+            {/* Left Queue: Role-Scoped Primary Operational Table */}
             {track === 'FINANCE' ? (
               <section className="erp-panel p-4 space-y-3">
                 <div className="flex items-center justify-between gap-3 border-b border-[#EAEEF3] pb-3">
@@ -985,6 +988,170 @@ export const AutoDashboardWorkspace: React.FC<AutoDashboardWorkspaceProps> = ({
                           </tr>
                         );
                       })}
+                    </tbody>
+                  </table>
+                </div>
+              </section>
+            ) : track === 'COMMERCE' ? (
+              <section className="erp-panel p-4 space-y-3">
+                <div className="flex items-center justify-between gap-3 border-b border-[#EAEEF3] pb-3">
+                  <h2 className="text-[16px] font-semibold text-[#172B3E]">
+                    {role === 'SALESPERSON'
+                      ? fr ? 'Devis clients actifs' : 'Active Customer Quotations'
+                      : fr ? 'Ventes comptoir & sorties boutique' : 'Counter Sales & Shop Releases'}
+                  </h2>
+                  <button
+                    type="button"
+                    onClick={() => onNavigate(role === 'SALESPERSON' ? '/pricing' : '/pos')}
+                    className="text-[13px] font-semibold text-[#0F766E] hover:underline whitespace-nowrap"
+                  >
+                    {role === 'SALESPERSON' ? (fr ? 'Ouvrir Devis' : 'Open Quotes') : (fr ? 'Ouvrir POS' : 'Open POS')}
+                  </button>
+                </div>
+                <div className="overflow-x-auto">
+                  <table className="erp-table">
+                    <thead>
+                      <tr>
+                        <th>{fr ? 'Réf.' : 'Ref.'}</th>
+                        <th>{fr ? 'Client' : 'Customer'}</th>
+                        <th>SKU</th>
+                        <th className="text-right">{fr ? 'Montant XAF' : 'Amount XAF'}</th>
+                        <th>{fr ? 'Statut' : 'Status'}</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {role === 'SALESPERSON'
+                        ? autoState.quotes.slice(0, 6).map((q) => (
+                            <tr key={q.id}>
+                              <td className="font-semibold tabular-nums">{q.quoteNo}</td>
+                              <td className="truncate max-w-[160px]">{q.customerName}</td>
+                              <td className="tabular-nums">{q.sku}</td>
+                              <td className="text-right tabular-nums font-semibold">{formatXaf(q.totalXaf, locale)}</td>
+                              <td><StatusLabel tone={q.status === 'CONVERTED' ? 'success' : 'info'} label={q.status} /></td>
+                            </tr>
+                          ))
+                        : autoState.sales.slice(0, 6).map((s) => (
+                            <tr key={s.id}>
+                              <td className="font-semibold tabular-nums">{s.orderNo}</td>
+                              <td className="truncate max-w-[160px]">{s.customerName}</td>
+                              <td className="tabular-nums">{s.sku}</td>
+                              <td className="text-right tabular-nums font-semibold">{formatXaf(s.totalXaf, locale)}</td>
+                              <td><StatusLabel tone={s.releaseStatus === 'RELEASED' ? 'success' : 'warning'} label={s.releaseStatus} /></td>
+                            </tr>
+                          ))}
+                    </tbody>
+                  </table>
+                </div>
+              </section>
+            ) : track === 'PROCUREMENT' ? (
+              <section className="erp-panel p-4 space-y-3">
+                <div className="flex items-center justify-between gap-3 border-b border-[#EAEEF3] pb-3">
+                  <h2 className="text-[16px] font-semibold text-[#172B3E]">
+                    {fr ? 'Bons de commande fournisseurs & GRN' : 'Supplier Purchase Orders & GRN'}
+                  </h2>
+                  <button
+                    type="button"
+                    onClick={() => onNavigate('/procurement')}
+                    className="text-[13px] font-semibold text-[#0F766E] hover:underline whitespace-nowrap"
+                  >
+                    {fr ? 'Gérer les achats' : 'Open Procurement'}
+                  </button>
+                </div>
+                <div className="overflow-x-auto">
+                  <table className="erp-table">
+                    <thead>
+                      <tr>
+                        <th>{fr ? 'N° BC' : 'PO No'}</th>
+                        <th>{fr ? 'Fournisseur' : 'Supplier'}</th>
+                        <th>SKU</th>
+                        <th className="text-right">{fr ? 'Total XAF' : 'Total XAF'}</th>
+                        <th>{fr ? 'Statut' : 'Status'}</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {autoState.purchaseOrders.slice(0, 6).map((po) => (
+                        <tr key={po.id}>
+                          <td className="font-semibold tabular-nums">{po.poNumber}</td>
+                          <td className="truncate max-w-[160px]">{po.supplierName}</td>
+                          <td className="tabular-nums">{po.sku}</td>
+                          <td className="text-right tabular-nums font-semibold">{formatXaf(po.totalXaf, locale)}</td>
+                          <td><StatusLabel tone={po.status === 'MATCHED_AP' || po.status === 'RECEIVED' ? 'success' : 'warning'} label={po.status} /></td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </section>
+            ) : track === 'CATALOG' ? (
+              <section className="erp-panel p-4 space-y-3">
+                <div className="flex items-center justify-between gap-3 border-b border-[#EAEEF3] pb-3">
+                  <h2 className="text-[16px] font-semibold text-[#172B3E]">
+                    {fr ? 'Références OEM & Compatibilités à valider' : 'OEM Catalog & Fitment Evidence Queue'}
+                  </h2>
+                  <button
+                    type="button"
+                    onClick={() => onNavigate('/fitment')}
+                    className="text-[13px] font-semibold text-[#0F766E] hover:underline whitespace-nowrap"
+                  >
+                    {fr ? 'Ouvrir Compatibilité' : 'Open Fitment'}
+                  </button>
+                </div>
+                <div className="overflow-x-auto">
+                  <table className="erp-table">
+                    <thead>
+                      <tr>
+                        <th>SKU</th>
+                        <th>{fr ? 'Pièce & OEM' : 'Part & OEM'}</th>
+                        <th>{fr ? 'Statut Catalogue' : 'Lifecycle'}</th>
+                        <th>{fr ? 'Compatibilité' : 'Fitment'}</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {autoState.parts.slice(0, 6).map((p) => (
+                        <tr key={p.id}>
+                          <td className="font-semibold tabular-nums">{p.sku}</td>
+                          <td className="truncate max-w-[200px]">{fr ? p.nameFr : p.nameEn} ({p.oemRef})</td>
+                          <td><StatusLabel tone={p.lifecycleStatus === 'PUBLISHED' ? 'success' : 'warning'} label={p.lifecycleStatus} /></td>
+                          <td><StatusLabel tone={p.fitments[0]?.status === 'REVIEWED_VERIFIED' ? 'success' : 'warning'} label={p.fitments[0]?.status || 'UNVERIFIED'} /></td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </section>
+            ) : track === 'GOVERNANCE' ? (
+              <section className="erp-panel p-4 space-y-3">
+                <div className="flex items-center justify-between gap-3 border-b border-[#EAEEF3] pb-3">
+                  <h2 className="text-[16px] font-semibold text-[#172B3E]">
+                    {fr ? 'Journal d’audit récent (Lecture Immuable)' : 'Latest Immutable Audit Events'}
+                  </h2>
+                  <button
+                    type="button"
+                    onClick={() => onNavigate('/audit')}
+                    className="text-[13px] font-semibold text-[#0F766E] hover:underline whitespace-nowrap"
+                  >
+                    {fr ? 'Ouvrir Audit' : 'Open Audit Log'}
+                  </button>
+                </div>
+                <div className="overflow-x-auto">
+                  <table className="erp-table">
+                    <thead>
+                      <tr>
+                        <th>{fr ? 'Date (Douala)' : 'Time'}</th>
+                        <th>{fr ? 'Rôle' : 'Role'}</th>
+                        <th>{fr ? 'Commande' : 'Command'}</th>
+                        <th>{fr ? 'Décision' : 'Decision'}</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {auditChain.slice(0, 6).map((a) => (
+                        <tr key={`${a.seq}-${a.digest}`}>
+                          <td className="tabular-nums text-[12px]">{formatDoualaDateTime(a.timestampIso, locale)}</td>
+                          <td className="text-[12px]">{a.role}</td>
+                          <td className="font-mono text-[12px]">{a.command}</td>
+                          <td><StatusLabel tone={a.decision === 'ALLOW' ? 'success' : 'danger'} label={a.decision} /></td>
+                        </tr>
+                      ))}
                     </tbody>
                   </table>
                 </div>
@@ -1045,103 +1212,140 @@ export const AutoDashboardWorkspace: React.FC<AutoDashboardWorkspaceProps> = ({
               </section>
             )}
 
-            {/* Right Panel: Branch & Location Network Footprint */}
-            <section className="erp-panel p-4 space-y-3">
-              <div className="flex items-center justify-between gap-3 border-b border-[#EAEEF3] pb-3">
-                <h2 className="text-[16px] font-semibold text-[#172B3E]">
-                  {fr ? 'Réseau Multi-Agences (Entité Unique)' : 'Multi-Branch Network (Single Entity)'}
-                </h2>
-                {canRoleAccessRoute(role, '/organization') && (
-                  <button
-                    type="button"
-                    onClick={() => onNavigate('/organization')}
-                    className="text-[13px] font-semibold text-[#0F766E] hover:underline whitespace-nowrap"
-                  >
-                    {fr ? 'Gérer les sites' : 'Manage Locations'}
-                  </button>
-                )}
-              </div>
-              <div className="divide-y divide-[#EAEEF3]">
-                {autoState.branches.map((br) => {
-                  const locs = autoState.locations.filter((l) => l.branchId === br.id);
-                  const whCount = locs.filter((l) => l.type === 'WAREHOUSE').length;
-                  const shCount = locs.filter((l) => l.type === 'SHOP').length;
-                  return (
-                    <div key={br.id} className="py-3 flex items-center justify-between gap-4">
-                      <div className="min-w-0">
-                        <div className="text-[14px] font-semibold text-[#172B3E] flex items-center gap-2">
-                          <Building2 className="w-4 h-4 text-[#0F766E] shrink-0" aria-hidden="true" />
-                          <span className="truncate">{br.name}</span>
-                        </div>
-                        <div className="text-[12px] text-[#4B5E71] mt-0.5">
-                          {br.code} · {br.managerName} · {fr ? 'Série' : 'Series'} {br.fiscalSeries}
-                        </div>
-                      </div>
-                      <div className="text-right text-[13px] font-medium text-[#172B3E] tabular-nums shrink-0">
-                        {whCount} WH · {shCount} SH
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-              {isOffline && (
-                <div className="pt-2 border-t border-[#EAEEF3] text-[12px] text-[#B91C1C] flex items-center gap-2">
-                  <AlertTriangle className="w-4 h-4 shrink-0" aria-hidden="true" />
-                  <span>
-                    {fr
-                      ? 'Mode hors-ligne : les stocks réseau ne sont pas synchronisés en temps réel.'
-                      : 'Offline mode: network-wide stock snapshots are stale until sync.'}
-                  </span>
+            {/* Right Panel: Scoped Strictly by Role Authority (Multi-Branch ONLY for ENTITY_ALL / Multi-Location Roles) */}
+            {profile.scopeType === 'ENTITY_ALL' || profile.canViewAllLocations ? (
+              <section className="erp-panel p-4 space-y-3">
+                <div className="flex items-center justify-between gap-3 border-b border-[#EAEEF3] pb-3">
+                  <h2 className="text-[16px] font-semibold text-[#172B3E]">
+                    {fr ? 'Réseau Multi-Agences (Entité Unique)' : 'Multi-Branch Network (Single Entity)'}
+                  </h2>
+                  {canRoleAccessRoute(role, '/organization') && (
+                    <button
+                      type="button"
+                      onClick={() => onNavigate('/organization')}
+                      className="text-[13px] font-semibold text-[#0F766E] hover:underline whitespace-nowrap"
+                    >
+                      {fr ? 'Gérer les sites' : 'Manage Locations'}
+                    </button>
+                  )}
                 </div>
-              )}
-            </section>
+                <div className="divide-y divide-[#EAEEF3]">
+                  {autoState.branches.map((br) => {
+                    const locs = autoState.locations.filter((l) => l.branchId === br.id);
+                    const whCount = locs.filter((l) => l.type === 'WAREHOUSE').length;
+                    const shCount = locs.filter((l) => l.type === 'SHOP').length;
+                    return (
+                      <div key={br.id} className="py-3 flex items-center justify-between gap-4">
+                        <div className="min-w-0">
+                          <div className="text-[14px] font-semibold text-[#172B3E] flex items-center gap-2">
+                            <Building2 className="w-4 h-4 text-[#0F766E] shrink-0" aria-hidden="true" />
+                            <span className="truncate">{br.name}</span>
+                          </div>
+                          <div className="text-[12px] text-[#4B5E71] mt-0.5">
+                            {br.code} · {br.managerName} · {fr ? 'Série' : 'Series'} {br.fiscalSeries}
+                          </div>
+                        </div>
+                        <div className="text-right text-[13px] font-medium text-[#172B3E] tabular-nums shrink-0">
+                          {whCount} WH · {shCount} SH
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </section>
+            ) : (
+              <section className="erp-panel p-4 space-y-3">
+                <div className="flex items-center justify-between gap-3 border-b border-[#EAEEF3] pb-3">
+                  <h2 className="text-[16px] font-semibold text-[#172B3E]">
+                    {fr ? `Périmètre Assigné (${activeBranch.code})` : `Assigned Work Scope (${activeBranch.code})`}
+                  </h2>
+                  <StatusLabel tone="info" label={profile.defaultLocationCode || activeBranch.code} />
+                </div>
+                <div className="space-y-2 text-[13px] text-[#4B5E71]">
+                  <p>
+                    <strong className="text-[#172B3E]">{activeBranch.name}</strong> —{' '}
+                    {profile.defaultLocationCode
+                      ? fr
+                        ? `Site assigné : ${profile.defaultLocationCode}. Les autres agences et états consolidés sont isolés.`
+                        : `Assigned site: ${profile.defaultLocationCode}. Other branches and consolidated company views are isolated.`
+                      : fr
+                        ? `Agence assignée : ${activeBranch.code}. Données limitées à votre périmètre.`
+                        : `Assigned branch: ${activeBranch.code}. Data strictly scoped to your assignment.`}
+                  </p>
+                  {track === 'COMMERCE' && role === 'CASHIER' && (
+                    <div className="erp-panel-muted p-3 flex items-center justify-between">
+                      <span>{fr ? 'Sessions de caisse ouvertes :' : 'Open cash shifts:'}</span>
+                      <strong className="text-[#172B3E] tabular-nums">{openShifts.length}</strong>
+                    </div>
+                  )}
+                  {track === 'WAREHOUSE' && (
+                    <div className="erp-panel-muted p-3 flex items-center justify-between">
+                      <span>{fr ? 'Expéditions en attente (WH1) :' : 'Awaiting Pick/Dispatch:'}</span>
+                      <strong className="text-[#172B3E] tabular-nums">{approvedForDispatch.length}</strong>
+                    </div>
+                  )}
+                  {isOffline && (
+                    <div className="pt-2 text-[12px] text-[#B91C1C] flex items-center gap-2">
+                      <AlertTriangle className="w-4 h-4 shrink-0" aria-hidden="true" />
+                      <span>
+                        {fr
+                          ? 'Mode hors-ligne : les stocks réseau ne sont pas synchronisés en temps réel.'
+                          : 'Offline mode: network-wide stock snapshots are stale until sync.'}
+                      </span>
+                    </div>
+                  )}
+                </div>
+              </section>
+            )}
           </div>
 
-          {/* Immutable Recent Stock Movements */}
-          <section className="erp-panel p-4 space-y-3">
-            <div className="flex items-center justify-between border-b border-[#EAEEF3] pb-3">
-              <h2 className="text-[16px] font-semibold text-[#172B3E]">
-                {fr ? 'Derniers mouvements de stock immuables' : 'Latest Immutable Stock Ledger Entries'}
-              </h2>
-              <span className="text-[12px] text-[#4B5E71] tabular-nums">
-                {branchMovements.length} {fr ? `écritures (${activeBranch.code})` : `entries (${activeBranch.code})`}
-              </span>
-            </div>
-            <div className="overflow-x-auto">
-              <table className="erp-table">
-                <thead>
-                  <tr>
-                    <th>{fr ? 'Horodatage (Douala)' : 'Timestamp (Douala)'}</th>
-                    <th>{fr ? 'Document' : 'Document'}</th>
-                    <th>{fr ? 'Type' : 'Type'}</th>
-                    <th>SKU</th>
-                    <th>{fr ? 'Site' : 'Location'}</th>
-                    <th className="text-right">{fr ? 'Qté' : 'Qty'}</th>
-                    <th>{fr ? 'Acteur' : 'Actor'}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {branchMovements.slice(0, 6).map((m) => (
-                    <tr key={m.id}>
-                      <td className="tabular-nums text-[#4B5E71]">{formatDoualaDateTime(m.timestampIso, locale)}</td>
-                      <td className="font-semibold tabular-nums">{m.documentRef}</td>
-                      <td>{m.documentType}</td>
-                      <td className="tabular-nums">{m.sku}</td>
-                      <td className="tabular-nums">{m.locationCode}</td>
-                      <td
-                        className={`text-right font-semibold tabular-nums ${
-                          m.signedQty > 0 ? 'text-[#166534]' : 'text-[#B91C1C]'
-                        }`}
-                      >
-                        {m.signedQty > 0 ? `+${m.signedQty}` : m.signedQty}
-                      </td>
-                      <td>{m.actorName}</td>
+          {/* Immutable Recent Stock Movements (Stock / Operations / Finance Tracks Only) */}
+          {['EXECUTIVE', 'STOCK_CONTROL', 'WAREHOUSE', 'SHOP', 'FINANCE'].includes(track) && (
+            <section className="erp-panel p-4 space-y-3">
+              <div className="flex items-center justify-between border-b border-[#EAEEF3] pb-3">
+                <h2 className="text-[16px] font-semibold text-[#172B3E]">
+                  {fr ? 'Derniers mouvements de stock immuables' : 'Latest Immutable Stock Ledger Entries'}
+                </h2>
+                <span className="text-[12px] text-[#4B5E71] tabular-nums">
+                  {branchMovements.length} {fr ? `écritures (${activeBranch.code})` : `entries (${activeBranch.code})`}
+                </span>
+              </div>
+              <div className="overflow-x-auto">
+                <table className="erp-table">
+                  <thead>
+                    <tr>
+                      <th>{fr ? 'Horodatage (Douala)' : 'Timestamp (Douala)'}</th>
+                      <th>{fr ? 'Document' : 'Document'}</th>
+                      <th>{fr ? 'Type' : 'Type'}</th>
+                      <th>SKU</th>
+                      <th>{fr ? 'Site' : 'Location'}</th>
+                      <th className="text-right">{fr ? 'Qté' : 'Qty'}</th>
+                      <th>{fr ? 'Acteur' : 'Actor'}</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </section>
+                  </thead>
+                  <tbody>
+                    {branchMovements.slice(0, 6).map((m) => (
+                      <tr key={m.id}>
+                        <td className="tabular-nums text-[#4B5E71]">{formatDoualaDateTime(m.timestampIso, locale)}</td>
+                        <td className="font-semibold tabular-nums">{m.documentRef}</td>
+                        <td>{m.documentType}</td>
+                        <td className="tabular-nums">{m.sku}</td>
+                        <td className="tabular-nums">{m.locationCode}</td>
+                        <td
+                          className={`text-right font-semibold tabular-nums ${
+                            m.signedQty > 0 ? 'text-[#166534]' : 'text-[#B91C1C]'
+                          }`}
+                        >
+                          {m.signedQty > 0 ? `+${m.signedQty}` : m.signedQty}
+                        </td>
+                        <td>{m.actorName}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </section>
+          )}
         </>
       )}
     </div>

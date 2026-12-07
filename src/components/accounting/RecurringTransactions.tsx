@@ -157,7 +157,7 @@ const INITIAL_RECURRING_TEMPLATES: RecurringTransactionTemplate[] = [
     autoPost: true,
     status: 'ACTIVE',
     branchId: 'HQ-YAO',
-    description: 'Abonnement mensuel suivi GPS flotte 35 autocars, liens fibre & hébergement cloud',
+    description: 'Abonnement mensuel ERP multi-sites, lecteurs code-barres & fibre entrepôts',
     lines: [
       { id: 'rt2-l1', accountCode: '628100', label: 'Abonnements Télématique GPS, Cloud & Fibre Agences HT', costCenter: 'CC-IT-OPS', debitXaf: 650000, creditXaf: 0 },
       { id: 'rt2-l2', accountCode: '445200', label: 'TVA récupérable 19.25% sur abonnements télécom', costCenter: 'HQ-TAX', debitXaf: 125125, creditXaf: 0 },
@@ -167,7 +167,7 @@ const INITIAL_RECURRING_TEMPLATES: RecurringTransactionTemplate[] = [
   {
     id: 'RT-003',
     templateCode: 'REC-PAY-003',
-    name: 'Paie Mensuelle Chauffeurs, Guichetiers & Cotisations CNPS (11.2%)',
+    name: 'Paie Mensuelle Magasiniers, Vendeurs & Cotisations CNPS (11.2%)',
     category: 'SALARIES',
     journalCode: 'PA',
     frequency: 'MONTHLY',
@@ -178,10 +178,10 @@ const INITIAL_RECURRING_TEMPLATES: RecurringTransactionTemplate[] = [
     runCount: 11,
     autoPost: false,
     status: 'ACTIVE',
-    branchId: 'HQ-YAO',
+    branchId: 'BR-DLA',
     description: 'Centralisation mensuelle salaires bruts, retenues IRPP et cotisations CNPS Cameroun',
     lines: [
-      { id: 'rt3-l1', accountCode: '661100', label: 'Salaires bruts équipages, chauffeurs & agents agences', costCenter: 'CC-HR-PAYROLL', debitXaf: 6800000, creditXaf: 0 },
+      { id: 'rt3-l1', accountCode: '661100', label: 'Salaires bruts magasiniers, caissiers & vendeurs', costCenter: 'CC-HR-PAYROLL', debitXaf: 6800000, creditXaf: 0 },
       { id: 'rt3-l2', accountCode: '664100', label: 'Charges patronales CNPS 11.2% (Prestations familiales / AT)', costCenter: 'CC-HR-PAYROLL', debitXaf: 761600, creditXaf: 0 },
       { id: 'rt3-l3', accountCode: '422000', label: 'Personnel — Rémunérations nettes à virer', costCenter: 'CC-HR-PAYROLL', debitXaf: 0, creditXaf: 5890000 },
       { id: 'rt3-l4', accountCode: '431000', label: 'CNPS à reverser (Parts patronale + salariale 4.2%)', costCenter: 'CC-HR-PAYROLL', debitXaf: 0, creditXaf: 1047200 },
@@ -191,7 +191,7 @@ const INITIAL_RECURRING_TEMPLATES: RecurringTransactionTemplate[] = [
   {
     id: 'RT-004',
     templateCode: 'REC-INS-004',
-    name: 'Dotation Mensuelle Assurance Flotte Autocars & RC Passagers',
+    name: 'Dotation Mensuelle Assurance Entrepôts WH1–WH5 & Stocks Pièces',
     category: 'INSURANCE',
     journalCode: 'OD',
     frequency: 'MONTHLY',
@@ -202,17 +202,17 @@ const INITIAL_RECURRING_TEMPLATES: RecurringTransactionTemplate[] = [
     runCount: 11,
     autoPost: true,
     status: 'ACTIVE',
-    branchId: 'HQ-YAO',
-    description: 'Quote-part mensuelle prime d\'assurance multirisque flotte CIMA',
+    branchId: 'BR-DLA',
+    description: 'Quote-part mensuelle prime d\'assurance multirisque entrepôts & stocks CIMA',
     lines: [
-      { id: 'rt4-l1', accountCode: '625100', label: 'Prime mensuelle assurance flotte & RC voyageurs (CIMA)', costCenter: 'CC-FLEET-OPS', debitXaf: 850000, creditXaf: 0 },
-      { id: 'rt4-l2', accountCode: '401100', label: 'Assureur AXA / Activa Cameroun — Échéance mensuelle', costCenter: 'CC-FLEET-OPS', debitXaf: 0, creditXaf: 850000 },
+      { id: 'rt4-l1', accountCode: '625100', label: 'Prime mensuelle assurance stocks & entrepôts (CIMA)', costCenter: 'CC-WH-OPS', debitXaf: 850000, creditXaf: 0 },
+      { id: 'rt4-l2', accountCode: '401100', label: 'Assureur AXA / Activa Cameroun — Échéance mensuelle', costCenter: 'CC-WH-OPS', debitXaf: 0, creditXaf: 850000 },
     ],
   },
   {
     id: 'RT-005',
     templateCode: 'REC-INT-005',
-    name: 'Intérêts Mensuels Emprunt Acquisition Autocars (Afriland)',
+    name: 'Intérêts Mensuels Ligne Crédit Stock Import (Afriland)',
     category: 'LOAN_INTEREST',
     journalCode: 'BQ',
     frequency: 'MONTHLY',
@@ -299,7 +299,7 @@ export const RecurringTransactions: React.FC<RecurringTransactionsProps> = ({
 
   const activeAccounts = useMemo(() => accounts.filter((a) => a.status === 'ACTIVE'), [accounts]);
   const isReadOnlyRole = roleCode === 'AUDITOR';
-  const canAutoPost = ['HQ_EXEC', 'FINANCE_MANAGER', 'SYSTEM_ADMIN'].includes(roleCode);
+  const canAutoPost = ['OWNER', 'ADMINISTRATOR', 'FINANCE', 'TREASURY_OFFICER', 'HQ_EXEC', 'FINANCE_MANAGER', 'SYSTEM_ADMIN'].includes(roleCode);
 
   const selectedPeriodRecord = useMemo(
     () => periods.find((p) => p.periodCode === targetPeriod),
@@ -363,10 +363,10 @@ export const RecurringTransactions: React.FC<RecurringTransactionsProps> = ({
         { id: `p-${Date.now()}-5`, accountCode: '447200', label: 'IRPP retenu à la source', costCenter: 'HQ-TAX', debit: '0', credit: '166000' },
       ]);
     } else if (cat === 'INSURANCE') {
-      setTplName('Prime Mensuelle Assurance Flotte');
+      setTplName('Prime Mensuelle Assurance Entrepôts & Stocks');
       setTplLines([
-        { id: `p-${Date.now()}-1`, accountCode: '625100', label: 'Assurance mensuelle autocars', costCenter: 'CC-FLEET-OPS', debit: '600000', credit: '0' },
-        { id: `p-${Date.now()}-2`, accountCode: '401100', label: 'Compagnie d\'assurance CIMA', costCenter: 'CC-FLEET-OPS', debit: '0', credit: '600000' },
+        { id: `p-${Date.now()}-1`, accountCode: '625100', label: 'Assurance mensuelle entrepôts WH1–WH5', costCenter: 'CC-WH-OPS', debit: '600000', credit: '0' },
+        { id: `p-${Date.now()}-2`, accountCode: '401100', label: 'Compagnie d\'assurance CIMA', costCenter: 'CC-WH-OPS', debit: '0', credit: '600000' },
       ]);
     } else if (cat === 'LOAN_INTEREST') {
       setTplName('Échéance Intérêts Emprunt Bancaire');
@@ -686,26 +686,26 @@ export const RecurringTransactions: React.FC<RecurringTransactionsProps> = ({
       <div className="erp-panel p-4 flex flex-wrap items-center justify-between gap-3">
         <div className="space-y-0.5">
           <div className="flex items-center gap-2">
-            <Repeat className="w-5 h-5 text-[#17446B]" aria-hidden="true" />
-            <h3 className="text-base font-bold text-[#172B3A]">
+            <Repeat className="w-5 h-5 text-[#172B3E]" aria-hidden="true" />
+            <h3 className="text-base font-bold text-[#172B3E]">
               Recurring Transactions — Écritures Récurrentes Automatisées SYSCOHADA
             </h3>
           </div>
-          <p className="text-xs text-[#465A69]">
+          <p className="text-xs text-[#4B5E71]">
             Modèles d&apos;écritures mensuelles/trimestrielles (loyers, abonnements, paie CNPS, assurances) avec génération directe au Grand Livre et contrôle anti-doublon.
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <div className="flex items-center gap-1.5 bg-[#F6F8FA] border border-[#D6DFE7] rounded-[6px] px-2.5 py-1.5">
-            <label htmlFor="rec-target-period" className="text-xs font-semibold text-[#465A69]">
+          <div className="flex items-center gap-1.5 bg-[#F6F8FA] border border-[#D9E0E7] rounded-[6px] px-2.5 py-1.5">
+            <label htmlFor="rec-target-period" className="text-xs font-semibold text-[#4B5E71]">
               Période cible :
             </label>
             <select
               id="rec-target-period"
               value={targetPeriod}
               onChange={(e) => setTargetPeriod(e.target.value)}
-              className="bg-transparent text-xs font-bold text-[#172B3A] focus:outline-none tabular-nums"
+              className="bg-transparent text-xs font-bold text-[#172B3E] focus:outline-none tabular-nums"
             >
               {periods.map((p) => (
                 <option key={p.periodCode} value={p.periodCode}>
@@ -722,7 +722,7 @@ export const RecurringTransactions: React.FC<RecurringTransactionsProps> = ({
               <button
                 type="button"
                 onClick={handleBatchRunDueTemplates}
-                className="erp-btn-primary min-h-[38px] px-3.5 text-xs inline-flex items-center gap-1.5"
+                className="erp-btn-primary min-h-[40px] px-3.5 text-xs inline-flex items-center gap-1.5"
               >
                 <Zap className="w-4 h-4" aria-hidden="true" />
                 <span>Exécuter Lot ({kpis.dueCount} dus)</span>
@@ -730,9 +730,9 @@ export const RecurringTransactions: React.FC<RecurringTransactionsProps> = ({
               <button
                 type="button"
                 onClick={() => setComposerOpen((v) => !v)}
-                className="erp-btn-secondary min-h-[38px] px-3 text-xs inline-flex items-center gap-1.5"
+                className="erp-btn-secondary min-h-[40px] px-3 text-xs inline-flex items-center gap-1.5"
               >
-                <Plus className="w-4 h-4 text-[#17446B]" aria-hidden="true" />
+                <Plus className="w-4 h-4 text-[#172B3E]" aria-hidden="true" />
                 <span>{composerOpen ? 'Fermer Formulaire' : 'Nouveau Modèle'}</span>
               </button>
             </>
@@ -771,12 +771,12 @@ export const RecurringTransactions: React.FC<RecurringTransactionsProps> = ({
       {/* Create Template Builder */}
       {composerOpen && (
         <form onSubmit={handleCreateTemplate} className="erp-panel p-5 space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#EDF2F6] pb-3">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E6ECF2] pb-3">
             <div>
-              <h4 className="text-sm font-bold text-[#172B3A]">
+              <h4 className="text-sm font-bold text-[#172B3E]">
                 Créer un Modèle d&apos;Écriture Récurrente SYSCOHADA
               </h4>
-              <p className="text-xs text-[#465A69]">
+              <p className="text-xs text-[#4B5E71]">
                 Choisissez une catégorie pour pré-remplir les comptes OHADA standards ou composez vos lignes libres.
               </p>
             </div>
@@ -792,7 +792,7 @@ export const RecurringTransactions: React.FC<RecurringTransactionsProps> = ({
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 text-xs">
             <div className="sm:col-span-2">
-              <label htmlFor="tpl-name" className="block font-semibold text-[#465A69] mb-1">
+              <label htmlFor="tpl-name" className="block font-semibold text-[#4B5E71] mb-1">
                 Nom du Modèle
               </label>
               <input
@@ -800,18 +800,18 @@ export const RecurringTransactions: React.FC<RecurringTransactionsProps> = ({
                 type="text"
                 value={tplName}
                 onChange={(e) => setTplName(e.target.value)}
-                className="erp-input w-full min-h-[38px] text-xs"
+                className="erp-input w-full min-h-[40px] text-xs"
               />
             </div>
             <div>
-              <label htmlFor="tpl-cat" className="block font-semibold text-[#465A69] mb-1">
+              <label htmlFor="tpl-cat" className="block font-semibold text-[#4B5E71] mb-1">
                 Catégorie (Preset OHADA)
               </label>
               <select
                 id="tpl-cat"
                 value={tplCategory}
                 onChange={(e) => applyCategoryPreset(e.target.value as RecurringCategory)}
-                className="erp-input w-full min-h-[38px] text-xs"
+                className="erp-input w-full min-h-[40px] text-xs"
               >
                 {(Object.keys(CATEGORY_META) as RecurringCategory[]).map((cat) => (
                   <option key={cat} value={cat}>
@@ -821,14 +821,14 @@ export const RecurringTransactions: React.FC<RecurringTransactionsProps> = ({
               </select>
             </div>
             <div>
-              <label htmlFor="tpl-freq" className="block font-semibold text-[#465A69] mb-1">
+              <label htmlFor="tpl-freq" className="block font-semibold text-[#4B5E71] mb-1">
                 Fréquence
               </label>
               <select
                 id="tpl-freq"
                 value={tplFrequency}
                 onChange={(e) => setTplFrequency(e.target.value as RecurringFrequency)}
-                className="erp-input w-full min-h-[38px] text-xs"
+                className="erp-input w-full min-h-[40px] text-xs"
               >
                 {(Object.keys(FREQUENCY_LABELS) as RecurringFrequency[]).map((f) => (
                   <option key={f} value={f}>
@@ -839,14 +839,14 @@ export const RecurringTransactions: React.FC<RecurringTransactionsProps> = ({
             </div>
             <div className="grid grid-cols-2 gap-2">
               <div>
-                <label htmlFor="tpl-jrn" className="block font-semibold text-[#465A69] mb-1">
+                <label htmlFor="tpl-jrn" className="block font-semibold text-[#4B5E71] mb-1">
                   Journal
                 </label>
                 <select
                   id="tpl-jrn"
                   value={tplJournalCode}
                   onChange={(e) => setTplJournalCode(e.target.value as JournalCode)}
-                  className="erp-input w-full min-h-[38px] text-xs"
+                  className="erp-input w-full min-h-[40px] text-xs"
                 >
                   {(Object.keys(JOURNAL_CODE_LABELS) as JournalCode[]).map((jc) => (
                     <option key={jc} value={jc}>
@@ -856,7 +856,7 @@ export const RecurringTransactions: React.FC<RecurringTransactionsProps> = ({
                 </select>
               </div>
               <div>
-                <label htmlFor="tpl-day" className="block font-semibold text-[#465A69] mb-1">
+                <label htmlFor="tpl-day" className="block font-semibold text-[#4B5E71] mb-1">
                   Jour (1–28)
                 </label>
                 <input
@@ -866,16 +866,16 @@ export const RecurringTransactions: React.FC<RecurringTransactionsProps> = ({
                   max={28}
                   value={tplDayOfMonth}
                   onChange={(e) => setTplDayOfMonth(Number(e.target.value) || 1)}
-                  className="erp-input w-full min-h-[38px] text-xs tabular-nums"
+                  className="erp-input w-full min-h-[40px] text-xs tabular-nums"
                 />
               </div>
             </div>
           </div>
 
           {/* Multi-Line Accounting Entries */}
-          <div className="overflow-x-auto border border-[#D6DFE7] rounded-[6px] bg-white">
+          <div className="overflow-x-auto border border-[#D9E0E7] rounded-[6px] bg-white">
             <table className="w-full text-left text-xs">
-              <thead className="bg-[#EDF2F6] text-[#465A69]">
+              <thead className="bg-[#E6ECF2] text-[#4B5E71]">
                 <tr>
                   <th className="p-2.5 font-semibold">Compte SYSCOHADA</th>
                   <th className="p-2.5 font-semibold">Libellé Ligne</th>
@@ -885,7 +885,7 @@ export const RecurringTransactions: React.FC<RecurringTransactionsProps> = ({
                   <th className="p-2.5 font-semibold text-center">Suppr.</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#EDF2F6]">
+              <tbody className="divide-y divide-[#E6ECF2]">
                 {tplLines.map((ln, idx) => (
                   <tr key={ln.id}>
                     <td className="p-2">
@@ -897,7 +897,7 @@ export const RecurringTransactions: React.FC<RecurringTransactionsProps> = ({
                             prev.map((x) => (x.id === ln.id ? { ...x, accountCode: e.target.value } : x))
                           )
                         }
-                        className="erp-input w-full min-h-[34px] text-xs"
+                        className="erp-input w-full min-h-[40px] text-xs"
                       >
                         {activeAccounts.map((a) => (
                           <option key={a.code} value={a.code}>
@@ -915,7 +915,7 @@ export const RecurringTransactions: React.FC<RecurringTransactionsProps> = ({
                             prev.map((x) => (x.id === ln.id ? { ...x, label: e.target.value } : x))
                           )
                         }
-                        className="erp-input w-full min-h-[34px] text-xs"
+                        className="erp-input w-full min-h-[40px] text-xs"
                       />
                     </td>
                     <td className="p-2">
@@ -927,7 +927,7 @@ export const RecurringTransactions: React.FC<RecurringTransactionsProps> = ({
                             prev.map((x) => (x.id === ln.id ? { ...x, costCenter: e.target.value } : x))
                           )
                         }
-                        className="erp-input w-28 min-h-[34px] text-xs"
+                        className="erp-input w-28 min-h-[40px] text-xs"
                       />
                     </td>
                     <td className="p-2">
@@ -940,7 +940,7 @@ export const RecurringTransactions: React.FC<RecurringTransactionsProps> = ({
                             prev.map((x) => (x.id === ln.id ? { ...x, debit: e.target.value, credit: e.target.value && Number(e.target.value) > 0 ? '0' : x.credit } : x))
                           )
                         }
-                        className="erp-input w-28 min-h-[34px] text-xs text-right tabular-nums"
+                        className="erp-input w-28 min-h-[40px] text-xs text-right tabular-nums"
                       />
                     </td>
                     <td className="p-2">
@@ -953,7 +953,7 @@ export const RecurringTransactions: React.FC<RecurringTransactionsProps> = ({
                             prev.map((x) => (x.id === ln.id ? { ...x, credit: e.target.value, debit: e.target.value && Number(e.target.value) > 0 ? '0' : x.debit } : x))
                           )
                         }
-                        className="erp-input w-28 min-h-[34px] text-xs text-right tabular-nums"
+                        className="erp-input w-28 min-h-[40px] text-xs text-right tabular-nums"
                       />
                     </td>
                     <td className="p-2 text-center">
@@ -984,12 +984,12 @@ export const RecurringTransactions: React.FC<RecurringTransactionsProps> = ({
                     { id: `nl-${Date.now()}`, accountCode: '521100', label: 'Contrepartie bancaire', costCenter: 'CC-TREASURY', debit: '0', credit: '0' },
                   ])
                 }
-                className="erp-btn-secondary min-h-[34px] px-3 text-xs inline-flex items-center gap-1"
+                className="erp-btn-secondary min-h-[40px] px-3 text-xs inline-flex items-center gap-1"
               >
                 <Plus className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>Ajouter Ligne</span>
               </button>
-              <label className="inline-flex items-center gap-2 text-[#172B3A] cursor-pointer">
+              <label className="inline-flex items-center gap-2 text-[#172B3E] cursor-pointer">
                 <input
                   type="checkbox"
                   checked={tplAutoPost}
@@ -1002,14 +1002,14 @@ export const RecurringTransactions: React.FC<RecurringTransactionsProps> = ({
               <button
                 type="button"
                 onClick={() => setComposerOpen(false)}
-                className="erp-btn-secondary min-h-[38px] px-3 text-xs"
+                className="erp-btn-secondary min-h-[40px] px-3 text-xs"
               >
                 Annuler
               </button>
               <button
                 type="submit"
                 disabled={!draftTotals.balanced}
-                className="erp-btn-primary min-h-[38px] px-4 text-xs"
+                className="erp-btn-primary min-h-[40px] px-4 text-xs"
               >
                 Enregistrer Modèle Récurrent
               </button>
@@ -1026,10 +1026,10 @@ export const RecurringTransactions: React.FC<RecurringTransactionsProps> = ({
               key={cat}
               type="button"
               onClick={() => setCategoryFilter(cat)}
-              className={`min-h-[34px] px-3 text-xs font-semibold rounded-[6px] border ${
+              className={`min-h-[40px] px-3 text-xs font-semibold rounded-[6px] border ${
                 categoryFilter === cat
-                  ? 'bg-[#17446B] text-white border-[#17446B]'
-                  : 'bg-white text-[#172B3A] border-[#D6DFE7] hover:bg-[#F6F8FA]'
+                  ? 'bg-[#172B3E] text-white border-[#172B3E]'
+                  : 'bg-white text-[#172B3E] border-[#D9E0E7] hover:bg-[#F6F8FA]'
               }`}
             >
               {cat === 'ALL' ? 'Toutes catégories' : CATEGORY_META[cat].label}
@@ -1046,9 +1046,9 @@ export const RecurringTransactions: React.FC<RecurringTransactionsProps> = ({
               onDocumentGenerated?.(rec);
               setBanner({ tone: 'success', text: `Plan des écritures récurrentes exporté en Excel (.xlsx).` });
             }}
-            className="erp-btn-secondary min-h-[34px] px-3 text-xs inline-flex items-center gap-1"
+            className="erp-btn-secondary min-h-[40px] px-3 text-xs inline-flex items-center gap-1"
           >
-            <FileSpreadsheet className="w-3.5 h-3.5 text-[#176448]" aria-hidden="true" />
+            <FileSpreadsheet className="w-3.5 h-3.5 text-[#0F766E]" aria-hidden="true" />
             <span>Excel</span>
           </button>
           <button
@@ -1059,7 +1059,7 @@ export const RecurringTransactions: React.FC<RecurringTransactionsProps> = ({
               onDocumentGenerated?.(rec);
               setBanner({ tone: 'info', text: `Plan des écritures récurrentes exporté en CSV.` });
             }}
-            className="erp-btn-secondary min-h-[34px] px-3 text-xs inline-flex items-center gap-1"
+            className="erp-btn-secondary min-h-[40px] px-3 text-xs inline-flex items-center gap-1"
           >
             <FileDown className="w-3.5 h-3.5" aria-hidden="true" />
             <span>CSV</span>
@@ -1079,18 +1079,18 @@ export const RecurringTransactions: React.FC<RecurringTransactionsProps> = ({
                 setBanner({ tone: 'success', text: `PDF officiel (${rec.docRef}) généré.` });
               })();
             }}
-            className="erp-btn-secondary min-h-[34px] px-3 text-xs inline-flex items-center gap-1"
+            className="erp-btn-secondary min-h-[40px] px-3 text-xs inline-flex items-center gap-1"
           >
-            <Printer className="w-3.5 h-3.5 text-[#17446B]" aria-hidden="true" />
+            <Printer className="w-3.5 h-3.5 text-[#172B3E]" aria-hidden="true" />
             <span>PDF Plan</span>
           </button>
         </div>
       </div>
 
       {/* Recurring Templates Table */}
-      <div className="overflow-x-auto border border-[#D6DFE7] rounded-[8px] bg-white">
+      <div className="overflow-x-auto border border-[#D9E0E7] rounded-[8px] bg-white">
         <table className="w-full text-left text-xs">
-          <thead className="bg-[#EDF2F6] text-[#465A69]">
+          <thead className="bg-[#E6ECF2] text-[#4B5E71]">
             <tr>
               <th className="p-3 font-semibold">Code &amp; Modèle</th>
               <th className="p-3 font-semibold">Schéma Comptable SYSCOHADA</th>
@@ -1100,16 +1100,16 @@ export const RecurringTransactions: React.FC<RecurringTransactionsProps> = ({
               <th className="p-3 font-semibold text-center">Actions</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-[#EDF2F6]">
+          <tbody className="divide-y divide-[#E6ECF2]">
             {filteredTemplates.map((tpl) => {
               const amount = tpl.lines.reduce((s, l) => s + l.debitXaf, 0);
               const ranThisPeriod = runLogs.some((lg) => lg.templateId === tpl.id && lg.periodCode === targetPeriod);
               return (
                 <tr key={tpl.id} className="hover:bg-[#F6F8FA]">
                   <td className="p-3 max-w-[260px]">
-                    <div className="font-mono font-bold text-[#17446B]">{tpl.templateCode}</div>
-                    <div className="font-semibold text-[#172B3A] mt-0.5">{tpl.name}</div>
-                    <div className="text-[11px] text-[#465A69]">
+                    <div className="font-mono font-bold text-[#172B3E]">{tpl.templateCode}</div>
+                    <div className="font-semibold text-[#172B3E] mt-0.5">{tpl.name}</div>
+                    <div className="text-[11px] text-[#4B5E71]">
                       {CATEGORY_META[tpl.category].label} · Journal {tpl.journalCode} · {tpl.autoPost ? 'Auto-Post' : 'Maker-Checker'}
                     </div>
                   </td>
@@ -1117,13 +1117,13 @@ export const RecurringTransactions: React.FC<RecurringTransactionsProps> = ({
                     <div className="space-y-0.5 text-[11px]">
                       {tpl.lines.map((l) => (
                         <div key={l.id} className="flex items-center justify-between gap-3 tabular-nums">
-                          <span className="font-mono text-[#172B3A]">
-                            <strong className={l.debitXaf > 0 ? 'text-[#17446B]' : 'text-[#176448]'}>
+                          <span className="font-mono text-[#172B3E]">
+                            <strong className={l.debitXaf > 0 ? 'text-[#172B3E]' : 'text-[#0F766E]'}>
                               {l.debitXaf > 0 ? 'D' : 'C'} {l.accountCode}
                             </strong>{' '}
-                            <span className="text-[#465A69]">{l.label.slice(0, 38)}</span>
+                            <span className="text-[#4B5E71]">{l.label.slice(0, 38)}</span>
                           </span>
-                          <span className="font-semibold text-[#172B3A]">
+                          <span className="font-semibold text-[#172B3E]">
                             {(l.debitXaf > 0 ? l.debitXaf : l.creditXaf).toLocaleString('fr-FR')}
                           </span>
                         </div>
@@ -1131,16 +1131,16 @@ export const RecurringTransactions: React.FC<RecurringTransactionsProps> = ({
                     </div>
                   </td>
                   <td className="p-3 whitespace-nowrap">
-                    <div className="font-semibold text-[#172B3A]">{FREQUENCY_LABELS[tpl.frequency]}</div>
-                    <div className="text-[11px] text-[#465A69] tabular-nums flex items-center gap-1 mt-0.5">
+                    <div className="font-semibold text-[#172B3E]">{FREQUENCY_LABELS[tpl.frequency]}</div>
+                    <div className="text-[11px] text-[#4B5E71] tabular-nums flex items-center gap-1 mt-0.5">
                       <CalendarClock className="w-3 h-3" aria-hidden="true" />
                       <span>Prochaine : {tpl.nextRunDate}</span>
                     </div>
-                    <div className="text-[11px] text-[#465A69] tabular-nums">
+                    <div className="text-[11px] text-[#4B5E71] tabular-nums">
                       Exécutions : {tpl.runCount} {tpl.lastRunDate ? `(Dern. ${tpl.lastRunDate})` : ''}
                     </div>
                   </td>
-                  <td className="p-3 text-right tabular-nums font-bold text-[#172B3A] whitespace-nowrap">
+                  <td className="p-3 text-right tabular-nums font-bold text-[#172B3E] whitespace-nowrap">
                     {formatXaf(amount, locale)}
                   </td>
                   <td className="p-3 text-center whitespace-nowrap">
@@ -1163,7 +1163,7 @@ export const RecurringTransactions: React.FC<RecurringTransactionsProps> = ({
                             type="button"
                             disabled={tpl.status !== 'ACTIVE' || ranThisPeriod}
                             onClick={() => handleRunSingleTemplate(tpl)}
-                            className="erp-btn-primary min-h-[30px] px-2.5 text-[11px] inline-flex items-center gap-1"
+                            className="erp-btn-primary min-h-[40px] px-2.5 text-[11px] inline-flex items-center gap-1"
                             title={`Générer l'écriture pour ${targetPeriod}`}
                           >
                             <Play className="w-3 h-3" aria-hidden="true" />
@@ -1180,13 +1180,13 @@ export const RecurringTransactions: React.FC<RecurringTransactionsProps> = ({
                                 )
                               )
                             }
-                            className="erp-btn-secondary min-h-[30px] px-2 text-[11px]"
+                            className="erp-btn-secondary min-h-[40px] px-2 text-[11px]"
                             title={tpl.status === 'ACTIVE' ? 'Mettre en pause' : 'Réactiver'}
                           >
                             {tpl.status === 'ACTIVE' ? (
                               <Pause className="w-3 h-3" aria-hidden="true" />
                             ) : (
-                              <Play className="w-3 h-3 text-[#176448]" aria-hidden="true" />
+                              <Play className="w-3 h-3 text-[#0F766E]" aria-hidden="true" />
                             )}
                           </button>
                         </>
@@ -1202,22 +1202,22 @@ export const RecurringTransactions: React.FC<RecurringTransactionsProps> = ({
 
       {/* Execution History Log */}
       <div className="erp-panel p-4 space-y-3">
-        <div className="flex items-center justify-between border-b border-[#EDF2F6] pb-2">
-          <h4 className="text-sm font-bold text-[#172B3A] flex items-center gap-1.5">
-            <CheckCircle2 className="w-4 h-4 text-[#176448]" aria-hidden="true" />
+        <div className="flex items-center justify-between border-b border-[#E6ECF2] pb-2">
+          <h4 className="text-sm font-bold text-[#172B3E] flex items-center gap-1.5">
+            <CheckCircle2 className="w-4 h-4 text-[#0F766E]" aria-hidden="true" />
             <span>Historique des Écritures Récurrentes Générées au Grand Livre</span>
           </h4>
-          <span className="text-xs text-[#465A69] tabular-nums">{runLogs.length} exécution(s)</span>
+          <span className="text-xs text-[#4B5E71] tabular-nums">{runLogs.length} exécution(s)</span>
         </div>
 
         {runLogs.length === 0 ? (
-          <div className="text-xs text-[#465A69] py-4 text-center">
+          <div className="text-xs text-[#4B5E71] py-4 text-center">
             Aucune exécution lancée durant cette session. Cliquez sur &laquo; Générer &raquo; ou &laquo; Exécuter Lot &raquo; pour comptabiliser les charges récurrentes au Grand Livre.
           </div>
         ) : (
-          <div className="overflow-x-auto border border-[#D6DFE7] rounded-[6px] bg-white">
+          <div className="overflow-x-auto border border-[#D9E0E7] rounded-[6px] bg-white">
             <table className="w-full text-left text-xs">
-              <thead className="bg-[#EDF2F6] text-[#465A69]">
+              <thead className="bg-[#E6ECF2] text-[#4B5E71]">
                 <tr>
                   <th className="p-2.5 font-semibold">Date Exécution</th>
                   <th className="p-2.5 font-semibold">Modèle</th>
@@ -1228,20 +1228,20 @@ export const RecurringTransactions: React.FC<RecurringTransactionsProps> = ({
                   <th className="p-2.5 font-semibold text-center">Pièce PDF</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#EDF2F6] tabular-nums">
+              <tbody className="divide-y divide-[#E6ECF2] tabular-nums">
                 {runLogs.map((lg) => {
                   const matchedJrn = journals.find((j) => j.id === lg.journalId || j.journalNo === lg.journalNo);
                   return (
                     <tr key={lg.id} className="hover:bg-[#F6F8FA]">
                       <td className="p-2.5 whitespace-nowrap">{formatDoualaDateTime(lg.executedAtIso, locale)}</td>
                       <td className="p-2.5">
-                        <span className="font-mono font-bold text-[#17446B] mr-1.5">{lg.templateCode}</span>
-                        <span className="text-[#172B3A]">{lg.templateName}</span>
+                        <span className="font-mono font-bold text-[#172B3E] mr-1.5">{lg.templateCode}</span>
+                        <span className="text-[#172B3E]">{lg.templateName}</span>
                       </td>
                       <td className="p-2.5 whitespace-nowrap">
                         {lg.periodCode} ({lg.postingDate})
                       </td>
-                      <td className="p-2.5 font-mono font-bold text-[#17446B]">{lg.journalNo}</td>
+                      <td className="p-2.5 font-mono font-bold text-[#172B3E]">{lg.journalNo}</td>
                       <td className="p-2.5 text-right font-semibold">{formatXaf(lg.amountXaf, locale)}</td>
                       <td className="p-2.5 text-center">
                         <StatusLabel tone={lg.status === 'POSTED' ? 'success' : 'warning'} label={lg.status} />
@@ -1251,7 +1251,7 @@ export const RecurringTransactions: React.FC<RecurringTransactionsProps> = ({
                           <button
                             type="button"
                             onClick={() => onOpenDocument(buildJournalVoucherPdfDocument(matchedJrn, accounts))}
-                            className="erp-btn-secondary min-h-[28px] px-2 text-[11px] inline-flex items-center gap-1"
+                            className="erp-btn-secondary min-h-[40px] px-2 text-[11px] inline-flex items-center gap-1"
                           >
                             <Printer className="w-3 h-3" aria-hidden="true" />
                             <span>PDF</span>

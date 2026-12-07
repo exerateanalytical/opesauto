@@ -259,4 +259,99 @@ public class AutoCatalogAndFitmentController {
         audit.recordDecision(actor, "auto.catalog.draft", fitmentId.toString(), "ALLOW", "FITMENT_UNVERIFIED_ADDED", corrId, req.evidenceSource());
         return Map.of("fitmentId", fitmentId, "reviewStatus", "UNVERIFIED");
     }
+
+    @GetMapping("/parts/{partId}")
+    public Map<String, Object> getPartDetail360(
+            @AuthenticationPrincipal Jwt jwt,
+            @PathVariable UUID partId
+    ) {
+        ActorContext actor = actorResolver.resolve(jwt, null, null);
+        var decision = policy.decide(actor, "auto.catalog.read", actor.scopeId(), null, false, UUID.randomUUID());
+        if (!decision.allowed()) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, decision.safeReason());
+        }
+        var partRows = jdbc.sql("""
+            SELECT id, sku, brand, manufacturer_part_no, name_fr, name_en, category,
+                   base_uom, tracking_mode, part_condition, lifecycle_status, warranty_months, min_stock_default
+            FROM auto_catalog.part
+            WHERE id = :id
+            """).param("id", partId).query().listOfRows();
+        if (partRows.isEmpty()) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Part not found.");
+        }
+        var identifiers = jdbc.sql("""
+            SELECT id, kind, issuer, original_value, evidence_source, confidence
+            FROM auto_catalog.part_identifier
+            WHERE part_id = :id
+            """).param("id", partId).query().listOfRows();
+        var fitments = jdbc.sql("""
+            SELECT id, vehicle_make, vehicle_model, series, year_from, year_to,
+                   engine_code, axle_config, qualifier, evidence_source, review_status
+            FROM auto_catalog.vehicle_fitment
+            WHERE part_id = :id
+            ORDER BY vehicle_make, vehicle_model
+            """).param("id", partId).query().listOfRows();
+        var balances = jdbc.sql("""
+            SELECT l.code AS location_code, b.bucket_type, COALESCE(sb.quantity, 0)::bigint AS quantity
+            FROM auto_inventory.stock_bucket b
+            JOIN auto_org.location l ON l.id = b.location_id
+            LEFT JOIN auto_inventory.stock_balance sb ON sb.bucket_id = b.id
+            WHERE b.part_id = :id
+            ORDER BY l.code, b.bucket_type
+            """).param("id", partId).query().listOfRows();
+        return Map.of(
+            "part", partRows.get(0),
+            "identifiers", identifiers,
+            "fitments", fitments,
+            "balances", balances
+        );
+    }
+
+    @PostMapping("/fitments/{fitmentId}/verify")
+    @Transactional
+    public Map<String, Object> verifyFitment(
+            @AuthenticationPrincipal Jwt jwt,
+            @PathVariable UUID fitmentId
+    ) {
+        ActorContext actor = actorResolver.resolve(jwt, null, null);
+        UUID corrId = UUID.randomUUID();
+        var decision = policy.decide(actor, "auto.fitment.verify", actor.scopeId(), null, false, corrId);
+        if (!decision.allowed()) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, decision.safeReason());
+        }
+        int updated = jdbc.sql("""
+            UPDATE auto_catalog.vehicle_fitment
+            SET review_status = 'REVIEWED_VERIFIED', reviewed_by = :reviewer
+            WHERE id = :id
+            """).param("reviewer", actor.principalId()).param("id", fitmentId).update();
+        if (updated == 0) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Fitment link not found.");
+        }
+        audit.recordDecision(actor, "auto.fitment.verify", fitmentId.toString(), "ALLOW", "FITMENT_REVIEWED_VERIFIED", corrId, "{}");
+        return Map.of("fitmentId", fitmentId, "reviewStatus", "REVIEWED_VERIFIED");
+    }
+
+    @PostMapping("/fitments/{fitmentId}/reject")
+    @Transactional
+    public Map<String, Object> rejectFitment(
+            @AuthenticationPrincipal Jwt jwt,
+            @PathVariable UUID fitmentId
+    ) {
+        ActorContext actor = actorResolver.resolve(jwt, null, null);
+        UUID corrId = UUID.randomUUID();
+        var decision = policy.decide(actor, "auto.fitment.verify", actor.scopeId(), null, false, corrId);
+        if (!decision.allowed()) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, decision.safeReason());
+        }
+        int updated = jdbc.sql("""
+            UPDATE auto_catalog.vehicle_fitment
+            SET review_status = 'REJECTED', reviewed_by = :reviewer
+            WHERE id = :id
+            """).param("reviewer", actor.principalId()).param("id", fitmentId).update();
+        if (updated == 0) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Fitment link not found.");
+        }
+        audit.recordDecision(actor, "auto.fitment.verify", fitmentId.toString(), "ALLOW", "FITMENT_REJECTED", corrId, "{}");
+        return Map.of("fitmentId", fitmentId, "reviewStatus", "REJECTED");
+    }
 }

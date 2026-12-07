@@ -515,14 +515,14 @@ export const HrCnpsSuite: React.FC<HrCnpsSuiteProps> = ({
           cnpsRatePct: 4.2,
           status: 'ACTIVE',
           cnpsMatricule: `CM-314-00${9300 + prev.employees.length * 11}-4`,
-          riskClass: target.position.toLowerCase().includes('chauffeur') ? 'HIGH' : 'MEDIUM',
+          riskClass: target.position.toLowerCase().includes('magasinier') || target.position.toLowerCase().includes('atelier') ? 'HIGH' : 'MEDIUM',
           transportAllowanceXaf: 25000,
           housingAllowanceXaf: 25000,
           overtimeHoursMonth: 0,
           bankRib: `10005-00001-0${661000 + prev.employees.length * 37}-55`,
           contractType: 'CDI',
           leaveBalanceDays: 18,
-          department: 'Exploitation & Services Voyageurs',
+          department: 'Entrepôts & Boutiques OPES AUTO',
         };
         return { ...prev, recruitmentPipeline: nextPipe, employees: [hiredEmp, ...prev.employees] };
       }
@@ -575,10 +575,10 @@ export const HrCnpsSuite: React.FC<HrCnpsSuiteProps> = ({
       <div className="erp-panel p-4 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="text-base font-bold text-[#172B3A]">
+            <h2 className="text-base font-bold text-[#172B3E]">
               Suite RH, Pointage &amp; Paie CNPS Cameroun (Code du Travail · CGI · SYSCOHADA)
             </h2>
-            <p className="text-xs text-[#465A69]">
+            <p className="text-xs text-[#4B5E71]">
               PVID 4.2%/4.2% (plafond 750 000 XAF), Prestations Familiales 7%, AT 1.75–5%, IRPP/CAC, CFC, FNE, RAV, TDL, DIPE &amp; Synchronisation Grand Livre.
             </p>
           </div>
@@ -596,7 +596,7 @@ export const HrCnpsSuite: React.FC<HrCnpsSuiteProps> = ({
                 key={id}
                 type="button"
                 onClick={() => setActiveTab(id)}
-                className={`min-h-[38px] px-3 text-xs font-semibold rounded-[6px] border inline-flex items-center gap-1.5 ${
+                className={`min-h-[40px] px-3 text-xs font-semibold rounded-[6px] border inline-flex items-center gap-1.5 ${
                   activeTab === id
                     ? 'bg-[#0F766E] text-white border-[#0F766E]'
                     : 'bg-white text-[#172B3E] border-[#D5DCE4] hover:bg-[#F4F6F8]'
@@ -640,7 +640,7 @@ export const HrCnpsSuite: React.FC<HrCnpsSuiteProps> = ({
             <button
               type="button"
               onClick={() => setShowAddEmp((v) => !v)}
-              className="erp-btn-primary min-h-[38px] px-3.5 text-xs inline-flex items-center gap-1.5"
+              className="erp-btn-primary min-h-[40px] px-3.5 text-xs inline-flex items-center gap-1.5"
             >
               <UserPlus className="w-4 h-4" aria-hidden="true" />
               <span>Embaucher / Immatriculer CNPS</span>
@@ -650,37 +650,37 @@ export const HrCnpsSuite: React.FC<HrCnpsSuiteProps> = ({
           {showAddEmp && (
             <form onSubmit={handleAddEmployee} className="erp-panel p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 text-xs items-end">
               <div className="lg:col-span-2">
-                <label className="block font-semibold text-[#465A69] mb-1">Nom Complet *</label>
-                <input value={newName} onChange={(e) => setNewName(e.target.value)} placeholder="Ex: Nadine Tchatchoua" className="erp-input w-full min-h-[38px]" required />
+                <label className="block font-semibold text-[#4B5E71] mb-1">Nom Complet *</label>
+                <input value={newName} onChange={(e) => setNewName(e.target.value)} placeholder="Ex: Nadine Tchatchoua" className="erp-input w-full min-h-[40px]" required />
               </div>
               <div>
-                <label className="block font-semibold text-[#465A69] mb-1">Poste</label>
-                <input value={newRoleTitle} onChange={(e) => setNewRoleTitle(e.target.value)} className="erp-input w-full min-h-[38px]" />
+                <label className="block font-semibold text-[#4B5E71] mb-1">Poste</label>
+                <input value={newRoleTitle} onChange={(e) => setNewRoleTitle(e.target.value)} className="erp-input w-full min-h-[40px]" />
               </div>
               <div>
-                <label className="block font-semibold text-[#465A69] mb-1">Salaire Base (XAF)</label>
-                <input type="number" value={newSalary} onChange={(e) => setNewSalary(e.target.value)} className="erp-input w-full min-h-[38px] tabular-nums" />
+                <label className="block font-semibold text-[#4B5E71] mb-1">Salaire Base (XAF)</label>
+                <input type="number" value={newSalary} onChange={(e) => setNewSalary(e.target.value)} className="erp-input w-full min-h-[40px] tabular-nums" />
               </div>
               <div>
-                <label className="block font-semibold text-[#465A69] mb-1">Risque AT CNPS</label>
-                <select value={newRiskClass} onChange={(e) => setNewRiskClass(e.target.value as 'LOW' | 'MEDIUM' | 'HIGH')} className="erp-input w-full min-h-[38px]">
+                <label className="block font-semibold text-[#4B5E71] mb-1">Risque AT CNPS</label>
+                <select value={newRiskClass} onChange={(e) => setNewRiskClass(e.target.value as 'LOW' | 'MEDIUM' | 'HIGH')} className="erp-input w-full min-h-[40px]">
                   <option value="LOW">Faible (1.75%)</option>
                   <option value="MEDIUM">Moyen (2.5%)</option>
-                  <option value="HIGH">Élevé Chauffeur/Atelier (5%)</option>
+                  <option value="HIGH">{locale === 'fr-CM' ? 'Élevé Magasin/Manutention (5%)' : 'High Warehouse/Workshop (5%)'}</option>
                 </select>
               </div>
               <div className="flex gap-2">
-                <button type="submit" className="erp-btn-primary min-h-[38px] px-3 flex-1">Valider</button>
-                <button type="button" onClick={() => setShowAddEmp(false)} className="erp-btn-secondary min-h-[38px] px-2.5">Annuler</button>
+                <button type="submit" className="erp-btn-primary min-h-[40px] px-3 flex-1">Valider</button>
+                <button type="button" onClick={() => setShowAddEmp(false)} className="erp-btn-secondary min-h-[40px] px-2.5">Annuler</button>
               </div>
             </form>
           )}
 
-          <div className="overflow-x-auto border border-[#D6DFE7] rounded-[8px] bg-white">
+          <div className="overflow-x-auto border border-[#D9E0E7] rounded-[8px] bg-white">
             <table className="w-full text-left text-xs">
-              <thead className="bg-[#EDF2F6] text-[#465A69]">
+              <thead className="bg-[#E6ECF2] text-[#4B5E71]">
                 <tr>
-                  <th className="p-3 font-semibold erp-sticky-col bg-[#EDF2F6]">Agent &amp; Matricule CNPS</th>
+                  <th className="p-3 font-semibold erp-sticky-col bg-[#E6ECF2]">Agent &amp; Matricule CNPS</th>
                   <th className="p-3 font-semibold">Poste &amp; Agence</th>
                   <th className="p-3 font-semibold text-center">Risque AT</th>
                   <th className="p-3 font-semibold text-right">Salaire Base</th>
@@ -689,16 +689,26 @@ export const HrCnpsSuite: React.FC<HrCnpsSuiteProps> = ({
                   <th className="p-3 font-semibold text-center">Actions &amp; Documents</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#EDF2F6] tabular-nums">
+              <tbody className="divide-y divide-[#E6ECF2] tabular-nums">
                 {store.employees.map((emp) => (
                   <tr key={emp.code} className="hover:bg-[#F6F8FA]">
                     <td className="p-3 erp-sticky-col bg-white">
-                      <div className="font-bold text-[#172B3A]">{emp.fullName.replace(' (DEMO)', '')}</div>
-                      <div className="font-mono text-[11px] text-[#17446B]">{emp.code} · CNPS {emp.cnpsMatricule}</div>
+                      {onInspectEmployee ? (
+                        <button
+                          type="button"
+                          onClick={() => onInspectEmployee(emp)}
+                          className="font-bold text-[#172B3E] hover:text-[#0F766E] underline text-left"
+                        >
+                          {emp.fullName.replace(' (DEMO)', '')}
+                        </button>
+                      ) : (
+                        <div className="font-bold text-[#172B3E]">{emp.fullName.replace(' (DEMO)', '')}</div>
+                      )}
+                      <div className="font-mono text-[11px] text-[#172B3E]">{emp.code} · CNPS {emp.cnpsMatricule}</div>
                     </td>
                     <td className="p-3">
-                      <div className="font-medium text-[#172B3A]">{emp.roleTitle}</div>
-                      <div className="text-[11px] text-[#465A69]">{emp.branchId} · {emp.contractType}</div>
+                      <div className="font-medium text-[#172B3E]">{emp.roleTitle}</div>
+                      <div className="text-[11px] text-[#4B5E71]">{emp.branchId} · {emp.contractType}</div>
                     </td>
                     <td className="p-3 text-center">
                       <StatusLabel tone={emp.riskClass === 'HIGH' ? 'warning' : 'neutral'} label={emp.riskClass} />
@@ -715,7 +725,7 @@ export const HrCnpsSuite: React.FC<HrCnpsSuiteProps> = ({
                         <button
                           type="button"
                           onClick={() => onInspectEmployee(emp)}
-                          className="erp-btn-secondary min-h-[30px] px-2 text-[11px] inline-flex items-center gap-1"
+                          className="erp-btn-secondary min-h-[40px] px-2 text-[11px] inline-flex items-center gap-1"
                         >
                           <Eye className="w-3 h-3" aria-hidden="true" />
                           <span>360°</span>
@@ -724,9 +734,9 @@ export const HrCnpsSuite: React.FC<HrCnpsSuiteProps> = ({
                       <button
                         type="button"
                         onClick={() => openDetailedCameroonPayslip(emp)}
-                        className="erp-btn-secondary min-h-[30px] px-2 text-[11px] inline-flex items-center gap-1"
+                        className="erp-btn-secondary min-h-[40px] px-2 text-[11px] inline-flex items-center gap-1"
                       >
-                        <Printer className="w-3 h-3 text-[#17446B]" aria-hidden="true" />
+                        <Printer className="w-3 h-3 text-[#172B3E]" aria-hidden="true" />
                         <span>Bulletin CNPS</span>
                       </button>
                     </td>
@@ -740,9 +750,9 @@ export const HrCnpsSuite: React.FC<HrCnpsSuiteProps> = ({
 
       {/* TAB 2: LEAVE APPROVAL INBOX */}
       {activeTab === 'LEAVE_INBOX' && (
-        <div className="overflow-x-auto border border-[#D6DFE7] rounded-[8px] bg-white">
+        <div className="overflow-x-auto border border-[#D9E0E7] rounded-[8px] bg-white">
           <table className="w-full text-left text-xs">
-            <thead className="bg-[#EDF2F6] text-[#465A69]">
+            <thead className="bg-[#E6ECF2] text-[#4B5E71]">
               <tr>
                 <th className="p-3 font-semibold">Demande</th>
                 <th className="p-3 font-semibold">Collaborateur</th>
@@ -752,19 +762,19 @@ export const HrCnpsSuite: React.FC<HrCnpsSuiteProps> = ({
                 <th className="p-3 font-semibold text-center">Décision RH</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#EDF2F6]">
+            <tbody className="divide-y divide-[#E6ECF2]">
               {store.leaveRequests.map((lv) => (
                 <tr key={lv.id} className="hover:bg-[#F6F8FA]">
-                  <td className="p-3 font-mono font-bold text-[#17446B]">{lv.id}</td>
+                  <td className="p-3 font-mono font-bold text-[#172B3E]">{lv.id}</td>
                   <td className="p-3">
-                    <div className="font-bold text-[#172B3A]">{lv.empName}</div>
-                    <div className="text-[11px] text-[#465A69]">{lv.empCode} · {lv.department}</div>
+                    <div className="font-bold text-[#172B3E]">{lv.empName}</div>
+                    <div className="text-[11px] text-[#4B5E71]">{lv.empCode} · {lv.department}</div>
                   </td>
                   <td className="p-3 tabular-nums">
                     <div className="font-semibold">{lv.leaveType} ({lv.days} jours)</div>
-                    <div className="text-[11px] text-[#465A69]">{lv.startDate} → {lv.endDate}</div>
+                    <div className="text-[11px] text-[#4B5E71]">{lv.startDate} → {lv.endDate}</div>
                   </td>
-                  <td className="p-3 max-w-[260px] text-[#465A69]">{lv.reason}</td>
+                  <td className="p-3 max-w-[260px] text-[#4B5E71]">{lv.reason}</td>
                   <td className="p-3 text-center">
                     <StatusLabel
                       tone={lv.status === 'APPROVED' ? 'success' : lv.status === 'REJECTED' ? 'danger' : 'warning'}
@@ -777,7 +787,7 @@ export const HrCnpsSuite: React.FC<HrCnpsSuiteProps> = ({
                         <button
                           type="button"
                           onClick={() => handleDecideLeave(lv.id, 'APPROVED')}
-                          className="erp-btn-primary min-h-[30px] px-2.5 text-[11px] inline-flex items-center gap-1"
+                          className="erp-btn-primary min-h-[40px] px-2.5 text-[11px] inline-flex items-center gap-1"
                         >
                           <CheckCircle2 className="w-3 h-3" aria-hidden="true" />
                           <span>Approuver</span>
@@ -785,14 +795,14 @@ export const HrCnpsSuite: React.FC<HrCnpsSuiteProps> = ({
                         <button
                           type="button"
                           onClick={() => handleDecideLeave(lv.id, 'REJECTED')}
-                          className="erp-btn-danger min-h-[30px] px-2.5 text-[11px] inline-flex items-center gap-1"
+                          className="erp-btn-danger min-h-[40px] px-2.5 text-[11px] inline-flex items-center gap-1"
                         >
                           <XCircle className="w-3 h-3" aria-hidden="true" />
                           <span>Rejeter</span>
                         </button>
                       </>
                     ) : (
-                      <span className="text-[11px] text-[#465A69]">{lv.reviewedBy || '—'}</span>
+                      <span className="text-[11px] text-[#4B5E71]">{lv.reviewedBy || '—'}</span>
                     )}
                   </td>
                 </tr>
@@ -807,35 +817,35 @@ export const HrCnpsSuite: React.FC<HrCnpsSuiteProps> = ({
         <div className="space-y-4">
           <form onSubmit={handleRecordAttendance} className="erp-panel p-4 grid grid-cols-1 sm:grid-cols-4 gap-3 text-xs items-end">
             <div>
-              <label className="block font-semibold text-[#465A69] mb-1">Collaborateur</label>
-              <select value={clockEmpCode} onChange={(e) => setClockEmpCode(e.target.value)} className="erp-input w-full min-h-[38px]">
+              <label className="block font-semibold text-[#4B5E71] mb-1">Collaborateur</label>
+              <select value={clockEmpCode} onChange={(e) => setClockEmpCode(e.target.value)} className="erp-input w-full min-h-[40px]">
                 {store.employees.map((e) => (
                   <option key={e.code} value={e.code}>{e.code} — {e.fullName.replace(' (DEMO)', '')}</option>
                 ))}
               </select>
             </div>
             <div>
-              <label className="block font-semibold text-[#465A69] mb-1">Vacation / Shift</label>
-              <select value={clockShift} onChange={(e) => setClockShift(e.target.value)} className="erp-input w-full min-h-[38px]">
-                <option>Matin VIP 05:30–14:00</option>
-                <option>Guichet 06:00–15:00</option>
-                <option>Soirée 14:00–22:30</option>
-                <option>Atelier 07:00–16:00</option>
+              <label className="block font-semibold text-[#4B5E71] mb-1">Vacation / Shift</label>
+              <select value={clockShift} onChange={(e) => setClockShift(e.target.value)} className="erp-input w-full min-h-[40px]">
+                <option>Matin Entrepôt 07:30–16:00</option>
+                <option>Boutique Comptoir 08:00–17:00</option>
+                <option>Soirée Logistique 13:00–21:00</option>
+                <option>Atelier Pièces 07:30–16:30</option>
               </select>
             </div>
             <div>
-              <label className="block font-semibold text-[#465A69] mb-1">Heures Sup (+20%)</label>
-              <input type="number" min={0} step={0.5} value={clockOt} onChange={(e) => setClockOt(e.target.value)} className="erp-input w-full min-h-[38px] tabular-nums" />
+              <label className="block font-semibold text-[#4B5E71] mb-1">Heures Sup (+20%)</label>
+              <input type="number" min={0} step={0.5} value={clockOt} onChange={(e) => setClockOt(e.target.value)} className="erp-input w-full min-h-[40px] tabular-nums" />
             </div>
-            <button type="submit" className="erp-btn-primary min-h-[38px] px-4 inline-flex items-center justify-center gap-1.5">
+            <button type="submit" className="erp-btn-primary min-h-[40px] px-4 inline-flex items-center justify-center gap-1.5">
               <Clock className="w-4 h-4" aria-hidden="true" />
               <span>Pointer Prise de Service</span>
             </button>
           </form>
 
-          <div className="overflow-x-auto border border-[#D6DFE7] rounded-[8px] bg-white">
+          <div className="overflow-x-auto border border-[#D9E0E7] rounded-[8px] bg-white">
             <table className="w-full text-left text-xs">
-              <thead className="bg-[#EDF2F6] text-[#465A69]">
+              <thead className="bg-[#E6ECF2] text-[#4B5E71]">
                 <tr>
                   <th className="p-3 font-semibold">Date</th>
                   <th className="p-3 font-semibold">Agent</th>
@@ -845,11 +855,11 @@ export const HrCnpsSuite: React.FC<HrCnpsSuiteProps> = ({
                   <th className="p-3 font-semibold text-center">Statut</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#EDF2F6] tabular-nums">
+              <tbody className="divide-y divide-[#E6ECF2] tabular-nums">
                 {store.attendanceRecords.map((a) => (
                   <tr key={a.id} className="hover:bg-[#F6F8FA]">
                     <td className="p-3 font-mono">{a.date}</td>
-                    <td className="p-3 font-bold text-[#172B3A]">{a.empName} ({a.empCode})</td>
+                    <td className="p-3 font-bold text-[#172B3E]">{a.empName} ({a.empCode})</td>
                     <td className="p-3">{a.shiftLabel} · {a.branchId}</td>
                     <td className="p-3 text-center font-mono">{a.clockIn} → {a.clockOut}</td>
                     <td className="p-3 text-right font-semibold">{a.overtimeHrs} h</td>
@@ -884,17 +894,17 @@ export const HrCnpsSuite: React.FC<HrCnpsSuiteProps> = ({
           <div className="erp-panel p-4 flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2 text-xs">
               <label htmlFor="pr-period" className="font-bold text-[#172B3E]">Période de Paie :</label>
-              <select id="pr-period" value={payrollPeriod} onChange={(e) => setPayrollPeriod(e.target.value)} className="erp-input min-h-[36px] text-xs font-bold tabular-nums">
+              <select id="pr-period" value={payrollPeriod} onChange={(e) => setPayrollPeriod(e.target.value)} className="erp-input min-h-[40px] text-xs font-bold tabular-nums">
                 <option value="2026-12">Décembre 2026 (Simulation)</option>
                 <option value="2026-11">Novembre 2026 (Archive)</option>
               </select>
             </div>
             <div className="flex flex-wrap gap-2">
-              <button type="button" onClick={handleExportDipeCsv} className="erp-btn-secondary min-h-[36px] px-3 text-xs inline-flex items-center gap-1.5">
+              <button type="button" onClick={handleExportDipeCsv} className="erp-btn-secondary min-h-[40px] px-3 text-xs inline-flex items-center gap-1.5">
                 <FileDown className="w-3.5 h-3.5 text-[#172B3E]" aria-hidden="true" />
                 <span>Exporter DIPE Simulation (.csv)</span>
               </button>
-              <button type="button" onClick={handleExportBankTransferCsv} className="erp-btn-secondary min-h-[36px] px-3 text-xs inline-flex items-center gap-1.5">
+              <button type="button" onClick={handleExportBankTransferCsv} className="erp-btn-secondary min-h-[40px] px-3 text-xs inline-flex items-center gap-1.5">
                 <FileDown className="w-3.5 h-3.5 text-[#0F766E]" aria-hidden="true" />
                 <span>Ordre de Virement (.csv)</span>
               </button>
@@ -902,7 +912,7 @@ export const HrCnpsSuite: React.FC<HrCnpsSuiteProps> = ({
                 <button
                   type="button"
                   onClick={handleRunAndPostPayrollToGl}
-                  className={`min-h-[36px] px-3.5 text-xs inline-flex items-center gap-1.5 rounded-[6px] font-semibold ${
+                  className={`min-h-[40px] px-3.5 text-xs inline-flex items-center gap-1.5 rounded-[6px] font-semibold ${
                     isStatutoryPayrollVerified
                       ? 'erp-btn-primary'
                       : 'bg-[#E2E8F0] text-[#526578] border border-[#CBD5E1] cursor-not-allowed'
@@ -923,11 +933,11 @@ export const HrCnpsSuite: React.FC<HrCnpsSuiteProps> = ({
             </div>
           </div>
 
-          <div className="overflow-x-auto border border-[#D6DFE7] rounded-[8px] bg-white">
+          <div className="overflow-x-auto border border-[#D9E0E7] rounded-[8px] bg-white">
             <table className="w-full text-left text-xs">
-              <thead className="bg-[#EDF2F6] text-[#465A69]">
+              <thead className="bg-[#E6ECF2] text-[#4B5E71]">
                 <tr>
-                  <th className="p-3 font-semibold erp-sticky-col bg-[#EDF2F6]">Salarié &amp; CNPS</th>
+                  <th className="p-3 font-semibold erp-sticky-col bg-[#E6ECF2]">Salarié &amp; CNPS</th>
                   <th className="p-3 font-semibold text-right">Brut Taxable</th>
                   <th className="p-3 font-semibold text-right">PVID Sal. (4.2%)</th>
                   <th className="p-3 font-semibold text-right">CNPS Pat. (PVID+PF+AT)</th>
@@ -937,12 +947,12 @@ export const HrCnpsSuite: React.FC<HrCnpsSuiteProps> = ({
                   <th className="p-3 font-semibold text-center">Bulletin</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#EDF2F6] tabular-nums">
+              <tbody className="divide-y divide-[#E6ECF2] tabular-nums">
                 {payrollBreakdowns.map(({ emp, calc }) => (
                   <tr key={emp.code} className="hover:bg-[#F6F8FA]">
                     <td className="p-3 erp-sticky-col bg-white">
-                      <div className="font-bold text-[#172B3A]">{calc.empName}</div>
-                      <div className="font-mono text-[10px] text-[#465A69]">{emp.cnpsMatricule}</div>
+                      <div className="font-bold text-[#172B3E]">{calc.empName}</div>
+                      <div className="font-mono text-[10px] text-[#4B5E71]">{emp.cnpsMatricule}</div>
                     </td>
                     <td className="p-3 text-right font-semibold">{canViewSalary ? calc.grossTaxableXaf.toLocaleString('fr-FR') : '—'}</td>
                     <td className="p-3 text-right">{canViewSalary ? calc.pvidEmployeeXaf.toLocaleString('fr-FR') : '—'}</td>
@@ -951,9 +961,9 @@ export const HrCnpsSuite: React.FC<HrCnpsSuiteProps> = ({
                     </td>
                     <td className="p-3 text-right">{canViewSalary ? (calc.irppXaf + calc.cacXaf).toLocaleString('fr-FR') : '—'}</td>
                     <td className="p-3 text-right">{canViewSalary ? (calc.cfcEmployeeXaf + calc.ravCrtvXaf + calc.tdlXaf).toLocaleString('fr-FR') : '—'}</td>
-                    <td className="p-3 text-right font-bold text-[#176448]">{canViewSalary ? calc.netPayXaf.toLocaleString('fr-FR') : '—'}</td>
+                    <td className="p-3 text-right font-bold text-[#0F766E]">{canViewSalary ? calc.netPayXaf.toLocaleString('fr-FR') : '—'}</td>
                     <td className="p-3 text-center">
-                      <button type="button" onClick={() => openDetailedCameroonPayslip(emp)} className="erp-btn-secondary min-h-[28px] px-2 text-[11px] inline-flex items-center gap-1">
+                      <button type="button" onClick={() => openDetailedCameroonPayslip(emp)} className="erp-btn-secondary min-h-[40px] px-2 text-[11px] inline-flex items-center gap-1">
                         <Printer className="w-3 h-3" aria-hidden="true" />
                         <span>PDF</span>
                       </button>
@@ -961,7 +971,7 @@ export const HrCnpsSuite: React.FC<HrCnpsSuiteProps> = ({
                   </tr>
                 ))}
               </tbody>
-              <tfoot className="bg-[#EDF2F6] font-bold text-xs tabular-nums">
+              <tfoot className="bg-[#E6ECF2] font-bold text-xs tabular-nums">
                 <tr>
                   <td className="p-3">TOTAUX PAIE {payrollPeriod}</td>
                   <td className="p-3 text-right">{canViewSalary ? payrollTotals.gross.toLocaleString('fr-FR') : '—'}</td>
@@ -969,7 +979,7 @@ export const HrCnpsSuite: React.FC<HrCnpsSuiteProps> = ({
                   <td className="p-3 text-right text-[#C26D1F]">{canViewSalary ? payrollTotals.cnpsEr.toLocaleString('fr-FR') : '—'}</td>
                   <td className="p-3 text-right">{canViewSalary ? payrollTotals.irppCac.toLocaleString('fr-FR') : '—'}</td>
                   <td className="p-3 text-right">{canViewSalary ? payrollTotals.otherTaxes.toLocaleString('fr-FR') : '—'}</td>
-                  <td className="p-3 text-right text-[#176448]">{canViewSalary ? payrollTotals.net.toLocaleString('fr-FR') : '—'}</td>
+                  <td className="p-3 text-right text-[#0F766E]">{canViewSalary ? payrollTotals.net.toLocaleString('fr-FR') : '—'}</td>
                   <td className="p-3 text-center">XAF</td>
                 </tr>
               </tfoot>
@@ -982,21 +992,21 @@ export const HrCnpsSuite: React.FC<HrCnpsSuiteProps> = ({
       {activeTab === 'LIFECYCLE' && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
           <div className="erp-panel p-4 space-y-3">
-            <h3 className="text-sm font-bold text-[#172B3A] flex items-center gap-1.5">
-              <Briefcase className="w-4 h-4 text-[#17446B]" aria-hidden="true" />
+            <h3 className="text-sm font-bold text-[#172B3E] flex items-center gap-1.5">
+              <Briefcase className="w-4 h-4 text-[#172B3E]" aria-hidden="true" />
               <span>Recrutement &amp; Pipeline Candidats (ATS)</span>
             </h3>
             <div className="space-y-2">
               {store.recruitmentPipeline.map((c) => (
-                <div key={c.id} className="p-3 border border-[#D6DFE7] rounded-[6px] bg-[#F6F8FA] flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div key={c.id} className="p-3 border border-[#D9E0E7] rounded-[6px] bg-[#F6F8FA] flex flex-wrap items-center justify-between gap-2 text-xs">
                   <div>
-                    <div className="font-bold text-[#172B3A]">{c.name} — {c.position}</div>
-                    <div className="text-[11px] text-[#465A69]">{c.licenseOrCert} · {c.branchId} · Score {c.scorePct}%</div>
+                    <div className="font-bold text-[#172B3E]">{c.name} — {c.position}</div>
+                    <div className="text-[11px] text-[#4B5E71]">{c.licenseOrCert} · {c.branchId} · Score {c.scorePct}%</div>
                   </div>
                   <div className="flex items-center gap-2">
                     <StatusLabel tone={c.stage === 'HIRED' ? 'success' : 'info'} label={c.stage} />
                     {c.stage !== 'HIRED' && canApproveHr && (
-                      <button type="button" onClick={() => handleAdvanceCandidate(c.id)} className="erp-btn-primary min-h-[28px] px-2.5 text-[11px]">
+                      <button type="button" onClick={() => handleAdvanceCandidate(c.id)} className="erp-btn-primary min-h-[40px] px-2.5 text-[11px]">
                         Avancer →
                       </button>
                     )}
@@ -1007,42 +1017,42 @@ export const HrCnpsSuite: React.FC<HrCnpsSuiteProps> = ({
           </div>
 
           <div className="erp-panel p-4 space-y-3">
-            <h3 className="text-sm font-bold text-[#172B3A] flex items-center gap-1.5">
-              <UserCheck className="w-4 h-4 text-[#176448]" aria-hidden="true" />
+            <h3 className="text-sm font-bold text-[#172B3E] flex items-center gap-1.5">
+              <UserCheck className="w-4 h-4 text-[#0F766E]" aria-hidden="true" />
               <span>Évaluations KPI &amp; Solde de Tout Compte (Offboarding)</span>
             </h3>
             <div className="space-y-2 text-xs">
               {store.performanceReviews.map((pr) => (
-                <div key={pr.id} className="p-2.5 border border-[#D6DFE7] rounded-[6px] flex justify-between items-center">
+                <div key={pr.id} className="p-2.5 border border-[#D9E0E7] rounded-[6px] flex justify-between items-center">
                   <div>
-                    <div className="font-bold text-[#172B3A]">{pr.empName} ({pr.period})</div>
-                    <div className="text-[11px] text-[#465A69]">Sécurité/Ponctualité {pr.safetyPunctualityPct}% · Évaluateur {pr.reviewer}</div>
+                    <div className="font-bold text-[#172B3E]">{pr.empName} ({pr.period})</div>
+                    <div className="text-[11px] text-[#4B5E71]">Sécurité/Ponctualité {pr.safetyPunctualityPct}% · Évaluateur {pr.reviewer}</div>
                   </div>
                   <StatusLabel tone="success" label={`KPI ${pr.kpiScore}/100`} />
                 </div>
               ))}
             </div>
 
-            <div className="border-t border-[#EDF2F6] pt-3 space-y-2 text-xs">
-              <div className="font-bold text-[#172B3A] flex items-center gap-1.5">
+            <div className="border-t border-[#E6ECF2] pt-3 space-y-2 text-xs">
+              <div className="font-bold text-[#172B3E] flex items-center gap-1.5">
                 <ShieldAlert className="w-3.5 h-3.5 text-[#A12222]" aria-hidden="true" />
                 <span>Simulateur Solde de Tout Compte &amp; Registre Disciplinaire</span>
               </div>
               <div className="flex flex-wrap gap-2 items-center">
-                <select value={offboardEmpCode} onChange={(e) => setOffboardEmpCode(e.target.value)} className="erp-input min-h-[34px] text-xs flex-1">
+                <select value={offboardEmpCode} onChange={(e) => setOffboardEmpCode(e.target.value)} className="erp-input min-h-[40px] text-xs flex-1">
                   {store.employees.map((e) => (
                     <option key={e.code} value={e.code}>{e.code} — {e.fullName.replace(' (DEMO)', '')}</option>
                   ))}
                 </select>
-                <input type="number" min={1} max={35} value={seniorityYears} onChange={(e) => setSeniorityYears(e.target.value)} className="erp-input w-20 min-h-[34px] text-xs tabular-nums" aria-label="Années ancienneté" />
-                <button type="button" onClick={handleComputeOffboarding} className="erp-btn-secondary min-h-[34px] px-3 text-xs">
+                <input type="number" min={1} max={35} value={seniorityYears} onChange={(e) => setSeniorityYears(e.target.value)} className="erp-input w-20 min-h-[40px] text-xs tabular-nums" aria-label="Années ancienneté" />
+                <button type="button" onClick={handleComputeOffboarding} className="erp-btn-secondary min-h-[40px] px-3 text-xs">
                   Calculer STC
                 </button>
               </div>
               {store.disciplinaryCases.map((dc) => (
                 <div key={dc.id} className="p-2 bg-[#FFF8F1] border border-[#EBD1B5] rounded-[5px] text-[11px] flex justify-between gap-2">
                   <span><strong>{dc.empName}</strong>: {dc.summary}</span>
-                  {dc.settlementXaf && <span className="font-bold tabular-nums text-[#17446B]">{formatXaf(dc.settlementXaf, locale)}</span>}
+                  {dc.settlementXaf && <span className="font-bold tabular-nums text-[#172B3E]">{formatXaf(dc.settlementXaf, locale)}</span>}
                 </div>
               ))}
             </div>

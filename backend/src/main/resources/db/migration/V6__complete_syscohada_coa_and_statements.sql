@@ -49,4 +49,4 @@ VALUES
 
   -- Class 8: HAO & Impôt sur le Résultat
   ('30000000-0000-0000-0000-000000000891', '891000', 'Impôts sur les Bénéfices de l''Exercice (IS Cameroun)', 'EXPENSE', false, 'ACTIVE')
-ON CONFLICT (code) DO NOTHING;
+ON CONFLICT DO NOTHING;

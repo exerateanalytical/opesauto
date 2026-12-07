@@ -68,7 +68,7 @@ export const AssetLifecycleAdvancedPanel: React.FC<AssetLifecycleAdvancedPanelPr
   );
   const [transferReason, setTransferReason] = useState('Redéploiement flotte corridor Douala–Bafoussam');
 
-  const canModify = ['HQ_EXEC', 'FINANCE_MANAGER', 'ACCOUNTANT', 'SYSTEM_ADMIN', 'FLEET_MANAGER'].includes(roleCode);
+  const canModify = ['OWNER', 'ADMINISTRATOR', 'FINANCE', 'ACCOUNTANT', 'TREASURY_OFFICER', 'BRANCH_MANAGER', 'HQ_EXEC', 'FINANCE_MANAGER', 'SYSTEM_ADMIN'].includes(roleCode);
   const nbv = Math.max(0, asset.acquisitionCostXaf - asset.accumulatedDepXaf);
   const warrantySoon = meta.warrantyExpiry <= '2027-01-31';
   const insuranceSoon = meta.insuranceExpiry <= '2027-01-31';
@@ -265,13 +265,13 @@ export const AssetLifecycleAdvancedPanel: React.FC<AssetLifecycleAdvancedPanelPr
     <div className="erp-panel p-5 space-y-4">
       {banner && <FeedbackBanner tone={banner.tone} text={banner.text} onDismiss={() => setBanner(null)} />}
 
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#EDF2F6] pb-3">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E6ECF2] pb-3">
         <div>
-          <h4 className="text-sm font-bold text-[#172B3A] flex items-center gap-1.5">
-            <Layers className="w-4 h-4 text-[#17446B]" aria-hidden="true" />
+          <h4 className="text-sm font-bold text-[#172B3E] flex items-center gap-1.5">
+            <Layers className="w-4 h-4 text-[#172B3E]" aria-hidden="true" />
             <span>Cycle de Vie Avancé SYSCOHADA — {asset.assetCode} ({asset.name})</span>
           </h4>
-          <p className="text-xs text-[#465A69]">
+          <p className="text-xs text-[#4B5E71]">
             Approche par composants, Cession 812/822, Réévaluation 105, Dépréciation 29x, Inventaire QR, Transferts inter-agences &amp; TCO Atelier M25.
           </p>
         </div>
@@ -285,25 +285,25 @@ export const AssetLifecycleAdvancedPanel: React.FC<AssetLifecycleAdvancedPanelPr
 
       {/* Alerts + TCO Strip */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs tabular-nums">
-        <div className="p-3 rounded-[6px] border border-[#D6DFE7] bg-[#F6F8FA]">
-          <div className="text-[#465A69] flex items-center gap-1"><Wrench className="w-3.5 h-3.5 text-[#17446B]" /> TCO Maintenance (Atelier M25)</div>
-          <div className="text-sm font-bold text-[#172B3A] mt-1">{formatXaf(meta.maintenanceTcoXaf, locale)}</div>
-          <div className="text-[10px] text-[#465A69]">Coût total possession : {formatXaf(asset.acquisitionCostXaf + meta.maintenanceTcoXaf, locale)}</div>
+        <div className="p-3 rounded-[6px] border border-[#D9E0E7] bg-[#F6F8FA]">
+          <div className="text-[#4B5E71] flex items-center gap-1"><Wrench className="w-3.5 h-3.5 text-[#172B3E]" /> TCO Maintenance (Atelier M25)</div>
+          <div className="text-sm font-bold text-[#172B3E] mt-1">{formatXaf(meta.maintenanceTcoXaf, locale)}</div>
+          <div className="text-[10px] text-[#4B5E71]">Coût total possession : {formatXaf(asset.acquisitionCostXaf + meta.maintenanceTcoXaf, locale)}</div>
         </div>
-        <div className={`p-3 rounded-[6px] border ${warrantySoon ? 'border-[#C26D1F] bg-[#FFF8F1]' : 'border-[#D6DFE7] bg-[#F6F8FA]'}`}>
-          <div className="text-[#465A69] flex items-center gap-1"><AlertTriangle className="w-3.5 h-3.5 text-[#C26D1F]" /> Fin Garantie Constructeur</div>
-          <div className="text-sm font-bold text-[#172B3A] mt-1">{meta.warrantyExpiry}</div>
-          <div className="text-[10px] text-[#465A69]">Assurance CIMA : {meta.insuranceExpiry}</div>
+        <div className={`p-3 rounded-[6px] border ${warrantySoon ? 'border-[#C26D1F] bg-[#FFF8F1]' : 'border-[#D9E0E7] bg-[#F6F8FA]'}`}>
+          <div className="text-[#4B5E71] flex items-center gap-1"><AlertTriangle className="w-3.5 h-3.5 text-[#C26D1F]" /> Fin Garantie Constructeur</div>
+          <div className="text-sm font-bold text-[#172B3E] mt-1">{meta.warrantyExpiry}</div>
+          <div className="text-[10px] text-[#4B5E71]">Assurance CIMA : {meta.insuranceExpiry}</div>
         </div>
-        <div className="p-3 rounded-[6px] border border-[#D6DFE7] bg-[#F6F8FA]">
-          <div className="text-[#465A69] flex items-center gap-1"><TrendingUp className="w-3.5 h-3.5 text-[#176448]" /> Réévaluation (105) / Dépréc. (29x)</div>
-          <div className="text-sm font-bold text-[#176448] mt-1">+{formatXaf(meta.revaluationReserveXaf, locale)}</div>
+        <div className="p-3 rounded-[6px] border border-[#D9E0E7] bg-[#F6F8FA]">
+          <div className="text-[#4B5E71] flex items-center gap-1"><TrendingUp className="w-3.5 h-3.5 text-[#0F766E]" /> Réévaluation (105) / Dépréc. (29x)</div>
+          <div className="text-sm font-bold text-[#0F766E] mt-1">+{formatXaf(meta.revaluationReserveXaf, locale)}</div>
           <div className="text-[10px] text-[#A12222]">Dépréciation : -{formatXaf(meta.impairmentLossXaf, locale)}</div>
         </div>
-        <div className="p-3 rounded-[6px] border border-[#D6DFE7] bg-[#F6F8FA] flex flex-col justify-between">
-          <div className="text-[#465A69] flex items-center gap-1"><QrCode className="w-3.5 h-3.5 text-[#17446B]" /> Audit Physique ({meta.lastPhysicalAuditDate})</div>
-          <button type="button" onClick={handleQrPhysicalAudit} className="erp-btn-secondary min-h-[30px] px-2.5 text-[11px] mt-1.5 inline-flex items-center justify-center gap-1">
-            <CheckCircle2 className="w-3.5 h-3.5 text-[#176448]" />
+        <div className="p-3 rounded-[6px] border border-[#D9E0E7] bg-[#F6F8FA] flex flex-col justify-between">
+          <div className="text-[#4B5E71] flex items-center gap-1"><QrCode className="w-3.5 h-3.5 text-[#172B3E]" /> Audit Physique ({meta.lastPhysicalAuditDate})</div>
+          <button type="button" onClick={handleQrPhysicalAudit} className="erp-btn-secondary min-h-[40px] px-2.5 text-[11px] mt-1.5 inline-flex items-center justify-center gap-1">
+            <CheckCircle2 className="w-3.5 h-3.5 text-[#0F766E]" />
             <span>Valider Scan QR Inventaire</span>
           </button>
         </div>
@@ -311,54 +311,54 @@ export const AssetLifecycleAdvancedPanel: React.FC<AssetLifecycleAdvancedPanelPr
 
       {/* Component Accounting + Inter-Branch Transfers */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 text-xs">
-        <div className="border border-[#D6DFE7] rounded-[6px] p-3.5 space-y-2.5">
-          <div className="font-bold text-[#172B3A]">Approche par Composants (SYSCOHADA Révisé)</div>
+        <div className="border border-[#D9E0E7] rounded-[6px] p-3.5 space-y-2.5">
+          <div className="font-bold text-[#172B3E]">Approche par Composants (SYSCOHADA Révisé)</div>
           {meta.components.length === 0 ? (
-            <div className="text-[#465A69] text-[11px]">Aucun sous-composant ventilé. Ajoutez châssis, moteur ou climatisation ci-dessous.</div>
+            <div className="text-[#4B5E71] text-[11px]">Aucun sous-composant ventilé. Ajoutez châssis, moteur ou climatisation ci-dessous.</div>
           ) : (
             <div className="space-y-1.5 tabular-nums">
               {meta.components.map((c) => (
-                <div key={c.id} className="p-2 bg-[#F6F8FA] border border-[#EDF2F6] rounded-[5px] flex justify-between items-center">
+                <div key={c.id} className="p-2 bg-[#F6F8FA] border border-[#E6ECF2] rounded-[5px] flex justify-between items-center">
                   <div>
-                    <div className="font-semibold text-[#172B3A]">{c.name}</div>
-                    <div className="text-[10px] text-[#465A69]">Durée : {c.usefulLifeYears} ans · Dotation/mois : {formatXaf(Math.round(c.costXaf / (c.usefulLifeYears * 12)), locale)}</div>
+                    <div className="font-semibold text-[#172B3E]">{c.name}</div>
+                    <div className="text-[10px] text-[#4B5E71]">Durée : {c.usefulLifeYears} ans · Dotation/mois : {formatXaf(Math.round(c.costXaf / (c.usefulLifeYears * 12)), locale)}</div>
                   </div>
-                  <div className="font-bold text-[#17446B]">{formatXaf(c.costXaf, locale)}</div>
+                  <div className="font-bold text-[#172B3E]">{formatXaf(c.costXaf, locale)}</div>
                 </div>
               ))}
             </div>
           )}
           {canModify && (
-            <form onSubmit={handleAddComponent} className="grid grid-cols-1 sm:grid-cols-4 gap-1.5 pt-2 border-t border-[#EDF2F6]">
-              <input value={compName} onChange={(e) => setCompName(e.target.value)} className="erp-input sm:col-span-2 min-h-[32px] text-[11px]" placeholder="Nom composant" />
-              <input type="number" value={compCost} onChange={(e) => setCompCost(e.target.value)} className="erp-input min-h-[32px] text-[11px] tabular-nums" placeholder="Coût XAF" />
-              <button type="submit" className="erp-btn-primary min-h-[32px] px-2 text-[11px]">+ Composant ({compYears}a)</button>
+            <form onSubmit={handleAddComponent} className="grid grid-cols-1 sm:grid-cols-4 gap-1.5 pt-2 border-t border-[#E6ECF2]">
+              <input value={compName} onChange={(e) => setCompName(e.target.value)} className="erp-input sm:col-span-2 min-h-[40px] text-[11px]" placeholder="Nom composant" />
+              <input type="number" value={compCost} onChange={(e) => setCompCost(e.target.value)} className="erp-input min-h-[40px] text-[11px] tabular-nums" placeholder="Coût XAF" />
+              <button type="submit" className="erp-btn-primary min-h-[40px] px-2 text-[11px]">+ Composant ({compYears}a)</button>
             </form>
           )}
         </div>
 
-        <div className="border border-[#D6DFE7] rounded-[6px] p-3.5 space-y-2.5">
-          <div className="font-bold text-[#172B3A] flex items-center gap-1.5">
-            <ArrowRightLeft className="w-3.5 h-3.5 text-[#17446B]" />
+        <div className="border border-[#D9E0E7] rounded-[6px] p-3.5 space-y-2.5">
+          <div className="font-bold text-[#172B3E] flex items-center gap-1.5">
+            <ArrowRightLeft className="w-3.5 h-3.5 text-[#172B3E]" />
             <span>Historique &amp; Transfert Inter-Agences (Site actuel : {asset.branchId})</span>
           </div>
           <div className="space-y-1 max-h-28 overflow-y-auto text-[11px]">
             {meta.transfers.map((tr) => (
               <div key={tr.id} className="p-2 bg-[#F6F8FA] rounded-[5px] flex justify-between">
                 <span><strong>{tr.fromBranch} → {tr.toBranch}</strong> · {tr.reason}</span>
-                <span className="font-mono text-[#465A69]">{tr.date}</span>
+                <span className="font-mono text-[#4B5E71]">{tr.date}</span>
               </div>
             ))}
           </div>
           {canModify && (
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-1.5 pt-2 border-t border-[#EDF2F6]">
-              <select value={transferToBranch} onChange={(e) => setTransferToBranch(e.target.value)} className="erp-input min-h-[32px] text-[11px]">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-1.5 pt-2 border-t border-[#E6ECF2]">
+              <select value={transferToBranch} onChange={(e) => setTransferToBranch(e.target.value)} className="erp-input min-h-[40px] text-[11px]">
                 {SYNTHETIC_BRANCHES.map((b) => (
                   <option key={b.id} value={b.id}>{b.id} — {b.city}</option>
                 ))}
               </select>
-              <input value={transferReason} onChange={(e) => setTransferReason(e.target.value)} className="erp-input min-h-[32px] text-[11px]" />
-              <button type="button" onClick={handleTransferBranch} className="erp-btn-secondary min-h-[32px] px-2 text-[11px]">Transférer</button>
+              <input value={transferReason} onChange={(e) => setTransferReason(e.target.value)} className="erp-input min-h-[40px] text-[11px]" />
+              <button type="button" onClick={handleTransferBranch} className="erp-btn-secondary min-h-[40px] px-2 text-[11px]">Transférer</button>
             </div>
           )}
         </div>
@@ -366,32 +366,32 @@ export const AssetLifecycleAdvancedPanel: React.FC<AssetLifecycleAdvancedPanelPr
 
       {/* SYSCOHADA Disposal (812/822), Revaluation (105) & Impairment (29x) */}
       {canModify && asset.status !== 'DISPOSED' && (
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs pt-2 border-t border-[#EDF2F6]">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs pt-2 border-t border-[#E6ECF2]">
           <div className="p-3 border border-[#E5B8B8] bg-[#FDF2F2] rounded-[6px] space-y-2">
             <div className="font-bold text-[#A12222] flex items-center gap-1"><Scale className="w-3.5 h-3.5" /> Cession OHADA (812 VNC / 822 Prix)</div>
-            <input type="number" value={saleProceeds} onChange={(e) => setSaleProceeds(e.target.value)} className="erp-input w-full min-h-[32px] text-xs tabular-nums" aria-label="Prix de cession XAF" />
-            <div className="text-[11px] tabular-nums text-[#465A69]">
+            <input type="number" value={saleProceeds} onChange={(e) => setSaleProceeds(e.target.value)} className="erp-input w-full min-h-[40px] text-xs tabular-nums" aria-label="Prix de cession XAF" />
+            <div className="text-[11px] tabular-nums text-[#4B5E71]">
               Plus/Moins-value estimée : <strong>{formatXaf(Number(saleProceeds || 0) - nbv, locale)}</strong>
             </div>
-            <button type="button" onClick={handleDisposeWithGainLoss} className="erp-btn-danger w-full min-h-[32px] text-[11px]">
+            <button type="button" onClick={handleDisposeWithGainLoss} className="erp-btn-danger w-full min-h-[40px] text-[11px]">
               Céder &amp; Poster 812 / 822 au GL
             </button>
           </div>
 
-          <div className="p-3 border border-[#D6DFE7] bg-[#F6F8FA] rounded-[6px] space-y-2">
-            <div className="font-bold text-[#176448] flex items-center gap-1"><TrendingUp className="w-3.5 h-3.5" /> Réévaluation Actif (Compte 105)</div>
-            <input type="number" value={revalGain} onChange={(e) => setRevalGain(e.target.value)} className="erp-input w-full min-h-[32px] text-xs tabular-nums" aria-label="Écart réévaluation XAF" />
-            <div className="text-[11px] text-[#465A69]">Débit {asset.accountCode} / Crédit 105000</div>
-            <button type="button" onClick={handlePostRevaluation} className="erp-btn-secondary w-full min-h-[32px] text-[11px]">
+          <div className="p-3 border border-[#D9E0E7] bg-[#F6F8FA] rounded-[6px] space-y-2">
+            <div className="font-bold text-[#0F766E] flex items-center gap-1"><TrendingUp className="w-3.5 h-3.5" /> Réévaluation Actif (Compte 105)</div>
+            <input type="number" value={revalGain} onChange={(e) => setRevalGain(e.target.value)} className="erp-input w-full min-h-[40px] text-xs tabular-nums" aria-label="Écart réévaluation XAF" />
+            <div className="text-[11px] text-[#4B5E71]">Débit {asset.accountCode} / Crédit 105000</div>
+            <button type="button" onClick={handlePostRevaluation} className="erp-btn-secondary w-full min-h-[40px] text-[11px]">
               Comptabiliser Réévaluation 105
             </button>
           </div>
 
           <div className="p-3 border border-[#EBD1B5] bg-[#FFF8F1] rounded-[6px] space-y-2">
             <div className="font-bold text-[#8A4609] flex items-center gap-1"><ShieldAlert className="w-3.5 h-3.5" /> Dépréciation (Compte 29x)</div>
-            <input type="number" value={impairAmt} onChange={(e) => setImpairAmt(e.target.value)} className="erp-input w-full min-h-[32px] text-xs tabular-nums" aria-label="Montant dépréciation XAF" />
-            <div className="text-[11px] text-[#465A69]">Débit 681300 / Crédit 294500</div>
-            <button type="button" onClick={handlePostImpairment} className="erp-btn-secondary w-full min-h-[32px] text-[11px]">
+            <input type="number" value={impairAmt} onChange={(e) => setImpairAmt(e.target.value)} className="erp-input w-full min-h-[40px] text-xs tabular-nums" aria-label="Montant dépréciation XAF" />
+            <div className="text-[11px] text-[#4B5E71]">Débit 681300 / Crédit 294500</div>
+            <button type="button" onClick={handlePostImpairment} className="erp-btn-secondary w-full min-h-[40px] text-[11px]">
               Poster Dépréciation 29x
             </button>
           </div>

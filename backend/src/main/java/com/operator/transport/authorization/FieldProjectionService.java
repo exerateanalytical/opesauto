@@ -12,7 +12,7 @@ import java.util.Set;
 @Service
 public class FieldProjectionService {
 
-    private static final Set<String> SALARY_AUTHORIZED_ROLES = Set.of("HR_MANAGER", "PAYROLL_OFFICER");
+    private static final Set<String> SALARY_AUTHORIZED_ROLES = Set.of("HR_MANAGER", "PAYROLL_OFFICER", "OWNER", "FINANCE");
 
     public String maskPhoneForRole(String rawPhone, String actingRole, boolean verifiedCase) {
         if (rawPhone == null || rawPhone.length() < 6) return "***";
@@ -21,6 +21,28 @@ public class FieldProjectionService {
         }
         // Public parcel tracking / unverified support list sees redacted contact
         return rawPhone.substring(0, 4) + "****" + rawPhone.substring(rawPhone.length() - 2);
+    }
+
+    public Map<String, Object> projectParcelForRole(
+            String actingRole,
+            String trackingNo,
+            String status,
+            String destinationName,
+            String senderName,
+            String senderPhone,
+            String recipientName,
+            String recipientPhone
+    ) {
+        boolean allowPhones = "CASHIER".equals(actingRole) || "CUSTOMER".equals(actingRole);
+        return Map.of(
+            "trackingNo", trackingNo != null ? trackingNo : "",
+            "status", status != null ? status : "",
+            "destinationName", destinationName != null ? destinationName : "",
+            "senderName", senderName != null ? senderName : "",
+            "senderPhone", allowPhones ? (senderPhone != null ? senderPhone : "") : "REDACTED",
+            "recipientName", recipientName != null ? recipientName : "",
+            "recipientPhone", allowPhones ? (recipientPhone != null ? recipientPhone : "") : "REDACTED"
+        );
     }
 
     public Map<String, Object> projectEmployeeSummary(
